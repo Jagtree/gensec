@@ -230,9 +230,9 @@ def steel_from_en10025(grade='S355', t=0, young=200000,
 
 
 def prestress_from_ec2(f_p01k, f_pk, eps_uk, Ep, ls, NA,
-                       eps_ud_factor, diagram,
-                       gamma_s_override=None,
-                       works_in_compression=True):
+                       eps_ud_factor, diagram, *,
+                       works_in_compression,
+                       gamma_s_override=None):
     r"""
     Create a GenSec :class:`PrestressingSteel` from EC2 §3.3 inputs.
 
@@ -272,8 +272,10 @@ def prestress_from_ec2(f_p01k, f_pk, eps_uk, Ep, ls, NA,
           :math:`\varepsilon_{ud}` towards :math:`f_{pd}`.
 
         Default ``'horizontal'``.
-    works_in_compression : bool, optional
-        Symmetric diagram if ``True``.  Default ``True``.
+    works_in_compression : bool
+        Symmetric diagram if ``True``.  Keyword-only and **required**
+        (Phase 39, AUD-F-4): until then it defaulted to ``True`` and a
+        strand nobody declared carried compression on the hull.
 
     Returns
     -------
@@ -315,9 +317,9 @@ def prestress_from_ec2(f_p01k, f_pk, eps_uk, Ep, ls, NA,
     return ps
 
 
-def prestress_from_class(ps_class, ls, NA, eps_ud_factor, diagram,
-                         gamma_s_override=None,
-                         works_in_compression=True):
+def prestress_from_class(ps_class, ls, NA, eps_ud_factor, diagram, *,
+                         works_in_compression,
+                         gamma_s_override=None):
     r"""
     Create a GenSec :class:`PrestressingSteel` from a standard
     designation (EN 10138).

@@ -274,3 +274,51 @@ class TestB3NoContainerDefaults:
         assert names
         for name in names:
             load_yaml(os.path.join(EXAMPLES, name))
+
+
+# ----------------------------------------------------------------------
+#  F-4a — works_in_compression on prestressing steel
+# ----------------------------------------------------------------------
+
+class TestF4aPrestressCompressionDeclared:
+    r"""
+    AUD-F-4 (addendum A).  PRE: ``F1_pretensioned_uls.yaml`` declares
+    nothing and the strand loaded with ``works_in_compression = True``;
+    a hull vertex carried the strand at sigma_p = -1391 MPa.
+    """
+
+    def test_an_undeclared_strand_is_refused(self):
+        with pytest.raises(ValueError) as exc:
+            load_yaml(_case("F1_pretensioned_uls.yaml"))
+        msg = str(exc.value)
+        assert "material 'ps'" in msg
+        assert "'works_in_compression' is not declared" in msg
+        assert "[True, False]" in msg
+
+    @pytest.mark.parametrize("value", [True, False])
+    def test_a_declared_strand_loads_as_declared(self, tmp_path, value):
+        doc = _read("F1_pretensioned_uls.yaml")
+        doc["materials"]["ps"]["works_in_compression"] = value
+        ps = _load_doc(doc, tmp_path)["materials"]["ps"]
+        assert ps.works_in_compression is value
+
+    def test_a_non_boolean_is_refused(self, tmp_path):
+        doc = _read("F1_pretensioned_uls.yaml")
+        doc["materials"]["ps"]["works_in_compression"] = "no"
+        msg = _refusal(doc, tmp_path)
+        assert "'works_in_compression' = 'no'" in msg
+
+    def test_the_bridge_has_no_default(self):
+        import inspect
+        from gensec.materials.ec2_bridge import (prestress_from_class,
+                                                 prestress_from_ec2)
+        for fn in (prestress_from_ec2, prestress_from_class):
+            p = inspect.signature(fn).parameters["works_in_compression"]
+            assert p.kind is inspect.Parameter.KEYWORD_ONLY
+            assert p.default is inspect.Parameter.empty
+
+    def test_the_loader_supplies_no_value(self):
+        import inspect
+        import gensec.io_yaml as io
+        src = inspect.getsource(io)
+        assert 'get("works_in_compression"' not in src

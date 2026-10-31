@@ -77,6 +77,8 @@ materials:
 
     NA: "EC2"
     eps_ud_factor: 0.9
+    # Phase 39 (AUD-F-4): declared; a strand carries no compression in the section.  Until Phase 39 this was a loader default of true.
+    works_in_compression: false
 section:
   shape: rect
   params: {B: 600, H: 1400}

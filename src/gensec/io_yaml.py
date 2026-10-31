@@ -380,8 +380,17 @@ def _construct_material(name, spec, mat_type):
                               "design stress-strain diagram, EN "
                               "1992-1-1 3.3.6(7).",
                               admissible=("horizontal", "inclined")),
-            works_in_compression=bool(
-                spec.get("works_in_compression", True)),
+            # AUD-F-4 (addendum A): until Phase 39 this defaulted to
+            # True, and the hull of a pretensioned section carried a
+            # strand yielded in compression (sigma_p = -1391 MPa).
+            # Declared or refused, never chosen here.
+            works_in_compression=_declared(
+                spec, "works_in_compression", name,
+                "It states whether the tendon carries compressive "
+                "stress in the section; with True the design diagram is "
+                "mirrored into compression and the resistance domain "
+                "integrates it.",
+                admissible=(True, False)),
         )
         ps_class = spec.get("class")
         if ps_class:

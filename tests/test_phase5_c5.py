@@ -80,7 +80,7 @@ def pt_beam():
     b, h = 600.0, 1400.0
     conc = concrete_from_class("C35/45", ls="S", loadtype='slow', TypeConc='R', NA='French', time=28)
     ps = prestress_from_ec2(f_p01k=1600.0, f_pk=1860.0, eps_uk=0.035,
-                            Ep=195000.0, ls='F', NA='EC2', eps_ud_factor=0.9, diagram='horizontal')
+                            Ep=195000.0, ls='F', NA='EC2', eps_ud_factor=0.9, diagram='horizontal', works_in_compression=True)
     ps.ec2.relaxation_class, ps.ec2.rho_1000 = 2, 2.5
     t = Tendon(y=200.0, x=b / 2, Ap=2000.0, material=ps,
                eps_pe=1200.0 / 195000.0, bonded=True, embedded=True,
@@ -754,7 +754,7 @@ class TestStressedNotGrouted:
         b, h = 600.0, 1000.0
         conc = concrete_from_class("C35/45", ls="S", loadtype='slow', TypeConc='R', NA='French', time=28)
         ps = prestress_from_ec2(f_p01k=1600.0, f_pk=1860.0, eps_uk=0.035,
-                                Ep=195000.0, ls='F', NA='EC2', eps_ud_factor=0.9, diagram='horizontal')
+                                Ep=195000.0, ls='F', NA='EC2', eps_ud_factor=0.9, diagram='horizontal', works_in_compression=True)
         t = Tendon(y=850.0, x=b / 2, Ap=600.0, material=ps,
                    eps_pe=900.0 / 195000.0, name="P1")
         sec = GenericSection(
@@ -786,7 +786,7 @@ class TestStressedNotGrouted:
         b, h = 600.0, 1000.0
         conc = concrete_from_class("C35/45", ls="S", loadtype='slow', TypeConc='R', NA='French', time=28)
         ps = prestress_from_ec2(f_p01k=1600.0, f_pk=1860.0, eps_uk=0.035,
-                                Ep=195000.0, ls='F', NA='EC2', eps_ud_factor=0.9, diagram='horizontal')
+                                Ep=195000.0, ls='F', NA='EC2', eps_ud_factor=0.9, diagram='horizontal', works_in_compression=True)
         t = Tendon(y=850.0, x=b / 2, Ap=600.0, material=ps,
                    eps_pe=900.0 / 195000.0, name="P1")
         sec = GenericSection(
@@ -898,7 +898,7 @@ class TestGroutOfAPretensionedTendon:
         b, h = 400.0, 800.0
         conc = concrete_from_class("C35/45", ls="S", loadtype='slow', TypeConc='R', NA='French', time=28)
         ps = prestress_from_ec2(f_p01k=1600.0, f_pk=1860.0, eps_uk=0.035,
-                                Ep=195000.0, ls='F', NA='EC2', eps_ud_factor=0.9, diagram='horizontal')
+                                Ep=195000.0, ls='F', NA='EC2', eps_ud_factor=0.9, diagram='horizontal', works_in_compression=True)
         t = Tendon(y=700.0, x=b / 2, Ap=1000.0, material=ps,
                    eps_pe=1200.0 / 195000.0, bonded=True, embedded=True,
                    name="P1")

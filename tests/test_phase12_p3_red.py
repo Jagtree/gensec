@@ -115,6 +115,7 @@ materials:
     works_in_compression: true
   strand:
     type: prestressing_steel_ec2
+    works_in_compression: true
     class: Y1860S7
     ls: F
     diagram: inclined

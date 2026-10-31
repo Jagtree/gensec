@@ -265,7 +265,7 @@ def _pt_beam(mesh=25.0, y_t=200.0, sp0=1200.0):
     b, h = 600.0, 1400.0
     conc = concrete_from_class("C35/45", ls="S", loadtype='slow', TypeConc='R', NA='French', time=28)
     ps = prestress_from_ec2(f_p01k=1600.0, f_pk=1860.0, eps_uk=0.035,
-                            Ep=195000.0, ls='F', NA='EC2', eps_ud_factor=0.9, diagram='horizontal')
+                            Ep=195000.0, ls='F', NA='EC2', eps_ud_factor=0.9, diagram='horizontal', works_in_compression=True)
     ps.ec2.relaxation_class, ps.ec2.rho_1000 = 2, 2.5
     t = Tendon(y=y_t, x=b / 2, Ap=2000.0, material=ps, eps_pe=sp0 / 195000.0,
                bonded=True, embedded=True, name="T1")

@@ -236,6 +236,7 @@ materials:
   conc: {type: concrete_ec2_gen1, class: C45/55, ls: F, loadtype: slow, TypeConc: R, NA: French, time: 28}
   y1860:
     type: prestressing_steel_ec2
+    works_in_compression: true
     class: Y1860S7
     ls: F
     diagram: inclined

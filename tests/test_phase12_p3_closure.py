@@ -388,7 +388,7 @@ _STANDALONE = """
 code: ec2
 materials:
   conc: {type: concrete_ec2_gen1, fck: 40, ls: F, loadtype: slow, TypeConc: R, NA: French, time: 28}
-  strand: {type: prestressing_steel_ec2, class: Y1860S7, ls: F, NA: EC2, eps_ud_factor: 0.9, diagram: horizontal}
+  strand: {type: prestressing_steel_ec2, works_in_compression: true, class: Y1860S7, ls: F, NA: EC2, eps_ud_factor: 0.9, diagram: horizontal}
 section:
   B: 400
   H: 800
