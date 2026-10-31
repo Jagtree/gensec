@@ -665,10 +665,25 @@ def load_yaml(filepath):
     # The model's normative declaration, read once.  Everything code
     # dependent derives from it; a material may override it for itself.
     model_code = data.get("code")
+    # AUD-B-4: every material is built before anything is refused, so a
+    # document with several defective materials hears about all of
+    # them, one line per defect.  A single refusal is re-raised as is.
+    refusals = []
     for mat_name, mat_spec in data.get("materials", {}).items():
-        mat = _build_material(mat_name, mat_spec, model_code=model_code)
+        try:
+            mat = _build_material(mat_name, mat_spec,
+                                  model_code=model_code)
+        except ValueError as exc:
+            msg = str(exc)
+            refusals.append((exc, msg if msg.startswith("material ")
+                             else f"material {mat_name!r}:\n{msg}"))
+            continue
         mat.name = mat_name
         materials[mat_name] = mat
+    if len(refusals) == 1 and refusals[0][1] == str(refusals[0][0]):
+        raise refusals[0][0]
+    if refusals:
+        raise ValueError("\n".join(m for _, m in refusals))
 
     # ---- Section ----
     sec_spec = data["section"]

@@ -339,6 +339,38 @@ class Concrete(Material):
                     f"strength of zero or of the wrong sign and every "
                     f"capacity computed from it would come out silently "
                     f"wrong rather than raising.")
+        # AUD-B-4: the shape of the law, one line per defect.  f_cm is
+        # not a container field (it is a code's derivation), so the
+        # tensile strength is checked against f_ck, which no f_cm is
+        # below: a law with f_ct >= f_ck is refused, which includes the
+        # audit's f_ct = 45 > f_cm = 38 MPa at f_ck = 30.
+        defects = []
+        if not (self.n_parabola > 0.0):
+            defects.append(f"Concrete.n_parabola = {self.n_parabola!r} "
+                           f"is not positive")
+        if not (self.eps_c2 < 0.0):
+            defects.append(f"Concrete.eps_c2 = {self.eps_c2!r} is not "
+                           f"negative (compression is negative)")
+        elif not (self.eps_cu2 <= self.eps_c2):
+            defects.append(f"Concrete.eps_cu2 = {self.eps_cu2!r} is not "
+                           f"at or beyond eps_c2 = {self.eps_c2!r}: the "
+                           f"law would crush before its peak")
+        for name in ("fct", "Ec"):
+            value = getattr(self, name)
+            if not (value >= 0.0):
+                defects.append(f"Concrete.{name} = {value!r} is negative")
+        if self.fct > 0.0 and not (self.Ec > 0.0):
+            defects.append(f"Concrete.fct = {self.fct!r} declares a "
+                           f"tension branch with Ec = {self.Ec!r}: the "
+                           f"branch needs a positive modulus, and "
+                           f"without one the declared strength would be "
+                           f"dropped in silence")
+        if self.fct >= self.fck:
+            defects.append(f"Concrete.fct = {self.fct!r} is not below "
+                           f"fck = {self.fck!r}: a tensile strength at "
+                           f"or above the compressive one")
+        if defects:
+            raise ValueError("\n".join(f"  - {d}" for d in defects))
         self.fcd = self.long_term_reduction_factor * self.fck / self.gamma_c
         self.tension_enabled = (self.fct > 0.0) and (self.Ec > 0.0)
         self.eps_ct = self.fct / self.Ec if self.tension_enabled else 0.0

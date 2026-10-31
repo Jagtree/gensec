@@ -220,9 +220,44 @@ class Steel(Material):
             source="intrinsic to the constitutive law (E_s)")
 
     def __post_init__(self):
+        r"""
+        Validate the declared law and publish its design values.
+
+        Refused, one line per defect (AUD-B-4): a non-positive
+        :math:`f_{yk}`, :math:`\gamma_s` or :math:`E_s`;
+        :math:`k < 1`, which turns the hardening branch into a softening
+        one; :math:`\varepsilon_{su} \le \varepsilon_{yd}`, a bar that
+        ruptures before it yields.  Until Phase 39 all of them loaded and
+        were integrated.
+
+        Raises
+        ------
+        ValueError
+            Naming every defect, its field and the value seen.
+        """
+        defects = []
+        for name in ("fyk", "gamma_s", "Es"):
+            value = getattr(self, name)
+            if not (value > 0.0):
+                defects.append(f"Steel.{name} = {value!r} is not "
+                               f"positive")
+        if defects:
+            raise ValueError("\n".join(f"  - {d}" for d in defects))
         self.fyd = self.fyk / self.gamma_s
         self.ftd = self.fyd * self.k_hardening
         self.eps_yd = self.fyd / self.Es
+        if not (self.k_hardening >= 1.0):
+            defects.append(
+                f"Steel.k_hardening = {self.k_hardening!r} is below 1: "
+                f"f_td = k f_yd would fall below f_yd, a softening "
+                f"branch where the law describes hardening")
+        if not (self.eps_su > self.eps_yd):
+            defects.append(
+                f"Steel.eps_su = {self.eps_su!r} is not above eps_yd = "
+                f"f_yd / E_s = {self.eps_yd!r}: the bar would rupture "
+                f"before it yields")
+        if defects:
+            raise ValueError("\n".join(f"  - {d}" for d in defects))
 
     @property
     def eps_min(self):

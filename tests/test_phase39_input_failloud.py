@@ -439,3 +439,76 @@ class TestE1StatusFromTheVerdict:
     def test_the_status_rule(self, row, status):
         from gensec.api import _status_from_row
         assert _status_from_row(row) == status
+
+
+# ----------------------------------------------------------------------
+#  B-4 — physically impossible parameter sets
+# ----------------------------------------------------------------------
+
+def _steel(**over):
+    from gensec.materials import Steel
+    kw = dict(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0,
+              eps_su=0.01, works_in_compression=True)
+    kw.update(over)
+    return Steel(**kw)
+
+
+def _concrete(**over):
+    from gensec.materials import Concrete
+    kw = dict(fck=30.0, gamma_c=1.5, long_term_reduction_factor=0.85,
+              n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0,
+              Ec=0.0)
+    kw.update(over)
+    return Concrete(**kw)
+
+
+class TestB4PhysicalConsistency:
+    r"""
+    AUD-B-4.  PRE: ``B4_steel_impossible.yaml`` loaded: eps_su = 0.001
+    below eps_yd = 0.001957, k_hardening = 0.5, and a concrete with
+    f_ct = 45 MPa against f_ck = 30 MPa.
+    """
+
+    def test_the_audit_case_is_refused_one_line_per_defect(self):
+        with pytest.raises(ValueError) as exc:
+            load_yaml(_case("B4_steel_impossible.yaml"))
+        msg = str(exc.value)
+        assert "material 'c'" in msg and "material 's'" in msg
+        assert "fct = 45.0" in msg
+        assert "eps_su = 0.001" in msg and "eps_yd" in msg
+        assert "k_hardening = 0.5" in msg
+        lines = [ln for ln in msg.splitlines() if ln.strip().startswith("-")]
+        assert len(lines) == 3, msg
+
+    @pytest.mark.parametrize("over,field", [
+        ({"eps_su": 0.001}, "eps_su"),
+        ({"eps_su": 450.0 / 1.15 / 200000.0}, "eps_su"),
+        ({"k_hardening": 0.99}, "k_hardening"),
+        ({"fyk": 0.0}, "fyk"),
+        ({"gamma_s": 0.0}, "gamma_s"),
+        ({"Es": -1.0}, "Es"),
+    ])
+    def test_steel(self, over, field):
+        with pytest.raises(ValueError) as exc:
+            _steel(**over)
+        assert f"Steel.{field} = {over[field]!r}" in str(exc.value)
+
+    @pytest.mark.parametrize("over,field", [
+        ({"fct": 30.0, "Ec": 30000.0}, "fct"),
+        ({"fct": -1.0}, "fct"),
+        ({"Ec": -1.0}, "Ec"),
+        ({"fct": 2.0, "Ec": 0.0}, "fct"),
+        ({"eps_c2": 0.002}, "eps_c2"),
+        ({"eps_c2": 0.0}, "eps_c2"),
+        ({"eps_cu2": -0.0015}, "eps_cu2"),
+        ({"n_parabola": 0.0}, "n_parabola"),
+    ])
+    def test_concrete(self, over, field):
+        with pytest.raises(ValueError) as exc:
+            _concrete(**over)
+        assert f"Concrete.{field} = {over[field]!r}" in str(exc.value)
+
+    def test_admissible_sets_still_build(self):
+        _steel(); _steel(k_hardening=1.15, eps_su=0.0675)
+        _concrete(); _concrete(fct=2.9, Ec=32837.0)
+        _concrete(eps_c2=-0.0035, eps_cu2=-0.0035)
