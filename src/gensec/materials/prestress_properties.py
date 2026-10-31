@@ -110,7 +110,8 @@ def gamma_s_prestress(ls='F', NA='EC2', gamma_s_override=None):
     # Recommended EC2 values.  Additional annexes register their own
     # mapping here; the structure keeps the override a data change.
     _NA_TABLES = {
-        'EC2': {'F': 1.15, 'A': 1.0, 'S': 1.0},
+        # S, QP and C are serviceability limit states, §2.4.2.4(2).
+        'EC2': {'F': 1.15, 'A': 1.0, 'S': 1.0, 'QP': 1.0, 'C': 1.0},
     }
     if NA not in _NA_TABLES:
         raise ValueError(
@@ -120,7 +121,15 @@ def gamma_s_prestress(ls='F', NA='EC2', gamma_s_override=None):
         )
     table = _NA_TABLES[NA]
     key = ls.upper() if isinstance(ls, str) else ls
-    return table.get(key, table['S'])
+    # An unrecognised limit state is refused (AUD-B-2): it used to fall
+    # back to the serviceability factor 1.0 in silence.
+    if key not in table:
+        raise ValueError(
+            f"limit state ls={ls!r} is not recognised for prestressing "
+            f"steel. It selects the partial factor gamma_S of EN "
+            f"1992-1-1 Table 2.1N / §2.4.2.4(2).\n"
+            f"    Admissible: {list(table)}")
+    return table[key]
 
 
 

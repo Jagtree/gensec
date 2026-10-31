@@ -298,15 +298,25 @@ def _declared(spec, key, name, what, admissible=None):
     Raises
     ------
     ValueError
-        When the key is absent.
+        When the key is absent, or when *admissible* is given and the
+        declared value is not one of its members (AUD-B-2: ``ls: ULS``
+        used to load and reach ``fben2``, which maps every value it
+        does not recognise to :math:`\gamma_c = 1`).  Membership is
+        tested on type as well as value, so ``1`` is not ``True``.
     """
+    tail = ("" if admissible is None
+            else f"\n    Admissible: {list(admissible)}")
     if key not in spec:
-        tail = ("" if admissible is None
-                else f"\n    Admissible: {list(admissible)}")
         raise ValueError(
             f"material {name!r}: {key!r} is not declared, and GenSec\n"
             f"supplies no value for it. {what}{tail}")
-    return spec[key]
+    value = spec[key]
+    if admissible is not None and not any(
+            type(value) is type(a) and value == a for a in admissible):
+        raise ValueError(
+            f"material {name!r}: {key!r} = {value!r} is not an "
+            f"admissible value. {what}{tail}")
+    return value
 
 
 def _construct_material(name, spec, mat_type):

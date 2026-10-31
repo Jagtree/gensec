@@ -147,3 +147,62 @@ class TestA1DemandComponents:
                                           "Factor": 2.0}]}]}]
         msg = _refusal(doc, tmp_path)
         assert "stage 's1', component [0]" in msg and "'Factor'" in msg
+
+
+# ----------------------------------------------------------------------
+#  B-2 — a declared normative parameter outside its admissible set
+# ----------------------------------------------------------------------
+
+class TestB2AdmissibleMembership:
+    r"""
+    AUD-B-2.  PRE: ``ls: ULS`` loaded with gamma_c = 1 and f_cd = 25.5
+    MPa (+50 % on the 17.0 of ``ls: F``); ``fben2(ls='xyz')`` gave
+    gamma_c = 1.
+    """
+
+    def test_ls_uls_is_refused_with_field_value_and_set(self):
+        with pytest.raises(ValueError) as exc:
+            load_yaml(_case("B2_ls_ULS.yaml"))
+        msg = str(exc.value)
+        assert "material 'c'" in msg
+        assert "'ls' = 'ULS'" in msg
+        assert "not an admissible value" in msg
+        assert "['F', 'A', 'QP', 'C']" in msg
+
+    def test_ls_f_is_unchanged(self):
+        c = load_yaml(_case("B2_ls_F.yaml"))["materials"]["c"]
+        assert c.gamma_c == 1.5
+        assert c.fcd == pytest.approx(17.0, rel=1e-12)
+
+    def test_membership_is_typed(self, tmp_path):
+        doc = _read("B2_ls_F.yaml")
+        doc["materials"]["c"]["TypeConc"] = "X"
+        msg = _refusal(doc, tmp_path)
+        assert "'TypeConc' = 'X'" in msg and "['R', 'N', 'S']" in msg
+
+    @pytest.mark.parametrize("ls", ["ULS", "xyz", "SLS", ""])
+    def test_fben2_refuses_an_unknown_limit_state(self, ls):
+        from gensec.materials.ec2_properties import fben2
+        with pytest.raises(ValueError) as exc:
+            fben2(fck=30.0, ls=ls, loadtype="slow", TypeConc="N",
+                  NA="French", time=28)
+        assert repr(ls) in str(exc.value)
+        assert "Admissible" in str(exc.value)
+
+    @pytest.mark.parametrize("ls,gamma", [("F", 1.5), ("A", 1.2),
+                                          ("S", 1.0), ("QP", 1.0),
+                                          ("C", 1.0)])
+    def test_fben2_known_limit_states(self, ls, gamma):
+        from gensec.materials.ec2_properties import fben2
+        p = fben2(fck=30.0, ls=ls, loadtype="slow", TypeConc="N",
+                  NA="French", time=28)
+        assert p.gamma_c == gamma
+
+    def test_prestressing_steel_refuses_an_unknown_limit_state(self):
+        from gensec.materials.prestress_properties import (
+            gamma_s_prestress)
+        with pytest.raises(ValueError) as exc:
+            gamma_s_prestress(ls="ULS", NA="EC2")
+        assert "'ULS'" in str(exc.value)
+        assert gamma_s_prestress(ls="F", NA="EC2") == 1.15
+        assert gamma_s_prestress(ls="QP", NA="EC2") == 1.0

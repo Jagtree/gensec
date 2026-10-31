@@ -62,6 +62,12 @@ import numpy as np
 # EN 1992-1-1: concrete properties as per Eurocode 2 (from fck)
 # THE FRENCH ANNEX IS USED (see self.alphacc and self.alphact)
 
+#: gamma_c per limit state.  EN 1992-1-1 Table 2.1N: 1.5 persistent and
+#: transient (F), 1.2 accidental (A); §2.4.2.4(2): 1.0 at the
+#: serviceability limit states (S, QP, C).  The set is closed: until
+#: Phase 39 any other value gave 1.0 in silence (AUD-B-2).
+_LS_GAMMA_C = {"F": 1.5, "A": 1.2, "S": 1, "QP": 1, "C": 1}
+
 
 class fben2:
     r'''
@@ -245,13 +251,17 @@ class fben2:
         """
         # fck en [MPa], t en [jours], TypeConc is a string value
 
-        # Limit State
-        if ls in ('f', 'F'):
-            self.gamma_c = 1.5
-        elif ls in ('a', 'A'):
-            self.gamma_c = 1.2
-        else:
-            self.gamma_c = 1
+        # Limit State (see _LS_GAMMA_C).  An unrecognised value is
+        # refused: it used to give gamma_c = 1, so 'ULS' produced
+        # f_cd +50 % (AUD-B-2).
+        _ls = ls.upper() if isinstance(ls, str) else ls
+        if _ls not in _LS_GAMMA_C:
+            raise ValueError(
+                f"fben2: limit state ls={ls!r} is not recognised. It "
+                f"selects the partial factor gamma_c of EN 1992-1-1 "
+                f"Table 2.1N / §2.4.2.4(2).\n"
+                f"    Admissible: {list(_LS_GAMMA_C)}")
+        self.gamma_c = _LS_GAMMA_C[_ls]
         # Time of concrete properties evaluation
         self.time = time  # [days]
         # Load type --> SEE THE NATIONAL ANNEX
