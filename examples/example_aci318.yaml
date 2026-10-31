@@ -81,6 +81,11 @@ materials:
     fck: 28.0
     gamma_c: 1.5
     long_term_reduction_factor: 0.85
+    n_parabola: 2.0     # Phase 39 (AUD-B-3): was a container default
+    eps_c2: -0.002      # Phase 39 (AUD-B-3): was a container default
+    eps_cu2: -0.0035    # Phase 39 (AUD-B-3): was a container default
+    fct: 0.0            # Phase 39 (AUD-B-3): was a container default
+    Ec: 0.0             # Phase 39 (AUD-B-3): was a container default
 
   # Grade 60 reinforcement: f_y = 420 MPa, E_s = 200 GPa.  The steel
   # modulus is a declared input under both codes and not derived from
@@ -92,6 +97,7 @@ materials:
     Es: 200000.0
     eps_su: 0.05
     k_hardening: 1.0
+    works_in_compression: true    # Phase 39 (AUD-B-3): was a container default
 
 section:
   # 12 in x 24 in, in millimetres.

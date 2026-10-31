@@ -100,6 +100,10 @@ materials:
     type: steel
     fyk: 450.0
     gamma_s: 1.15
+    Es: 200000.0                  # Phase 39 (AUD-B-3): was a container default
+    k_hardening: 1.0              # Phase 39 (AUD-B-3): was a container default
+    eps_su: 0.01                  # Phase 39 (AUD-B-3): was a container default
+    works_in_compression: true    # Phase 39 (AUD-B-3): was a container default
 
 section:
   shape: rect

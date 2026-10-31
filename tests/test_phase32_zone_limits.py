@@ -142,12 +142,12 @@ def _bench():
     from gensec.materials.steel import PrestressingSteel, Steel
 
     base = Concrete(fck=FCK_BASE, gamma_c=1.5,
-                    long_term_reduction_factor=0.85)
+                    long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
     base.name = "C45"
     topping = Concrete(fck=FCK_TOP, gamma_c=1.5,
-                       long_term_reduction_factor=0.85)
+                       long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
     topping.name = "C30"
-    st = Steel(fyk=450.0)
+    st = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
     st.name = "B450C"
     ps = PrestressingSteel(f_p01d=1391.3, Ep=195000.0)
     ps.name = "Y1860"
@@ -571,9 +571,9 @@ def test_a_single_zone_section_keeps_the_number_it_always_had():
     from gensec.solver.section_state import SectionState
     from gensec.solver.sls import verify_sls_staged
 
-    conc = Concrete(fck=35.0, gamma_c=1.5, long_term_reduction_factor=0.85)
+    conc = Concrete(fck=35.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
     conc.name = "C35"
-    st = Steel(fyk=450.0)
+    st = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
     st.name = "B450C"
     poly = Polygon([(0.0, 0.0), (300.0, 0.0), (300.0, 600.0), (0.0, 600.0)])
     reb = [RebarLayer(y=50.0, As=800.0, material=st, x=150.0)]

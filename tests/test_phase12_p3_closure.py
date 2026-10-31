@@ -150,7 +150,7 @@ class TestTolerances:
             "materials:\n"
             "  conc: {type: concrete_ec2_gen1, fck: 40, ls: F, loadtype: slow, TypeConc: R, NA: French, time: 28}\n"
             "section: {B: 300, H: 500, bulk_material: conc, n_fibers_y: 8}\n"
-            "demands: [{name: G, N: -1.0, Mx: 0.0, My: 0.0}]\n",
+            "demands: [{name: G, N_kN: -0.001, Mx_kNm: 0.0, My_kNm: 0.0}]\n",
             encoding="utf-8")
         data = load_yaml(str(doc))
         assert data["tolerances"].geometry_area_rel == 1e-11
@@ -260,7 +260,7 @@ class TestReferenceModulusContract:
         answer and GenSec declines rather than choosing one.
         """
         with pytest.raises(NotImplementedError) as caught:
-            Concrete(fck=40.0, gamma_c=1.5, long_term_reduction_factor=0.85).reference_modulus()
+            Concrete(fck=40.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0).reference_modulus()
         text = str(caught.value)
         assert "ACI" in text and "1992" in text, (
             f"the refusal must name why the answer is code-dependent, "
@@ -278,7 +278,7 @@ class TestReferenceModulusContract:
         still gives the old number by the old route".  The resolver
         catches the refusal and applies its own Table 3.1 branch.
         """
-        c = Concrete(fck=40.0, gamma_c=1.5, long_term_reduction_factor=0.85)
+        c = Concrete(fck=40.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
         provider = EC2RheologicalModel(fck=40.0, cement_class="N").E_c(28.0)
         assert EC2ReferenceModulus().E_c(c) == pytest.approx(
             provider, rel=1e-12)
@@ -316,7 +316,7 @@ class TestReferenceModulusContract:
                     return None
                 return 4700.0 * math.sqrt(float(fc))
 
-        c = Concrete(fck=40.0, gamma_c=1.5, long_term_reduction_factor=0.85)
+        c = Concrete(fck=40.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
         assert _ACI().E_c(c) == pytest.approx(
             4700.0 * math.sqrt(40.0), rel=1e-12), (
             "an installed ACI rule still loses to a Eurocode value "

@@ -206,3 +206,71 @@ class TestB2AdmissibleMembership:
         assert "'ULS'" in str(exc.value)
         assert gamma_s_prestress(ls="F", NA="EC2") == 1.15
         assert gamma_s_prestress(ls="QP", NA="EC2") == 1.0
+
+
+# ----------------------------------------------------------------------
+#  B-3 — normative defaults inside the neutral containers
+# ----------------------------------------------------------------------
+
+_CONCRETE_LAW = ("n_parabola", "eps_c2", "eps_cu2", "fct", "Ec")
+_STEEL_LAW = ("fyk", "gamma_s", "Es", "k_hardening", "eps_su",
+              "works_in_compression")
+
+
+class TestB3NoContainerDefaults:
+    r"""
+    AUD-B-3.  PRE: ``s: {type: steel}`` loaded as f_yk 450, gamma_s
+    1.15, E_s 200 000, k 1, eps_su 0.01; a custom C70 loaded with the
+    C50 law (n 2, eps_c2 -0.002, eps_cu2 -0.0035).
+    """
+
+    @pytest.mark.parametrize("cls_name,fields", [
+        ("Concrete", _CONCRETE_LAW), ("Steel", _STEEL_LAW)])
+    def test_the_containers_carry_no_default(self, cls_name, fields):
+        import dataclasses
+        from gensec import materials
+        cls = getattr(materials, cls_name)
+        by_name = {f.name: f for f in dataclasses.fields(cls)}
+        for name in fields:
+            f = by_name[name]
+            assert f.default is dataclasses.MISSING, (cls_name, name)
+            assert f.default_factory is dataclasses.MISSING
+
+    def test_the_undeclared_steel_is_refused_naming_every_field(self):
+        with pytest.raises(ValueError) as exc:
+            load_yaml(_case("B3_steel_nodecl.yaml"))
+        msg = str(exc.value)
+        # the concrete is built first: its five law constants are named
+        assert "material 'c'" in msg
+        for name in _CONCRETE_LAW:
+            assert repr(name) in msg, name
+        assert "suggest" not in msg.lower()
+
+    def test_a_bare_steel_is_refused_naming_every_field(self, tmp_path):
+        doc = _read("B5_c70_explicit.yaml")
+        doc["materials"]["s"] = {"type": "steel"}
+        msg = _refusal(doc, tmp_path)
+        assert "material 's'" in msg
+        for name in _STEEL_LAW:
+            assert repr(name) in msg, name
+
+    def test_the_explicit_c70_loads_with_its_own_law(self):
+        c = load_yaml(_case("B5_c70_explicit.yaml"))["materials"]["c"]
+        assert c.n_parabola == pytest.approx(1.43744)
+        assert c.eps_c2 == pytest.approx(-0.00241594)
+        assert c.eps_cu2 == pytest.approx(-0.002656)
+
+    def test_the_eurocode_bridge_is_unaffected(self):
+        from gensec.materials.ec2_bridge import concrete_from_class
+        c = concrete_from_class("C70/85", ls="F", loadtype="slow",
+                                TypeConc="R", NA="French", time=28)
+        # EN 1992-1-1 Table 3.1 at f_ck = 70, read off the bridge
+        assert c.eps_cu2 == pytest.approx(-0.002656, rel=1e-3)
+        assert c.n_parabola == pytest.approx(1.4374, rel=1e-3)
+
+    def test_every_distributed_example_loads(self):
+        names = sorted(f for f in os.listdir(EXAMPLES)
+                       if f.endswith(".yaml"))
+        assert names
+        for name in names:
+            load_yaml(os.path.join(EXAMPLES, name))

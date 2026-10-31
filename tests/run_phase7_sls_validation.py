@@ -103,9 +103,9 @@ def _check(label, ok, detail=""):
 
 
 def _build_section():
-    conc = Concrete(fck=35.0, gamma_c=1.5, long_term_reduction_factor=0.85)
+    conc = Concrete(fck=35.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
     conc.name = "C35"
-    st = Steel(fyk=450.0)
+    st = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
     st.name = "B450C"
     ps = PrestressingSteel(f_p01d=1391.3, Ep=EP)
     ps.name = "Y1860"

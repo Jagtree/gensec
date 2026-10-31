@@ -246,8 +246,8 @@ def _rc_section(fck: float = 45.0, mesh: float = 40.0):
     steel : Steel
     """
     from shapely.geometry import Polygon
-    conc = Concrete(fck=fck, gamma_c=1.5, fct=3.8, Ec=36283.0, long_term_reduction_factor=0.85)
-    steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0)
+    conc = Concrete(fck=fck, gamma_c=1.5, fct=3.8, Ec=36283.0, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035)
+    steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
     poly = Polygon([(0.0, 0.0), (400.0, 0.0), (400.0, 700.0),
                     (0.0, 700.0)])
     rebars = [
@@ -327,8 +327,8 @@ def axis_b1() -> Axis:
     -------
     Axis
     """
-    conc = Concrete(fck=45.0, gamma_c=1.5, fct=3.8, Ec=36283.0, long_term_reduction_factor=0.85)
-    steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0)
+    conc = Concrete(fck=45.0, gamma_c=1.5, fct=3.8, Ec=36283.0, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035)
+    steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
     ok = (conc.content_token() == ref_material(conc)
           and steel.content_token() == ref_material(steel)
           and len(conc.content_token()) == DIGEST_SIZE)
@@ -358,19 +358,19 @@ def axis_b2() -> Axis:
     -------
     Axis
     """
-    a = Concrete(fck=45.0, gamma_c=1.5, long_term_reduction_factor=0.85)
-    b = Concrete(fck=45.0, gamma_c=1.5, long_term_reduction_factor=0.85)
+    a = Concrete(fck=45.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
+    b = Concrete(fck=45.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
     a.name, b.name = "C45 precast", "C45 topping"
 
     import copy
     merges_name = a.content_token() == b.content_token()
     merges_copy = copy.deepcopy(a).content_token() == a.content_token()
-    splits_fck = (Concrete(fck=45.0, gamma_c=1.5, long_term_reduction_factor=0.85).content_token()
-                  != Concrete(fck=50.0, gamma_c=1.5, long_term_reduction_factor=0.85).content_token())
-    splits_gamma = (Concrete(fck=45.0, gamma_c=1.5, long_term_reduction_factor=0.85).content_token()
-                    != Concrete(fck=45.0, gamma_c=1.0, long_term_reduction_factor=0.85).content_token())
-    splits_class = (Concrete(fck=45.0, gamma_c=1.5, long_term_reduction_factor=0.85).content_token()
-                    != Steel(fyk=45.0).content_token())
+    splits_fck = (Concrete(fck=45.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0).content_token()
+                  != Concrete(fck=50.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0).content_token())
+    splits_gamma = (Concrete(fck=45.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0).content_token()
+                    != Concrete(fck=45.0, gamma_c=1.0, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0).content_token())
+    splits_class = (Concrete(fck=45.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0).content_token()
+                    != Steel(fyk=45.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True).content_token())
 
     ok = (merges_name and merges_copy and splits_fck
           and splits_gamma and splits_class)
@@ -427,7 +427,7 @@ def axis_b3() -> Axis:
             sec2.A_fibers = sec2.A_fibers * 1.000001
         else:
             sec2.bulk_material = Concrete(fck=50.0, gamma_c=1.5,
-                                          fct=3.8, Ec=36283.0, long_term_reduction_factor=0.85)
+                                          fct=3.8, Ec=36283.0, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035)
         moved.append(geometry_digest(sec2) != got)
 
     same = geometry_digest(_rc_section()[0]) == got

@@ -8,7 +8,7 @@ code: ec2
 
 materials:
   conc: {type: concrete_ec2_gen1, class: 'C25/30', ls: "F", loadtype: "slow", TypeConc: "R", NA: "French", time: 28}
-  steel: {type: steel, fyk: 450, gamma_s: 1.15}
+  steel: {type: steel, fyk: 450, gamma_s: 1.15, Es: 200000.0, k_hardening: 1.0, eps_su: 0.01, works_in_compression: true}  # Phase 39 (AUD-B-3): Es, k_hardening, eps_su, works_in_compression were container defaults
 
 section:
   shape: rect

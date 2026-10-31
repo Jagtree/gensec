@@ -24,12 +24,17 @@ materials:
     n_parabola: 2.0       # parabolic exponent (default 2.0)
     eps_c2: -0.002        # peak-stress strain (default -0.002)
     eps_cu2: -0.0035      # ultimate strain (default -0.0035)
+    fct: 0.0     # Phase 39 (AUD-B-3): was a container default
+    Ec: 0.0      # Phase 39 (AUD-B-3): was a container default
 
   B450C:
     type: steel
     fyk: 450.0
     gamma_s: 1.15
     works_in_compression: true
+    Es: 200000.0         # Phase 39 (AUD-B-3): was a container default
+    k_hardening: 1.0     # Phase 39 (AUD-B-3): was a container default
+    eps_su: 0.01         # Phase 39 (AUD-B-3): was a container default
 
 section:
   B: 600

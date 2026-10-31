@@ -168,16 +168,22 @@ class Steel(Material):
     ----------
     fyk : float
         Characteristic yield strength [MPa].
-    gamma_s : float, optional
-        Partial safety factor. Default 1.15.
-    Es : float, optional
-        Young's modulus [MPa]. Default 200000.
-    k_hardening : float, optional
-        :math:`f_t/f_y` ratio. Default 1.0 (perfectly plastic).
-    eps_su : float, optional
-        Ultimate strain. Default 0.01.
-    works_in_compression : bool, optional
-        If False, compressive stress is zero. Default True.
+    gamma_s : float
+        Partial safety factor.
+    Es : float
+        Young's modulus [MPa].
+    k_hardening : float
+        :math:`f_t/f_y` ratio (1.0 is perfectly plastic).
+    eps_su : float
+        Ultimate strain.
+    works_in_compression : bool
+        If False, compressive stress is zero.
+
+    Every field is **required**.  Until Phase 39 all six carried
+    defaults (450 MPa, 1.15, 200 000 MPa, 1.0, 0.01, True), so a
+    ``type: steel`` with no constant at all loaded as a Eurocode
+    reinforcing bar (AUD-B-3).  The container states no value the input
+    did not give.
 
     Attributes
     ----------
@@ -189,12 +195,12 @@ class Steel(Material):
         Yield strain.
     """
 
-    fyk: float = 450.0
-    gamma_s: float = 1.15
-    Es: float = 200000.0
-    k_hardening: float = 1.0
-    eps_su: float = 0.01
-    works_in_compression: bool = True
+    fyk: float
+    gamma_s: float
+    Es: float
+    k_hardening: float
+    eps_su: float
+    works_in_compression: bool
 
     def reference_modulus(self):
         r"""

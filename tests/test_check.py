@@ -45,8 +45,8 @@ from gensec.solver import DomainChecker, MxMyContour, VerificationEngine
 
 def _biaxial_section():
     """300×500 column with 4 corner bars — biaxial fixture."""
-    concrete = Concrete(fck=25.0, gamma_c=1.5, long_term_reduction_factor=0.85)
-    steel = Steel(fyk=450.0)
+    concrete = Concrete(fck=25.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
+    steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
     As = np.pi / 4 * 16 ** 2
     rb = [
         RebarLayer(y=45,  x=45,  As=As, material=steel),
@@ -60,8 +60,8 @@ def _biaxial_section():
 
 def _uniaxial_section():
     """300×600 beam/column with 2 rebar layers — uniaxial fixture."""
-    concrete = Concrete(fck=25.0, gamma_c=1.5, long_term_reduction_factor=0.85)
-    steel = Steel(fyk=450.0)
+    concrete = Concrete(fck=25.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
+    steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
     rb = [
         RebarLayer(y=40,  As=942.5, material=steel),
         RebarLayer(y=560, As=942.5, material=steel),

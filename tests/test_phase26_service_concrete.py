@@ -301,7 +301,7 @@ def test_the_design_law_is_not_an_alternative_to_this_one():
     from gensec.materials.concrete import Concrete
     p = _props()
     design = Concrete(fck=35.0, gamma_c=1.5, long_term_reduction_factor=0.85,
-                      n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035)
+                      n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
     ratio = float(design.tangent_array(np.array([0.0]))[0]) / float(p.ecm)
     assert ratio == pytest.approx(0.5820, abs=5.0e-4), (
         f"the design law's initial tangent is {ratio:.4f} Ecm")

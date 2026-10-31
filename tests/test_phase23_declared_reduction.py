@@ -174,7 +174,7 @@ def test_non_positive_factor_is_refused_by_name(bad):
     raised, which is the silent-failure shape this project refuses.
     """
     with pytest.raises(ValueError) as excinfo:
-        Concrete(fck=40.0, gamma_c=1.5, long_term_reduction_factor=bad)
+        Concrete(fck=40.0, gamma_c=1.5, long_term_reduction_factor=bad, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
     msg = str(excinfo.value)
     assert "long_term_reduction_factor" in msg
     assert "positive" in msg.lower()
@@ -195,7 +195,8 @@ def test_declared_algebra_is_unchanged():
     capacity and recomputed nothing.
     """
     kw = {"fck": 40.0, "gamma_c": 1.5,
-          _factor_field(): 0.85}
+          _factor_field(): 0.85, "n_parabola": 2.0, "eps_c2": -0.002,
+          "eps_cu2": -0.0035, "fct": 0.0, "Ec": 0.0}
     mat = Concrete(**kw)
     assert mat.fcd == pytest.approx(0.85 * 40.0 / 1.5, rel=1e-15)
     assert mat.fcd == pytest.approx(22.666666666666668, rel=1e-15)
@@ -208,7 +209,8 @@ def test_factor_is_carried_not_recomputed():
     A container that adjusted the value it was given would be owning
     the clause after all.
     """
-    kw = {"fck": 35.0, "gamma_c": 1.4, _factor_field(): 1.0}
+    kw = {"fck": 35.0, "gamma_c": 1.4, _factor_field(): 1.0, "n_parabola": 2.0, "eps_c2": -0.002,
+          "eps_cu2": -0.0035, "fct": 0.0, "Ec": 0.0}
     mat = Concrete(**kw)
     assert getattr(mat, _factor_field()) == 1.0
     assert mat.fcd == pytest.approx(35.0 / 1.4, rel=1e-15)
@@ -258,6 +260,9 @@ materials:
     fyk: 450.0
     gamma_s: 1.15
     Es: 200000.0
+    k_hardening: 1.0
+    eps_su: 0.01
+    works_in_compression: true
 section:
   B: 300
   H: 600
@@ -271,8 +276,8 @@ section:
       diameter: 20.0
 demands:
   - name: D
-    N: 0.0
-    Mx: 100.0e6
+    N_kN: 0.0
+    Mx_kNm: 100.0
 """
 
 
@@ -295,7 +300,12 @@ def test_loader_accepts_a_fully_declared_material():
     """The complete declaration still loads, and reaches the same value."""
     model = _load("    fck: 30.0\n"
                   "    gamma_c: 1.5\n"
-                  "    long_term_reduction_factor: 0.85\n")
+                  "    long_term_reduction_factor: 0.85\n"
+                  "    n_parabola: 2.0\n"
+                  "    eps_c2: -0.002\n"
+                  "    eps_cu2: -0.0035\n"
+                  "    fct: 0.0\n"
+                  "    Ec: 0.0\n")
     mat = model["materials"]["c"]
     assert mat.fcd == pytest.approx(0.85 * 30.0 / 1.5, rel=1e-15)
 

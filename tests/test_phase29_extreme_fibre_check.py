@@ -219,9 +219,9 @@ def _reference_section(nfy=NFY):
     p = _ec2_at(35.0, AGE)
     law = _service_law(35.0, AGE, "C35svc")
     conc = Concrete(fck=35.0, gamma_c=1.5,
-                    long_term_reduction_factor=0.85)
+                    long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
     conc.name = "C35svc"
-    steel = Steel(fyk=450.0)
+    steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
     steel.name = "B450C"
     xr, yr = B / 2.0, H / 2.0
     rebars = [RebarLayer(y=Y1, As=AS, material=steel, x=xr),
@@ -244,9 +244,9 @@ def _prestressed_section():
         ``(section, x_ref, y_ref)``.
     """
     conc = Concrete(fck=35.0, gamma_c=1.5,
-                    long_term_reduction_factor=0.85)
+                    long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
     conc.name = "C35"
-    st = Steel(fyk=450.0)
+    st = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
     st.name = "B450C"
     ps = PrestressingSteel(f_p01d=1391.3, Ep=DEP)
     ps.name = "Y1860"

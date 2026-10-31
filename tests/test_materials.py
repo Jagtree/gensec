@@ -17,7 +17,7 @@ class TestConcreteStressStrain(unittest.TestCase):
     """Pointwise verification of the parabola-rectangle law."""
 
     def setUp(self):
-        self.c = Concrete(fck=25.0, gamma_c=1.5, long_term_reduction_factor=0.85)
+        self.c = Concrete(fck=25.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
         self.fcd = 0.85 * 25.0 / 1.5  # 14.1667
 
     def test_zero_strain(self):
@@ -73,14 +73,14 @@ class TestConcreteTension(unittest.TestCase):
         # => eps_ct = 2.0 / 30000 = 6.6667e-5
         self.c_t = Concrete(
             fck=25.0, gamma_c=1.5, long_term_reduction_factor=0.85,
-            fct=2.0, Ec=30000.0,
+            fct=2.0, Ec=30000.0, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035
         )
         self.eps_ct = 2.0 / 30000.0
         self.fcd = 0.85 * 25.0 / 1.5
 
     def test_tension_enabled_flag(self):
         self.assertTrue(self.c_t.tension_enabled)
-        c_no = Concrete(fck=25.0, gamma_c=1.5, long_term_reduction_factor=0.85)
+        c_no = Concrete(fck=25.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
         self.assertFalse(c_no.tension_enabled)
 
     def test_eps_ct_computed(self):
@@ -92,7 +92,7 @@ class TestConcreteTension(unittest.TestCase):
 
     def test_eps_max_without_tension(self):
         """eps_max must remain 0.0 when tension is disabled."""
-        c = Concrete(fck=25.0, gamma_c=1.5, long_term_reduction_factor=0.85)
+        c = Concrete(fck=25.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
         self.assertEqual(c.eps_max, 0.0)
 
     def test_tension_linear_midpoint(self):
@@ -138,13 +138,13 @@ class TestConcreteTension(unittest.TestCase):
 
     def test_disabled_tension_ignored(self):
         """With fct=0, positive strains must give sigma=0."""
-        c = Concrete(fck=25.0, fct=0.0, Ec=30000.0, gamma_c=1.5, long_term_reduction_factor=0.85)
+        c = Concrete(fck=25.0, fct=0.0, Ec=30000.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035)
         self.assertFalse(c.tension_enabled)
         self.assertAlmostEqual(c.stress(1e-4), 0.0)
 
     def test_only_fct_without_Ec(self):
         """fct > 0 but Ec = 0 must disable tension."""
-        c = Concrete(fck=25.0, fct=2.0, Ec=0.0, gamma_c=1.5, long_term_reduction_factor=0.85)
+        c = Concrete(fck=25.0, fct=2.0, Ec=0.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035)
         self.assertFalse(c.tension_enabled)
         self.assertEqual(c.eps_max, 0.0)
 
@@ -213,7 +213,7 @@ class TestSteelStressStrain(unittest.TestCase):
 
     def setUp(self):
         self.s = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0,
-                       k_hardening=1.0, works_in_compression=True)
+                       k_hardening=1.0, works_in_compression=True, eps_su=0.01)
         self.fyd = 450.0 / 1.15
         self.eps_yd = self.fyd / 200000.0
 
@@ -247,14 +247,14 @@ class TestSteelStressStrain(unittest.TestCase):
         self.assertAlmostEqual(self.s.stress(-0.02), 0.0)
 
     def test_tension_only(self):
-        s_t = Steel(fyk=450.0, works_in_compression=False)
+        s_t = Steel(fyk=450.0, works_in_compression=False, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01)
         self.assertAlmostEqual(s_t.stress(-0.005), 0.0)
         self.assertAlmostEqual(s_t.stress(-self.eps_yd), 0.0)
         self.assertGreater(s_t.stress(self.eps_yd), 0.0)
 
     def test_hardening(self):
         s_h = Steel(fyk=450.0, gamma_s=1.15, k_hardening=1.15,
-                    eps_su=0.05)
+                    eps_su=0.05, Es=200000.0, works_in_compression=True)
         fyd = 450.0 / 1.15
         ftd = fyd * 1.15
         # At eps_su, should be at ftd
@@ -267,7 +267,7 @@ class TestSteelStressStrain(unittest.TestCase):
     def test_eps_limits(self):
         self.assertEqual(self.s.eps_min, -0.01)
         self.assertEqual(self.s.eps_max, 0.01)
-        s_t = Steel(fyk=450.0, works_in_compression=False)
+        s_t = Steel(fyk=450.0, works_in_compression=False, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01)
         self.assertEqual(s_t.eps_min, 0.0)
 
     def test_stress_array_matches_scalar(self):

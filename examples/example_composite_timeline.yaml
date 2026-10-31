@@ -38,6 +38,11 @@ materials:
     # EN 1992-1-1 §3.1.6(1)P recommended value, declared
     # here because the container supplies none.
     long_term_reduction_factor: 0.85
+    n_parabola: 2.0     # Phase 39 (AUD-B-3): was a container default
+    eps_c2: -0.002      # Phase 39 (AUD-B-3): was a container default
+    eps_cu2: -0.0035    # Phase 39 (AUD-B-3): was a container default
+    fct: 0.0            # Phase 39 (AUD-B-3): was a container default
+    Ec: 0.0             # Phase 39 (AUD-B-3): was a container default
   c_topping:
     type: concrete
     fck: 30.0
@@ -45,10 +50,19 @@ materials:
     # EN 1992-1-1 §3.1.6(1)P recommended value, declared
     # here because the container supplies none.
     long_term_reduction_factor: 0.85
+    n_parabola: 2.0     # Phase 39 (AUD-B-3): was a container default
+    eps_c2: -0.002      # Phase 39 (AUD-B-3): was a container default
+    eps_cu2: -0.0035    # Phase 39 (AUD-B-3): was a container default
+    fct: 0.0            # Phase 39 (AUD-B-3): was a container default
+    Ec: 0.0             # Phase 39 (AUD-B-3): was a container default
   steel:
     type: steel
     fyk: 450.0
     gamma_s: 1.15
+    Es: 200000.0                  # Phase 39 (AUD-B-3): was a container default
+    k_hardening: 1.0              # Phase 39 (AUD-B-3): was a container default
+    eps_su: 0.01                  # Phase 39 (AUD-B-3): was a container default
+    works_in_compression: true    # Phase 39 (AUD-B-3): was a container default
 
 section:
   shape: rect

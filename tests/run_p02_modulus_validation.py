@@ -140,7 +140,7 @@ def _topping():
 
 
 def _steel():
-    st = Steel(fyk=450.0)
+    st = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
     st.name = "B450C"
     return st
 
@@ -164,9 +164,9 @@ def _two_zone(shared: bool):
     -------
     gensec.geometry.section.GenericSection
     """
-    c0 = Concrete(fck=45.0, gamma_c=1.5, long_term_reduction_factor=0.85)
+    c0 = Concrete(fck=45.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
     c0.name = "C45"
-    c1 = c0 if shared else Concrete(fck=45.0, gamma_c=1.5, long_term_reduction_factor=0.85)
+    c1 = c0 if shared else Concrete(fck=45.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
     if not shared:
         c1.name = "C45 topping"
     return GenericSection(
@@ -357,7 +357,7 @@ def axis_b4():
 
 def axis_b5():
     r"""Homogenised area and inertia, assembled by hand."""
-    conc = Concrete(fck=35.0, gamma_c=1.5, long_term_reduction_factor=0.85)
+    conc = Concrete(fck=35.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
     conc.name = "C35"
     ps = PrestressingSteel(f_p01d=1391.3, Ep=EP)
     ps.name = "Y1860"
@@ -400,7 +400,7 @@ def axis_b6():
     and must read *its own* modulus — the sharp case for
     ``_union_index``.
     """
-    conc = Concrete(fck=35.0, gamma_c=1.5, long_term_reduction_factor=0.85)
+    conc = Concrete(fck=35.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
     conc.name = "C35"
     ps = PrestressingSteel(f_p01d=1391.3, Ep=EP)
     ps.name = "Y1860"

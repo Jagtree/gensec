@@ -193,7 +193,7 @@ class Concrete(Material):
         \end{cases}
 
     where :math:`\varepsilon_{ct} = f_{ct} / E_c` is the cracking
-    strain.  When :math:`f_{ct} = 0` (default), the tension branch
+    strain.  When :math:`f_{ct} = 0` is declared, the tension branch
     is suppressed and :math:`\sigma = 0` for all
     :math:`\varepsilon > 0`.
 
@@ -227,20 +227,28 @@ class Concrete(Material):
         The neutral name also leaves room for the tension-branch
         counterpart :math:`\alpha_{ct}` without either factor being
         mistaken for the other.
-    n_parabola : float, optional
-        Parabolic exponent. Default 2.0.
-    eps_c2 : float, optional
-        Peak-stress strain (negative). Default -0.002.
-    eps_cu2 : float, optional
-        Ultimate compressive strain (negative). Default -0.0035.
-    fct : float, optional
-        Tensile strength [MPa] for the linear tension branch.
-        Use :math:`f_{ctd}` (design) or :math:`f_{ctm}` (mean)
-        depending on the verification context.  Default 0.0
-        (no tension).
-    Ec : float, optional
-        Elastic modulus [MPa] for the tension branch.  Typically
-        :math:`E_{cm}` from EC2 Table 3.1.  Default 0.0.
+    n_parabola : float
+        Parabolic exponent.  **Required.**
+    eps_c2 : float
+        Peak-stress strain (negative).  **Required.**
+    eps_cu2 : float
+        Ultimate compressive strain (negative).  **Required.**
+    fct : float
+        Tensile strength [MPa] for the linear tension branch;
+        ``0.0`` declares that the law has none.  **Required.**
+    Ec : float
+        Elastic modulus [MPa] for the tension branch and for
+        homogenisation; ``0.0`` declares that the law states none.
+        **Required.**
+
+    Until Phase 39 these five carried dataclass defaults (2, -0.002,
+    -0.0035, 0.0, 0.0), the constants EN 1992-1-1 Table 3.1 gives for
+    :math:`f_{ck} \le 50` MPa, so a C70 declared through this container
+    was integrated with the C50 law (AUD-B-3: +23.7 % on
+    :math:`M_{Rd}` at N = -4000 kN).  A normatively agnostic container
+    holds no constant it was not given: each one is declared by the
+    input or supplied by a code module (for the Eurocode,
+    :func:`gensec.materials.ec2_bridge.concrete_from_ec2`).
 
     Attributes
     ----------
@@ -256,11 +264,11 @@ class Concrete(Material):
     fck: float
     gamma_c: float
     long_term_reduction_factor: float
-    n_parabola: float = 2.0
-    eps_c2: float = -0.002
-    eps_cu2: float = -0.0035
-    fct: float = 0.0
-    Ec: float = 0.0
+    n_parabola: float
+    eps_c2: float
+    eps_cu2: float
+    fct: float
+    Ec: float
 
     def reference_modulus(self):
         r"""

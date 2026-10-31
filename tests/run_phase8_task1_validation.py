@@ -341,15 +341,15 @@ def v1_identity():
 
 def v2_masked_vs_standalone():
     banner("V2  Masked view == standalone section (domains)")
-    st = Steel(fyk=450.0, gamma_s=1.15)
-    conc = Concrete(fck=45.0, gamma_c=1.5, long_term_reduction_factor=0.85)
+    st = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
+    conc = Concrete(fck=45.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
     rebars = [RebarLayer(x=60.0, y=60.0, As=800.0, material=st),
               RebarLayer(x=540.0, y=60.0, As=800.0, material=st)]
 
     comp = GenericSection(
         polygon=rect_poly(B, H), bulk_material=conc,
         rebars=list(rebars),
-        bulk_materials=[(box(0, H1, B, H), Concrete(fck=30.0, gamma_c=1.5, long_term_reduction_factor=0.85),
+        bulk_materials=[(box(0, H1, B, H), Concrete(fck=30.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0),
                          "topping")],
         mesh_size=100.0, n_grid_x=6, n_grid_y=14)
     stand = GenericSection(
@@ -485,12 +485,12 @@ def v3_ab_regression():
 
 def v4_invariants():
     banner("V4  Invariant enforcement (fail-loud)")
-    st = Steel(fyk=450.0, gamma_s=1.15)
+    st = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
     reb_top = RebarLayer(x=60.0, y=1340.0, As=400.0, material=st)
     sec = GenericSection(
-        polygon=rect_poly(B, H), bulk_material=Concrete(fck=45.0, gamma_c=1.5, long_term_reduction_factor=0.85),
+        polygon=rect_poly(B, H), bulk_material=Concrete(fck=45.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0),
         rebars=[reb_top],
-        bulk_materials=[(box(0, H1, B, H), Concrete(fck=30.0, gamma_c=1.5, long_term_reduction_factor=0.85),
+        bulk_materials=[(box(0, H1, B, H), Concrete(fck=30.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0),
                          "topping")],
         mesh_size=100.0, n_grid_x=6, n_grid_y=14)
     mgr = StagedDomainManager(sec, biaxial=False,
@@ -608,9 +608,9 @@ def v6_tendon_in_topping():
     t_top = Tendon(y=1300.0, x=300.0, material=ps, Ap=700.0,
                    eps_pe=0.0)                       # topping tendon
     sec = GenericSection(
-        polygon=rect_poly(B, H), bulk_material=Concrete(fck=45.0, gamma_c=1.5, long_term_reduction_factor=0.85),
+        polygon=rect_poly(B, H), bulk_material=Concrete(fck=45.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0),
         rebars=[], tendons=[t_pre, t_top],
-        bulk_materials=[(box(0, H1, B, H), Concrete(fck=30.0, gamma_c=1.5, long_term_reduction_factor=0.85),
+        bulk_materials=[(box(0, H1, B, H), Concrete(fck=30.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0),
                          "topping")],
         mesh_size=100.0, n_grid_x=6, n_grid_y=14)
     check("geometric parents: precast strand -> 0, topping -> 1",

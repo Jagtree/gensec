@@ -146,9 +146,9 @@ def _shared_material_section():
         ``(section, concrete, steel)``.  The caller needs the
         material objects to build override maps.
     """
-    conc = Concrete(fck=45.0, gamma_c=1.5, long_term_reduction_factor=0.85)      # real, non-linear law
+    conc = Concrete(fck=45.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)      # real, non-linear law
     conc.name = "C45"
-    steel = Steel(fyk=450.0)
+    steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
     steel.name = "B450C"
 
     outline = Polygon([(0.0, 0.0), (300.0, 0.0),
@@ -174,9 +174,9 @@ def _distinct_material_section():
     -------
     gensec.geometry.section.GenericSection
     """
-    conc = Concrete(fck=45.0, gamma_c=1.5, long_term_reduction_factor=0.85)
+    conc = Concrete(fck=45.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
     conc.name = "C45"
-    steel = Steel(fyk=450.0)
+    steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
     steel.name = "B450C"
     return GenericSection(
         polygon=Polygon([(0.0, 0.0), (300.0, 0.0),
@@ -390,11 +390,11 @@ def axis_a2():
     -------
     Axis
     """
-    a = Concrete(fck=45.0, gamma_c=1.5, long_term_reduction_factor=0.85)
+    a = Concrete(fck=45.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
     a.name = "C45 precast"
-    b = Concrete(fck=45.0, gamma_c=1.5, long_term_reduction_factor=0.85)
+    b = Concrete(fck=45.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
     b.name = "C45 topping"
-    c = Concrete(fck=50.0, gamma_c=1.5, long_term_reduction_factor=0.85)
+    c = Concrete(fck=50.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
     c.name = "C45 precast"          # same label, different content
 
     same_token = a.content_token() == b.content_token()

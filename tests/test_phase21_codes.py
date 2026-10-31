@@ -205,8 +205,10 @@ _MODEL = """\
 {code_line}
 materials:
   conc: {{type: concrete_ec2_gen1_custom, fck: {fck}, gamma_c: 1.5,
-          long_term_reduction_factor: 0.85{mat_code}}}
-  bar:  {{type: steel, fyk: 420.0}}
+          long_term_reduction_factor: 0.85, n_parabola: 2.0,
+          eps_c2: -0.002, eps_cu2: -0.0035, fct: 0.0, Ec: 0.0{mat_code}}}
+  bar:  {{type: steel, fyk: 420.0, gamma_s: 1.15, Es: 200000.0,
+          k_hardening: 1.0, eps_su: 0.01, works_in_compression: true}}
 section:
   B: 300
   H: 600
@@ -472,7 +474,7 @@ class TestThereIsNoDefault:
 
         rule = ConstructionTimeline([], {})._reference_rule()
         assert rule is not None
-        assert rule.E_c(Concrete(fck=40.0, gamma_c=1.5, long_term_reduction_factor=0.85)) is None, (
+        assert rule.E_c(Concrete(fck=40.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)) is None, (
             "an undeclared timeline still derives a modulus for an "
             "undeclared material, so a normative choice is still "
             "being made without anybody writing it down.")
@@ -489,7 +491,7 @@ class TestThereIsNoDefault:
         from gensec.materials.concrete import Concrete
         from gensec.solver.timeline import ConstructionTimeline
 
-        material = Concrete(fck=28.0, gamma_c=1.5, long_term_reduction_factor=0.85)
+        material = Concrete(fck=28.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
         material.code = resolve_code(model_code="aci318-19")
         rule = ConstructionTimeline([], {}, code="aci318-19")._reference_rule()
         assert rule.E_c(material) == pytest.approx(_aci_ec(28.0),
@@ -538,7 +540,7 @@ class TestTheSafetyFormatIsOwnedByTheCode:
 
     def _concrete(self):
         from gensec.materials.concrete import Concrete
-        return Concrete(fck=40.0, gamma_c=1.5, long_term_reduction_factor=0.85)
+        return Concrete(fck=40.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
 
     def test_the_eurocode_reduces_at_the_material_end(self):
         r"""``where='material'``, and the partial factor is reported."""
@@ -714,7 +716,7 @@ class TestTheSafetyFormatIsOwnedByTheCode:
         # subclass is a code and not a bare factor holder.
         from gensec.materials.concrete import Concrete
         assert code.reference_modulus(
-            Concrete(fck=28.0, gamma_c=1.5, long_term_reduction_factor=0.85)).value == \
+            Concrete(fck=28.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)).value == \
             pytest.approx(_aci_ec(28.0), rel=1e-12)
 
 
@@ -764,7 +766,7 @@ class TestTheSafetyFormatIsDeclaredNotAssumed:
         from gensec.materials.codes import resolve_code
         from gensec.materials.concrete import Concrete
 
-        material = Concrete(fck=40.0, gamma_c=1.5, long_term_reduction_factor=0.85)
+        material = Concrete(fck=40.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
         ec2 = resolve_code(model_code="ec2").design_reduction(material)
         aci = resolve_code(model_code="aci318-19").design_reduction(material)
         assert ec2.where == "material" and ec2.gamma_c == pytest.approx(1.5)

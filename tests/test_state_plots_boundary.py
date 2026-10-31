@@ -143,6 +143,7 @@ _DOC = {
                 "ls": "F", "loadtype": "slow", "TypeConc": "R",
                 "NA": "French", "time": 28},
         "B450C": {"type": "steel", "fyk": 450.0, "gamma_s": 1.15,
+                  "Es": 200000.0, "k_hardening": 1.0, "eps_su": 0.01,
                   "works_in_compression": True},
     },
     "section": {

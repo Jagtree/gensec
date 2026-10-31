@@ -221,6 +221,10 @@ materials:
     type: steel
     fyk: 450
     Es: 200000
+    gamma_s: 1.15
+    k_hardening: 1.0
+    eps_su: 0.01
+    works_in_compression: true
 
 section:
   B: 400
@@ -239,8 +243,8 @@ section:
        eps_pe: 0.0065, bonded: true}
 
 demands:
-  - {name: G1, N: -200000.0, Mx: -150000000.0, My: 0.0}
-  - {name: Q,  N: 0.0,       Mx: -200000000.0, My: 0.0}
+  - {name: G1, N_kN: -200.0, Mx_kNm: -150.0, My_kNm: 0.0}
+  - {name: Q, N_kN: 0.0, Mx_kNm: -200.0, My_kNm: 0.0}
 
 construction_history:
   - load:   {demand: G1}

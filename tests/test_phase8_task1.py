@@ -79,7 +79,7 @@ def _lin(E, name):
 
 
 def _steel():
-    return Steel(fyk=450.0, gamma_s=1.15)
+    return Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
 
 
 def _concrete(name="C45"):
@@ -89,7 +89,7 @@ def _concrete(name="C45"):
     (Phase-7 D3) matches overrides by ``material.name``, so the name
     is attached post-hoc exactly as the Phase-7 fixtures do.
     """
-    c = Concrete(fck=45.0, gamma_c=1.5, long_term_reduction_factor=0.85)
+    c = Concrete(fck=45.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
     c.name = name
     return c
 
@@ -580,7 +580,7 @@ code: ec2
 materials:
   c1: {type: concrete_ec2_gen1, class: 'C45/55', ls: F, loadtype: slow, TypeConc: R, NA: French, time: 28}
   c2: {type: concrete_ec2_gen1, class: 'C30/37', ls: F, loadtype: slow, TypeConc: R, NA: French, time: 28}
-  s:  {type: steel, fyk: 450, gamma_s: 1.15}
+  s:  {type: steel, fyk: 450, gamma_s: 1.15, Es: 200000.0, k_hardening: 1.0, eps_su: 0.01, works_in_compression: true}
 section:
   shape: rect
   params: {B: 600, H: 1400}

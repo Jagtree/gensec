@@ -83,7 +83,7 @@ def _topping():
 
 
 def _steel():
-    st = Steel(fyk=450.0)
+    st = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
     st.name = "B450C"
     return st
 
@@ -103,7 +103,7 @@ def _shared_material_section(named_elements=True):
     tuple
         ``(section, concrete, steel)``.
     """
-    conc = Concrete(fck=45.0, gamma_c=1.5, long_term_reduction_factor=0.85)      # real non-linear law
+    conc = Concrete(fck=45.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)      # real non-linear law
     conc.name = "C45"
     st = _steel()
     reb = [
@@ -129,9 +129,9 @@ def _distinct_material_section():
     tuple
         ``(section, c_base, c_topping, steel)``.
     """
-    c0 = Concrete(fck=45.0, gamma_c=1.5, long_term_reduction_factor=0.85)
+    c0 = Concrete(fck=45.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
     c0.name = "C45 precast"
-    c1 = Concrete(fck=45.0, gamma_c=1.5, long_term_reduction_factor=0.85)
+    c1 = Concrete(fck=45.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
     c1.name = "C45 topping"
     st = _steel()
     reb = [RebarLayer(y=50.0, As=628.0, material=st, x=150.0, name="A1"),
@@ -153,7 +153,7 @@ def _tendon_section():
     -------
     gensec.geometry.section.GenericSection
     """
-    conc = Concrete(fck=35.0, gamma_c=1.5, long_term_reduction_factor=0.85)
+    conc = Concrete(fck=35.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
     conc.name = "C35"
     st = _steel()
     ps = PrestressingSteel(f_p01d=1391.3, Ep=EP)

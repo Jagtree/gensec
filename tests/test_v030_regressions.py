@@ -99,8 +99,8 @@ class TestA1_CenteredSectionSymmetry(unittest.TestCase):
         coords = [(b, a), (-b, a), (-a, b), (-a, -b),
                   (-b, -a), (b, -a), (a, -b), (a, b)]
         poly = Polygon(coords)
-        conc = Concrete(fck=fck, gamma_c=1.4, long_term_reduction_factor=0.85)
-        steel = Steel(fyk=fyk, gamma_s=1.15, eps_su=0.075)
+        conc = Concrete(fck=fck, gamma_c=1.4, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
+        steel = Steel(fyk=fyk, gamma_s=1.15, eps_su=0.075, Es=200000.0, k_hardening=1.0, works_in_compression=True)
 
         # Symmetric 8-bar pattern at d = 0.7*a from centre.
         d = a * 0.7
@@ -174,8 +174,8 @@ class TestA1_CenteredSectionSymmetry(unittest.TestCase):
         from gensec.solver import FiberSolver
         from gensec.solver import NMDiagram
 
-        conc = Concrete(fck=30.0, gamma_c=1.5, long_term_reduction_factor=0.85)
-        steel = Steel(fyk=450.0, gamma_s=1.15)
+        conc = Concrete(fck=30.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
+        steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
         rebars = [
             RebarLayer(y=50,  x=50,  As=314, material=steel),
             RebarLayer(y=50,  x=250, As=314, material=steel),
@@ -207,8 +207,8 @@ class TestB1_SymmetricUniaxialFastPath(unittest.TestCase):
         from gensec.geometry import RectSection, RebarLayer
         from gensec.materials import Concrete, Steel
 
-        conc = Concrete(fck=30.0, gamma_c=1.5, long_term_reduction_factor=0.85)
-        steel = Steel(fyk=450.0, gamma_s=1.15)
+        conc = Concrete(fck=30.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
+        steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
         rebars = [
             RebarLayer(y=50,  x=50,  As=314, material=steel),
             RebarLayer(y=50,  x=250, As=314, material=steel),
@@ -262,7 +262,7 @@ class TestB2_UniaxialDetectionBothAxes(unittest.TestCase):
         from gensec.materials import Concrete
 
         sec = RectSection(B=300, H=600,
-                          bulk_material=Concrete(fck=30.0, gamma_c=1.5, long_term_reduction_factor=0.85),
+                          bulk_material=Concrete(fck=30.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0),
                           rebars=[],
                           n_fibers_y=20, n_fibers_x=20)
         solver = FiberSolver(sec)
@@ -292,7 +292,7 @@ class TestB3_ElasticInitialGuessIsSymmetric(unittest.TestCase):
         from gensec.solver import FiberSolver
 
         sec = RectSection(B=300, H=600,
-                          bulk_material=Concrete(fck=30.0, gamma_c=1.5, long_term_reduction_factor=0.85),
+                          bulk_material=Concrete(fck=30.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0),
                           rebars=[],
                           n_fibers_y=20, n_fibers_x=20)
         solver = FiberSolver(sec)
@@ -334,8 +334,8 @@ class TestF1_ZoneAwareRebarSubtraction(unittest.TestCase):
         from gensec.geometry import RectSection, RebarLayer
         from gensec.materials import Concrete, Steel
 
-        conc = Concrete(fck=30.0, gamma_c=1.5, long_term_reduction_factor=0.85)
-        steel = Steel(fyk=450.0)
+        conc = Concrete(fck=30.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
+        steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
         rebars = [
             RebarLayer(y=50, x=50, As=314, material=steel),
             RebarLayer(y=550, x=250, As=314, material=steel),
@@ -356,8 +356,8 @@ class TestF1_ZoneAwareRebarSubtraction(unittest.TestCase):
         from gensec.materials import Concrete, Steel
         from gensec.solver import FiberSolver
 
-        conc = Concrete(fck=30.0, gamma_c=1.5, long_term_reduction_factor=0.85)
-        steel = Steel(fyk=450.0)
+        conc = Concrete(fck=30.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
+        steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
         rebars = [RebarLayer(y=50, x=50, As=314, material=steel)]
         sec = RectSection(B=300, H=600, bulk_material=conc,
                           rebars=rebars,
@@ -383,8 +383,8 @@ class TestF1_ZoneAwareRebarSubtraction(unittest.TestCase):
         from gensec.materials import Concrete, Steel
         from gensec.solver import FiberSolver
 
-        conc = Concrete(fck=30.0, gamma_c=1.5, long_term_reduction_factor=0.85)
-        steel = Steel(fyk=450.0)
+        conc = Concrete(fck=30.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
+        steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
         rebars = [
             RebarLayer(y=50,  x=50,  As=314, material=steel),
             RebarLayer(y=50,  x=250, As=314, material=steel),
@@ -883,7 +883,7 @@ class TestB4_AxialLimitRobustness(unittest.TestCase):
         from gensec.materials import Concrete, Steel
         from gensec.solver import FiberSolver, NMDiagram
 
-        steel = Steel(fyk=450.0)
+        steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
         As = np.pi / 4 * 20 ** 2
         rb = [
             RebarLayer(y=45,  x=45,  As=As, material=steel),
@@ -891,7 +891,7 @@ class TestB4_AxialLimitRobustness(unittest.TestCase):
             RebarLayer(y=455, x=45,  As=As, material=steel),
             RebarLayer(y=455, x=255, As=As, material=steel),
         ]
-        sec = RectSection(B=300, H=500, bulk_material=Concrete(fck=30.0, gamma_c=1.5, long_term_reduction_factor=0.85),
+        sec = RectSection(B=300, H=500, bulk_material=Concrete(fck=30.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0),
                           rebars=rb, n_fibers_y=30, n_fibers_x=15)
         cls.gen = NMDiagram(FiberSolver(sec))
 

@@ -163,7 +163,7 @@ class TestDocumentVersionGate:
         "materials:\n"
         "  conc: {type: concrete_ec2_gen1, fck: 40, ls: F, loadtype: slow, TypeConc: R, NA: French, time: 28}\n"
         "section: {B: 300, H: 500, bulk_material: conc, n_fibers_y: 8}\n"
-        "demands: [{name: G, N: -1.0, Mx: 0.0, My: 0.0}]\n"
+        "demands: [{name: G, N_kN: -0.001, Mx_kNm: 0.0, My_kNm: 0.0}]\n"
     )
 
     def _write(self, tmp_path, body):
@@ -471,7 +471,7 @@ class TestProvenance:
         "materials:\n"
             "  conc: {type: concrete_ec2_gen1, fck: 40, ls: F, loadtype: slow, TypeConc: R, NA: French, time: 28}\n"
             "section: {B: 300, H: 500, bulk_material: conc, n_fibers_y: 8}\n"
-            "demands: [{name: G, N: -1.0, Mx: 0.0, My: 0.0}]\n",
+            "demands: [{name: G, N_kN: -0.001, Mx_kNm: 0.0, My_kNm: 0.0}]\n",
             encoding="utf-8")
         tolerances = load_yaml(str(path))["tolerances"]
         document = tolerances.provenance_document()
@@ -796,7 +796,7 @@ class TestReadFromLedger:
         from gensec.solver.timeline import _tendon_name_index
 
         steel = PrestressingSteel(f_p01d=1391.3, Ep=195000.0)
-        concrete = Concrete(fck=45.0, gamma_c=1.5, long_term_reduction_factor=0.85)
+        concrete = Concrete(fck=45.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
         # Stamped by hand because this fixture builds its section in
         # Python instead of loading a document.  Since Phase 21 there
         # is no default code beneath this: an unstamped material makes

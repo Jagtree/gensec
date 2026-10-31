@@ -117,17 +117,31 @@ _MATERIAL_BUILDERS = {
         "cls": Concrete,
         "params": ["fck", "gamma_c", "long_term_reduction_factor",
                     "n_parabola", "eps_c2", "eps_cu2", "fct", "Ec"],
-        # Declared or refused.  These three multiply into f_cd, so a
-        # value the input does not state can only come from a
-        # container-side default -- which is exactly what this phase
-        # took away.  Listed here rather than left to the dataclass so
-        # the refusal can name the material and offer a remedy.
-        "required": ["fck", "gamma_c", "long_term_reduction_factor"],
+        # Declared or refused.  A value the input does not state could
+        # only come from a container-side default, and the container no
+        # longer has one (Phase 23 for the three that build f_cd,
+        # Phase 39 / AUD-B-3 for the law's shape and tension branch).
+        # Listed here rather than left to the dataclass so the refusal
+        # can name the material and every missing field at once.
+        "required": ["fck", "gamma_c", "long_term_reduction_factor",
+                     "n_parabola", "eps_c2", "eps_cu2", "fct", "Ec"],
+        "why": ("they are the constants of the parabola-rectangle law "
+                "-- f_cd = k_lt * fck / gamma_c, the exponent, the two "
+                "strain limits and the tension branch (fct: 0.0 and "
+                "Ec: 0.0 declare that there is none)"),
     },
     "steel": {
         "cls": Steel,
         "params": ["fyk", "gamma_s", "Es", "k_hardening", "eps_su",
                     "works_in_compression"],
+        # Phase 39 / AUD-B-3: until then all six were dataclass
+        # defaults and 'type: steel' alone loaded as a Eurocode bar.
+        "required": ["fyk", "gamma_s", "Es", "k_hardening", "eps_su",
+                     "works_in_compression"],
+        "why": ("they are the constants of the elastic-plastic law -- "
+                "f_yd = fyk / gamma_s, the modulus, the hardening ratio, "
+                "the ultimate strain and whether the bar carries "
+                "compression"),
     },
     "tabulated": {
         "cls": TabulatedMaterial,
@@ -469,19 +483,19 @@ def _construct_material(name, spec, mat_type):
 
     missing = [p for p in builder.get("required", ()) if p not in kwargs]
     if missing:
+        route = ("\n    Declare them on the material, or build it through "
+                 "a code's own module -- 'type: concrete_ec2_gen1' reads "
+                 "them off EN 1992-1-1 for the declared class."
+                 if mat_type == "concrete_ec2_gen1_custom"
+                 else "\n    Declare them on the material.")
         raise ValueError(
             f"material {name!r} of type {mat_type!r}: "
             f"{', '.join(repr(m) for m in missing)} "
             f"{'is' if len(missing) == 1 else 'are'} not declared. "
             f"GenSec derives no material constant it was not given: "
-            f"these values enter f_cd = k_lt * fck / gamma_c and a "
-            f"number the input never stated could only have come from "
-            f"a default in the container, which no longer exists.\n"
-            f"    Declare them on the material, or build it through a "
-            f"code's own module -- 'type: concrete_ec2_gen1' with a "
-            f"'class:' (e.g. 'C30/37') reads all three off "
-            f"EN 1992-1-1 and is the intended route for a Eurocode "
-            f"model.")
+            f"{builder['why']}, and a number the input never stated "
+            f"could only have come from a default in the container, "
+            f"which no longer exists.{route}")
     return cls(**kwargs)
 
 

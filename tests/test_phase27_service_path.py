@@ -89,9 +89,9 @@ def _ec2(t):
 
 def _section():
     """The bare reinforced rectangle, concrete declared as a design law."""
-    conc = Concrete(fck=FCK, gamma_c=1.5, long_term_reduction_factor=0.85)
+    conc = Concrete(fck=FCK, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
     conc.name = "C35svc"
-    steel = Steel(fyk=450.0)
+    steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
     steel.name = "B450C"
     rebars = [RebarLayer(y=Y_BOT, As=AS_LAYER, material=steel, x=B / 2.0),
               RebarLayer(y=Y_TOP, As=AS_LAYER, material=steel, x=B / 2.0)]
@@ -328,7 +328,7 @@ class TestTheJackPullsAgainstATangent(unittest.TestCase):
                                tendons=tendons)
 
         declared = Concrete(fck=FCK, gamma_c=1.5,
-                            long_term_reduction_factor=0.85)
+                            long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
         declared.name = "C35svc"
         straight = LinearElastic(E=ecm)
         straight.name = "C35svc"
