@@ -549,4 +549,4 @@ def test_no_distributed_example_declares_an_sls_block():
             if "sls" in combo:
                 declaring.append(name)
     assert declaring == [], declaring
-# GENSEC-COMPLETE phase=33 utc=2026-09-05T19:52:30Z sha256=e61e9e076afffa8035ad7fe5fd3d08cdf701c813596852e5126c2d6e78fbcd04 body_lines=545
+# GENSEC-COMPLETE phase=39 utc=2026-10-31T22:45:43Z sha256=e414ebacd32f70081a7ae01c22f3efee7e3cf76f9ded275a9b7d243ac285f803 body_lines=551
