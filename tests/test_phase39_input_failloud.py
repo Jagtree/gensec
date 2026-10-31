@@ -597,3 +597,38 @@ class TestC3BarsWithoutX:
             "section"]
         xs = sorted(set(round(float(x), 6) for x in sec.x_rebars))
         assert len(xs) > 1
+
+
+# ----------------------------------------------------------------------
+#  D0-5 — the My sign convention, documentation against the code
+# ----------------------------------------------------------------------
+
+class TestD05SignConvention:
+    r"""
+    AUD-A-2 / D0-5.  PRE: the documentation stated "M_y positive: left
+    edge in compression" and eps = eps0 + chi_x y + chi_y x; the code
+    integrates eps = eps0 + chi_x (y - y_ref) - chi_y (x - x_ref) and
+    M_y = -sum(sigma A (x - x_ref)), so +My compresses the right edge.
+    """
+
+    DOC = os.path.join(os.path.dirname(HERE), "docs", "user_guide",
+                       "sign_conventions.rst")
+
+    def test_the_code_compresses_the_right_edge_under_positive_my(self):
+        from gensec.solver.integrator import FiberSolver
+        sec = load_yaml(_case("A1_sign_right_rebar.yaml"))["section"]
+        solver = FiberSolver(sec)
+        eps_bulk, _ = solver.strain_field(0.0, 0.0, 1.0e-5)
+        right = sec.x_fibers.argmax()
+        left = sec.x_fibers.argmin()
+        assert eps_bulk[right] < 0.0 < eps_bulk[left]
+        N, Mx, My = solver.integrate(0.0, 0.0, 1.0e-5)[:3]
+        assert My > 0.0
+
+    def test_the_documentation_states_what_the_code_does(self):
+        with open(self.DOC, encoding="utf-8") as f:
+            text = f.read()
+        assert "Right edge in compression" in text.split("M_y")[1][:400]
+        assert r"- \chi_y \, (x - x_{\text{ref}})" in text
+        assert r"M_y &= -\sum_i" in text
+        assert "Left edge in compression   | Right edge" not in text
