@@ -267,8 +267,85 @@ class NormativeCode(ABC):
     key = ""
     title = ""
 
+    #: The constitutive laws -- YAML ``type`` tokens, aliases resolved --
+    #: this code admits.  The base admits only the laws whose shape
+    #: belongs to no code and whose every constant the input declares:
+    #: the elastic-plastic ``steel`` and the ``tabulated`` curve.  A code
+    #: that owns a law adds it; a law no code here admits is refused
+    #: under it (AUD-I-1).
+    laws = frozenset({"steel", "tabulated"})
+
     def __repr__(self):
         return f"<{type(self).__name__} {self.key!r}>"
+
+    def admission_defects(self, material_type, material):
+        r"""
+        Why *material* cannot stand under this code, one line per defect.
+
+        Two questions, both answered by the code and not by the loader
+        (AUD-I-1: under ``aci318-19`` the EN 1992-1-1 parabola-rectangle
+        with :math:`\varepsilon_{cu2} = -3.5` ‰ and
+        :math:`\gamma_c = 1.5`, :math:`\gamma_s = 1.15` loaded without
+        comment):
+
+        * is the constitutive law one this code admits
+          (:attr:`laws`)?
+        * are its constants this code's?  A code that reduces at the
+          **capacity** (:meth:`design_reduction` with ``where ==
+          'capacity'``) integrates the materials at their specified
+          values, so a material partial factor other than 1 is the
+          constant of a code that reduces at the material.  A code may
+          add its own checks in :meth:`_constant_defects`.
+
+        Parameters
+        ----------
+        material_type : str
+            The YAML ``type``, aliases resolved.
+        material : Material
+            The built material.
+
+        Returns
+        -------
+        list of str
+            Empty when the material is admitted.
+        """
+        if material_type not in self.laws:
+            return [f"the constitutive law {material_type!r} is not "
+                    f"admitted under {self.title}.  Laws admitted: "
+                    f"{sorted(self.laws)}"]
+        defects = []
+        try:
+            reduction = self.design_reduction(material)
+        except NormativeChoiceNotDeclared:
+            reduction = None
+        if reduction is not None and reduction.where == "capacity":
+            for field in ("gamma_c", "gamma_s"):
+                value = getattr(material, field, None)
+                if value is not None and float(value) != 1.0:
+                    defects.append(
+                        f"{field} = {value!r}: {self.title} reduces the "
+                        f"capacity, not the materials ({reduction.source}),"
+                        f" so a material partial factor is the constant "
+                        f"of a code that reduces at the material")
+        defects.extend(self._constant_defects(material_type, material))
+        return defects
+
+    def _constant_defects(self, material_type, material):
+        r"""
+        Code-specific checks on the constants of an admitted law.
+
+        Parameters
+        ----------
+        material_type : str
+        material : Material
+
+        Returns
+        -------
+        list of str
+            None in the base.
+        """
+        del material_type, material
+        return []
 
     @abstractmethod
     def reference_modulus(self, material):
@@ -561,6 +638,12 @@ class EC2Code(NormativeCode):
 
     key = "ec2"
     title = "EN 1992-1-1:2004"
+    #: The EN 1992-1-1 families: the parabola-rectangle of §3.1.7 (from
+    #: a class, or with its constants declared) and the prestressing
+    #: steel of §3.3.  Inherited by NTC 2018, which adopts both.
+    laws = NormativeCode.laws | {"concrete_ec2_gen1",
+                                 "concrete_ec2_gen1_custom",
+                                 "prestressing_steel_ec2"}
     _GAMMA_SOURCE = ("EN 1992-1-1:2004 §2.4.2.4 -- partial factors for "
                      "materials at the ultimate limit state")
     _SOURCE = ("EN 1992-1-1:2004 §3.1.3 Table 3.1 -- E_cm, secant "
@@ -744,6 +827,38 @@ class ACI318Code(NormativeCode):
 
     key = "aci318-19"
     title = "ACI 318-19"
+    #: §22.2.2.3 admits a parabolic stress-strain relationship, so the
+    #: parabola-rectangle with its constants declared is admitted -- with
+    #: ACI's constants (:meth:`_constant_defects`).  The laws that read
+    #: their constants off EN 1992-1-1 tables (``concrete_ec2_gen1``,
+    #: ``prestressing_steel_ec2``) are not.
+    laws = NormativeCode.laws | {"concrete_ec2_gen1_custom"}
+
+    #: §22.2.2.1: maximum usable strain at the extreme concrete
+    #: compression fibre, signed as GenSec signs compression.
+    _EPS_CU = -0.003
+
+    def _constant_defects(self, material_type, material):
+        r"""
+        The ultimate strain of a parabola-rectangle under ACI 318-19.
+
+        Parameters
+        ----------
+        material_type : str
+        material : Material
+
+        Returns
+        -------
+        list of str
+        """
+        if material_type != "concrete_ec2_gen1_custom":
+            return []
+        eps_cu2 = float(material.eps_cu2)
+        if abs(eps_cu2 - self._EPS_CU) > 1e-12:
+            return [f"eps_cu2 = {eps_cu2!r}: {self.title} §22.2.2.1 "
+                    f"states the maximum usable strain at the extreme "
+                    f"concrete compression fibre as 0.003"]
+        return []
     _SOURCE = ("ACI 318-19 §19.2.2.1 -- Ec = 4700 sqrt(f'c) [MPa] for "
                "normalweight concrete (57000 sqrt(f'c) in psi)")
 
@@ -936,6 +1051,10 @@ class CustomCode(NormativeCode):
 
     key = "custom"
     title = "custom (no code)"
+    #: Every law whose constants the input declares.  The laws that read
+    #: their constants off a code's tables are refused: "custom" says
+    #: GenSec derives nothing.
+    laws = NormativeCode.laws | {"concrete_ec2_gen1_custom"}
 
     def axial_cap(self, confinement="none"):
         r"""

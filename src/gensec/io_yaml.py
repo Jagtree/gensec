@@ -245,6 +245,14 @@ def _build_material(name, spec, model_code=None):
             f"says a GenSec section is concrete at all.")
 
     material = _construct_material(name, spec, mat_type)
+    # AUD-I-1: the law and its constants are validated against the
+    # declared code, by the code itself (materials/codes.py).
+    defects = code.admission_defects(mat_type, material)
+    if defects:
+        raise ValueError(
+            f"material {name!r} of type {mat_type!r} is not admissible "
+            f"under the declared code {code.key!r}:\n"
+            + "\n".join(f"  - {d}" for d in defects))
     # One home for the declaration.  Stamped here, on the way out of
     # the loader, so that no construction path can forget it and no
     # consumer has to re-resolve it.
@@ -493,8 +501,9 @@ def _construct_material(name, spec, mat_type):
     missing = [p for p in builder.get("required", ()) if p not in kwargs]
     if missing:
         route = ("\n    Declare them on the material, or build it through "
-                 "a code's own module -- 'type: concrete_ec2_gen1' reads "
-                 "them off EN 1992-1-1 for the declared class."
+                 "the module of a code that supplies them -- under EN "
+                 "1992-1-1, 'type: concrete_ec2_gen1' reads them off "
+                 "Table 3.1 for the declared class."
                  if mat_type == "concrete_ec2_gen1_custom"
                  else "\n    Declare them on the material.")
         raise ValueError(

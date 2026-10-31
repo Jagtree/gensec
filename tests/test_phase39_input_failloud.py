@@ -322,3 +322,72 @@ class TestF4aPrestressCompressionDeclared:
         import gensec.io_yaml as io
         src = inspect.getsource(io)
         assert 'get("works_in_compression"' not in src
+
+
+# ----------------------------------------------------------------------
+#  I-1 — the constitutive law and its constants under the declared code
+# ----------------------------------------------------------------------
+
+class TestI1LawBelongsToTheDeclaredCode:
+    r"""
+    AUD-I-1.  PRE: under ``code: aci318-19`` the parabola-rectangle with
+    the EN 1992-1-1 eps_cu2 = -0.0035 and gamma_c = 1.5, gamma_s = 1.15
+    loaded without comment (``I1b_aci_ec2_constants.yaml``).
+    """
+
+    def test_ec2_constants_under_aci_are_refused_one_line_each(self):
+        with pytest.raises(ValueError) as exc:
+            load_yaml(_case("I1b_aci_ec2_constants.yaml"))
+        msg = str(exc.value)
+        assert "material 'concrete_4ksi'" in msg
+        assert "'aci318-19'" in msg
+        assert "gamma_c = 1.5" in msg
+        assert "eps_cu2 = -0.0035" in msg and "22.2.2.1" in msg
+
+    def test_the_same_document_under_ec2_loads(self, tmp_path):
+        doc = _read("I1b_aci_ec2_constants.yaml")
+        doc["code"] = "ec2"
+        mats = _load_doc(doc, tmp_path)["materials"]
+        assert mats["concrete_4ksi"].eps_cu2 == -0.0035
+
+    def test_a_steel_partial_factor_under_aci_is_refused(self, tmp_path):
+        doc = _read("I1b_aci_ec2_constants.yaml")
+        doc["materials"]["concrete_4ksi"].update(
+            {"gamma_c": 1.0, "eps_cu2": -0.003})
+        msg = _refusal(doc, tmp_path)
+        assert "material 'grade60'" in msg and "gamma_s = 1.15" in msg
+
+    @pytest.mark.parametrize("spec", [
+        {"type": "concrete_ec2_gen1", "class": "C30/37", "ls": "F",
+         "loadtype": "slow", "TypeConc": "N", "NA": "French", "time": 28},
+        {"type": "prestressing_steel_ec2", "class": "Y1860S7", "ls": "F",
+         "NA": "EC2", "eps_ud_factor": 0.9, "diagram": "horizontal",
+         "works_in_compression": False},
+    ])
+    def test_an_ec2_table_law_under_aci_is_refused(self, tmp_path, spec):
+        doc = _read("I1b_aci_ec2_constants.yaml")
+        doc["materials"]["extra"] = spec
+        doc["materials"]["concrete_4ksi"].update(
+            {"gamma_c": 1.0, "eps_cu2": -0.003})
+        doc["materials"]["grade60"]["gamma_s"] = 1.0
+        msg = _refusal(doc, tmp_path)
+        assert "material 'extra'" in msg
+        assert repr(spec["type"]) in msg and "not admitted" in msg
+
+    def test_the_mechanism_lives_in_the_code_registry(self):
+        from gensec.materials.codes import ACI318Code, EC2Code, NTC18Code
+        assert "concrete_ec2_gen1" in EC2Code.laws
+        assert NTC18Code.laws == EC2Code.laws
+        assert "concrete_ec2_gen1" not in ACI318Code.laws
+        assert "prestressing_steel_ec2" not in ACI318Code.laws
+
+    def test_the_aci_example_as_the_audit_found_it_is_refused(self):
+        with pytest.raises(ValueError):
+            load_yaml(_case("I1_example_aci318_copy.yaml"))
+
+    def test_the_shipped_aci_example_carries_aci_constants(self):
+        mats = load_yaml(os.path.join(EXAMPLES, "example_aci318.yaml"))[
+            "materials"]
+        c, s = mats["concrete_4ksi"], mats["grade60"]
+        assert c.eps_cu2 == -0.003
+        assert c.gamma_c == 1.0 and s.gamma_s == 1.0

@@ -45,14 +45,23 @@
 #      refusal is the point.  A silent fallback would make this file a
 #      Eurocode model wearing an ACI label.
 #
-#  The constitutive shape below is still the EC2 parabola-rectangle
-#  (`type: concrete_ec2_gen1_custom`), and that is deliberate and
-#  declared rather than an oversight: this example isolates ONE
-#  variable, the modulus, so that the 29.9 % is attributable to the
-#  code declaration and to nothing else.  An ACI-shaped stress block is
-#  a separate piece of work with its own measurement.  Naming that
-#  limitation here is cheaper than having a reader infer that GenSec
-#  claims a full ACI implementation.
+#  The constitutive law below is a parabola-rectangle with its
+#  constants declared (`type: concrete_ec2_gen1_custom`).  ACI 318-19
+#  §22.2.2.3 admits a parabolic stress-strain relationship, so the
+#  shape is admissible; its CONSTANTS must be ACI's, and since Phase 39
+#  (AUD-I-1) the code registry refuses anything else:
+#    * eps_cu2 = -0.003, ACI 318-19 §22.2.2.1 (the file used to carry
+#      the EN 1992-1-1 -0.0035, as a container default);
+#    * gamma_c = gamma_s = 1.0: ACI integrates the specified strengths
+#      and reduces the CAPACITY by phi (§21.2), not the materials (the
+#      file used to carry the Eurocode 1.5 / 1.15).  phi itself is a
+#      declared empty slot in this build (ACI318Code.capacity_factor
+#      refuses), so the resistance this file produces is NOMINAL;
+#    * long_term_reduction_factor = 0.85: the peak of the parabola taken
+#      at 0.85 f'c, the member-to-cylinder ratio of Hognestad's
+#      parabola.  A declaration of this file, not a value GenSec derives.
+#  An equivalent rectangular stress block (§22.2.2.4) is a separate
+#  piece of work with its own measurement.
 #
 #  What to try
 #  -----------
@@ -71,19 +80,17 @@ code: aci318-19
 materials:
 
   # f'c = 28 MPa (about 4000 psi), the ordinary ACI normalweight mix.
-  # gamma_c is carried because GenSec's own resistance path uses it;
-  # ACI works in strength-reduction factors phi rather than partial
-  # factors on materials, so a full ACI verification would supply phi
-  # at the demand side.  Out of scope here, and stated so it is not
-  # mistaken for a claim.
+  # gamma_c = 1.0: ACI works in strength-reduction factors phi on the
+  # capacity rather than partial factors on materials (Phase 39,
+  # AUD-I-1: 1.5 is refused under this code).
   concrete_4ksi:
     type: concrete_ec2_gen1_custom
     fck: 28.0
-    gamma_c: 1.5
+    gamma_c: 1.0        # Phase 39 (AUD-I-1): was 1.5, the EN 1992-1-1 factor
     long_term_reduction_factor: 0.85
     n_parabola: 2.0     # Phase 39 (AUD-B-3): was a container default
     eps_c2: -0.002      # Phase 39 (AUD-B-3): was a container default
-    eps_cu2: -0.0035    # Phase 39 (AUD-B-3): was a container default
+    eps_cu2: -0.003     # Phase 39 (AUD-I-1): ACI 318-19 §22.2.2.1 (was the EC2 -0.0035 default)
     fct: 0.0            # Phase 39 (AUD-B-3): was a container default
     Ec: 0.0             # Phase 39 (AUD-B-3): was a container default
 
@@ -93,7 +100,7 @@ materials:
   grade60:
     type: steel
     fyk: 420.0
-    gamma_s: 1.15
+    gamma_s: 1.0        # Phase 39 (AUD-I-1): was 1.15, the EN 1992-1-1 factor
     Es: 200000.0
     eps_su: 0.05
     k_hardening: 1.0

@@ -1,0 +1,21 @@
+# Phase 39 (I-1): the shipped ACI example as the audit found it, with every
+# constant the containers used to default now written out, and the demand
+# keys spelt as the loader reads them.  What is left is exactly AUD-I-1:
+# EN 1992-1-1 constants under a model declared to ACI 318-19 --
+#   eps_cu2 = -0.0035   (ACI 318-19 22.2.2.1 states 0.003)
+#   gamma_c = 1.5, gamma_s = 1.15  (ACI 318-19 reduces the capacity, 21.2,
+#                                  not the materials)
+code: aci318-19
+materials:
+  concrete_4ksi: {type: concrete_ec2_gen1_custom, fck: 28.0, gamma_c: 1.5, long_term_reduction_factor: 0.85, n_parabola: 2.0, eps_c2: -0.002, eps_cu2: -0.0035, fct: 0.0, Ec: 0.0}
+  grade60: {type: steel, fyk: 420.0, gamma_s: 1.15, Es: 200000.0, k_hardening: 1.0, eps_su: 0.05, works_in_compression: true}
+section:
+  B: 305
+  H: 610
+  bulk_material: concrete_4ksi
+  n_fibers_y: 40
+  rebars:
+    - {y: 51, As: 1530.0, material: grade60}
+    - {y: 559, As: 400.0, material: grade60}
+demands:
+  - {name: Mu_sag, N_kN: 0.0, Mx_kNm: 250.0, My_kNm: 0.0}

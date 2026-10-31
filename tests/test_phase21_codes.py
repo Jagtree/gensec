@@ -201,13 +201,20 @@ def _write(tmp_path, text):
     return str(path)
 
 
+#: Phase 39 (AUD-I-1): the code registry now refuses the constants of
+#: another code, and this one template is loaded under ec2, ntc18 and
+#: aci318-19.  Its law constants are therefore ones every code admits
+#: -- gamma_c = gamma_s = 1.0 and eps_cu2 = -0.003 are refused by none
+#: of them -- so the only quantity the tests below compare, the
+#: reference modulus, which reads f_ck and nothing else, is still the
+#: only thing the declaration moves.
 _MODEL = """\
 {code_line}
 materials:
-  conc: {{type: concrete_ec2_gen1_custom, fck: {fck}, gamma_c: 1.5,
+  conc: {{type: concrete_ec2_gen1_custom, fck: {fck}, gamma_c: 1.0,
           long_term_reduction_factor: 0.85, n_parabola: 2.0,
-          eps_c2: -0.002, eps_cu2: -0.0035, fct: 0.0, Ec: 0.0{mat_code}}}
-  bar:  {{type: steel, fyk: 420.0, gamma_s: 1.15, Es: 200000.0,
+          eps_c2: -0.002, eps_cu2: -0.003, fct: 0.0, Ec: 0.0{mat_code}}}
+  bar:  {{type: steel, fyk: 420.0, gamma_s: 1.0, Es: 200000.0,
           k_hardening: 1.0, eps_su: 0.01, works_in_compression: true}}
 section:
   B: 300
@@ -645,7 +652,9 @@ class TestTheSafetyFormatIsOwnedByTheCode:
                                        confinement="tied")
         assert state.eps_t is not None and state.eps_t > 0.0
         assert state.eps_c is not None and state.eps_c < 0.0
-        assert state.eps_yield == pytest.approx(420.0 / 1.15 / 200000.0,
+        # Phase 39 (AUD-I-1): the ACI example integrates the specified
+        # f_y, gamma_s = 1.0 (it carried the Eurocode's 1.15 before).
+        assert state.eps_yield == pytest.approx(420.0 / 1.0 / 200000.0,
                                                 rel=1e-9)
         assert state.action == "flexure"
         assert state.confinement == "tied"
