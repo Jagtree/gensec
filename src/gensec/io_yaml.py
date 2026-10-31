@@ -928,6 +928,26 @@ VALID_STAGE_KEYS = (
     "report",
 )
 
+#: The action components a demand may carry, in kN and kN.m.  ``M_kNm``
+#: is the legacy spelling of ``Mx_kNm`` and is read as exactly that.
+DEMAND_COMPONENT_KEYS = ("N_kN", "Mx_kNm", "My_kNm", "M_kNm")
+
+#: Every key a ``demands`` entry admits (AUD-A-1).  Until Phase 39 a
+#: component under any other spelling -- ``Mx_kNM``, ``N``, ``Mx`` --
+#: was dropped and the demand was verified with that component at zero.
+VALID_DEMAND_KEYS = ("name",) + DEMAND_COMPONENT_KEYS
+
+#: Every key an ``envelopes`` entry admits.
+VALID_ENVELOPE_KEYS = ("name", "members")
+
+#: Every key an envelope member admits: a reference to a demand or a
+#: combination, or an inline demand.  Never both.
+VALID_ENVELOPE_MEMBER_KEYS = ("ref", "factor", "name",
+                              "N_kN", "Mx_kNm", "My_kNm")
+
+#: Every key a combination component admits.
+VALID_COMPONENT_KEYS = ("ref", "factor")
+
 
 def _refuse_unknown_keys(mapping, *, where, valid, hint="") -> None:
     r"""
@@ -1606,11 +1626,21 @@ def _parse_tendons(sec_spec, materials):
 
 
 def _parse_demand(d_spec):
-    """
+    r"""
     Parse a single demand triple from YAML.
 
-    Accepts ``Mx_kNm`` / ``My_kNm`` (canonical) or legacy
-    ``M_kNm`` (Mx only, My=0).
+    Accepts ``N_kN``, ``Mx_kNm``, ``My_kNm`` and the legacy ``M_kNm``
+    (a second spelling of ``Mx_kNm``).  Each component is read on its
+    own (AUD-A-1): until Phase 39 ``My_kNm`` was read only inside the
+    ``Mx_kNm`` branch, so ``{N_kN: 0, My_kNm: 150}`` was verified as
+    the zero demand.
+
+    A component that is **absent** is a zero action, declared by
+    omission.  That reading is safe only because every other key is
+    refused: once ``Mx_kNM`` or ``N`` cannot load, the only way a
+    component can be missing is that the document applies no such
+    action.  A demand that names no component at all is refused -- it
+    declares nothing.
 
     Parameters
     ----------
@@ -1620,18 +1650,35 @@ def _parse_demand(d_spec):
     -------
     dict
         Keys: ``name``, ``N`` [N], ``Mx`` [N*mm], ``My`` [N*mm].
-    """
-    N = float(d_spec.get("N_kN", 0)) * 1e3
 
-    if "Mx_kNm" in d_spec:
-        Mx = float(d_spec["Mx_kNm"]) * 1e6
-        My = float(d_spec.get("My_kNm", 0)) * 1e6
-    elif "M_kNm" in d_spec:
-        Mx = float(d_spec["M_kNm"]) * 1e6
-        My = 0.0
-    else:
-        Mx = 0.0
-        My = 0.0
+    Raises
+    ------
+    ValueError
+        On an unknown key, on ``M_kNm`` together with ``Mx_kNm``, or on
+        a demand that names no component.
+    """
+    if not isinstance(d_spec, dict):
+        raise ValueError(
+            f"demands: every entry must be a mapping, got {d_spec!r}.")
+    name = d_spec.get("name", "unnamed")
+    _refuse_unknown_keys(d_spec, where=f"demand {name!r}",
+                         valid=VALID_DEMAND_KEYS)
+    if "M_kNm" in d_spec and "Mx_kNm" in d_spec:
+        raise ValueError(
+            f"demand {name!r}: both 'M_kNm' = {d_spec['M_kNm']!r} and "
+            f"'Mx_kNm' = {d_spec['Mx_kNm']!r} are declared.  'M_kNm' is "
+            f"the legacy spelling of 'Mx_kNm', so the document states "
+            f"two values for one component.")
+    if not any(k in d_spec for k in DEMAND_COMPONENT_KEYS):
+        raise ValueError(
+            f"demand {name!r}: no action component is declared.  "
+            f"Components: {list(DEMAND_COMPONENT_KEYS)}.  A demand with "
+            f"none of them states no action at all.")
+
+    N = float(d_spec.get("N_kN", 0.0)) * 1e3
+    Mx = float(d_spec["Mx_kNm"] if "Mx_kNm" in d_spec
+               else d_spec.get("M_kNm", 0.0)) * 1e6
+    My = float(d_spec.get("My_kNm", 0.0)) * 1e6
 
     return {
         "name": d_spec.get("name", "unnamed"),
@@ -2107,7 +2154,8 @@ def _parse_combination(c_spec, *, model_code=None):
                 )
         combo = {
             "name": name,
-            "components": _parse_component_list(c_spec["components"]),
+            "components": _parse_component_list(
+                c_spec["components"], where=f"Combination '{name}'"),
         }
         # Phase-8 Task-2: a components-based combination may anchor at
         # a construction-timeline point. The anchor metadata is passed
@@ -2158,7 +2206,9 @@ def _parse_combination(c_spec, *, model_code=None):
         stage = {
             "name": s_spec.get("name", f"stage_{i}"),
             "components": _parse_component_list(
-                s_spec.get("components", [])),
+                s_spec.get("components", []),
+                where=f"Combination '{name}', stage "
+                      f"'{s_spec.get('name', f'stage_{i}')}'"),
         }
         # Carry the raw prestress-action specs forward unresolved; the
         # main loader resolves them against the built section (it needs
@@ -2214,7 +2264,7 @@ def _parse_combination(c_spec, *, model_code=None):
     return staged
 
 
-def _parse_component_list(comp_list):
+def _parse_component_list(comp_list, where="Combination"):
     """
     Parse a list of component references with optional factors.
 
@@ -2222,7 +2272,9 @@ def _parse_component_list(comp_list):
     ----------
     comp_list : list of dict
         Each dict has ``ref`` (str) and optionally ``factor``
-        (float, default 1.0).
+        (float, default 1.0).  Any other key is refused (AUD-A-1).
+    where : str, optional
+        Path of the owning combination or stage, for the refusal.
 
     Returns
     -------
@@ -2230,7 +2282,9 @@ def _parse_component_list(comp_list):
         ``[{"ref": str, "factor": float}, ...]``
     """
     parsed = []
-    for c in comp_list:
+    for i, c in enumerate(comp_list):
+        _refuse_unknown_keys(c, where=f"{where}, component [{i}]",
+                             valid=VALID_COMPONENT_KEYS)
         parsed.append({
             "ref": c["ref"],
             "factor": float(c.get("factor", 1.0)),
@@ -2895,13 +2949,30 @@ def _parse_envelope(e_spec):
         ``{"name": str, "members": list}``.
     """
     name = e_spec.get("name", "unnamed")
+    _refuse_unknown_keys(e_spec, where=f"envelope {name!r}",
+                         valid=VALID_ENVELOPE_KEYS)
     members = []
 
     for i, m_spec in enumerate(e_spec.get("members", [])):
+        where = f"envelope {name!r}, member [{i}]"
+        _refuse_unknown_keys(m_spec, where=where,
+                             valid=VALID_ENVELOPE_MEMBER_KEYS)
+        inline = [k for k in ("N_kN", "Mx_kNm", "My_kNm") if k in m_spec]
         member = {}
         if "ref" in m_spec:
+            if inline:
+                raise ValueError(
+                    f"{where}: 'ref' = {m_spec['ref']!r} together with "
+                    f"the inline component(s) {inline}.  A member is a "
+                    f"reference or an inline demand, not both: the "
+                    f"inline values would be dropped in silence.")
             member["ref"] = m_spec["ref"]
         else:
+            if not inline:
+                raise ValueError(
+                    f"{where}: neither 'ref' nor an inline component "
+                    f"(N_kN, Mx_kNm, My_kNm) is declared, so the member "
+                    f"states no action at all.")
             # Inline demand.  Keep raw kN/kNm for the engine
             # to convert.
             member["N_kN"] = float(m_spec.get("N_kN", 0))

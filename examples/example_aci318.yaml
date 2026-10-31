@@ -113,19 +113,25 @@ section:
       n_bars: 2
       diameter: 15.9
 
+# Phase 39 (AUD-A-1): until this phase both demands were written as
+# 'N', 'Mx', 'My' in N and N.mm.  The loader reads 'N_kN', 'Mx_kNm',
+# 'My_kNm' and ignored the other keys, so both demands were verified as
+# (0, 0, 0).  The keys are now the ones the loader reads, in kN and kN.m
+# (250.0e6 N.mm = 250 kN.m; -400.0e3 N = -400 kN; 120.0e6 N.mm =
+# 120 kN.m), and any other key is refused.
 demands:
   # Sagging, the governing direction for this layout.
   - name: Mu_sag
-    N: 0.0
-    Mx: 250.0e6
-    My: 0.0
+    N_kN: 0.0
+    Mx_kNm: 250.0
+    My_kNm: 0.0
 
   # A service axial compression with the same moment, so the report
   # exercises the modulus on a state where it actually bites.
   - name: service
-    N: -400.0e3
-    Mx: 120.0e6
-    My: 0.0
+    N_kN: -400.0
+    Mx_kNm: 120.0
+    My_kNm: 0.0
 
 # Phase 38: this document used to carry an 'output' block holding
 # exactly two keys, 'nm_diagram' and 'eta_3D', and nothing in src read

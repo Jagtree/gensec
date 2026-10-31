@@ -1,0 +1,149 @@
+r"""
+Phase 39 — input fail-loud (Phase 1 of ``ROADMAP_POST_AUDIT_01``).
+
+Every class below closes one finding of ``AUDIT_ENG_01`` /
+``AUDIT_ENG_01_ADDENDUM_A``.  Each fixture is the audit's own probe case
+(``tests/data/audit01/``), and each was measured **before** the repair
+showing the defect and **after** it showing the inverted outcome; the
+two measurements are in ``handoff/39_0-GENSEC_LEDGER_39.md``.
+
+A refusal is tested on its **content** -- the field, the value seen and
+the reason -- and never on the exception type alone: a refusal that
+does not say what to look at is a silent failure with an extra step.
+"""
+
+from __future__ import annotations
+
+import copy
+import os
+
+import pytest
+import yaml
+
+from gensec.io_yaml import load_yaml
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+DATA = os.path.join(HERE, "data", "audit01")
+EXAMPLES = os.path.join(os.path.dirname(HERE), "examples")
+
+
+def _case(name):
+    return os.path.join(DATA, name)
+
+
+def _read(name):
+    with open(_case(name), encoding="utf-8") as f:
+        return yaml.safe_load(f)
+
+
+def _load_doc(doc, tmp_path, fname="doc.yaml"):
+    path = tmp_path / fname
+    path.write_text(yaml.safe_dump(doc, sort_keys=False), encoding="utf-8")
+    return load_yaml(str(path))
+
+
+def _refusal(doc, tmp_path):
+    with pytest.raises(ValueError) as exc:
+        _load_doc(doc, tmp_path)
+    return str(exc.value)
+
+
+# ----------------------------------------------------------------------
+#  A-1 — demand components under an unrecognised key
+# ----------------------------------------------------------------------
+
+class TestA1DemandComponents:
+    r"""
+    AUD-A-1.  PRE: ``{N_kN: 0, My_kNm: 150}`` parsed My = 0;
+    ``Mx_kNM: 900`` parsed Mx = 0; the shipped ACI example verified two
+    all-zero demands.  Decision recorded in the ledger: an **absent**
+    component is a zero action declared by omission, which is safe only
+    because every other key is now refused.
+    """
+
+    def test_each_component_is_read_on_its_own(self):
+        demands = {d["name"]: d
+                   for d in load_yaml(_case("A1_sign_right_rebar.yaml"))
+                   ["demands"]}
+        only = demands["My_only_key"]
+        assert only["My"] == pytest.approx(150.0e6)
+        assert only["Mx"] == 0.0 and only["N"] == 0.0
+
+    def test_a_misspelt_component_is_refused_by_name(self):
+        with pytest.raises(ValueError) as exc:
+            load_yaml(_case("E3_degenerate.yaml"))
+        msg = str(exc.value)
+        assert "demand 'typo_key'" in msg
+        assert "'Mx_kNM'" in msg
+        assert "Mx_kNm" in msg            # the valid set is listed
+
+    def test_the_aci_example_as_the_audit_found_it_is_refused(self):
+        with pytest.raises(ValueError):
+            load_yaml(_case("I1_example_aci318_copy.yaml"))
+
+    def test_the_shipped_aci_example_verifies_its_actual_demands(self):
+        demands = {d["name"]: d
+                   for d in load_yaml(os.path.join(
+                       EXAMPLES, "example_aci318.yaml"))["demands"]}
+        assert demands["Mu_sag"]["Mx"] == pytest.approx(250.0e6)
+        assert demands["service"]["N"] == pytest.approx(-400.0e3)
+        assert demands["service"]["Mx"] == pytest.approx(120.0e6)
+
+    def test_legacy_m_knm_and_my_are_independent(self, tmp_path):
+        doc = _read("A1_sign_right_rebar.yaml")
+        doc["demands"] = [{"name": "legacy", "M_kNm": 10.0, "My_kNm": 5.0}]
+        d = _load_doc(doc, tmp_path)["demands"][0]
+        assert d["Mx"] == pytest.approx(10.0e6)
+        assert d["My"] == pytest.approx(5.0e6)     # was forced to 0
+
+    def test_m_knm_with_mx_knm_is_two_values_for_one_component(
+            self, tmp_path):
+        doc = _read("A1_sign_right_rebar.yaml")
+        doc["demands"] = [{"name": "both", "M_kNm": 1.0, "Mx_kNm": 2.0}]
+        msg = _refusal(doc, tmp_path)
+        assert "'both'" in msg and "M_kNm" in msg and "Mx_kNm" in msg
+
+    def test_a_demand_with_no_component_is_refused(self, tmp_path):
+        doc = _read("A1_sign_right_rebar.yaml")
+        doc["demands"] = [{"name": "empty"}]
+        msg = _refusal(doc, tmp_path)
+        assert "'empty'" in msg and "no action component" in msg
+
+    def test_an_envelope_member_with_an_unknown_key_is_refused(
+            self, tmp_path):
+        doc = _read("A1_sign_right_rebar.yaml")
+        doc["envelopes"] = [{"name": "env", "members": [
+            {"N_kN": 0.0, "Mx_kNm": 1.0},
+            {"N_kN": 0.0, "My_knm": 150.0}]}]
+        msg = _refusal(doc, tmp_path)
+        assert "envelope 'env', member [1]" in msg and "'My_knm'" in msg
+
+    def test_an_envelope_member_ref_with_inline_values_is_refused(
+            self, tmp_path):
+        doc = _read("A1_sign_right_rebar.yaml")
+        doc["envelopes"] = [{"name": "env", "members": [
+            {"ref": "My_pos", "Mx_kNm": 99.0}]}]
+        msg = _refusal(doc, tmp_path)
+        assert "'My_pos'" in msg and "Mx_kNm" in msg
+
+    def test_an_unknown_envelope_key_is_refused(self, tmp_path):
+        doc = _read("A1_sign_right_rebar.yaml")
+        doc["envelopes"] = [{"name": "env", "member": []}]
+        msg = _refusal(doc, tmp_path)
+        assert "envelope 'env'" in msg and "'member'" in msg
+
+    def test_a_component_with_an_unknown_key_is_refused(self, tmp_path):
+        doc = _read("A1_sign_right_rebar.yaml")
+        doc["combinations"] = [{"name": "C", "components": [
+            {"ref": "My_pos", "factr": 1.35}]}]
+        msg = _refusal(doc, tmp_path)
+        assert "Combination 'C', component [0]" in msg and "'factr'" in msg
+
+    def test_a_stage_component_with_an_unknown_key_is_refused(
+            self, tmp_path):
+        doc = _read("A1_sign_right_rebar.yaml")
+        doc["combinations"] = [{"name": "S", "stages": [
+            {"name": "s1", "components": [{"ref": "My_pos",
+                                          "Factor": 2.0}]}]}]
+        msg = _refusal(doc, tmp_path)
+        assert "stage 's1', component [0]" in msg and "'Factor'" in msg
