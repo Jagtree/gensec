@@ -40,8 +40,8 @@ Examples
 --------
 >>> from gensec.api import analyze
 >>> result = analyze(yaml_path="examples/biaxial_column.yaml")
->>> result.verification[0].eta_3D
-0.41
+>>> result.verification[0].status in ("ok", "warn", "fail")
+True
 """
 
 from __future__ import annotations
@@ -451,13 +451,26 @@ class _Session:
         nm_data   = nm_gen.generate(n_points=n_points)
         nm_data_y = nm_gen.generate(n_points=n_points, direction="y") if is_biaxial else None
 
-        domain_data = nm_data   # use uniaxial diagram for verification
+        # AUD-E-1, measured in Phase 39: verifying a biaxial section
+        # against the uniaxial N-Mx diagram reported a pure-My demand at
+        # about 30 x the capacity as inside and verified, so no status
+        # rule could fail it.  The session now verifies against the
+        # domain the CLI verifies against: the 3-D surface when the
+        # section has fibres in both directions (the CLI's criterion,
+        # not ``is_biaxial`` above, which only selects plots), the N-Mx
+        # diagram otherwise.
+        verify_biaxial = (int(section.n_fibers_x) > 1
+                          and int(section.n_fibers_y) > 1)
+        if verify_biaxial:
+            domain_data = nm_gen.generate_biaxial(
+                n_angles=36, n_points_per_angle=n_points)
+        else:
+            domain_data = nm_data
 
         # Phase-3 staged section-state evolution: same gate as the CLI
         # (``io_yaml.staged_ops_present``).  The manager mirrors the
-        # engine's domain kind — uniaxial here, because the session
-        # verifies against ``nm_data`` — so per-stage bundle domains
-        # are commensurable with the single-domain path.  Without
+        # engine's domain kind, so per-stage bundle domains are
+        # commensurable with the single-domain path.  Without
         # ``section_ops`` anywhere, ``staged_mgr`` stays ``None`` and
         # the construction is byte-identical to the legacy
         # capacity-frozen session.
@@ -466,8 +479,10 @@ class _Session:
         if staged_ops_present(combinations):
             from .solver.section_state import StagedDomainManager
             staged_mgr = StagedDomainManager(
-                section, biaxial=False,
-                gen_kwargs={"n_points": n_points})
+                section, biaxial=verify_biaxial,
+                gen_kwargs=({"n_angles": 36,
+                             "n_points_per_angle": n_points}
+                            if verify_biaxial else {"n_points": n_points}))
 
         engine = VerificationEngine(
             domain_data, nm_gen, opts,
@@ -745,16 +760,13 @@ def verify_point(
     rows = engine.check_demands([demand])
     row = rows[0] if rows else {}
 
-    eta_3D = row.get("eta_3D")
-    eta_2D = row.get("eta_2D")
-    status = _status_from_eta(eta_3D if eta_3D is not None else eta_2D)
+    status = _status_from_row(row)
 
     return PointVerificationResponse(
         N_kN=float(N_kN),
         Mx_kNm=float(Mx_kNm),
         My_kNm=float(My_kNm),
-        eta_3D=eta_3D,
-        eta_2D=eta_2D,
+        eta_2D=row.get("eta_2D"),
         status=status,
         meta=Meta(
             elapsed_ms=(time.perf_counter() - t0) * 1000.0,
@@ -875,13 +887,41 @@ def render_plot(
 # Private helpers: payload assembly
 # ---------------------------------------------------------------------------
 
-def _status_from_eta(eta: Optional[float]) -> Literal["ok", "warn", "fail"]:
-    """Map an η value to a traffic-light status."""
-    if eta is None:
-        return "ok"
-    if eta >= 1.0:
+#: The η values a verification row may carry, any of which can govern.
+_ROW_ETAS = ("eta_norm", "eta_norm_beta", "eta_norm_ray", "eta_2D",
+             "eta_governing", "eta_max")
+
+
+def _status_from_row(row: dict) -> Literal["ok", "warn", "fail"]:
+    r"""
+    Traffic-light status of one verification row (AUD-E-1).
+
+    The verdict is the engine's own: ``fail`` unless the row states
+    ``verified is True`` **and** does not state ``inside is False``.  A
+    row that states no verdict fails -- "not computed" counts as "not
+    verified" (D0-4).  Only a verified row is graded, ``warn`` when its
+    governing η reaches 0.85.
+
+    Until Phase 39 the status was read from ``eta_3D``, a metric the
+    engine stopped producing in v0.3, falling back to ``eta_2D``; with
+    both absent the light was ``ok``, so a demand at 2.9 x N_Rd and one
+    at 30 x M_Rd were reported as passing.
+
+    Parameters
+    ----------
+    row : dict
+        A demand, combination or envelope result of
+        :class:`~gensec.solver.check.VerificationEngine`.
+
+    Returns
+    -------
+    str
+    """
+    if row.get("verified") is not True or row.get("inside") is False:
         return "fail"
-    if eta >= 0.85:
+    etas = [float(row[k]) for k in _ROW_ETAS
+            if isinstance(row.get(k), (int, float))]
+    if etas and max(etas) >= 0.85:
         return "warn"
     return "ok"
 
@@ -1055,34 +1095,42 @@ def _build_analysis_result(session: "_Session") -> AnalysisResult:
     ]
 
     rows: list[VerificationRow] = []
+    # AUD-E-1: the status is the engine's verdict (verified, inside),
+    # never an η the engine may not have computed.  The ``eta_3D``
+    # field of the schema is no longer read from the engine rows, which
+    # do not carry it; for envelopes it still transports eta_max, as
+    # the GUI expects (output/schema work is Phase 3 of the roadmap).
     for r in ver["demands"]:
-        eta_gov = r.get("eta_3D") if r.get("eta_3D") is not None \
-                  else r.get("eta_2D")
         rows.append(VerificationRow(
             kind="demand", name=r["name"],
             N_kN=r.get("N_kN"), Mx_kNm=r.get("Mx_kNm"),
             My_kNm=r.get("My_kNm"),
-            eta_3D=r.get("eta_3D"), eta_2D=r.get("eta_2D"),
-            status=_status_from_eta(eta_gov),
+            eta_2D=r.get("eta_2D"),
+            status=_status_from_row(r),
         ))
     for cr in ver["combinations"]:
         res = cr.get("resultant", {}) or {}
-        eta_gov = cr.get("eta_governing")
         rows.append(VerificationRow(
             kind="combination", name=cr["name"],
             N_kN=res.get("N_kN"), Mx_kNm=res.get("Mx_kNm"),
             My_kNm=res.get("My_kNm"),
-            eta_3D=cr.get("eta_3D"), eta_2D=cr.get("eta_2D"),
+            eta_2D=cr.get("eta_2D"),
             eta_path=cr.get("eta_path"),
             eta_path_2D=cr.get("eta_path_2D"),
-            status=_status_from_eta(eta_gov),
+            status=_status_from_row(cr),
             staged=("stages" in cr),
         ))
     for er in ver["envelopes"]:
+        members = er.get("members", []) or []
+        verdict = {"verified": er.get("verified") is True and all(
+                       m.get("verified") is True for m in members),
+                   "inside": all(m.get("inside") is not False
+                                 for m in members),
+                   "eta_max": er.get("eta_max")}
         rows.append(VerificationRow(
             kind="envelope", name=er["name"],
             eta_3D=er.get("eta_max"),
-            status=_status_from_eta(er.get("eta_max")),
+            status=_status_from_row(verdict),
         ))
 
     return AnalysisResult(

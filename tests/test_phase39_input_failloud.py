@@ -391,3 +391,51 @@ class TestI1LawBelongsToTheDeclaredCode:
         c, s = mats["concrete_4ksi"], mats["grade60"]
         assert c.eps_cu2 == -0.003
         assert c.gamma_c == 1.0 and s.gamma_s == 1.0
+
+
+# ----------------------------------------------------------------------
+#  E-1 — API / GUI status from verified and inside
+# ----------------------------------------------------------------------
+
+class TestE1StatusFromTheVerdict:
+    r"""
+    AUD-E-1.  PRE: with eta_2D off, ``verify_point(0, 0, 150)`` (about
+    30 x the My capacity on that side) and ``verify_point(-10000, 0, 0)``
+    (N_Rd,min = -3469 kN) both returned ``status ok``: ``api.py`` read
+    ``eta_3D``, which the engine no longer produces, and mapped the
+    absent value to ``ok``.
+    """
+
+    def test_a_point_outside_the_domain_fails(self):
+        from gensec import api
+        path = _case("E1_api_status_no2D.yaml")
+        assert api.verify_point(0.0, 0.0, 150.0,
+                                yaml_path=path).status == "fail"
+        assert api.verify_point(-10000.0, 0.0, 0.0,
+                                yaml_path=path).status == "fail"
+
+    def test_analyze_rows_follow_verified_and_inside(self):
+        from gensec import api
+        result = api.analyze(yaml_path=_case("E1_api_status_no2D.yaml"))
+        rows = {r.name: r for r in result.verification}
+        assert rows["My_pos"].status == "fail"
+        assert rows["My_neg"].status in ("ok", "warn")
+
+    def test_no_status_is_read_from_eta_3d(self):
+        import inspect
+        from gensec import api
+        src = inspect.getsource(api)
+        assert 'get("eta_3D")' not in src
+        assert "_status_from_eta(" not in src
+
+    @pytest.mark.parametrize("row,status", [
+        ({"verified": True, "inside": True, "eta_norm": 0.5}, "ok"),
+        ({"verified": True, "inside": True, "eta_norm": 0.9}, "warn"),
+        ({"verified": False, "inside": True, "eta_norm": 1.2}, "fail"),
+        ({"verified": True, "inside": False}, "fail"),
+        ({"inside": True}, "fail"),
+        ({}, "fail"),
+    ])
+    def test_the_status_rule(self, row, status):
+        from gensec.api import _status_from_row
+        assert _status_from_row(row) == status
