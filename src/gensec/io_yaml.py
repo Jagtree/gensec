@@ -1641,8 +1641,8 @@ def _refuse_rebars_without_x(sec_spec, section):
     ValueError
         Naming the layer, its ``y`` and ``n_bars``, and the reason.
     """
-    biaxial = (int(getattr(section, "n_fibers_x", 1)) > 1
-               and int(getattr(section, "n_fibers_y", 1)) > 1)
+    biaxial = (int(section.n_fibers_x) > 1
+               and int(section.n_fibers_y) > 1)
     defects = []
     for i, rb in enumerate(sec_spec.get("rebars", []) or []):
         if "x" in rb:
