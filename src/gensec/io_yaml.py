@@ -766,6 +766,8 @@ def load_yaml(filepath):
             tendons=tendons,
         )
 
+    _refuse_rebars_without_x(sec_spec, section)
+
     # ---- Bulk pre-strain (resistance-side imposed-strain offset) ----
     # Accept ``prestrain`` (canonical) or ``eps_init`` (alias).  Stored
     # on the section; defaults to 0.0 so sections without the field are
@@ -1611,6 +1613,54 @@ def _parse_rebars(sec_spec, materials):
             name=rb_spec.get("name"),
         ))
     return rebars
+
+
+def _refuse_rebars_without_x(sec_spec, section):
+    r"""
+    Refuse a rebar layer without ``x`` where ``x`` enters a lever arm.
+
+    :meth:`GenericSection._setup_rebars` places a layer without ``x`` at
+    the section's x-centroid.  That is harmless only when nothing reads
+    ``x``: a single bar on a section integrated in one direction.  It
+    is wrong (AUD-C-3) when the section is analysed in biaxial bending,
+    where the bar's x is its My lever arm, and when the layer declares
+    ``n_bars > 1``, where the bars are distributed across the width and
+    lumping them at one point is a different section --
+    ``example_input.yaml`` lost 37 % to 44 % of its My capacity that way.
+
+    The criterion for "biaxial" is the one the CLI applies before it
+    builds a biaxial domain: fibres in both directions.
+
+    Parameters
+    ----------
+    sec_spec : dict
+    section : GenericSection
+
+    Raises
+    ------
+    ValueError
+        Naming the layer, its ``y`` and ``n_bars``, and the reason.
+    """
+    biaxial = (int(getattr(section, "n_fibers_x", 1)) > 1
+               and int(getattr(section, "n_fibers_y", 1)) > 1)
+    defects = []
+    for i, rb in enumerate(sec_spec.get("rebars", []) or []):
+        if "x" in rb:
+            continue
+        n_bars = int(rb.get("n_bars", 1))
+        if n_bars > 1:
+            defects.append(
+                f"section.rebars[{i}] (y = {rb.get('y')!r}): no 'x', "
+                f"n_bars = {n_bars}.  The bars of the layer would be "
+                f"lumped at one point of the width; declare one entry "
+                f"per bar position.")
+        elif biaxial:
+            defects.append(
+                f"section.rebars[{i}] (y = {rb.get('y')!r}): no 'x' on "
+                f"a section analysed in biaxial bending, where x is the "
+                f"bar's lever arm for My.")
+    if defects:
+        raise ValueError("\n".join(defects))
 
 
 def _parse_tendons(sec_spec, materials):

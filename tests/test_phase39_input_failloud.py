@@ -550,3 +550,50 @@ class TestB5NoDefaultNormativeArguments:
             service_concrete_from_ec2(35.0, fct_eff="fctm", ls="QP",
                                       loadtype="slow", TypeConc="N",
                                       NA="Italian", time=7.0)
+
+
+# ----------------------------------------------------------------------
+#  C-3 — bars without x
+# ----------------------------------------------------------------------
+
+class TestC3BarsWithoutX:
+    r"""
+    AUD-C-3.  PRE: ``example_input.yaml`` layers ``{y: 40, n_bars: 3}``
+    without ``x`` were lumped at x = 150 on a biaxial section
+    (n_fibers_x = 25): My_max -37 % ... -44 %.
+    """
+
+    def test_lumped_layers_are_refused(self):
+        with pytest.raises(ValueError) as exc:
+            load_yaml(_case("C1_example_input_lumped.yaml"))
+        msg = str(exc.value)
+        assert "section.rebars[0]" in msg
+        assert "'x'" in msg and "n_bars = 3" in msg
+
+    def test_a_single_bar_without_x_on_a_biaxial_section_is_refused(
+            self, tmp_path):
+        doc = _read("A1_sign_right_rebar.yaml")
+        doc["section"]["rebars"] = [{"y": 200, "As": 2000.0,
+                                     "material": "s"}]
+        msg = _refusal(doc, tmp_path)
+        assert "section.rebars[0]" in msg and "biaxial" in msg
+
+    def test_a_single_bar_without_x_where_x_is_read_by_nothing(self):
+        # A section with fibres in one direction only (n_fibers_x == 1,
+        # the CLI's criterion for "not biaxial"): x enters no lever arm,
+        # and a single bar without it is admitted.  Legacy B x H
+        # sections are isotropic and therefore biaxial.
+        from types import SimpleNamespace
+        from gensec.io_yaml import _refuse_rebars_without_x
+        spec = {"rebars": [{"y": 40, "As": 1500.0, "material": "s"}]}
+        _refuse_rebars_without_x(
+            spec, SimpleNamespace(n_fibers_x=1, n_fibers_y=50))
+        with pytest.raises(ValueError):
+            _refuse_rebars_without_x(
+                spec, SimpleNamespace(n_fibers_x=30, n_fibers_y=50))
+
+    def test_the_example_distributes_its_bars(self):
+        sec = load_yaml(os.path.join(EXAMPLES, "example_input.yaml"))[
+            "section"]
+        xs = sorted(set(round(float(x), 6) for x in sec.x_rebars))
+        assert len(xs) > 1

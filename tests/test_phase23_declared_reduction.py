@@ -270,10 +270,9 @@ section:
   n_fibers_y: 20
   rebars:
     - y: 50
+      x: 150.0
       As: 1000.0
       material: s
-      n_bars: 3
-      diameter: 20.0
 demands:
   - name: D
     N_kN: 0.0
