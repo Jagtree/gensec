@@ -79,7 +79,7 @@ _S_CEM = {"R": 0.20, "N": 0.25, "S": 0.38}
 
 def _props(fck, cem, t):
     r"""``fben2`` at age *t*, with the service (undesigned) factors."""
-    return fben2(fck=fck, ls="S", loadtype="slow", TypeConc=cem, time=t)
+    return fben2(fck=fck, ls="S", loadtype="slow", TypeConc=cem, time=t, NA='French')
 
 
 class TestFctmBelowThreeDays(unittest.TestCase):

@@ -60,7 +60,7 @@ AGES = (7.0, 28.0, 90.0)
 
 def _props(fck=35.0, t=28.0):
     r"""The normative constants at one age, from their only home."""
-    return fben2(fck=fck, ls="F", loadtype="slow", TypeConc="N", time=t)
+    return fben2(fck=fck, ls="F", loadtype="slow", TypeConc="N", time=t, NA='French')
 
 
 def _law(fck=35.0, t=28.0):

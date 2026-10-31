@@ -138,7 +138,7 @@ def _service_law(fck=35.0, age=28.0):
     -------
     gensec.materials.service_concrete.ServiceConcrete
     """
-    p = fben2(fck=fck, ls="F", loadtype="slow", TypeConc="N")
+    p = fben2(fck=fck, ls="F", loadtype="slow", TypeConc="N", NA='French', time=28)
     return ServiceConcrete(fcm=p.fcm, Ecm=p.ecm, eps_c1=p.eps_c1,
                            eps_cu1=p.eps_cu1, fct_eff=p.fctm,
                            reference_age=age, name="C%d service" % int(fck))

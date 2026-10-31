@@ -143,10 +143,15 @@ class TestConcreteTension(unittest.TestCase):
         self.assertAlmostEqual(c.stress(1e-4), 0.0)
 
     def test_only_fct_without_Ec(self):
-        """fct > 0 but Ec = 0 must disable tension."""
-        c = Concrete(fck=25.0, fct=2.0, Ec=0.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035)
-        self.assertFalse(c.tension_enabled)
-        self.assertEqual(c.eps_max, 0.0)
+        """fct > 0 but Ec = 0 is refused.
+
+        Until Phase 39 this pinned the opposite: the tension branch was
+        silently disabled, so a declared f_ct = 2.0 MPa reached no
+        computation.  AUD-B-4 refuses the combination by name instead.
+        """
+        with self.assertRaises(ValueError) as ctx:
+            Concrete(fck=25.0, fct=2.0, Ec=0.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035)
+        self.assertIn("Concrete.fct = 2.0", str(ctx.exception))
 
 
 class TestEC2BridgeTension(unittest.TestCase):
@@ -197,7 +202,7 @@ class TestEC2BridgeTension(unittest.TestCase):
 
     def test_ec2_eps_ct_attributes(self):
         """fben2 must expose eps_ct and eps_ctd."""
-        ec2 = fben2(fck=30, ls='F', loadtype='slow', TypeConc='R')
+        ec2 = fben2(fck=30, ls='F', loadtype='slow', TypeConc='R', NA='French', time=28)
         self.assertGreater(ec2.eps_ct, 0.0)
         self.assertGreater(ec2.eps_ctd, 0.0)
         # eps_ct = fctm / ecm

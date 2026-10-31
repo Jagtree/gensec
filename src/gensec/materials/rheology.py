@@ -95,8 +95,12 @@ def _ec2_at(fck, cement_class, t):
     """
     if t <= 0.0:
         raise ValueError(f"EC2 rheology: age t must be > 0, got {t}.")
+    # NA is explicit since Phase 39 (AUD-B-5: fben2 has no default).
+    # It selects alpha_cc / alpha_ct only -- design factors this
+    # function never reads -- and 'French' is the one annex fben2
+    # implements, so the properties read here do not depend on it.
     return fben2(fck=fck, ls="S", loadtype="slow", TypeConc=cement_class,
-                 time=t)
+                 NA="French", time=t)
 
 __all__ = [
     "EC2RheologicalModel",

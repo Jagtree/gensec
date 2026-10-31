@@ -212,7 +212,8 @@ class _EC2ServiceLaw:
 
     def __init__(self, fck=35.0, ls="F", loadtype="LT", TypeConc="N"):
         from gensec.materials.ec2_properties import fben2
-        self.props = fben2(float(fck), ls, loadtype, TypeConc)
+        self.props = fben2(float(fck), ls=ls, loadtype=loadtype,
+                           TypeConc=TypeConc, NA="French", time=28)
         self.fcm = float(self.props.fcm)
         self.Ecm = float(self.props.ecm)
         self.eps_c1 = float(self.props.eps_c1)

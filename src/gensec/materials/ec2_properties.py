@@ -96,9 +96,9 @@ class fben2:
         section below.
     NA : str
         is the choosen National Annex. At the moment, only the French one
-        (default value) is supported.
+        is supported.  No default (Phase 39, AUD-B-5).
     time : float
-        Concrete age. The default value is 28.
+        Concrete age [days].  No default (Phase 39, AUD-B-5).
 
 
     Attributes
@@ -220,11 +220,12 @@ class fben2:
 
     def __init__(self,
                  fck: float,
+                 *,
                  ls: str,
                  loadtype: str,
                  TypeConc: str,
-                 NA='French',
-                 time=28,
+                 NA: str,
+                 time: float,
                  ):
         """Initialise a concrete properties object from :math:`f_{ck}`.
 
@@ -239,15 +240,20 @@ class fben2:
             Characteristic compressive strength [MPa].
         ls : str
             Limit state: ``'F'`` (fundamental), ``'A'`` (accidental), or
-            ``'S'`` (service).
-        loadtype : str, optional
-            Speed of load application.  Default is ``'slow'``.
-        TypeConc : str, optional
-            Cement type (``'R'``, ``'S'`` or ``'N'``).  Default is ``'R'``.
-        NA : str, optional
-            National Annex code.  Default is ``'FR'`` (French).
-        time : float, optional
-            Concrete age [days].  Default is 28.
+            ``'S'``, ``'QP'``, ``'C'`` (serviceability).
+        loadtype : str
+            Speed of load application.
+        TypeConc : str
+            Cement type (``'R'``, ``'S'`` or ``'N'``).
+        NA : str
+            National Annex.
+        time : float
+            Concrete age [days].
+
+        Every argument after ``fck`` is keyword-only and has no default
+        (Phase 39, AUD-B-5): each one selects a value EN 1992-1-1 or its
+        annex states, and a default here would be that choice made for
+        the caller.
         """
         # fck en [MPa], t en [jours], TypeConc is a string value
 

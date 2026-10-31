@@ -364,8 +364,8 @@ def prestress_from_class(ps_class, ls, NA, eps_ud_factor, diagram, *,
 SERVICE_FCT_SOURCES = ("fctm", "fctk_005", "fctd_005")
 
 
-def service_concrete_from_ec2(fck, fct_eff, ls='F', loadtype='slow',
-                              TypeConc='R', time=28.0):
+def service_concrete_from_ec2(fck, fct_eff, *, ls, loadtype, TypeConc,
+                              NA, time):
     r"""
     Build a :class:`ServiceConcrete` from EN 1992-1-1 Table 3.1.
 
@@ -383,10 +383,15 @@ def service_concrete_from_ec2(fck, fct_eff, ls='F', loadtype='slow',
         ``fben2`` **at the requested age**, or a tensile strength in
         MPa given directly.  There is no default: see
         :data:`SERVICE_FCT_SOURCES`.
-    ls, loadtype, TypeConc : str, optional
+    ls, loadtype, TypeConc, NA : str
         Passed through to :class:`fben2`.
-    time : float, optional
-        Age [days].  Default 28, the age Table 3.1 is written at.
+    time : float
+        Age [days].
+
+    Every argument after ``fct_eff`` is keyword-only and has no default
+    (Phase 39, AUD-B-5).  ``TypeConc`` drives :math:`\beta_{cc}(t)` and
+    therefore :math:`f_{cm}(t)` and :math:`E_{cm}(t)` at any age other
+    than 28 days; ``NA`` used not to be passed at all.
 
     Returns
     -------
@@ -401,13 +406,14 @@ def service_concrete_from_ec2(fck, fct_eff, ls='F', loadtype='slow',
 
     Examples
     --------
-    >>> law = service_concrete_from_ec2(35.0, fct_eff='fctm',
-    ...                                 TypeConc='N', time=7.0)
+    >>> law = service_concrete_from_ec2(35.0, fct_eff='fctm', ls='QP',
+    ...                                 loadtype='slow', TypeConc='N',
+    ...                                 NA='French', time=7.0)
     >>> round(law.tangent(0.0) / law.Ecm, 4)
     1.05
     """
     props = fben2(fck=fck, ls=ls, loadtype=loadtype, TypeConc=TypeConc,
-                  time=time)
+                  NA=NA, time=time)
     if isinstance(fct_eff, str):
         if fct_eff not in SERVICE_FCT_SOURCES:
             raise ValueError(

@@ -186,7 +186,7 @@ class TestEC2Provider:
             A_c=AC, u=U)
         for t in (3.0, 7.0, 28.0, 90.0, 365.0):
             p = fben2(fck=35.0, ls="S", loadtype="slow", TypeConc="N",
-                      time=t)
+                      time=t, NA='French')
             assert m.E_c(t) == pytest.approx(p.ecm, rel=1e-12)
             assert m.linearity_limit(t) == pytest.approx(0.45 * p.fck,
                                                          rel=1e-12)

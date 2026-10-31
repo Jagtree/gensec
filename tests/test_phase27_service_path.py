@@ -84,7 +84,7 @@ PRISTINE_CHI_X_M300 = 1.39124501346e-07     # 1/mm
 
 def _ec2(t):
     """EN 1992-1-1 Table 3.1 at age *t* [d]."""
-    return fben2(fck=FCK, ls="S", loadtype="slow", TypeConc=CEM, time=t)
+    return fben2(fck=FCK, ls="S", loadtype="slow", TypeConc=CEM, time=t, NA='French')
 
 
 def _section():

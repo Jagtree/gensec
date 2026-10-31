@@ -512,3 +512,41 @@ class TestB4PhysicalConsistency:
         _steel(); _steel(k_hardening=1.15, eps_su=0.0675)
         _concrete(); _concrete(fct=2.9, Ec=32837.0)
         _concrete(eps_c2=-0.0035, eps_cu2=-0.0035)
+
+
+# ----------------------------------------------------------------------
+#  B-5 — normative arguments of the EC2 service bridge and of fben2
+# ----------------------------------------------------------------------
+
+class TestB5NoDefaultNormativeArguments:
+    r"""
+    AUD-B-5.  PRE: ``service_concrete_from_ec2(fck, fct_eff, ls='F',
+    loadtype='slow', TypeConc='R', time=28.0)`` and ``fben2(...,
+    NA='French', time=28)``.
+    """
+
+    @pytest.mark.parametrize("fn_path", [
+        "gensec.materials.ec2_bridge.service_concrete_from_ec2",
+        "gensec.materials.ec2_properties.fben2",
+    ])
+    def test_keyword_only_and_without_default(self, fn_path):
+        import importlib
+        import inspect
+        mod, name = fn_path.rsplit(".", 1)
+        fn = getattr(importlib.import_module(mod), name)
+        params = inspect.signature(fn).parameters
+        for arg in ("ls", "loadtype", "TypeConc", "NA", "time"):
+            p = params[arg]
+            assert p.kind is inspect.Parameter.KEYWORD_ONLY, (name, arg)
+            assert p.default is inspect.Parameter.empty, (name, arg)
+
+    def test_the_service_bridge_passes_the_annex(self):
+        from gensec.materials.ec2_bridge import service_concrete_from_ec2
+        law = service_concrete_from_ec2(35.0, fct_eff="fctm", ls="QP",
+                                        loadtype="slow", TypeConc="N",
+                                        NA="French", time=7.0)
+        assert round(law.tangent(0.0) / law.Ecm, 4) == 1.05
+        with pytest.raises(ValueError):
+            service_concrete_from_ec2(35.0, fct_eff="fctm", ls="QP",
+                                      loadtype="slow", TypeConc="N",
+                                      NA="Italian", time=7.0)

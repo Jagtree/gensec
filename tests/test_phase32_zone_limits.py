@@ -120,7 +120,7 @@ def _service_law(fck):
     from gensec.materials.ec2_bridge import fben2
     from gensec.materials.service_concrete import ServiceConcrete
 
-    p = fben2(fck=fck, ls="F", loadtype="slow", TypeConc="N")
+    p = fben2(fck=fck, ls="F", loadtype="slow", TypeConc="N", NA='French', time=28)
     return ServiceConcrete(fcm=p.fcm, Ecm=p.ecm,
                            eps_c1=abs(float(p.eps_c1)),
                            eps_cu1=0.0035, fct_eff=float(p.fctm),
