@@ -92,8 +92,10 @@ class TestYAMLLoader(unittest.TestCase):
         self.assertIsInstance(data["materials"]["steel_1"], Steel)
 
     def test_rebars_count(self):
+        # Phase 39 (AUD-C-3): example_input.yaml declares one entry per
+        # bar with its x (3 + 2 + 3) instead of three lumped layers.
         data = load_yaml(_EXAMPLE_YAML)
-        self.assertEqual(len(data["section"].rebars), 3)
+        self.assertEqual(len(data["section"].rebars), 8)
 
     def test_loads_envelopes(self):
         data = load_yaml(_EXAMPLE_YAML)

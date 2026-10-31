@@ -222,7 +222,7 @@ section:
   bulk_material: conc
   n_fibers_y: 20
   rebars:
-    - {{y: 50, As: 1000.0, material: bar}}
+    - {{y: 50, x: 150.0, As: 1000.0, material: bar}}
 """
 
 
