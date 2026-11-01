@@ -808,7 +808,7 @@ def load_yaml(filepath):
     # reference point and tendon geometry/names) is known, and attach
     # them as ``_prestress_actions`` for the staged engines to sum into
     # the demand.  A no-op for combinations that declare none.
-    _resolve_prestress_actions(combinations, section)
+    action_refs = _resolve_prestress_actions(combinations, section)
 
     # ---- Section ops (capacity-side stage operations, Phase 3) ----
     # Resolve each stage's raw ``section_ops`` specs (element names ->
@@ -816,6 +816,12 @@ def load_yaml(filepath):
     # consumes, attached under ``section_ops``.  A no-op for
     # combinations that declare none.
     _resolve_section_ops(combinations, section)
+
+    # A bonded tendon that carries its prestrain already brings the
+    # prestress into the resistance; the same force as an action too
+    # counts it twice (AUD-F-1).  Checked here, where each stage's
+    # element states are known.
+    _refuse_prestress_counted_twice(combinations, section, action_refs)
 
     # ---- Envelopes ----
     envelopes = [_parse_envelope(e)
@@ -2566,6 +2572,13 @@ def _resolve_prestress_actions(combinations, section):
         coordinate arrays, and the tendon names for ``ref``
         resolution).
 
+    Returns
+    -------
+    dict
+        ``{(combination index, stage index): [(ref, tendon index),
+        ...]}`` for every entry that names a tendon by ``ref``; read by
+        :func:`_refuse_prestress_counted_twice`.
+
     Raises
     ------
     ValueError
@@ -2586,10 +2599,11 @@ def _resolve_prestress_actions(combinations, section):
     y_ref = float(section.y_centroid)
     name_map = _tendon_name_map(section)
 
-    for combo in combinations:
+    refs = {}
+    for ci, combo in enumerate(combinations):
         if "stages" not in combo:
             continue
-        for stage in combo["stages"]:
+        for si, stage in enumerate(combo["stages"]):
             specs = stage.pop("_prestress_action_specs", None)
             if not specs:
                 continue
@@ -2598,6 +2612,11 @@ def _resolve_prestress_actions(combinations, section):
                     spec, section, x_ref, y_ref, name_map)
                 for spec in specs
             ]
+            refs[(ci, si)] = [
+                (spec["ref"], _tendon_ref_index(spec["ref"], name_map))
+                for spec in specs if "ref" in spec
+            ]
+    return refs
 
 
 def _tendon_name_map(section):
@@ -2698,15 +2717,7 @@ def _resolve_single_prestress_action(spec, section, x_ref, y_ref,
     # ---- Position [mm] ----
     if "ref" in spec:
         ref = spec["ref"]
-        if isinstance(ref, str):
-            if ref not in name_map:
-                raise ValueError(
-                    f"prestress_actions entry: ref '{ref}' does not "
-                    f"match any tendon 'name'. Known: {sorted(name_map)}."
-                )
-            idx = name_map[ref]
-        else:
-            idx = int(ref)
+        idx = _tendon_ref_index(ref, name_map)
         n_ten = int(getattr(section, "x_tendons", np.empty(0)).size)
         if not (0 <= idx < n_ten):
             raise ValueError(
@@ -2732,6 +2743,101 @@ def _resolve_single_prestress_action(spec, section, x_ref, y_ref,
         label=str(spec.get("label", "")),
         origin="prestress",
     )
+
+
+def _tendon_ref_index(ref, name_map):
+    r"""
+    Tendon index named by a ``prestress_actions`` ``ref``: a tendon
+    ``name`` or an integer index (range checked by the caller).
+    """
+    if isinstance(ref, str):
+        if ref not in name_map:
+            raise ValueError(
+                f"prestress_actions entry: ref '{ref}' does not "
+                f"match any tendon 'name'. Known: {sorted(name_map)}."
+            )
+        return name_map[ref]
+    return int(ref)
+
+
+def _refuse_prestress_counted_twice(combinations, section, action_refs):
+    r"""
+    Refuse a ``prestress_actions`` entry whose ``ref`` names a tendon
+    that, at that stage, is **active, bonded and carries a non-zero
+    prestrain** (AUD-F-1, decision F-1).
+
+    Such a tendon is a section element: its prestrain already puts the
+    prestressing force into the integrated resultant of every strain
+    plane.  The same force entered again as an action is counted
+    twice (measured on the audit case: demand moment -78 %, eta_ray
+    -34 %).
+
+    What stays an action: a tendon not active at that stage (not yet
+    activated, or deactivated), a tendon whose prestrain is zero at
+    that stage, and every entry located by explicit ``x``/``y``.
+    Unbonded and external tendons are not section elements
+    (:class:`~gensec.geometry.fiber.Tendon` refuses ``bonded=False``),
+    so their re-stressing is always a force (Delta P).
+
+    The stage state is replayed from the resolved ``section_ops``
+    (``activate``, ``deactivate``, ``eps_override``) on the stage-0
+    state of :meth:`StagedDomainManager.initial_state`: every element
+    active and bonded, tendon ``eps_init`` = declared ``eps_pe``.
+
+    Parameters
+    ----------
+    combinations : list of dict
+        Combinations after :func:`_resolve_section_ops`.
+    section : GenericSection
+    action_refs : dict
+        Output of :func:`_resolve_prestress_actions`.
+
+    Raises
+    ------
+    ValueError
+        One line per offending entry: combination, stage, ref, the
+        tendon's prestrain and why the entry is refused.
+    """
+    if not action_refs:
+        return
+    n_reb = int(section.x_rebars.size)
+    eps_pe = np.asarray(getattr(section, "eps_init_tendons", ()),
+                        dtype=float)
+    defects = []
+    for ci, combo in enumerate(combinations):
+        if "stages" not in combo:
+            continue
+        n = n_reb + eps_pe.size
+        active = np.ones(n, bool)
+        eps = np.zeros(n)
+        eps[n_reb:] = eps_pe
+        for si, stage in enumerate(combo["stages"]):
+            ops = stage.get("section_ops", {}) or {}
+            if ops.get("activate"):
+                active[np.asarray(ops["activate"], dtype=int)] = True
+            if ops.get("deactivate"):
+                active[np.asarray(ops["deactivate"], dtype=int)] = False
+            for i, e in (ops.get("eps_override") or {}).items():
+                eps[int(i)] = float(e)
+            for ref, t in action_refs.get((ci, si), ()):
+                u = n_reb + t
+                if active[u] and eps[u] != 0.0:
+                    defects.append(
+                        f"    - combination '{combo.get('name', ci)}', "
+                        f"stage '{stage.get('name', si)}': ref "
+                        f"{ref!r} names a bonded tendon that is active "
+                        f"with prestrain eps_init = {float(eps[u])!r}. "
+                        f"Its prestress is already in the section "
+                        f"resultant; as an action it would be counted "
+                        f"twice.")
+    if defects:
+        raise ValueError(
+            "prestress_actions: prestress counted twice (action and "
+            "prestrain on the same bonded tendon).\n"
+            + "\n".join(defects)
+            + "\n    An action may name a tendon that is inactive at "
+              "that stage or carries no prestrain; an unbonded or "
+              "external tendon is located by 'x'/'y'.")
 
 
 # ---- Section-ops parsing + resolution (Phase-3 staged YAML) ----
