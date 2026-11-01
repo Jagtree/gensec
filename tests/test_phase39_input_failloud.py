@@ -300,6 +300,10 @@ class TestF4aPrestressCompressionDeclared:
     def test_a_declared_strand_loads_as_declared(self, tmp_path, value):
         doc = _read("F1_pretensioned_uls.yaml")
         doc["materials"]["ps"]["works_in_compression"] = value
+        # Phase 40 (AUD-F-1): the case's stage action on the prestrained
+        # bonded tendon counts the prestress twice and is refused at
+        # load; this test is about the material, so the stage goes.
+        doc.pop("combinations")
         ps = _load_doc(doc, tmp_path)["materials"]["ps"]
         assert ps.works_in_compression is value
 

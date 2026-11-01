@@ -2857,8 +2857,7 @@ def _refuse_prestress_counted_twice(combinations, section, action_refs):
     if not action_refs:
         return
     n_reb = int(section.x_rebars.size)
-    eps_pe = np.asarray(getattr(section, "eps_init_tendons", ()),
-                        dtype=float)
+    eps_pe = np.asarray(section.eps_init_tendons, dtype=float)
     defects = []
     for ci, combo in enumerate(combinations):
         if "stages" not in combo:
