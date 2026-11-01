@@ -1,0 +1,47 @@
+# Phase 40: the resistance domain of F1b_no_compression.yaml (this folder) only.
+# Removed: ['combinations', 'demands', 'output'] -- the stage carries a prestress action on the
+# prestrained bonded tendon T1, refused since F-1 (counted twice); the
+# domain does not depend on demands.  Everything else unchanged.
+# Header of the source file:
+# Phase 40 copy for tests/data/audit02 of the audit case
+# audit/20261031/audit/cases/F1b_no_compression.yaml.  Added, each at the value the
+# default removed in Phase 39 gave:
+#   c: fct: 0.0
+#   c: Ec: 0.0
+# Nothing else changed.  Original comment lines:
+# AUD-F1b (strand NOT working in compression): rect 300x600 C40 (k_lt 0.85, gc 1.5), one bonded tendon Ap=1000 at y=100, Y1860S7 horizontal branch, eps_pe=0.006
+code: ec2
+materials:
+  c:
+    type: concrete_ec2_gen1_custom
+    fck: 40.0
+    gamma_c: 1.5
+    long_term_reduction_factor: 0.85
+    n_parabola: 2.0
+    eps_c2: -0.002
+    eps_cu2: -0.0035
+    fct: 0.0
+    Ec: 0.0
+  ps:
+    type: prestressing_steel_ec2
+    class: Y1860S7
+    ls: F
+    NA: EC2
+    eps_ud_factor: 0.9
+    diagram: horizontal
+    works_in_compression: false
+section:
+  shape: rect
+  params:
+    B: 300
+    H: 600
+  bulk_material: c
+  mesh_size: 5
+  tendons:
+  - name: T1
+    x: 150
+    y: 100
+    material: ps
+    Ap: 1000.0
+    eps_pe: 0.006
+    bonded: true

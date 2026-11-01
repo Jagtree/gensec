@@ -257,7 +257,61 @@ def _build_material(name, spec, model_code=None):
     # the loader, so that no construction path can forget it and no
     # consumer has to re-resolve it.
     material.code = code
+    _read_compression_pivot(name, spec, code, material)
     return material
+
+
+def _read_compression_pivot(name, spec, code, material):
+    r"""
+    The ``compression_pivot`` key (Phase 40, decision D0-2).
+
+    The constraint on the shape of a compressed strain plane (the pivot
+    C of a code) is a statement of the code.  Under a code the key is
+    refused -- the code supplies it, and a second value would be a
+    second home; under ``code: custom`` it is the input's to declare:
+    ``none``, or ``{eps_c: <negative>, eps_cu: <negative, not above
+    eps_c>}``.  Whether a bulk material has declared it is checked once
+    the section is built (:func:`_refuse_undeclared_pivots`).
+    """
+    if "compression_pivot" not in spec:
+        return
+    val = spec["compression_pivot"]
+    if code.key != "custom":
+        raise ValueError(
+            f"material {name!r}: 'compression_pivot' = {val!r} is "
+            f"declared under code {code.key!r}. The constraint on the "
+            f"shape of a compressed strain plane is stated by the code; "
+            f"it is declared only under 'code: custom'.")
+    from .materials.codes import CompressionPivot
+    if val is None or (isinstance(val, str) and val.lower() == "none"):
+        material.declared_compression_pivot = None
+        return
+    if (not isinstance(val, dict)
+            or sorted(val) != ["eps_c", "eps_cu"]):
+        raise ValueError(
+            f"material {name!r}: 'compression_pivot' = {val!r} is not "
+            f"admissible.\n    Admissible: 'none', or a mapping with "
+            f"exactly the keys ['eps_c', 'eps_cu'].")
+    ec, ecu = val["eps_c"], val["eps_cu"]
+    if not all(isinstance(v, (int, float)) and not isinstance(v, bool)
+               for v in (ec, ecu)) or not (ecu <= ec < 0):
+        raise ValueError(
+            f"material {name!r}: 'compression_pivot' = {val!r}: eps_c "
+            f"and eps_cu must be numbers with eps_cu <= eps_c < 0 "
+            f"(compression negative).")
+    material.declared_compression_pivot = CompressionPivot(
+        float(ec), float(ecu), "declared")
+
+
+def _refuse_undeclared_pivots(section):
+    r"""
+    Ask every bulk material its compression constraint now, so a
+    ``code: custom`` bulk law that declares none is refused at load
+    rather than when its first domain is built.
+    """
+    from .materials.codes import compression_pivot_of
+    for mat in section.get_all_bulk_materials():
+        compression_pivot_of(mat)
 
 
 _LS_VALUES = ("F", "A", "QP", "C")
@@ -794,6 +848,8 @@ def load_yaml(filepath):
     # on the section; defaults to 0.0 so sections without the field are
     # unaffected.  See ``GenericSection.bulk_eps_init``.
     section.bulk_eps_init = _parse_bulk_prestrain(sec_spec)
+
+    _refuse_undeclared_pivots(section)
 
     # ---- Demands ----
     demands = [_parse_demand(d) for d in data.get("demands", [])]

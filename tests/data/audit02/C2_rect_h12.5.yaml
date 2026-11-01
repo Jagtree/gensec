@@ -1,0 +1,46 @@
+# Phase 40 copy for tests/data/audit02 of the audit case
+# audit/20261031/audit/cases/C2_rect_h12.5.yaml.  Added, each at the value the
+# default removed in Phase 39 gave:
+#   c: fct: 0.0
+#   c: Ec: 0.0
+#   s: works_in_compression: True
+# Nothing else changed.  Original comment lines:
+# AUD-C convergence: rect 300x500, single tension layer As=1500 at y=50, mesh grid 12.5 mm
+code: ec2
+materials:
+  c:
+    type: concrete_ec2_gen1_custom
+    fck: 30.0
+    gamma_c: 1.5
+    long_term_reduction_factor: 0.85
+    n_parabola: 2.0
+    eps_c2: -0.002
+    eps_cu2: -0.0035
+    fct: 0.0
+    Ec: 0.0
+  s:
+    type: steel
+    fyk: 450.0
+    gamma_s: 1.15
+    Es: 200000.0
+    k_hardening: 1.0
+    eps_su: 0.01
+    works_in_compression: true
+section:
+  shape: rect
+  params:
+    B: 300
+    H: 500
+  bulk_material: c
+  mesh_size: 12.5
+  mesh_method: grid
+  rebars:
+  - x: 150
+    y: 50
+    As: 1500.0
+    material: s
+demands:
+- name: d1
+  N_kN: 0
+  Mx_kNm: -100
+  My_kNm: 0

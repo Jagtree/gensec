@@ -161,3 +161,184 @@ class TestF2GroutAtZeroDemand:
         assert '("0 N", (0.0, 0.0, 0.0))' in src
         assert '("1 N", (-1.0, 0.0, 0.0))' in src
         assert mod.axis_A6_prestress_equivalence() is True
+
+
+# ---------------------------------------------------------------------
+# D-1 + F-4b — admissible states only on the hull; pivot C from the code
+# ---------------------------------------------------------------------
+
+_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+_PROBES = os.path.join(_ROOT, "audit", "20261031", "audit", "probes")
+
+
+def _probe(name, *args):
+    """Run an audit probe on this tree; return its stdout."""
+    import subprocess
+    import sys
+    env = dict(os.environ, PYTHONPATH=os.path.join(_ROOT, "src"),
+               MPLBACKEND="Agg", PYTHONIOENCODING="utf-8")
+    out = subprocess.run([sys.executable, os.path.join(_PROBES, name),
+                          *args], capture_output=True, text=True,
+                         encoding="utf-8", env=env, cwd=_ROOT,
+                         timeout=1200)
+    assert out.returncode == 0, out.stderr[-2000:]
+    return out.stdout
+
+
+class TestD1AdmissibleHull:
+    """AUD-D-1: Phase 39 had 25 / 9 / 27 inadmissible hull vertices and
+    a radial excess of +0.739 / +0.638 / +2.276 % on these three."""
+
+    def test_the_audit_probe_finds_no_inadmissible_vertex(self):
+        out = _probe("pD_admiss.py", DATA, "D1_plastic_rho4.yaml",
+                     "D1_hardening_rho4.yaml", "C2_rect_h12.5.yaml")
+        heads = [l for l in out.splitlines() if l.startswith("== ")]
+        assert len(heads) == 3
+        for h in heads:
+            assert "inadmissible(own-limit)=0 " in h, h
+            assert "pivotC-violating=0 " in h, h
+            assert h.endswith("of which inadmissible=0"), h
+        worst = [l for l in out.splitlines()
+                 if "worst radial excess of reported hull" in l]
+        assert len(worst) == 3
+        assert all("= +0.000%" in l for l in worst), worst
+
+    def test_N_Rd_min_is_the_admissible_one(self):
+        """Hardening steel: N_Rd,min was -4804.12 kN against the
+        admissible -4796.04 (+0.17 %)."""
+        from gensec.solver.capacity import NMDiagram
+        from gensec.solver.integrator import FiberSolver
+        sec = load_yaml(os.path.join(DATA, "D1_hardening_rho4.yaml"))[
+            "section"]
+        r = NMDiagram(FiberSolver(sec)).generate(n_points=400)
+        assert r["N_kN"].min() == pytest.approx(-4796.06, abs=0.01)
+
+    @pytest.mark.parametrize("case", ["F1_domain.yaml", "F1b_domain.yaml"])
+    def test_no_crushed_concrete_nor_compressed_strand_on_the_hull(
+            self, case):
+        """AUD-F-4: a vertex at N = -1391 kN had the bottom concrete at
+        -15.08 permil and the strand at -1391 MPa (F1); F1b had edges
+        at -3.6 .. -3.76 permil."""
+        out = _probe("pF_hullvertex.py", os.path.join(DATA, case))
+        rows = [l.split() for l in out.splitlines()[2:] if l.strip()]
+        assert rows
+        for _n, _m, eb, et, _ep, sp in rows:
+            assert float(eb.rstrip("‰")) >= -3.5 - 1e-6, rows
+            assert float(et.rstrip("‰")) >= -3.5 - 1e-6, rows
+            assert float(sp) >= 0.0, rows
+
+
+class TestD1PivotIsTheCodes:
+    """D0-2 part 2: the compression shape constraint is a statement of
+    the code; under 'custom' it is declared."""
+
+    def _custom(self, tmp_path, pivot=None, code="custom"):
+        doc = _case("D1_plastic_rho4.yaml")
+        doc["code"] = code
+        if pivot is not None:
+            doc["materials"]["c"]["compression_pivot"] = pivot
+        return _load(doc, tmp_path)
+
+    def test_EC2_states_pivot_C_on_its_own_law(self):
+        from gensec.materials.codes import compression_pivot_of
+        sec = load_yaml(os.path.join(DATA, "D1_plastic_rho4.yaml"))[
+            "section"]
+        rule, why = compression_pivot_of(sec.bulk_material)
+        assert (rule.eps_c, rule.eps_cu) == (-0.002, -0.0035)
+        assert "6.1(5)" in why
+
+    def test_ACI_states_none(self):
+        from gensec.materials.codes import compression_pivot_of
+        sec = load_yaml(os.path.join(_ROOT, "examples",
+                                     "example_aci318.yaml"))["section"]
+        rule, why = compression_pivot_of(sec.bulk_material)
+        assert rule is None and "states no compression pivot" in why
+
+    def test_custom_without_a_declaration_is_refused(self, tmp_path):
+        with pytest.raises(Exception) as ei:
+            self._custom(tmp_path)
+        assert "compression_pivot" in str(ei.value)
+        assert "code: custom" in str(ei.value)
+
+    def test_the_key_is_refused_under_a_code(self, tmp_path):
+        with pytest.raises(ValueError) as ei:
+            self._custom(tmp_path, pivot="none", code="ec2")
+        msg = str(ei.value)
+        assert "'compression_pivot' = 'none'" in msg
+        assert "stated by the code" in msg
+
+    def test_a_malformed_declaration_is_refused(self, tmp_path):
+        with pytest.raises(ValueError, match="eps_cu <= eps_c < 0"):
+            self._custom(tmp_path, pivot={"eps_c": -0.002, "eps_cu": 0.0})
+
+    def test_declaring_the_EC2_values_gives_the_EC2_planes(self, tmp_path):
+        import numpy as np
+        from gensec.solver.capacity import NMDiagram
+        from gensec.solver.integrator import FiberSolver
+        ec2 = load_yaml(os.path.join(DATA, "D1_plastic_rho4.yaml"))[
+            "section"]
+        cus = self._custom(tmp_path, pivot={"eps_c": -0.002,
+                                            "eps_cu": -0.0035})["section"]
+        a = NMDiagram(FiberSolver(ec2))._ultimate_strain_configs_1d("x", 200)
+        b = NMDiagram(FiberSolver(cus))._ultimate_strain_configs_1d("x", 200)
+        assert np.array_equal(a[0], b[0]) and np.array_equal(a[1], b[1])
+
+    def test_declaring_none_keeps_only_the_law_limits(self, tmp_path):
+        from gensec.solver.capacity import NMDiagram
+        from gensec.solver.integrator import FiberSolver
+        d = self._custom(tmp_path, pivot="none")
+        nm = NMDiagram(FiberSolver(d["section"]))
+        assert nm._pivots == {}
+        assert "states no compression pivot" in nm.compression_rules[0][1]
+
+
+class TestR6CrushingEdgePerZone:
+    """Residue R-6: the sweep pivoted on the primary bulk law only, so a
+    zone with a larger ultimate strain (a confined core, a Mander law)
+    never reached its own limit."""
+
+    @staticmethod
+    def _doc(eps_cu_top):
+        conc = {"type": "concrete_ec2_gen1_custom", "fck": 30.0,
+                "gamma_c": 1.5, "long_term_reduction_factor": 0.85,
+                "n_parabola": 2.0, "eps_c2": -0.002, "fct": 0.0,
+                "Ec": 0.0, "compression_pivot": "none"}
+        return {
+            "code": "custom",
+            "materials": {
+                "c_base": dict(conc, eps_cu2=-0.0035),
+                "c_top": dict(conc, eps_cu2=eps_cu_top),
+                "s": {"type": "steel", "fyk": 450.0, "gamma_s": 1.15,
+                      "Es": 200000.0, "k_hardening": 1.0, "eps_su": 0.05,
+                      "works_in_compression": True},
+            },
+            "section": {
+                "shape": "rect", "params": {"B": 300, "H": 500},
+                "bulk_material": "c_base", "mesh_size": 10,
+                "material_zones": [{
+                    "shape": "custom", "name": "top", "material": "c_top",
+                    "params": {"exterior": [[0, 300], [300, 300],
+                                            [300, 500], [0, 500]]}}],
+                "rebars": [{"x": 150, "y": 50, "As": 1500.0,
+                            "material": "s"}],
+            },
+        }
+
+    def _reach(self, eps_cu_top, tmp_path):
+        import numpy as np
+        from gensec.solver.capacity import NMDiagram
+        from gensec.solver.integrator import FiberSolver
+        sec = _load(self._doc(eps_cu_top), tmp_path)["section"]
+        sv = FiberSolver(sec)
+        nm = NMDiagram(sv)
+        e0, chi = nm._ultimate_strain_configs_1d("x", 200)
+        top = e0 + chi * (sec.bbox[3] - sv.y_ref)
+        M = nm.generate(n_points=200)["M_kNm"]
+        return float(top.min()), float(np.abs(M).max())
+
+    def test_the_zone_reaches_its_own_ultimate_strain(self, tmp_path):
+        reach10, m10 = self._reach(-0.010, tmp_path)
+        reach35, m35 = self._reach(-0.0035, tmp_path)
+        assert reach10 == pytest.approx(-0.010, abs=1e-9)
+        assert reach35 == pytest.approx(-0.0035, abs=1e-9)
+        assert m10 > m35

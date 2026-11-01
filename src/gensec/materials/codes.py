@@ -117,6 +117,8 @@ __all__ = [
     "SectionalState",
     "DesignReduction",
     "CapacityFactor",
+    "CompressionPivot",
+    "compression_pivot_of",
 ]
 
 
@@ -226,6 +228,33 @@ class DesignReduction(NamedTuple):
     gamma_s: _Optional[float] = None
     gamma_p: _Optional[float] = None
     source: str = ""
+
+
+class CompressionPivot(NamedTuple):
+    r"""
+    A code's constraint on the **shape** of a compressed strain plane.
+
+    With :math:`(\varepsilon_c, \varepsilon_{cu})`, the strain at the
+    fraction :math:`1 - \varepsilon_c/\varepsilon_{cu}` of a bulk
+    zone's depth from its most compressed fibre may not be below
+    :math:`\varepsilon_c` (the rotation about the point "C" of the
+    pivot method).  Not physics: a section can be strained further; it
+    is the code that does not let the design rely on it.  The kernel
+    evaluates it (:meth:`~gensec.solver.integrator.FiberSolver.
+    admissible_batch`); only a code, or a ``custom`` declaration,
+    states it (decision D0-2).
+
+    Attributes
+    ----------
+    eps_c, eps_cu : float
+        Both negative, :math:`\varepsilon_{cu} \le \varepsilon_c`.
+    source : str
+        The clause, or ``"declared"``.
+    """
+
+    eps_c: float
+    eps_cu: float
+    source: str
 
 
 class CapacityFactor(NamedTuple):
@@ -537,6 +566,28 @@ class NormativeCode(ABC):
         del P_o, confinement
         return None
 
+    def compression_pivot(self, material):
+        r"""
+        The compression shape constraint this code states for a bulk
+        *material*, or ``None``.
+
+        ``None`` is a positive statement -- this code limits the
+        compressed plane only through the material's own ultimate
+        strain -- and only a code that makes it inherits this.  A code
+        that has no authority to say (``custom`` without a
+        declaration, no code at all) declines instead.
+
+        Parameters
+        ----------
+        material : Material
+
+        Returns
+        -------
+        CompressionPivot or None
+        """
+        del material
+        return None
+
     def capacity_envelope(self, N, Mx, My, states):
         r"""
         Factor a whole interaction domain, point by point.
@@ -648,6 +699,25 @@ class EC2Code(NormativeCode):
                      "materials at the ultimate limit state")
     _SOURCE = ("EN 1992-1-1:2004 §3.1.3 Table 3.1 -- E_cm, secant "
                "modulus at the 28-day reference age")
+    _PIVOT_SOURCE = ("EN 1992-1-1:2004 §6.1(5) and Fig. 6.1 -- in a "
+                     "compressed section the strain at "
+                     "(1 - eps_c2/eps_cu2) h from the more compressed "
+                     "face is limited to eps_c2")
+
+    def compression_pivot(self, material):
+        r"""
+        §6.1(5) / Fig. 6.1 for the parabola-rectangle law of §3.1.7
+        (:class:`~gensec.materials.concrete.Concrete`): pivot C at
+        :math:`(1 - \varepsilon_{c2}/\varepsilon_{cu2})\,h`.  Any
+        other bulk law states no :math:`\varepsilon_{c2}`, and the
+        clause is written on it: ``None``.
+        """
+        from .concrete import Concrete
+        if isinstance(material, Concrete):
+            return CompressionPivot(float(material.eps_c2),
+                                    float(material.eps_cu2),
+                                    self._PIVOT_SOURCE)
+        return None
 
     def reference_modulus(self, material):
         r"""
@@ -1056,6 +1126,30 @@ class CustomCode(NormativeCode):
     #: GenSec derives nothing.
     laws = NormativeCode.laws | {"concrete_ec2_gen1_custom"}
 
+    def compression_pivot(self, material):
+        r"""
+        What the input declared under ``compression_pivot``, or a
+        refusal: ``custom`` says GenSec derives nothing, and the shape
+        constraint is a code's statement (decision D0-2).
+
+        Raises
+        ------
+        NormativeChoiceNotDeclared
+            The material is a bulk law and declares nothing.
+        """
+        decl = material.__dict__.get("declared_compression_pivot",
+                                     _NOT_DECLARED)
+        if decl is _NOT_DECLARED:
+            raise NormativeChoiceNotDeclared(
+                f"this material is declared 'code: custom' and is a bulk "
+                f"law, so the constraint on the shape of a compressed "
+                f"strain plane (the pivot C of a code) is the input's to "
+                f"state: declare 'compression_pivot: none' or "
+                f"'compression_pivot: {{eps_c: <negative>, eps_cu: "
+                f"<negative, not above eps_c>}}'.",
+                subject="compression_pivot", material=str(material))
+        return decl
+
     def axial_cap(self, confinement="none"):
         r"""
         Declines: a custom declaration says the input supplies
@@ -1179,6 +1273,22 @@ class UndeclaredCode(NormativeCode):
 
     key = "undeclared"
     title = "undeclared"
+
+    def compression_pivot(self, material):
+        r"""
+        Declines: no code is declared, so there is no code to state
+        the constraint and none that could be asked for one.
+
+        Raises
+        ------
+        NormativeChoiceNotDeclared
+            Always.
+        """
+        raise NormativeChoiceNotDeclared(
+            "no code is declared, so GenSec cannot say whether the shape "
+            "of a compressed strain plane is constrained (the pivot C of "
+            "a code). Declare 'code:' on the model or on the material.",
+            subject="compression_pivot", material=str(material))
 
     def axial_cap(self, confinement="none"):
         r"""
@@ -1399,6 +1509,43 @@ def resolve_code(material_spec: Optional[dict] = None,
                 f"declaration exists to prevent.")
         return _REGISTRY[key]
     return UNDECLARED
+
+
+_NOT_DECLARED = object()
+
+
+def compression_pivot_of(material):
+    r"""
+    The compression shape constraint for a bulk *material*: asked of
+    the code it was loaded under (``material.code``, stamped by the
+    loader).
+
+    A material built outside the loader carries no stamp.  As for the
+    reference modulus, a :class:`~gensec.materials.concrete.Concrete`
+    built through the EN 1992-1-1 bridge (it carries an ``ec2``
+    property object) is governed by that code; any other unstamped law
+    has no code to ask, and the result is ``(None, reason)`` -- no
+    code constraint, said so, and the physical limits of the law still
+    apply.
+
+    Returns
+    -------
+    tuple
+        ``(CompressionPivot or None, str)``: the constraint and where
+        it comes from.
+    """
+    code = material.__dict__.get("code")
+    if code is None:
+        if material.__dict__.get("ec2") is not None:
+            code = resolve_code(material_type="concrete_ec2_gen1")
+        else:
+            return None, ("no code: the material was built outside the "
+                          "loader and carries no code; only the limits "
+                          "of its own law apply")
+    rule = code.compression_pivot(material)
+    if rule is None:
+        return None, f"{code.title}: states no compression pivot"
+    return rule, f"{code.title}: {rule.source}"
 
 
 class CodeReferenceModulus:

@@ -2647,41 +2647,74 @@ class FiberSolver:
 
     def _bulk_extreme_points(self):
         r"""
-        Per bulk group, the fibres on which its extreme strains lie.
+        Per bulk group, the points at which its extreme strains lie.
 
-        Within one group (one zone) the mechanical strain
-        :math:`\varepsilon_{sec} + \varepsilon_{off}` is affine in the
-        position -- the offset is the zone's plane plus a scalar -- so
-        over the group's fibres its minimum and maximum are attained on
-        the vertices of their convex hull, for every plane.  Cached.
+        A plane is affine, and within one zone so is the bulk offset
+        (the zone's plane plus a scalar), so over the zone's region the
+        mechanical strain :math:`\varepsilon_{sec} + \varepsilon_{off}`
+        reaches its minimum and maximum on the region's **vertices**.
+        The region is the continuous one -- zone polygon within the
+        section, minus the zones listed before it (the precedence of
+        :meth:`~gensec.geometry.geometry.GenericSection._material_index`);
+        the base is what no zone claims -- because the concrete at an
+        edge exists whether or not a fibre centroid lies on it.  Fibre
+        centroids are half a fibre inside, and a limit read on them
+        lets the edge pass it.  The offset at the vertices is the affine
+        fit of its fibre values (exact for an affine field).  Cached.
 
         Returns
         -------
-        list of numpy.ndarray
-            Fibre indices, one array per entry of ``_bulk_groups``.
+        list of tuple
+            ``(lx, ly, off)`` arrays, one tuple per ``_bulk_groups``
+            entry: lever arms of the extreme points and the offset there.
         """
         cache = self.__dict__.get("_bulk_extreme_cache")
         if cache is not None:
             return cache
-        from scipy.spatial import ConvexHull, QhullError
+        from shapely.geometry import Polygon
+        from shapely.ops import unary_union
+        sec = self.sec
+        zones = [poly for poly, _m in sec.bulk_materials]
+        mi_all = sec.mat_indices
         out = []
         for _mat, idx in self._bulk_groups:
             idx = np.asarray(idx, dtype=int)
-            pts = np.column_stack([self._lx_bulk[idx], self._ly_bulk[idx]])
-            try:
-                if idx.size < 4:
-                    raise QhullError("too few points")
-                sel = idx[ConvexHull(pts).vertices]
-            except (QhullError, ValueError):
-                # Collinear or tiny: the extremes of any affine function
-                # over a segment are its end points, which are among
-                # the extremes of x, y and their sum and difference.
-                keys = (pts[:, 0], pts[:, 1], pts[:, 0] + pts[:, 1],
-                        pts[:, 0] - pts[:, 1])
-                sel = np.unique(np.concatenate(
-                    [idx[[int(np.argmin(k)), int(np.argmax(k))]]
-                     for k in keys]))
-            out.append(sel)
+            mi = 0 if mi_all is None else int(mi_all[idx[0]])
+            if mi == 0:
+                region = (sec.polygon.difference(unary_union(zones))
+                          if zones else sec.polygon)
+            else:
+                region = zones[mi - 1].intersection(sec.polygon)
+                if mi > 1:
+                    region = region.difference(unary_union(zones[:mi - 1]))
+            parts = ([region] if isinstance(region, Polygon)
+                     else [g for g in region.geoms
+                           if isinstance(g, Polygon)])
+            coords = []
+            for g in parts:
+                if g.is_empty:
+                    continue
+                coords.extend(g.exterior.coords)
+                for ring in g.interiors:
+                    coords.extend(ring.coords)
+            if not coords:
+                raise ValueError(
+                    f"admissibility: bulk zone {mi} holds "
+                    f"{idx.size} fibre(s) but its region is empty; the "
+                    f"zone geometry and the fibre assignment disagree.")
+            xy = np.unique(np.asarray(coords, dtype=float), axis=0)
+            lx = xy[:, 0] - self.x_ref
+            ly = xy[:, 1] - self.y_ref
+            off_f = self._bulk_offset(idx)
+            if np.ndim(off_f) == 0:
+                off = np.full(lx.size, float(off_f))
+            else:
+                A = np.column_stack([np.ones(idx.size), self._lx_bulk[idx],
+                                     self._ly_bulk[idx]])
+                c, *_ = np.linalg.lstsq(A, np.asarray(off_f, dtype=float),
+                                        rcond=None)
+                off = c[0] + c[1] * lx + c[2] * ly
+            out.append((lx, ly, off))
         self._bulk_extreme_cache = out
         return out
 
@@ -2712,7 +2745,7 @@ class FiberSolver:
         stated by the code (decision D0-2, part 2): with
         :math:`(\varepsilon_c, \varepsilon_{cu})`, the strain at the
         fraction :math:`1 - \varepsilon_c/\varepsilon_{cu}` of the
-        group's depth from its most compressed fibre must not be below
+        group's depth from its most compressed point must not be below
         :math:`\varepsilon_c`.  The kernel only evaluates it; which
         constraint applies is the code's statement.
 
@@ -2741,11 +2774,10 @@ class FiberSolver:
             return s.max(axis=1) > lim + r * abs(lim) + 1e-15
 
         pivots = pivots or {}
-        for g, ((mat, _idx), sel) in enumerate(
+        for g, ((mat, _idx), (lxe, lye, offe)) in enumerate(
                 zip(self._bulk_groups, self._bulk_extreme_points())):
-            s = (e0[:, None] + cx[:, None] * self._ly_bulk[sel][None, :]
-                 - cy[:, None] * self._lx_bulk[sel][None, :]
-                 + self._bulk_offset(sel))
+            s = (e0[:, None] + cx[:, None] * lye[None, :]
+                 - cy[:, None] * lxe[None, :] + offe[None, :])
             ok &= ~_below(s, float(mat.eps_min))
             if not mat.cracks_in_tension:
                 ok &= ~_above(s, float(mat.eps_max))

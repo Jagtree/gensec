@@ -347,6 +347,22 @@ class NMDiagram:
             sec.y_tendons - solver.y_ref,
         ])
 
+        # ----- admissibility (Phase 40, AUD-D-1 / D0-2) -----
+        # Per bulk group, the compression shape constraint its code
+        # states (pivot C), and where the answer came from.  Read once;
+        # the kernel only evaluates it.
+        from ..materials.codes import compression_pivot_of
+        self._pivots = {}
+        #: ``[(bulk group index, source)]`` -- what constrained the
+        #: compressed planes of each zone, for the report.
+        self.compression_rules = []
+        for g, (mat, _idx) in enumerate(solver._bulk_groups):
+            rule, why = compression_pivot_of(mat)
+            if rule is not None:
+                self._pivots[g] = (rule.eps_c, rule.eps_cu)
+            self.compression_rules.append((g, why))
+        self._multi_zone = len(solver._bulk_groups) > 1
+
         # ----- cached rebar yield strains -----
         self._rebar_eps_yd = []
         for rb in sec.rebars:
@@ -425,6 +441,76 @@ class NMDiagram:
     # ==================================================================
     #  Configuration builders (return arrays, not lists of tuples)
     # ==================================================================
+
+    def _admissible(self, eps0, chi_x, chi_y):
+        r"""
+        Mask of the planes that are admissible states: every element
+        group within its own law's limits, plus the code's compression
+        shape constraint per zone
+        (:meth:`~gensec.solver.integrator.FiberSolver.admissible_batch`).
+        """
+        return self.solver.admissible_batch(eps0, chi_x, chi_y,
+                                            self._pivots)
+
+    def _extra_planes(self, cos_t, sin_t, n):
+        r"""
+        Planes the edge templates do not contain, for curvature
+        direction :math:`(\cos\theta, \sin\theta)`.
+
+        Strain on the plane is :math:`\varepsilon = \varepsilon_0 +
+        \chi\,p` with :math:`p = l_y\cos\theta - l_x\sin\theta`.
+
+        1. **Pivot-C fan** (per zone with a code constraint): the
+           strain at the fraction :math:`f = 1 -
+           \varepsilon_c/\varepsilon_{cu}` of the zone's depth held at
+           :math:`\varepsilon_c`, the less compressed face from 0 to
+           :math:`\varepsilon_c`.  This is the boundary the filter
+           would otherwise only cut: without it the domain between the
+           pivot-B planes and uniform :math:`\varepsilon_c` would be a
+           chord.
+        2. **Crushing edge per zone** (sections with more than one bulk
+           zone, residue R-6): the zone's own most compressed fibre at
+           its own ``eps_min``, the far face of the section from the
+           tensile envelope to that strain.  The templates pivot on the
+           primary bulk law at the section edges only.
+
+        Returns
+        -------
+        eps0, chi : numpy.ndarray
+        """
+        sv = self.solver
+        p_all = self._all_ly * cos_t - self._all_lx * sin_t
+        P_lo, P_hi = float(p_all.min()), float(p_all.max())
+        e0s, chis = [], []
+
+        def _line(pa, ea, pb, eb):
+            if abs(pb - pa) < 1e-9:
+                return
+            chi = (eb - ea) / (pb - pa)
+            e0s.append(ea - chi * pa)
+            chis.append(np.broadcast_to(chi, np.shape(e0s[-1])).copy())
+
+        for g, ((mat, _idx), (lxe, lye, _off)) in enumerate(
+                zip(sv._bulk_groups, sv._bulk_extreme_points())):
+            pz = lye * cos_t - lxe * sin_t
+            lo, hi = float(pz.min()), float(pz.max())
+            if hi - lo < 1e-9:
+                continue
+            if g in self._pivots:
+                ec, ecu = self._pivots[g]
+                f = 1.0 - ec / ecu
+                et = np.linspace(0.0, ec, n)
+                ef = (ec - f * et) / (1.0 - f)
+                _line(lo, et, hi, ef)        # compressed face at hi
+                _line(hi, et, lo, ef)        # compressed face at lo
+            if self._multi_zone:
+                emz = float(mat.eps_min)
+                far = np.linspace(self._exg, emz, n)
+                _line(P_lo, far, hi, np.full(n, emz))
+                _line(P_hi, far, lo, np.full(n, emz))
+        if not e0s:
+            return np.empty(0), np.empty(0)
+        return np.concatenate(e0s), np.concatenate(chis)
 
     def _ultimate_strain_configs_1d(self, direction='x', n_points=200):
         r"""
@@ -557,7 +643,31 @@ class NMDiagram:
                 _append(exg, comp)      # bottom tension, top crush
                 _append(comp, exg)      # bottom crush, top tension
 
-        return np.array(eps0_list), np.array(chi_list)
+        eps0_arr = np.array(eps0_list)
+        chi_arr = np.array(chi_list)
+
+        # Phase 40 (AUD-D-1): the branches above sweep the global
+        # envelope, so they reach planes on which an element is past
+        # its own limit (bottom concrete at the steel's -eps_su,
+        # uniform compression at eps_cu2 against pivot C, a strand in
+        # compression).  Add the boundary planes the branches lack,
+        # then keep only admissible states: the hull is built on what
+        # the section can carry.
+        ct, st = (1.0, 0.0) if direction == 'x' else (0.0, 1.0)
+        xe, xc = self._extra_planes(ct, st, n_points)
+        eps0_arr = np.concatenate([eps0_arr, xe])
+        chi_arr = np.concatenate([chi_arr, xc])
+        zeros = np.zeros_like(chi_arr)
+        keep = (self._admissible(eps0_arr, chi_arr, zeros)
+                if direction == 'x'
+                else self._admissible(eps0_arr, zeros, chi_arr))
+        if int(keep.sum()) < 3:
+            raise ValueError(
+                f"NMDiagram: {int(keep.sum())} of {keep.size} strain "
+                f"planes are admissible (direction {direction!r}); a "
+                f"domain needs at least 3.  Every swept plane takes "
+                f"some element past the limit of its own law.")
+        return eps0_arr[keep], chi_arr[keep]
 
     # ==================================================================
     #  Uniaxial N-M diagram (batch)
@@ -986,16 +1096,30 @@ class NMDiagram:
         angle_params = self._compute_angle_params(
             thetas, self._all_lx, self._all_ly)
 
-        per_angle = self._mega_batch_integrate(
-            ebot, etop, angle_params)
-
-        Nl = [r[0] for r in per_angle]
-        Mxl = [r[1] for r in per_angle]
-        Myl = [r[2] for r in per_angle]
-
-        Na = np.concatenate(Nl)
-        Mxa = np.concatenate(Mxl)
-        Mya = np.concatenate(Myl)
+        # Phase 40 (AUD-D-1): the template planes of every angle, plus
+        # the boundary planes it lacks, filtered to admissible states
+        # BEFORE integration (a plane past a limit is not integrated).
+        e0p, cxp, cyp = [], [], []
+        for cos_t, sin_t, p_min, span in angle_params:
+            chi = (etop - ebot) / span
+            xe, xc = self._extra_planes(cos_t, sin_t, n_points_per_angle)
+            chi = np.concatenate([chi, xc])
+            e0p.append(np.concatenate([ebot - (etop - ebot) / span * p_min,
+                                       xe]))
+            cxp.append(chi * cos_t)
+            cyp.append(chi * sin_t)
+        all_e0 = np.concatenate(e0p)
+        all_cx = np.concatenate(cxp)
+        all_cy = np.concatenate(cyp)
+        keep = self._admissible(all_e0, all_cx, all_cy)
+        if int(keep.sum()) < 4:
+            raise ValueError(
+                f"NMDiagram.generate_biaxial: {int(keep.sum())} of "
+                f"{keep.size} strain planes are admissible; a surface "
+                f"needs at least 4.  Every swept plane takes some "
+                f"element past the limit of its own law.")
+        Na, Mxa, Mya = _integrate_chunked(
+            self.solver, all_e0[keep], all_cx[keep], all_cy[keep])
 
         return {
             "N": Na, "Mx": Mxa, "My": Mya,
@@ -1202,11 +1326,14 @@ class NMDiagram:
 
         # Vectorized Newton: solve eps0 for all configs at once.
         ftol = _feas_tol(N_fixed)
-        _, N_arr, Mx_arr, My_arr = self._vectorized_solve_N(
+        eps0_sol, N_arr, Mx_arr, My_arr = self._vectorized_solve_N(
             N_fixed, all_chi_x, all_chi_y, tol=ftol)
 
-        # Filter converged points.
-        conv = np.abs(N_arr - N_fixed) <= ftol
+        # Filter converged points -- and, Phase 40 (AUD-D-1), only
+        # admissible states: a curvature up to chi_max solved for N can
+        # take an element past its own limit.
+        conv = ((np.abs(N_arr - N_fixed) <= ftol)
+                & self._admissible(eps0_sol, all_chi_x, all_chi_y))
         Mx_conv = Mx_arr[conv]
         My_conv = My_arr[conv]
 
