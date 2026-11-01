@@ -632,3 +632,34 @@ class TestD05SignConvention:
         assert r"- \chi_y \, (x - x_{\text{ref}})" in text
         assert r"M_y &= -\sum_i" in text
         assert "Left edge in compression   | Right edge" not in text
+
+
+# ----------------------------------------------------------------------
+#  Follow-ups: the residues the phase recorded, closed
+# ----------------------------------------------------------------------
+
+class TestFben2ClosedSets:
+    r"""
+    PRE: ``fben2(TypeConc='X')`` gave s = 0 (beta_cc = 1 at every age,
+    no strength development) and any loadtype other than 'slow' was
+    read as 'fast'.
+    """
+
+    @pytest.mark.parametrize("kw,name", [({"TypeConc": "X"}, "TypeConc"),
+                                         ({"loadtype": "LT"}, "loadtype")])
+    def test_unknown_values_are_refused(self, kw, name):
+        from gensec.materials.ec2_properties import fben2
+        args = dict(fck=30.0, ls="F", loadtype="slow", TypeConc="N",
+                    NA="French", time=7)
+        args.update(kw)
+        with pytest.raises(ValueError) as exc:
+            fben2(**args)
+        assert f"{name}={kw[name]!r}" in str(exc.value)
+        assert "Admissible" in str(exc.value)
+
+    @pytest.mark.parametrize("tc,s", [("R", 0.20), ("n", 0.25), ("S", 0.38)])
+    def test_known_cement_classes(self, tc, s):
+        from gensec.materials.ec2_properties import fben2
+        p = fben2(fck=30.0, ls="F", loadtype="Slow", TypeConc=tc,
+                  NA="French", time=7)
+        assert p.s_cem == s

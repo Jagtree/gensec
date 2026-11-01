@@ -210,7 +210,7 @@ class _EC2ServiceLaw:
         Passed through to :class:`fben2`.
     """
 
-    def __init__(self, fck=35.0, ls="F", loadtype="LT", TypeConc="N"):
+    def __init__(self, fck=35.0, ls="F", loadtype="slow", TypeConc="N"):
         from gensec.materials.ec2_properties import fben2
         self.props = fben2(float(fck), ls=ls, loadtype=loadtype,
                            TypeConc=TypeConc, NA="French", time=28)

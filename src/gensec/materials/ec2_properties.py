@@ -68,6 +68,12 @@ import numpy as np
 #: Phase 39 any other value gave 1.0 in silence (AUD-B-2).
 _LS_GAMMA_C = {"F": 1.5, "A": 1.2, "S": 1, "QP": 1, "C": 1}
 
+#: Coefficient s of EN 1992-1-1 3.1.2(6) per cement class.
+_S_CEM = {"R": 0.20, "N": 0.25, "S": 0.38}
+
+#: Loading rates fben2 recognises.
+_LOADTYPES = ("slow", "fast")
+
 
 class fben2:
     r'''
@@ -276,24 +282,29 @@ class fben2:
                 kt = 1
             else:
                 kt = 0.85
-            if loadtype in ('slow', 'Slow', 'SLOW'):
-                # LINTED == 'slow' or loadtype == 'Slow' or loadtype == 'SLOW':
-                self.alpha_cc = 1*kt
-                self.alpha_ct = 1*kt
-            else:
-                self.alpha_cc = 1*kt
-                self.alpha_ct = 1*kt
+            # The French annex gives the same alpha_cc / alpha_ct for both
+            # loading rates; the value is still checked, so that a
+            # misspelt rate is refused rather than read as 'fast'.
+            if str(loadtype).lower() not in _LOADTYPES:
+                raise ValueError(
+                    f"fben2: loadtype={loadtype!r} is not recognised. It "
+                    f"selects the loading rate the strength is evaluated "
+                    f"for.\n    Admissible: {list(_LOADTYPES)}")
+            self.alpha_cc = 1*kt
+            self.alpha_ct = 1*kt
         else:
             raise ValueError('National Annex not yet implemented.')
-        # Definition of ciment type (CEM) in concrete
-        if TypeConc in ('r', 'R'):  # Linted == 'r'or TypeConc == 'R':
-            self.s_cem = 0.20
-        elif TypeConc in ('n', 'N'):  # Linted == 'n' or TypeConc == 'N':
-            self.s_cem = 0.25
-        elif TypeConc in ('s', 'S'):  # Linted == 's' or TypeConc == 'S':
-            self.s_cem = 0.38
-        else:
-            self.s_cem = 0
+        # Definition of ciment type (CEM) in concrete, EN 1992-1-1
+        # 3.1.2(6).  An unrecognised class used to give s = 0, i.e.
+        # beta_cc = 1 at every age: no strength development at all.
+        _tc = TypeConc.upper() if isinstance(TypeConc, str) else TypeConc
+        if _tc not in _S_CEM:
+            raise ValueError(
+                f"fben2: TypeConc={TypeConc!r} is not recognised. It "
+                f"selects the cement class of EN 1992-1-1 3.1.2(6), which "
+                f"drives the strength development with age.\n"
+                f"    Admissible: {list(_S_CEM)}")
+        self.s_cem = _S_CEM[_tc]
         self.beta_cc = np.exp(self.s_cem*(1-sqrt(28/self.time)))
         # Fundamental concrete compression properties evaluation in
         # function of time
