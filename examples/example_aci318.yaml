@@ -130,18 +130,24 @@ section:
 # (0, 0, 0).  The keys are now the ones the loader reads, in kN and kN.m
 # (250.0e6 N.mm = 250 kN.m; -400.0e3 N = -400 kN; 120.0e6 N.mm =
 # 120 kN.m), and any other key is refused.
+#
+# Sign (Phase 39, D0-5): positive Mx compresses the BOTTOM edge.  The
+# bars of this section are at the bottom, so sagging -- bottom in
+# tension, top in compression -- is NEGATIVE Mx.  Both moments were
+# written positive, which asked for compression on the bar side: there
+# the capacity at N = 0 is 97.4 kN.m and Mu_sag had no equilibrium.
 demands:
   # Sagging, the governing direction for this layout.
   - name: Mu_sag
     N_kN: 0.0
-    Mx_kNm: 250.0
+    Mx_kNm: -250.0
     My_kNm: 0.0
 
   # A service axial compression with the same moment, so the report
   # exercises the modulus on a state where it actually bites.
   - name: service
     N_kN: -400.0
-    Mx_kNm: 120.0
+    Mx_kNm: -120.0
     My_kNm: 0.0
 
 # Phase 38: this document used to carry an 'output' block holding
