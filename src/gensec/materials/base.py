@@ -415,6 +415,15 @@ class Material(ABC):
         """
         return ()
 
+    #: What lies beyond :attr:`eps_max`.  ``False``: rupture, so a
+    #: plane that takes an element past it is not an admissible state.
+    #: ``True``: the law cracks there -- it carries no stress and the
+    #: element stays part of the section -- so the tensile side is not
+    #: a limit of the resistance domain (Phase 40, AUD-D-1).  A class
+    #: attribute, not a dataclass field: it is a property of the law's
+    #: shape and never of an input.
+    cracks_in_tension = False
+
     @property
     @abstractmethod
     def eps_min(self):

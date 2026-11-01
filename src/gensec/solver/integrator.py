@@ -2636,3 +2636,145 @@ class FiberSolver:
                     return False
 
         return True
+
+    # ------------------------------------------------------------------
+    #  Physical admissibility of strain planes (Phase 40, AUD-D-1)
+    # ------------------------------------------------------------------
+
+    #: Relative margin on a limit: a plane generated exactly at a limit
+    #: is admissible, one beyond it by more than this is not.
+    ADMISSIBILITY_REL = 1e-9
+
+    def _bulk_extreme_points(self):
+        r"""
+        Per bulk group, the fibres on which its extreme strains lie.
+
+        Within one group (one zone) the mechanical strain
+        :math:`\varepsilon_{sec} + \varepsilon_{off}` is affine in the
+        position -- the offset is the zone's plane plus a scalar -- so
+        over the group's fibres its minimum and maximum are attained on
+        the vertices of their convex hull, for every plane.  Cached.
+
+        Returns
+        -------
+        list of numpy.ndarray
+            Fibre indices, one array per entry of ``_bulk_groups``.
+        """
+        cache = self.__dict__.get("_bulk_extreme_cache")
+        if cache is not None:
+            return cache
+        from scipy.spatial import ConvexHull, QhullError
+        out = []
+        for _mat, idx in self._bulk_groups:
+            idx = np.asarray(idx, dtype=int)
+            pts = np.column_stack([self._lx_bulk[idx], self._ly_bulk[idx]])
+            try:
+                if idx.size < 4:
+                    raise QhullError("too few points")
+                sel = idx[ConvexHull(pts).vertices]
+            except (QhullError, ValueError):
+                # Collinear or tiny: the extremes of any affine function
+                # over a segment are its end points, which are among
+                # the extremes of x, y and their sum and difference.
+                keys = (pts[:, 0], pts[:, 1], pts[:, 0] + pts[:, 1],
+                        pts[:, 0] - pts[:, 1])
+                sel = np.unique(np.concatenate(
+                    [idx[[int(np.argmin(k)), int(np.argmax(k))]]
+                     for k in keys]))
+            out.append(sel)
+        self._bulk_extreme_cache = out
+        return out
+
+    def admissible_batch(self, eps0, chi_x, chi_y, pivots=None):
+        r"""
+        Which strain planes leave **every element group within the
+        limits of its own law** (decision D0-2, part 1).
+
+        A resistance domain is the set of loads some admissible state
+        carries; a plane on which any element is past its own limit is
+        not such a state, whatever its integrated resultant
+        (AUD-D-1: 25-27 inadmissible hull vertices, radial excess up
+        to +2.28 %).  Per group, at the argument its law reads:
+
+        * bulk, each zone at :math:`\varepsilon_{sec} + \varepsilon_{off}`:
+          not below its own ``eps_min`` (crushing); not above its
+          ``eps_max`` unless the law declares ``cracks_in_tension``
+          (beyond it the law carries no stress, which is a physical
+          state -- a crack -- not a failure);
+        * rebars at :math:`\varepsilon_{sec}`: within
+          ``[eps_min, eps_max]``;
+        * tendons at :math:`\varepsilon_{sec} + \varepsilon_{init}`:
+          within ``[eps_min, eps_max]`` -- ``eps_min = 0`` for a strand
+          declared ``works_in_compression: false``, so no compressed
+          strand passes (AUD-F-4).
+
+        Optionally, per bulk group, a **compression shape constraint**
+        stated by the code (decision D0-2, part 2): with
+        :math:`(\varepsilon_c, \varepsilon_{cu})`, the strain at the
+        fraction :math:`1 - \varepsilon_c/\varepsilon_{cu}` of the
+        group's depth from its most compressed fibre must not be below
+        :math:`\varepsilon_c`.  The kernel only evaluates it; which
+        constraint applies is the code's statement.
+
+        Parameters
+        ----------
+        eps0, chi_x, chi_y : array_like
+            Plane parameters, broadcast to a common 1-D shape.
+        pivots : dict or None, optional
+            ``{bulk group index: (eps_c, eps_cu)}``.
+
+        Returns
+        -------
+        numpy.ndarray of bool
+        """
+        e0, cx, cy = np.broadcast_arrays(
+            np.atleast_1d(np.asarray(eps0, dtype=float)),
+            np.atleast_1d(np.asarray(chi_x, dtype=float)),
+            np.atleast_1d(np.asarray(chi_y, dtype=float)))
+        ok = np.ones(e0.shape, dtype=bool)
+        r = self.ADMISSIBILITY_REL
+
+        def _below(s, lim):
+            return s.min(axis=1) < lim - r * abs(lim) - 1e-15
+
+        def _above(s, lim):
+            return s.max(axis=1) > lim + r * abs(lim) + 1e-15
+
+        pivots = pivots or {}
+        for g, ((mat, _idx), sel) in enumerate(
+                zip(self._bulk_groups, self._bulk_extreme_points())):
+            s = (e0[:, None] + cx[:, None] * self._ly_bulk[sel][None, :]
+                 - cy[:, None] * self._lx_bulk[sel][None, :]
+                 + self._bulk_offset(sel))
+            ok &= ~_below(s, float(mat.eps_min))
+            if not mat.cracks_in_tension:
+                ok &= ~_above(s, float(mat.eps_max))
+            if g in pivots:
+                eps_c, eps_cu = (float(v) for v in pivots[g])
+                f = 1.0 - eps_c / eps_cu
+                e_c = s.min(axis=1)
+                e_t = s.max(axis=1)
+                e_at_c = e_c + f * (e_t - e_c)
+                ok &= ~(e_at_c < eps_c - r * abs(eps_c) - 1e-15)
+
+        for mat, _bulk_mat, idx in self._rebar_groups:
+            idx = np.asarray(idx, dtype=int)
+            if idx.size == 0:
+                continue
+            s = (e0[:, None] + cx[:, None] * self._ly_rebar[idx][None, :]
+                 - cy[:, None] * self._lx_rebar[idx][None, :])
+            ok &= ~_below(s, float(mat.eps_min))
+            ok &= ~_above(s, float(mat.eps_max))
+
+        if self._has_tendons:
+            for mat, _bulk_mat, idx, eps_init in self._tendon_groups:
+                idx = np.asarray(idx, dtype=int)
+                if idx.size == 0:
+                    continue
+                s = (e0[:, None]
+                     + cx[:, None] * self._ly_tendon[idx][None, :]
+                     - cy[:, None] * self._lx_tendon[idx][None, :]
+                     + np.asarray(eps_init, dtype=float)[None, :])
+                ok &= ~_below(s, float(mat.eps_min))
+                ok &= ~_above(s, float(mat.eps_max))
+        return ok

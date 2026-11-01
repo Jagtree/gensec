@@ -375,6 +375,10 @@ class Concrete(Material):
         self.tension_enabled = (self.fct > 0.0) and (self.Ec > 0.0)
         self.eps_ct = self.fct / self.Ec if self.tension_enabled else 0.0
 
+    #: Beyond :attr:`eps_max` (0, or eps_ct with the tension branch)
+    #: concrete is cracked, not failed (Phase 40, AUD-D-1).
+    cracks_in_tension = True
+
     @property
     def eps_min(self):
         """Most compressive admissible strain."""

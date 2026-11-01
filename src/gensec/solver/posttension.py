@@ -1268,6 +1268,98 @@ def _grouted_state(section, grouted_local, eps_init_local):
     return base.with_grouted(union_idx, eps_map)
 
 
+def _pregrout_plane(section, result, grouted, demand_after, base_state,
+                    modmap):
+    r"""
+    The section's strain plane just **before** the grout, about the
+    section centroid: the stressing view (grouted tendons still loads)
+    under *demand_after* plus their effective actions.
+
+    Used only as the starting point of the bonded solve; returns the
+    zero plane if that solve does not converge, which leaves the
+    admissibility check of :func:`_solve_bonded_admissible` to decide.
+    """
+    view = _stressing_view(section, base_state)
+    if modmap is not None:
+        from .sls import sls_view
+        view = sls_view(view, modmap)
+    sv = FiberSolver(view, x_ref=result.x_ref, y_ref=result.y_ref)
+    N, Mx, My = demand_after
+    for act in result.effective_actions(only=grouted):
+        N += float(act.N)
+        Mx += float(act.Mx)
+        My += float(act.My)
+    sol = sv.solve_equilibrium(N, Mx, My)
+    if not sol["converged"]:
+        return (0.0, 0.0, 0.0)
+    e0, cx, cy = (float(sol["eps0"]), float(sol["chi_x"]),
+                  float(sol["chi_y"]))
+    # Same plane, about the centroid the bonded solver uses.
+    xc, yc = float(section.x_centroid), float(section.y_centroid)
+    e0 += cx * (yc - sv.y_ref) - cy * (xc - sv.x_ref)
+    return (e0, cx, cy)
+
+
+def _solve_bonded_admissible(solver, demand, seed):
+    r"""
+    Equilibrium of the bonded view at *demand*, on an **admissible**
+    plane.
+
+    At zero demand the general dispatch takes the pure-axial fast path,
+    and on a prestressed section that path can return a plane on which
+    every element is past its own limit and carries nothing: N = M = 0
+    is then met by a section that does not exist (measured in Phase 40
+    on a 400x800 with one tendon at 1200 MPa: eps0 = -0.1196, chi = 0,
+    and the grout iteration flip-flopping between two such planes).
+    The zero-demand shortcut removed by AUD-F-2 had hidden it.  So the
+    solution is checked with
+    :meth:`~gensec.solver.integrator.FiberSolver.admissible_batch`;
+    if it fails, the general Newton is run from *seed* (the pre-grout
+    plane), and a plane still not admissible is refused.
+
+    Raises
+    ------
+    ValueError
+        No converged admissible plane: the demand, the seed and the
+        plane found are stated.
+    """
+    N, Mx, My = demand
+
+    def _ok(s):
+        return bool(s["converged"]) and bool(solver.admissible_batch(
+            s["eps0"], s["chi_x"], s["chi_y"])[0])
+
+    e0, cx, cy = seed
+    # The dispatch as it always ran first: where it lands on an
+    # admissible plane the datum is bit-identical to before (a seeded
+    # start moves it by ~1e-15, measured, which is enough to flip the
+    # absolute convergence flag of a later datum solve, 12_12 §2).
+    sol = solver.solve_equilibrium(N, Mx, My)
+    if _ok(sol):
+        return sol
+    sol = solver.solve_equilibrium(N, Mx, My, eps0_init=e0,
+                                   chi_x_init=cx, chi_y_init=cy)
+    if _ok(sol):
+        return sol
+    tol, it = 1e-3, 50
+    if solver._is_uniaxial(axis='x'):
+        sol = solver._solve_uniaxial(N, Mx, e0, cx, tol, it)
+    elif solver._is_uniaxial(axis='y'):
+        sol = solver._solve_uniaxial_y(N, My, e0, cy, tol, it)
+    else:
+        sol = solver._solve_biaxial(N, Mx, My, e0, cx, cy, tol, it)
+    if _ok(sol):
+        return sol
+    raise ValueError(
+        f"grout: no admissible equilibrium of the bonded section at "
+        f"demand (N, Mx, My) = ({N:.6g} N, {Mx:.6g} N*mm, {My:.6g} "
+        f"N*mm), searched from the pre-grout plane (eps0, chi_x, "
+        f"chi_y) = ({e0:.6g}, {cx:.6g}, {cy:.6g}); the plane found, "
+        f"({float(sol['eps0']):.6g}, {float(sol['chi_x']):.6g}, "
+        f"{float(sol['chi_y']):.6g}), converged={bool(sol['converged'])}"
+        f", takes an element past the limit of its own law.")
+
+
 def _bonded_state(section, base_state, grouted_local, eps_init_local):
     r"""
     The state the section is in **just after** grouting.
@@ -1405,6 +1497,12 @@ def grout_selfconsistent(section, result, indices, *, demand_after,
     y = np.asarray(section.y_tendons, dtype=float)
     N, Mx, My = (float(v) for v in demand_after)
 
+    # The plane just before grouting: the same section with the grouted
+    # tendons still loads.  Grouting changes it only by the n*rho of
+    # the duct, so it is where the bonded equilibrium is looked for.
+    seed = _pregrout_plane(section, result, grouted, (N, Mx, My),
+                           base_state, modmap)
+
     resid = float("inf")
     for k in range(1, max_iter + 1):
         st = _bonded_state(section, base_state, grouted,
@@ -1414,13 +1512,16 @@ def grout_selfconsistent(section, result, indices, *, demand_after,
             from .sls import sls_view
             view = sls_view(view, modmap)
         solver = FiberSolver(view)
-        if abs(N) < 1e-30 and abs(Mx) < 1e-30 and abs(My) < 1e-30:
-            eps0 = chi_x = chi_y = 0.0
-        else:
-            sol = solver.solve_equilibrium(N, Mx, My)
-            eps0 = float(sol["eps0"])
-            chi_x = float(sol["chi_x"])
-            chi_y = float(sol["chi_y"])
+        # Always solved, zero demand included: the bonded tendon carries
+        # its prestrain, so the self-equilibrated section is not at the
+        # zero plane.  Taking eps0 = chi = 0 at zero demand read back
+        # 1232.34 MPa for a 1400 MPa jack, and a datum 12.6 % off the
+        # one 1 N of demand gives (AUD-F-2).
+        sol = _solve_bonded_admissible(solver, (N, Mx, My), seed)
+        eps0 = float(sol["eps0"])
+        chi_x = float(sol["chi_x"])
+        chi_y = float(sol["chi_y"])
+        seed = (eps0, chi_x, chi_y)
         xr, yr = solver.x_ref, solver.y_ref
         resid = 0.0
         for j in grouted:

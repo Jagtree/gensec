@@ -427,16 +427,46 @@ class TestStandaloneGroutBranch:
         """
         from gensec.solver.posttension import (grout_selfconsistent,
                                                solve_posttension_sequence)
-        data = _doc(tmp_path, _STANDALONE)
+        # Phase 40: the tendon is moved from x = 0 (the side face) to the
+        # centroid.  At x = 0 the bare design-law stressing has no
+        # equilibrium (driver converged=False: 1440 kN on the corner);
+        # this test passed there only because the zero-demand shortcut
+        # of grout_selfconsistent never solved anything (AUD-F-2).  That
+        # case is now refused -- see the test below.
+        data = _doc(tmp_path, _STANDALONE.replace("x: 0.0,", "x: 200.0,"))
         section = data["section"]
         result = solve_posttension_sequence(
             section, sigma_p0=[1200.0], order=[0],
             base_N=0.0, base_Mx=0.0, base_My=0.0)
+        assert result.converged
+        # On the design laws (no modulus map) the bonded section is
+        # nonlinear and the fixed point contracts more slowly than the
+        # n*rho of a linear view the default cap of 8 is set for:
+        # measured, 9 iterations to 4.1e-10.
         gres, by_local, n_it, res_rel = grout_selfconsistent(
-            section, result, [0], demand_after=(0.0, 0.0, 0.0))
-        assert 1 <= n_it <= 8
+            section, result, [0], demand_after=(0.0, 0.0, 0.0),
+            max_iter=20)
+        assert 1 <= n_it <= 20
         assert res_rel < 1e-9
         assert np.isfinite(by_local[0])
+
+    def test_a_stressing_without_equilibrium_is_not_grouted(self, tmp_path):
+        r"""
+        Phase 40.  The corner tendon of ``_STANDALONE`` on the design
+        laws: the stressing does not converge, and the grout refuses
+        instead of returning the jacking strain as a datum.
+        """
+        from gensec.solver.posttension import (grout_selfconsistent,
+                                               solve_posttension_sequence)
+        section = _doc(tmp_path, _STANDALONE)["section"]
+        result = solve_posttension_sequence(
+            section, sigma_p0=[1200.0], order=[0],
+            base_N=0.0, base_Mx=0.0, base_My=0.0)
+        assert not result.converged
+        with pytest.raises(ValueError,
+                           match="no admissible equilibrium"):
+            grout_selfconsistent(section, result, [0],
+                                 demand_after=(0.0, 0.0, 0.0))
 
     def test_the_read_back_equals_the_jack_end_to_end(self, tmp_path):
         r"""

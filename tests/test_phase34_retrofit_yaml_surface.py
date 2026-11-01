@@ -287,12 +287,26 @@ class TestReachability:
         movement in the test above must be at ``P_new2`` and not
         everywhere: a bench where every number moves cannot tell a
         repair from a perturbation.
+
+        Phase 40: "not moved" is the cable's **force** when it is
+        bonded, read from the ledger.  Its datum eps_init is not the
+        same quantity: eps_init = eps_pe,eff - eps_sec(grout), and the
+        section P_new1 is grouted into contains P_old, so eps_sec
+        differs (0.0071799 with the retrofit, 0.0069278 without).
+        Until Phase 40 the two data were equal only because
+        grout_selfconsistent never solved at zero demand and returned
+        eps_pe itself (AUD-F-2).
         """
         with_ = _run(tmp_path, _RETROFIT)["resolution"]
         without = _run(tmp_path, "")["resolution"]
-        assert math.isclose(with_.grout_eps_init["P_new1"],
-                            without.grout_eps_init["P_new1"],
-                            rel_tol=1e-12)
+
+        def _bonded_sigma(res):
+            recs = [r for (_s, t), r in res.ledger.records.items()
+                    if t == "P_new1" and r.state == "bonded"]
+            assert len(recs) == 1
+            return recs[0].sigma
+
+        assert _bonded_sigma(with_) == _bonded_sigma(without) == 1300.0
 
 
 # ---------------------------------------------------------------------
@@ -407,8 +421,8 @@ class TestTheVirginCaseIsUnchanged:
 
     @pytest.mark.parametrize(
         "tendon,expected",
-        [("P_new1", 0.006666666666666667),
-         ("P_new2", 0.00734671839245194)],
+        [("P_new1", 0.006927796638646982),
+         ("P_new2", 0.0073559137082449405)],
     )
     def test_the_virgin_numbers_are_pinned(self, tmp_path, tendon,
                                            expected):
@@ -416,6 +430,13 @@ class TestTheVirginCaseIsUnchanged:
         Pinned to the values measured on the **pristine** tree at the
         opening of this phase, so that a movement here is a regression
         and not a rounding.
+
+        Re-pinned in Phase 40 (AUD-F-2).  Phase 34 values: P_new1
+        0.006666666666666667 (= 1300/195000, the jacking strain itself:
+        the zero-demand shortcut returned eps_pe without solving the
+        bonded section) and P_new2 0.00734671839245194.  The values
+        below are the self-consistent data, at which the bonded cable
+        reads back its own force.
         """
         res = _run(tmp_path, "")["resolution"]
         assert math.isclose(res.grout_eps_init[tendon], expected,

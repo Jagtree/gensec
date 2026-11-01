@@ -297,6 +297,10 @@ class ServiceConcrete(Material):
         """
         return float(TANGENT_OVER_SECANT * self.Ecm)
 
+    #: Beyond :attr:`eps_max` the fibre is cracked, not failed
+    #: (Phase 40, AUD-D-1).
+    cracks_in_tension = True
+
     @property
     def eps_min(self):
         r"""

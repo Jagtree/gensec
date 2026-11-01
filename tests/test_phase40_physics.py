@@ -96,3 +96,68 @@ class TestF1PrestressCountedTwice:
         msg = str(ei.value)
         assert "stage 's2'" in msg
         assert "stage 's1'" not in msg
+
+
+# ---------------------------------------------------------------------
+# F-2 — grout_selfconsistent at zero post-grout demand; A6 (D0-1)
+# ---------------------------------------------------------------------
+
+def _grout_readback(section, demand):
+    """The audit probe pF_grout.py: one tendon jacked to 1400 MPa,
+    grouted, then read back on the bonded section under *demand*."""
+    import numpy as np
+    from gensec.solver.integrator import FiberSolver
+    from gensec.solver.posttension import (solve_posttension_sequence,
+                                           grout_selfconsistent,
+                                           _bonded_state)
+    from gensec.solver.section_state import materialize_view
+    res = solve_posttension_sequence(section, sigma_p0=[1400.0],
+                                     order=[0], base_N=0.0, base_Mx=0.0,
+                                     base_My=0.0)
+    _g, by_local, _k, _r = grout_selfconsistent(section, res, [0],
+                                                demand_after=demand)
+    ei = by_local[0]
+    view = materialize_view(section,
+                            _bonded_state(section, None, [0], [ei]))
+    sv = FiberSolver(view)
+    sol = sv.solve_equilibrium(*demand, tol=1e-6)
+    eps_sec = (float(sol["eps0"])
+               + float(sol["chi_x"]) * (section.y_tendons[0] - sv.y_ref))
+    Ep = section.tendons[0].material.Ep
+    return ei, Ep * (eps_sec + ei), float(np.asarray(res.eps_pe_eff)[0]) * Ep
+
+
+class TestF2GroutAtZeroDemand:
+    """AUD-F-2: grouting is not a mechanical event."""
+
+    @pytest.fixture(scope="class")
+    def section(self):
+        return load_yaml(os.path.join(
+            DATA, "F2_example_prestress_copy.yaml"))["section"]
+
+    def test_read_back_is_the_jack_at_zero_and_at_one_newton(self, section):
+        e0, s0, eff = _grout_readback(section, (0.0, 0.0, 0.0))
+        e1, s1, _ = _grout_readback(section, (-1.0, 0.0, 0.0))
+        assert eff == pytest.approx(1400.0, abs=1e-9)
+        # Phase 39: 1232.3417 at 0 N, 1400.0000 at 1 N.
+        assert s0 == pytest.approx(1400.0, abs=1e-3)
+        assert s1 == pytest.approx(1400.0, abs=1e-3)
+        # Phase 39: a jump of -1.0335e-3 (-12.6 %) between the two.
+        assert abs(e0 - e1) < 1e-8
+
+    def test_A6_asserts_the_physical_invariant(self, monkeypatch):
+        """D0-1: A6 reads sigma_p,eff back at 0 N and 1 N (G5)."""
+        import importlib.util
+        import inspect
+        root = os.path.dirname(os.path.dirname(__file__))
+        monkeypatch.chdir(root)
+        spec = importlib.util.spec_from_file_location(
+            "run_phase8_task2_validation",
+            os.path.join(os.path.dirname(__file__),
+                         "run_phase8_task2_validation.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        src = inspect.getsource(mod.axis_A6_prestress_equivalence)
+        assert '("0 N", (0.0, 0.0, 0.0))' in src
+        assert '("1 N", (-1.0, 0.0, 0.0))' in src
+        assert mod.axis_A6_prestress_equivalence() is True

@@ -268,23 +268,38 @@ def axis_A3_gamma_P() -> bool:
 
 def axis_A6_prestress_equivalence() -> bool:
     r"""
-    A6 — a compiled ``stress`` → ``grout`` sequence is byte-equivalent to
-    the post-tensioning driver (``10_3`` §5 axis-1).
+    A6 — right after grouting the tendon reads back the stress it was
+    carrying (decision D0-1, Phase 40).
 
-    The reconciled locked-in strain the timeline bakes into the grout
-    stage is compared against
-    :func:`gensec.solver.posttension.grout` applied to
-    :func:`gensec.solver.posttension.solve_posttension_sequence` — the
-    timeline **reuses** exactly those, so agreement is to machine zero.
-    Also asserts the resolved grout state is ``active & bonded`` at that
-    strain, and that the tendon's demand-side action is cancelled at
-    grout (the single-side invariant: cumulative demand nets to zero).
+    Grouting fills the duct; the force in the strand does not change.
+    So, on the **bonded** section the timeline builds at the grout
+    stage, the tendon must read back
+
+    .. math::
+
+        \sigma_{p,\text{read}} = E_p\,(\varepsilon_{\text{sec}}
+            + \varepsilon_{\text{init}}) = \sigma_{p,\text{eff}}
+
+    with the post-grout demand **zero and 1 N** (the datum is a
+    continuous function of the demand: the two :math:`\varepsilon_
+    {\text{init}}` agree to the strain 1 N itself produces).  Measured
+    before Phase 40, on this service view: 1322.29 MPa for a 1400 MPa
+    jack -- the zero-demand shortcut of ``grout_selfconsistent``
+    (AUD-F-2).  The former A6 asserted only the byte-equality below,
+    which held on both sides of that defect.
+
+    Secondary checks (kept): timeline datum = driver datum
+    (:func:`gensec.solver.posttension.grout_selfconsistent` on
+    :func:`gensec.solver.posttension.solve_posttension_sequence`, which
+    the timeline reuses), the resolved grout state is ``active &
+    bonded`` at that strain, and the tendon's demand-side action is
+    cancelled at grout (cumulative demand nets to zero).
     """
-    from gensec.solver.posttension import (
-        solve_posttension_sequence, grout)
+    from gensec.solver.posttension import solve_posttension_sequence
     from gensec.solver.timeline import (
         _tendon_local_index, _tendon_union_index)
-    from gensec.solver.section_state import StagedDomainManager
+    from gensec.solver.section_state import (StagedDomainManager,
+                                             materialize_view)
     from gensec.solver.check import VerificationEngine
 
     data = load_yaml("examples/example_prestress.yaml")
@@ -302,9 +317,19 @@ def axis_A6_prestress_equivalence() -> bool:
     ui = _tendon_union_index(section, T)
     sig = [0.0] * len(section.tendons)
     sig[li] = SIGMA
+    # The grout happens in service: the timeline draws the datum on the
+    # service moduli (F5).  They are assembled here independently, as
+    # A1 does, by asking the material for its conventional modulus.
+    # Phase 40: with the zero-demand shortcut gone the view matters --
+    # on the design laws the same datum reads back 1300.45 MPa, a
+    # different section, not a disagreement.
+    from gensec.solver.sls import SlsPolicy, resolve_moduli, sls_view
+    E_ref = float(section.bulk_material.reference_modulus().value)
+    modmap = resolve_moduli(section, SlsPolicy(),
+                            explicit={("zone", 0): E_ref})
     result = solve_posttension_sequence(
         section, sigma_p0=sig, order=[li], base_N=0.0, base_Mx=0.0,
-        base_My=0.0)
+        base_My=0.0, modmap=modmap)
     # P3/F5: the reference is the self-consistent grout, because that
     # is what the timeline compiles.  Single-pass ``grout`` reads the
     # concrete strain on a section where the tendon is still an
@@ -313,7 +338,8 @@ def axis_A6_prestress_equivalence() -> bool:
     # assert byte-equivalence to the defect.
     from gensec.solver.posttension import grout_selfconsistent
     _g, by_local, _it, _r = grout_selfconsistent(
-        section, result, [li], demand_after=(0.0, 0.0, 0.0))
+        section, result, [li], demand_after=(0.0, 0.0, 0.0),
+        modmap=modmap)
     w2 = by_local[li]
     byte_eq = abs(w1 - w2) <= 1e-15
 
@@ -334,9 +360,37 @@ def axis_A6_prestress_equivalence() -> bool:
     single_side = (abs(cum["N_kN"]) < 1e-6 and abs(cum["Mx_kNm"]) < 1e-6
                    and abs(cum["My_kNm"]) < 1e-6)
 
-    ok = byte_eq and state_ok and single_side
-    print(f"  A6 byte-equiv eps_init: timeline={w1:.6e} driver={w2:.6e} "
-          f"|Δ|={abs(w1-w2):.1e}")
+    # ---- Physical invariant (D0-1): read-back on the bonded view ----
+    Ep = float(section.tendons[li].material.Ep)
+    sig_eff = Ep * float(np.asarray(result.eps_pe_eff)[li])
+    view = sls_view(materialize_view(section, f), modmap)
+    sv = FiberSolver(view)
+    yt = float(section.y_tendons[li]) - sv.y_ref
+    xt = float(section.x_tendons[li]) - sv.x_ref
+    read = {}
+    for lab, dem in (("0 N", (0.0, 0.0, 0.0)), ("1 N", (-1.0, 0.0, 0.0))):
+        sol = sv.solve_equilibrium(*dem)
+        eps_sec = (float(sol["eps0"]) + float(sol["chi_x"]) * yt
+                   - float(sol["chi_y"]) * xt)
+        read[lab] = Ep * (eps_sec + float(f.eps_init[ui]))
+    readback_ok = (abs(sig_eff - SIGMA) <= 1e-9 * SIGMA
+                   and all(abs(v - sig_eff) <= 1e-3
+                           for v in read.values()))
+    _g1, by_local_1, _it1, _r1 = grout_selfconsistent(
+        section, result, [li], demand_after=(-1.0, 0.0, 0.0),
+        modmap=modmap)
+    d_init = abs(by_local_1[li] - w2)
+    continuous = d_init <= 1e-8
+
+    ok = (readback_ok and continuous
+          and byte_eq and state_ok and single_side)
+    print(f"  A6 read-back after grout: sigma_p,eff={sig_eff:.4f}  "
+          f"0 N -> {read['0 N']:.4f}  1 N -> {read['1 N']:.4f} MPa: "
+          f"{readback_ok}")
+    print(f"  A6 eps_init continuous in the demand (0 N vs 1 N): "
+          f"|d|={d_init:.2e}: {continuous}")
+    print(f"  A6 timeline = driver eps_init: timeline={w1:.6e} "
+          f"driver={w2:.6e} |d|={abs(w1-w2):.1e}")
     print(f"  A6 grout state active&bonded @ reconciled strain: {state_ok}")
     print(f"  A6 single-side (demand nets to 0 after grout): {single_side} "
           f"-> {'PASS' if ok else 'FAIL'}")
@@ -374,7 +428,7 @@ def main() -> int:
         "A3 warn-on-omission": axis_A3_warn_on_omission(section, ddb),
         "A3 gamma_P resolution": axis_A3_gamma_P(),
         "A4 fail-loud inventory": axis_A4_fail_loud(section, ddb),
-        "A6 prestress byte-equivalence (stress→grout)":
+        "A6 read-back after grout (stress→grout)":
             axis_A6_prestress_equivalence(),
     }
     print("=" * 64)
