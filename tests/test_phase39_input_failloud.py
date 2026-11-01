@@ -664,3 +664,56 @@ class TestFben2ClosedSets:
         p = fben2(fck=30.0, ls="F", loadtype="Slow", TypeConc=tc,
                   NA="French", time=7)
         assert p.s_cem == s
+
+
+class TestReferencesResolveAtLoad:
+    r"""
+    PRE: ``api._Session.build`` dropped a combination or envelope whose
+    reference resolved to nothing (``except KeyError: pass``); the CLI
+    printed an ERROR line and verified the rest; a second demand with
+    the same name silently replaced the first.
+    """
+
+    def _doc(self):
+        return _read("A1_sign_right_rebar.yaml")
+
+    def test_a_dangling_component_ref_is_refused(self, tmp_path):
+        doc = self._doc()
+        doc["combinations"] = [{"name": "C", "components": [
+            {"ref": "nope", "factor": 1.0}]}]
+        msg = _refusal(doc, tmp_path)
+        assert "combination 'C'" in msg and "'nope' is not a demand" in msg
+
+    def test_a_dangling_stage_ref_is_refused(self, tmp_path):
+        doc = self._doc()
+        doc["combinations"] = [{"name": "S", "stages": [
+            {"name": "s1", "components": [{"ref": "nope"}]}]}]
+        msg = _refusal(doc, tmp_path)
+        assert "stage 's1'" in msg and "'nope'" in msg
+
+    def test_a_dangling_envelope_ref_is_refused(self, tmp_path):
+        doc = self._doc()
+        doc["envelopes"] = [{"name": "E", "members": [{"ref": "nope"}]}]
+        msg = _refusal(doc, tmp_path)
+        assert "envelope 'E', member [0]" in msg and "'nope'" in msg
+
+    def test_an_envelope_may_name_a_combination(self, tmp_path):
+        doc = self._doc()
+        doc["combinations"] = [{"name": "C", "components": [
+            {"ref": "My_pos", "factor": 1.0}]}]
+        doc["envelopes"] = [{"name": "E", "members": [{"ref": "C"}]}]
+        assert _load_doc(doc, tmp_path)["envelopes"][0]["name"] == "E"
+
+    def test_a_duplicate_demand_name_is_refused(self, tmp_path):
+        doc = self._doc()
+        doc["demands"].append({"name": "My_pos", "N_kN": -1.0})
+        msg = _refusal(doc, tmp_path)
+        assert "demand name 'My_pos' is declared more than once" in msg
+
+    def test_api_and_cli_no_longer_skip(self):
+        import inspect
+        from gensec import api, cli
+        for mod in (api, cli):
+            src = inspect.getsource(mod)
+            assert "except KeyError:\n                pass" not in src
+            assert "ERROR in combination" not in src

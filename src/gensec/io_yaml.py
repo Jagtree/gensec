@@ -800,6 +800,10 @@ def load_yaml(filepath):
     envelopes = [_parse_envelope(e)
                  for e in data.get("envelopes", [])]
 
+    # Every reference resolves and every name is unique, refused here
+    # and not discovered half-way through a verification.
+    _refuse_unresolved_references(demands, combinations, envelopes)
+
     # ---- Output options (with v2.1 flag defaults) ----
     output_opts = _parse_output_flags(data.get("output", {}))
 
@@ -1613,6 +1617,64 @@ def _parse_rebars(sec_spec, materials):
             name=rb_spec.get("name"),
         ))
     return rebars
+
+
+def _refuse_unresolved_references(demands, combinations, envelopes):
+    r"""
+    Refuse duplicate names and references that resolve to nothing.
+
+    Until Phase 39 both were silent.  The verification engine keys its
+    demands by name, so a second demand with the same name replaced the
+    first; and a combination or envelope whose reference resolved to
+    nothing was dropped -- by the API without a word, by the CLI with a
+    printed line and a verdict on the remaining entries.  Either way the
+    document was reported on as if it had declared less than it did.
+
+    Resolution follows
+    :class:`~gensec.solver.check.VerificationEngine`: a combination
+    component (simple or staged) names a demand; an envelope member
+    names a demand or a combination.
+
+    Parameters
+    ----------
+    demands, combinations, envelopes : list of dict
+        As parsed by :func:`load_yaml`.
+
+    Raises
+    ------
+    ValueError
+        One line per defect.
+    """
+    defects = []
+    for kind, items in (("demand", demands),
+                        ("combination", combinations),
+                        ("envelope", envelopes)):
+        seen = set()
+        for it in items:
+            if it["name"] in seen:
+                defects.append(f"{kind} name {it['name']!r} is declared "
+                               f"more than once")
+            seen.add(it["name"])
+    demand_names = {d["name"] for d in demands}
+    combo_names = {c["name"] for c in combinations}
+    for c in combinations:
+        stages = c.get("stages") or [{"name": None,
+                                      "components": c["components"]}]
+        for st in stages:
+            where = (f"combination {c['name']!r}"
+                     + (f", stage {st['name']!r}" if st["name"] else ""))
+            for comp in st.get("components", []):
+                if comp["ref"] not in demand_names:
+                    defects.append(f"{where}: component ref "
+                                   f"{comp['ref']!r} is not a demand")
+    for e in envelopes:
+        for i, m in enumerate(e["members"]):
+            if "ref" in m and m["ref"] not in demand_names | combo_names:
+                defects.append(f"envelope {e['name']!r}, member [{i}]: "
+                               f"ref {m['ref']!r} is neither a demand "
+                               f"nor a combination")
+    if defects:
+        raise ValueError("\n".join(defects))
 
 
 def _refuse_rebars_without_x(sec_spec, section):

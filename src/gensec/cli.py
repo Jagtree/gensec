@@ -404,8 +404,10 @@ def _run(args):
                 combination_results.append(cr)
                 combination_results_db[combo["name"]] = cr
             except KeyError as exc:
-                print(f"  ERROR in combination "
-                      f"'{combo['name']}': {exc}")
+                # Phase 39: refused, not reported and skipped.  The
+                # loader refuses an unresolved reference first.
+                raise ValueError(
+                    f"combination {combo['name']!r}: {exc}") from exc
 
         print_combination_summary(combination_results,
                                   top_k=verification_top_k)
@@ -424,8 +426,8 @@ def _run(args):
                     env, demand_db, combination_results_db)
                 envelope_results.append(er)
             except KeyError as exc:
-                print(f"  ERROR in envelope "
-                      f"'{env['name']}': {exc}")
+                raise ValueError(
+                    f"envelope {env['name']!r}: {exc}") from exc
 
         print_envelope_summary(envelope_results,
                                top_k=verification_top_k)

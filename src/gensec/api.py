@@ -515,18 +515,20 @@ class _Session:
                 cr = engine.check_combination(combo, demand_db)
                 combination_results.append(cr)
                 combination_db[combo["name"]] = cr
-            except KeyError:
-                # Unresolved reference — skip silently; surface later
-                # via warnings if needed.
-                pass
+            except KeyError as exc:
+                # Phase 39: never skipped.  The loader refuses an
+                # unresolved reference first; reaching this is a defect.
+                raise ValueError(
+                    f"combination {combo['name']!r}: {exc}") from exc
 
         envelope_results: list[dict] = []
         for env in envelopes:
             try:
                 envelope_results.append(
                     engine.check_envelope(env, demand_db, combination_db))
-            except KeyError:
-                pass
+            except KeyError as exc:
+                raise ValueError(
+                    f"envelope {env['name']!r}: {exc}") from exc
 
         return cls(
             yaml_data=data,
