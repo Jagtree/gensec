@@ -139,7 +139,7 @@ def test_demand_at_the_origin_is_refused():
 _DOC = {
     "code": "ec2",
     "materials": {
-        "C25": {"type": "concrete_ec2_gen1", "class": "C25/30",
+        "C25": {"type": "concrete_ec2_gen1", "enable_tension": False, "class": "C25/30",
                 "ls": "F", "loadtype": "slow", "TypeConc": "R",
                 "NA": "French", "time": 28},
         "B450C": {"type": "steel", "fyk": 450.0, "gamma_s": 1.15,

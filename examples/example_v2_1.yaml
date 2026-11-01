@@ -23,6 +23,7 @@ code: ec2
 materials:
   C25:
     type: concrete_ec2_gen1
+    enable_tension: false   # Phase 39: was a loader default
     class: C25/30
     ls: F
     loadtype: slow

@@ -263,7 +263,7 @@ def section_D():
 
 def _pt_beam(mesh=25.0, y_t=200.0, sp0=1200.0):
     b, h = 600.0, 1400.0
-    conc = concrete_from_class("C35/45", ls="S", loadtype='slow', TypeConc='R', NA='French', time=28)
+    conc = concrete_from_class("C35/45", ls="S", loadtype='slow', TypeConc='R', NA='French', time=28, enable_tension=False)
     ps = prestress_from_ec2(f_p01k=1600.0, f_pk=1860.0, eps_uk=0.035,
                             Ep=195000.0, ls='F', NA='EC2', eps_ud_factor=0.9, diagram='horizontal', works_in_compression=True)
     ps.ec2.relaxation_class, ps.ec2.rho_1000 = 2, 2.5
@@ -311,7 +311,7 @@ def section_F():
     print("\n== F. NULL AND STRUCTURAL TESTS ==")
     from gensec.solver.losses import _UNCAST_PLACEHOLDER_E  # noqa: F401
     b, h = 600.0, 1400.0
-    conc = concrete_from_class("C35/45", ls="S", loadtype='slow', TypeConc='R', NA='French', time=28)
+    conc = concrete_from_class("C35/45", ls="S", loadtype='slow', TypeConc='R', NA='French', time=28, enable_tension=False)
     sec = GenericSection(polygon=Polygon([(0, 0), (b, 0), (b, h), (0, h)]),
                          bulk_material=conc, rebars=[], tendons=[],
                          mesh_size=40.0)

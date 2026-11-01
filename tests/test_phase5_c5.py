@@ -78,7 +78,7 @@ def ec2_steel(ec2):
 def pt_beam():
     """A 600x1400 post-tensioned beam, one bonded tendon at y = 200."""
     b, h = 600.0, 1400.0
-    conc = concrete_from_class("C35/45", ls="S", loadtype='slow', TypeConc='R', NA='French', time=28)
+    conc = concrete_from_class("C35/45", ls="S", loadtype='slow', TypeConc='R', NA='French', time=28, enable_tension=False)
     ps = prestress_from_ec2(f_p01k=1600.0, f_pk=1860.0, eps_uk=0.035,
                             Ep=195000.0, ls='F', NA='EC2', eps_ud_factor=0.9, diagram='horizontal', works_in_compression=True)
     ps.ec2.relaxation_class, ps.ec2.rho_1000 = 2, 2.5
@@ -364,7 +364,7 @@ class TestNullAndSign:
         b, h = 600.0, 1400.0
         sec = GenericSection(
             polygon=Polygon([(0, 0), (b, 0), (b, h), (0, h)]),
-            bulk_material=concrete_from_class("C35/45", ls="S", loadtype='slow', TypeConc='R', NA='French', time=28),
+            bulk_material=concrete_from_class("C35/45", ls="S", loadtype='slow', TypeConc='R', NA='French', time=28, enable_tension=False),
             rebars=[], tendons=[], mesh_size=50.0)
         return sec, StagedDomainManager(sec, biaxial=False).initial_state()
 
@@ -752,7 +752,7 @@ class TestStressedNotGrouted:
         from gensec.solver.losses import LossModel
         from gensec.solver.timeline import ConstructionTimeline
         b, h = 600.0, 1000.0
-        conc = concrete_from_class("C35/45", ls="S", loadtype='slow', TypeConc='R', NA='French', time=28)
+        conc = concrete_from_class("C35/45", ls="S", loadtype='slow', TypeConc='R', NA='French', time=28, enable_tension=False)
         ps = prestress_from_ec2(f_p01k=1600.0, f_pk=1860.0, eps_uk=0.035,
                                 Ep=195000.0, ls='F', NA='EC2', eps_ud_factor=0.9, diagram='horizontal', works_in_compression=True)
         t = Tendon(y=850.0, x=b / 2, Ap=600.0, material=ps,
@@ -784,7 +784,7 @@ class TestStressedNotGrouted:
             concrete_from_class, prestress_from_ec2)
         from gensec.solver.timeline import ConstructionTimeline
         b, h = 600.0, 1000.0
-        conc = concrete_from_class("C35/45", ls="S", loadtype='slow', TypeConc='R', NA='French', time=28)
+        conc = concrete_from_class("C35/45", ls="S", loadtype='slow', TypeConc='R', NA='French', time=28, enable_tension=False)
         ps = prestress_from_ec2(f_p01k=1600.0, f_pk=1860.0, eps_uk=0.035,
                                 Ep=195000.0, ls='F', NA='EC2', eps_ud_factor=0.9, diagram='horizontal', works_in_compression=True)
         t = Tendon(y=850.0, x=b / 2, Ap=600.0, material=ps,
@@ -896,7 +896,7 @@ class TestGroutOfAPretensionedTendon:
             concrete_from_class, prestress_from_ec2)
         from shapely.geometry import Polygon
         b, h = 400.0, 800.0
-        conc = concrete_from_class("C35/45", ls="S", loadtype='slow', TypeConc='R', NA='French', time=28)
+        conc = concrete_from_class("C35/45", ls="S", loadtype='slow', TypeConc='R', NA='French', time=28, enable_tension=False)
         ps = prestress_from_ec2(f_p01k=1600.0, f_pk=1860.0, eps_uk=0.035,
                                 Ep=195000.0, ls='F', NA='EC2', eps_ud_factor=0.9, diagram='horizontal', works_in_compression=True)
         t = Tendon(y=700.0, x=b / 2, Ap=1000.0, material=ps,

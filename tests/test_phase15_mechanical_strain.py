@@ -99,7 +99,7 @@ def _with_ec2_concrete(path):
             # the tail of the old block orphaned under the new
             # inline mapping.
             rf"^  {name}:\n(?:    [^\n]*\n)+",
-            f"  {name}: {{type: concrete_ec2_gen1, class: '{cls}', "
+            f"  {name}: {{type: concrete_ec2_gen1, enable_tension: false, class: '{cls}', "
             f"ls: F, loadtype: slow, TypeConc: R, NA: French, "
             f"time: 28}}\n",
             text, flags=re.MULTILINE)

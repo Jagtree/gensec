@@ -264,7 +264,7 @@ class TestB3NoContainerDefaults:
     def test_the_eurocode_bridge_is_unaffected(self):
         from gensec.materials.ec2_bridge import concrete_from_class
         c = concrete_from_class("C70/85", ls="F", loadtype="slow",
-                                TypeConc="R", NA="French", time=28)
+                                TypeConc="R", NA="French", time=28, enable_tension=False)
         # EN 1992-1-1 Table 3.1 at f_ck = 70, read off the bridge
         assert c.eps_cu2 == pytest.approx(-0.002656, rel=1e-3)
         assert c.n_parabola == pytest.approx(1.4374, rel=1e-3)
@@ -359,7 +359,7 @@ class TestI1LawBelongsToTheDeclaredCode:
         assert "material 'grade60'" in msg and "gamma_s = 1.15" in msg
 
     @pytest.mark.parametrize("spec", [
-        {"type": "concrete_ec2_gen1", "class": "C30/37", "ls": "F",
+        {"type": "concrete_ec2_gen1", "enable_tension": False, "class": "C30/37", "ls": "F",
          "loadtype": "slow", "TypeConc": "N", "NA": "French", "time": 28},
         {"type": "prestressing_steel_ec2", "class": "Y1860S7", "ls": "F",
          "NA": "EC2", "eps_ud_factor": 0.9, "diagram": "horizontal",
@@ -756,3 +756,47 @@ def test_steel_from_en10025_has_no_default():
     for p in inspect.signature(steel_from_en10025).parameters.values():
         assert p.kind is inspect.Parameter.KEYWORD_ONLY, p.name
         assert p.default is inspect.Parameter.empty, p.name
+
+
+class TestTensionBranchDeclared:
+    r"""
+    PRE: the loader read ``enable_tension`` as False and ``tension_fct``
+    as 'fctd' when absent, and the EC2 bridge had the same defaults.
+    """
+
+    def _doc(self):
+        return _read("B2_ls_F.yaml")
+
+    def test_an_undeclared_branch_is_refused(self, tmp_path):
+        doc = self._doc()
+        del doc["materials"]["c"]["enable_tension"]
+        msg = _refusal(doc, tmp_path)
+        assert "'enable_tension' is not declared" in msg
+
+    def test_a_branch_without_its_strength_is_refused(self, tmp_path):
+        doc = self._doc()
+        doc["materials"]["c"]["enable_tension"] = True
+        msg = _refusal(doc, tmp_path)
+        assert "'tension_fct' is not declared" in msg
+        assert "['fctd', 'fctm', 'fctk']" in msg
+
+    def test_a_strength_without_a_branch_is_refused(self, tmp_path):
+        doc = self._doc()
+        doc["materials"]["c"]["tension_fct"] = "fctm"
+        msg = _refusal(doc, tmp_path)
+        assert "'tension_fct' = 'fctm'" in msg and "no effect" in msg
+
+    def test_a_declared_branch_loads(self, tmp_path):
+        doc = self._doc()
+        doc["materials"]["c"].update(enable_tension=True, tension_fct="fctm")
+        c = _load_doc(doc, tmp_path)["materials"]["c"]
+        assert c.fct == pytest.approx(c.ec2.fctm)
+
+    def test_the_bridge_has_no_default(self):
+        import inspect
+        from gensec.materials.ec2_bridge import (concrete_from_class,
+                                                 concrete_from_ec2)
+        for fn in (concrete_from_ec2, concrete_from_class):
+            p = inspect.signature(fn).parameters["enable_tension"]
+            assert p.kind is inspect.Parameter.KEYWORD_ONLY
+            assert p.default is inspect.Parameter.empty

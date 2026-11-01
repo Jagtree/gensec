@@ -192,7 +192,7 @@ class TestHighStrengthConcreteSolver(unittest.TestCase):
 
     def test_nm_diagram_generates(self):
         from gensec.materials import concrete_from_ec2
-        c70 = concrete_from_ec2(fck=70, ls='F', loadtype='slow', TypeConc='R', NA='French', time=28)
+        c70 = concrete_from_ec2(fck=70, ls='F', loadtype='slow', TypeConc='R', NA='French', time=28, enable_tension=False)
         steel = Steel(fyk=500.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
         As = 4 * np.pi / 4 * 25**2
         rb = [RebarLayer(y=50, As=As, material=steel),
@@ -209,7 +209,7 @@ class TestHighStrengthConcreteSolver(unittest.TestCase):
 
     def test_inverse_converges(self):
         from gensec.materials import concrete_from_ec2
-        c70 = concrete_from_ec2(fck=70, ls='F', loadtype='slow', TypeConc='R', NA='French', time=28)
+        c70 = concrete_from_ec2(fck=70, ls='F', loadtype='slow', TypeConc='R', NA='French', time=28, enable_tension=False)
         steel = Steel(fyk=500.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
         As = 4 * np.pi / 4 * 25**2
         rb = [RebarLayer(y=50, As=As, material=steel),

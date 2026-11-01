@@ -18,6 +18,7 @@ code: ec2
 materials:
   concrete_1:
     type: concrete_ec2_gen1
+    enable_tension: false   # Phase 39: was a loader default
     class: C35/45
 
     ls: "F"
@@ -78,4 +79,4 @@ output:
   generate_moment_curvature: false
   generate_polar_ductility: false
   generate_3d_moment_curvature: false
-# GENSEC-COMPLETE phase=37 utc=2026-09-11T05:30:50Z sha256=1badc313bf4f58506946e5ddf8bd52714a94435302086a980f91d6b8208dabd8 body_lines=80
+# GENSEC-COMPLETE phase=39 utc=2026-11-01T18:33:10Z sha256=26ce062c7d2f3692948d807ba6121f381f119b3073f19028e6d26ffb1a129b5f body_lines=81

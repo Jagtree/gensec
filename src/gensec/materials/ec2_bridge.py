@@ -31,7 +31,8 @@ Examples
 Create a C30/37 concrete for fundamental ULS, slow loading, at 28 days:
 
 >>> from gensec.materials.ec2_bridge import concrete_from_ec2
->>> c = concrete_from_ec2(fck=30, ls='F', loadtype='slow', TypeConc='R')
+>>> c = concrete_from_ec2(fck=30, ls='F', loadtype='slow', TypeConc='R',
+...                       NA='French', time=28, enable_tension=False)
 >>> c.fcd
 17.0
 >>> c.eps_cu2
@@ -55,8 +56,8 @@ from .en10025_properties import Steel_EN10025_2
 from .prestress_properties import fbpren, PrestressClassData
 
 
-def concrete_from_ec2(fck, ls, loadtype, TypeConc, NA, time,
-                      enable_tension=False, tension_fct='fctd'):
+def concrete_from_ec2(fck, ls, loadtype, TypeConc, NA, time, *,
+                      enable_tension, tension_fct=None):
     r"""
     Create a GenSec :class:`Concrete` from EC2 Table 3.1 properties.
 
@@ -70,26 +71,28 @@ def concrete_from_ec2(fck, ls, loadtype, TypeConc, NA, time,
     ----------
     fck : float
         Characteristic cylinder strength [MPa].
-    ls : str, optional
-        Limit state: ``'F'`` (fundamental), ``'A'`` (accidental), or
-        ``'S'`` (service). Default ``'F'``.
-    loadtype : str, optional
-        ``'slow'`` or ``'fast'``. Default ``'slow'``.
-    TypeConc : str, optional
-        Cement type: ``'R'``, ``'N'``, or ``'S'``. Default ``'R'``.
-    NA : str, optional
-        National Annex. Default ``'French'``.
-    time : float, optional
-        Concrete age [days]. Default 28.
-    enable_tension : bool, optional
-        If ``True``, the returned :class:`Concrete` includes a linear
-        tension branch.  The tensile strength and elastic modulus are
-        taken from the EC2 property object.  Default ``False``.
-    tension_fct : str, optional
-        Which tensile strength to use when ``enable_tension=True``:
-        ``'fctd'`` for design value :math:`f_{ctd,0.05}` (default),
-        ``'fctm'`` for mean value :math:`f_{ctm}`, or ``'fctk'`` for
-        characteristic value :math:`f_{ctk,0.05}`.
+    ls : str
+        Limit state: ``'F'``, ``'A'``, or a serviceability state
+        (``'S'``, ``'QP'``, ``'C'``).
+    loadtype : str
+        ``'slow'`` or ``'fast'``.
+    TypeConc : str
+        Cement type: ``'R'``, ``'N'``, or ``'S'``.
+    NA : str
+        National Annex.
+    time : float
+        Concrete age [days].
+    enable_tension : bool
+        Keyword-only and **required**.  If ``True``, the returned
+        :class:`Concrete` includes a linear tension branch whose
+        tensile strength and modulus are taken from the EC2 property
+        object.
+    tension_fct : str
+        Required when ``enable_tension`` is ``True``, refused when it
+        is ``False`` (it would have no effect): ``'fctd'`` for
+        :math:`f_{ctd,0.05}`, ``'fctm'`` for :math:`f_{ctm}`, ``'fctk'``
+        for :math:`f_{ctk,0.05}`.  Until Phase 39 the branch defaulted
+        to off and its strength to ``'fctd'``.
 
     Returns
     -------
@@ -108,6 +111,18 @@ def concrete_from_ec2(fck, ls, loadtype, TypeConc, NA, time,
     # Resolve tensile strength from the requested source.
     fct_val = 0.0
     Ec_val = 0.0
+    if not isinstance(enable_tension, bool):
+        raise ValueError(
+            f"enable_tension = {enable_tension!r} is not a boolean.")
+    if enable_tension and tension_fct is None:
+        raise ValueError(
+            "enable_tension is True and tension_fct is not declared: it "
+            "selects the tensile strength of the branch.\n"
+            "    Admissible: ['fctd', 'fctm', 'fctk']")
+    if not enable_tension and tension_fct is not None:
+        raise ValueError(
+            f"tension_fct = {tension_fct!r} is declared with "
+            f"enable_tension False, where it has no effect.")
     if enable_tension:
         _fct_map = {
             'fctd': ec2.fctd_005,
@@ -146,8 +161,8 @@ def concrete_from_ec2(fck, ls, loadtype, TypeConc, NA, time,
     return c
 
 
-def concrete_from_class(conc_class, ls, loadtype, TypeConc, NA, time,
-                        enable_tension=False, tension_fct='fctd'):
+def concrete_from_class(conc_class, ls, loadtype, TypeConc, NA, time, *,
+                        enable_tension, tension_fct=None):
     r"""
     Create a GenSec :class:`Concrete` from an EC2 class name.
 
@@ -157,11 +172,9 @@ def concrete_from_class(conc_class, ls, loadtype, TypeConc, NA, time,
         EC2 class name, e.g. ``'C25/30'``, ``'C30/37'``, etc.
     ls, loadtype, TypeConc, NA, time
         Passed through to :func:`concrete_from_ec2`.
-    enable_tension : bool, optional
-        Activate the linear tension branch. Default ``False``.
-    tension_fct : str, optional
-        Tensile strength source (``'fctd'``, ``'fctm'``, or
-        ``'fctk'``). Default ``'fctd'``.
+    enable_tension, tension_fct
+        As in :func:`concrete_from_ec2`: keyword-only, the first
+        required, the second required exactly when the first is True.
 
     Returns
     -------

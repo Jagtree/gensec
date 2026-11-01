@@ -204,6 +204,7 @@ code: ec2
 materials:
   conc:
     type: concrete_ec2_gen1
+    enable_tension: false   # Phase 39: was a loader default
     fck: 40
     ls: F
     loadtype: slow

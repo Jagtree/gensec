@@ -148,7 +148,7 @@ class TestTolerances:
             "  geometry: {area_rel: 1.0e-11}\n"
             "code: ec2\n"
             "materials:\n"
-            "  conc: {type: concrete_ec2_gen1, fck: 40, ls: F, loadtype: slow, TypeConc: R, NA: French, time: 28}\n"
+            "  conc: {type: concrete_ec2_gen1, enable_tension: false, fck: 40, ls: F, loadtype: slow, TypeConc: R, NA: French, time: 28}\n"
             "section: {B: 300, H: 500, bulk_material: conc, n_fibers_y: 8}\n"
             "demands: [{name: G, N_kN: -0.001, Mx_kNm: 0.0, My_kNm: 0.0}]\n",
             encoding="utf-8")
@@ -220,7 +220,7 @@ def _ec2_concrete(fck):
     """
     from gensec.materials.codes import resolve_code
     from gensec.materials.ec2_bridge import concrete_from_class
-    material = concrete_from_class(f"C{int(fck)}/{int(fck) + 10}", ls='F', loadtype='slow', TypeConc='R', NA='French', time=28)
+    material = concrete_from_class(f"C{int(fck)}/{int(fck) + 10}", ls='F', loadtype='slow', TypeConc='R', NA='French', time=28, enable_tension=False)
     # Stamped explicitly, as the loader does.  Since Phase 21 the
     # bridge that BUILDS a material does not thereby DECLARE the code
     # it is verified to: a constitutive shape is not a verification
@@ -387,7 +387,7 @@ _STANDALONE = """
 # model: the code is not inferred from a material type.
 code: ec2
 materials:
-  conc: {type: concrete_ec2_gen1, fck: 40, ls: F, loadtype: slow, TypeConc: R, NA: French, time: 28}
+  conc: {type: concrete_ec2_gen1, enable_tension: false, fck: 40, ls: F, loadtype: slow, TypeConc: R, NA: French, time: 28}
   strand: {type: prestressing_steel_ec2, works_in_compression: true, class: Y1860S7, ls: F, NA: EC2, eps_ud_factor: 0.9, diagram: horizontal}
 section:
   B: 400

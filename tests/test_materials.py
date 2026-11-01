@@ -158,15 +158,15 @@ class TestEC2BridgeTension(unittest.TestCase):
     """Tests for the enable_tension flag in EC2 bridge factories."""
 
     def test_tension_off_by_default(self):
-        c = concrete_from_ec2(fck=30, ls='F', loadtype='slow', TypeConc='R', NA='French', time=28)
+        c = concrete_from_ec2(fck=30, ls='F', loadtype='slow', TypeConc='R', NA='French', time=28, enable_tension=False)
         self.assertFalse(c.tension_enabled)
         self.assertEqual(c.fct, 0.0)
         self.assertEqual(c.Ec, 0.0)
         self.assertEqual(c.eps_max, 0.0)
 
     def test_tension_on_fctd(self):
-        """enable_tension=True with default tension_fct='fctd'."""
-        c = concrete_from_ec2(fck=30, ls='F', enable_tension=True, loadtype='slow', TypeConc='R', NA='French', time=28)
+        """enable_tension=True with tension_fct='fctd' (declared since Phase 39)."""
+        c = concrete_from_ec2(fck=30, ls='F', enable_tension=True, tension_fct='fctd', loadtype='slow', TypeConc='R', NA='French', time=28)
         self.assertTrue(c.tension_enabled)
         self.assertGreater(c.fct, 0.0)
         self.assertGreater(c.Ec, 0.0)
@@ -331,21 +331,21 @@ class TestEC2Bridge(unittest.TestCase):
     """Tests for concrete_from_ec2 and concrete_from_class."""
 
     def test_c25_standard(self):
-        c = concrete_from_ec2(fck=25, ls='F', loadtype='slow', TypeConc='R', NA='French', time=28)
+        c = concrete_from_ec2(fck=25, ls='F', loadtype='slow', TypeConc='R', NA='French', time=28, enable_tension=False)
         self.assertAlmostEqual(c.fcd, 0.85 * 25 / 1.5, places=2)
         self.assertEqual(c.eps_cu2, -0.0035)
         self.assertEqual(c.n_parabola, 2.0)
 
     def test_c30_french_annex(self):
         c = concrete_from_ec2(fck=30, ls='F', loadtype='slow',
-                              TypeConc='R', NA='French', time=28)
+                              TypeConc='R', NA='French', time=28, enable_tension=False)
         self.assertAlmostEqual(c.fcd, 0.85 * 30 / 1.5, places=2)
         self.assertTrue(hasattr(c, 'ec2'))
         self.assertAlmostEqual(c.ec2.fcm, 38.0)
 
     def test_c70_high_strength(self):
         """fck > 50 must give different n, eps_c2, eps_cu2."""
-        c = concrete_from_ec2(fck=70, ls='F', loadtype='slow', TypeConc='R', NA='French', time=28)
+        c = concrete_from_ec2(fck=70, ls='F', loadtype='slow', TypeConc='R', NA='French', time=28, enable_tension=False)
         self.assertNotEqual(c.n_parabola, 2.0)
         self.assertNotEqual(c.eps_c2, -0.002)
         self.assertNotEqual(c.eps_cu2, -0.0035)
@@ -354,16 +354,16 @@ class TestEC2Bridge(unittest.TestCase):
                                places=2)
 
     def test_from_class(self):
-        c = concrete_from_class('C50/60', ls='F', loadtype='slow', TypeConc='R', NA='French', time=28)
+        c = concrete_from_class('C50/60', ls='F', loadtype='slow', TypeConc='R', NA='French', time=28, enable_tension=False)
         self.assertEqual(c.fck, 50.0)
 
     def test_accidental_ls(self):
-        c = concrete_from_ec2(fck=25, ls='A', loadtype='slow', TypeConc='R', NA='French', time=28)
+        c = concrete_from_ec2(fck=25, ls='A', loadtype='slow', TypeConc='R', NA='French', time=28, enable_tension=False)
         self.assertAlmostEqual(c.ec2.gamma_c, 1.2)
 
     def test_unknown_class(self):
         with self.assertRaises(ValueError):
-            concrete_from_class('C999', ls='F', loadtype='slow', TypeConc='R', NA='French', time=28)
+            concrete_from_class('C999', ls='F', loadtype='slow', TypeConc='R', NA='French', time=28, enable_tension=False)
 
 
 class TestEN10025Bridge(unittest.TestCase):

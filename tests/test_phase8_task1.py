@@ -578,8 +578,8 @@ class TestYamlSurface(unittest.TestCase):
 # model: the code is not inferred from a material type.
 code: ec2
 materials:
-  c1: {type: concrete_ec2_gen1, class: 'C45/55', ls: F, loadtype: slow, TypeConc: R, NA: French, time: 28}
-  c2: {type: concrete_ec2_gen1, class: 'C30/37', ls: F, loadtype: slow, TypeConc: R, NA: French, time: 28}
+  c1: {type: concrete_ec2_gen1, enable_tension: false, class: 'C45/55', ls: F, loadtype: slow, TypeConc: R, NA: French, time: 28}
+  c2: {type: concrete_ec2_gen1, enable_tension: false, class: 'C30/37', ls: F, loadtype: slow, TypeConc: R, NA: French, time: 28}
   s:  {type: steel, fyk: 450, gamma_s: 1.15, Es: 200000.0, k_hardening: 1.0, eps_su: 0.01, works_in_compression: true}
 section:
   shape: rect

@@ -231,7 +231,7 @@ def test_ec2_bridge_supplies_the_factor():
     """
     from gensec.materials.ec2_bridge import concrete_from_class
 
-    mat = concrete_from_class("C30/37", ls='F', loadtype='slow', TypeConc='R', NA='French', time=28)
+    mat = concrete_from_class("C30/37", ls='F', loadtype='slow', TypeConc='R', NA='French', time=28, enable_tension=False)
     # Read through the container's own field name, so that the red on
     # the preceding tree is an *assertion* about where the value comes
     # from rather than an AttributeError about a name that is missing.

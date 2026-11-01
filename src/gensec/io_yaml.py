@@ -423,9 +423,30 @@ def _construct_material(name, spec, mat_type):
         )
 
     if mat_type == "concrete_ec2_gen1":
-        # Tension branch flags (common to both class-based and fck-based).
-        enable_tension = bool(spec.get("enable_tension", False))
-        tension_fct = spec.get("tension_fct", "fctd")
+        # Tension branch (common to both class-based and fck-based).
+        # Declared, never defaulted (Phase 39): it used to be off unless
+        # asked for, with f_ctd when on.  tension_fct is required when
+        # the branch is on and refused when it is off, where it would
+        # be a key nobody reads.
+        enable_tension = _declared(
+            spec, "enable_tension", name,
+            "It states whether the design law carries a linear tension "
+            "branch up to the tensile strength named by 'tension_fct'.",
+            admissible=(True, False))
+        if enable_tension:
+            tension_fct = _declared(
+                spec, "tension_fct", name,
+                "It selects the tensile strength of the tension branch "
+                "(f_ctd,0.05, f_ctm or f_ctk,0.05 of EN 1992-1-1 "
+                "Table 3.1).",
+                admissible=("fctd", "fctm", "fctk"))
+        elif "tension_fct" in spec:
+            raise ValueError(
+                f"material {name!r}: 'tension_fct' = "
+                f"{spec['tension_fct']!r} is declared with "
+                f"'enable_tension' = False, where it has no effect.")
+        else:
+            tension_fct = None
 
         conc_class = spec.get("class")
         if conc_class:

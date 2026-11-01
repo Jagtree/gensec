@@ -161,7 +161,7 @@ class TestDocumentVersionGate:
     HEAD = (
         "code: ec2\n"
         "materials:\n"
-        "  conc: {type: concrete_ec2_gen1, fck: 40, ls: F, loadtype: slow, TypeConc: R, NA: French, time: 28}\n"
+        "  conc: {type: concrete_ec2_gen1, enable_tension: false, fck: 40, ls: F, loadtype: slow, TypeConc: R, NA: French, time: 28}\n"
         "section: {B: 300, H: 500, bulk_material: conc, n_fibers_y: 8}\n"
         "demands: [{name: G, N_kN: -0.001, Mx_kNm: 0.0, My_kNm: 0.0}]\n"
     )
@@ -469,7 +469,7 @@ class TestProvenance:
             "tolerances:\n  geometry: {area_rel: 1.0e-11}\n"
             "code: ec2\n"
         "materials:\n"
-            "  conc: {type: concrete_ec2_gen1, fck: 40, ls: F, loadtype: slow, TypeConc: R, NA: French, time: 28}\n"
+            "  conc: {type: concrete_ec2_gen1, enable_tension: false, fck: 40, ls: F, loadtype: slow, TypeConc: R, NA: French, time: 28}\n"
             "section: {B: 300, H: 500, bulk_material: conc, n_fibers_y: 8}\n"
             "demands: [{name: G, N_kN: -0.001, Mx_kNm: 0.0, My_kNm: 0.0}]\n",
             encoding="utf-8")

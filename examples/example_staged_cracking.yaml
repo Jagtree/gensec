@@ -75,13 +75,14 @@ schema_version: 1
 materials:
   # Class-based: fctm and Ecm come from EC2 Table 3.1 through the
   # bridge, which is what gives the first-cracking marker a threshold.
-  # ``enable_tension: false`` is the default and is left alone on
+  # ``enable_tension: false`` is declared (Phase 39: it used to be the default) on
   # purpose: the DESIGN law models no tension, while the cracking
   # marker uses the MEAN fctm/Ecm.  The two are independent, and this
   # example is the one place that difference is visible on a staged
   # section.
   c_precast:
     type: concrete_ec2_gen1
+    enable_tension: false   # Phase 39: was a loader default
     class: C45/55
     ls: F
     loadtype: "slow"
@@ -90,6 +91,7 @@ materials:
     time: 28
   c_topping:
     type: concrete_ec2_gen1
+    enable_tension: false   # Phase 39: was a loader default
     class: C30/37
     ls: F
     loadtype: "slow"

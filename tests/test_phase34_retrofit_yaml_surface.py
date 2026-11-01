@@ -89,7 +89,7 @@ from gensec.solver.timeline_run import run_timeline
 _HEAD = """
 code: ec2
 materials:
-  conc: {type: concrete_ec2_gen1, fck: 40, ls: F, loadtype: slow, TypeConc: R, NA: French, time: 28}
+  conc: {type: concrete_ec2_gen1, enable_tension: false, fck: 40, ls: F, loadtype: slow, TypeConc: R, NA: French, time: 28}
   strand:
     type: prestressing_steel_ec2
     works_in_compression: true
@@ -448,4 +448,4 @@ def test_no_distributed_example_declares_a_retrofit():
         f"distributed example(s) {offenders} now declare a retrofit; "
         f"their fingerprints move for that reason and the ledger must "
         f"say so.")
-# GENSEC-COMPLETE phase=39 utc=2026-10-31T22:45:43Z sha256=7127c29289f01bb4c80578082244d4f3583bd4c5fa2cb54dc35ad123d19ab237 body_lines=450
+# GENSEC-COMPLETE phase=39 utc=2026-11-01T18:33:10Z sha256=5b5ef662b9200bd1d6e378a86f50b1893b735c130e2f52819867fcf862081c85 body_lines=450

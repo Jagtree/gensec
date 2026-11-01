@@ -76,6 +76,7 @@ materials:
   # Phase 19 measured behind N-3.
   c45:
     type: concrete_ec2_gen1
+    enable_tension: false   # Phase 39: was a loader default
     class: C45/55
     ls: F
 

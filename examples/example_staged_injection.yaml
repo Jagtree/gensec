@@ -52,6 +52,7 @@ code: ec2
 materials:
   conc:
     type: concrete_ec2_gen1
+    enable_tension: false   # Phase 39: was a loader default
     fck: 40                 # Ec = 35 220.462 MPa under EN 1992-1-1 Table 3.1
     ls: F
     loadtype: "slow"
