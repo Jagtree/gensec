@@ -40,7 +40,8 @@ Create a C30/37 concrete for fundamental ULS, slow loading, at 28 days:
 Create an S355 structural steel plate, 20 mm thick:
 
 >>> from gensec.materials.ec2_bridge import steel_from_en10025
->>> s = steel_from_en10025(grade='S355', t=20)
+>>> s = steel_from_en10025(grade='S355', t=20, young=200000.0,
+...                        gamma_s=1.0, eps_su=0.05)
 >>> s.fyk
 345
 """
@@ -183,8 +184,7 @@ def concrete_from_class(conc_class, ls, loadtype, TypeConc, NA, time,
     )
 
 
-def steel_from_en10025(grade='S355', t=0, young=200000,
-                       gamma_s=1.0, eps_su=0.05):
+def steel_from_en10025(*, grade, t, young, gamma_s, eps_su):
     r"""
     Create a GenSec :class:`Steel` from EN 10025-2 properties.
 
@@ -195,15 +195,18 @@ def steel_from_en10025(grade='S355', t=0, young=200000,
     ----------
     grade : str
         Steel grade: ``'S235'``, ``'S275'``, or ``'S355'``.
-    t : float, optional
-        Thickness [mm]. Default 0.
-    young : float, optional
-        Young's modulus [MPa]. Default 200000.
-    gamma_s : float, optional
-        Partial safety factor. Default 1.0 (no reduction for
-        structural steel at ULS; use 1.0 or as per code).
-    eps_su : float, optional
-        Ultimate strain. Default 0.05 (5%).
+    t : float
+        Thickness [mm]; it selects the yield strength band.
+    young : float
+        Young's modulus [MPa].
+    gamma_s : float
+        Partial factor on the steel (EN 1993 calls it gamma_M0).
+    eps_su : float
+        Ultimate strain.
+
+    Every argument is keyword-only and **required** (Phase 39): the
+    grade, the thickness band, the modulus, the partial factor and the
+    rupture strain were defaults (S355, 0 mm, 200000, 1.0, 0.05).
 
     Returns
     -------

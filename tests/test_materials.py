@@ -370,19 +370,19 @@ class TestEN10025Bridge(unittest.TestCase):
     """Tests for steel_from_en10025."""
 
     def test_s355_thin(self):
-        s = steel_from_en10025('S355', t=10)
+        s = steel_from_en10025(grade='S355', t=10, young=200000.0, gamma_s=1.0, eps_su=0.05)
         self.assertEqual(s.fyk, 355)
 
     def test_s355_thick(self):
-        s = steel_from_en10025('S355', t=20)
+        s = steel_from_en10025(grade='S355', t=20, young=200000.0, gamma_s=1.0, eps_su=0.05)
         self.assertEqual(s.fyk, 345)  # thickness-dependent
 
     def test_s235(self):
-        s = steel_from_en10025('S235', t=50)
+        s = steel_from_en10025(grade='S235', t=50, young=200000.0, gamma_s=1.0, eps_su=0.05)
         self.assertEqual(s.fyk, 215)
 
     def test_hardening_ratio(self):
-        s = steel_from_en10025('S355', t=10)
+        s = steel_from_en10025(grade='S355', t=10, young=200000.0, gamma_s=1.0, eps_su=0.05)
         self.assertAlmostEqual(s.k_hardening, 470 / 355, places=3)
 
 

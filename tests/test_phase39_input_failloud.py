@@ -748,3 +748,11 @@ class TestPrestressingSteelDeclared:
             PrestressingSteel(**kw)
         assert f"PrestressingSteel.{field} = {over[field]!r}" in str(
             exc.value)
+
+
+def test_steel_from_en10025_has_no_default():
+    import inspect
+    from gensec.materials.ec2_bridge import steel_from_en10025
+    for p in inspect.signature(steel_from_en10025).parameters.values():
+        assert p.kind is inspect.Parameter.KEYWORD_ONLY, p.name
+        assert p.default is inspect.Parameter.empty, p.name
