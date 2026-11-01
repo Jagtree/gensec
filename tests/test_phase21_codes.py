@@ -244,10 +244,16 @@ def _model(tmp_path, fck=40.0, code=None, material_code=None):
     dict
         The loaded document.
     """
+    # Phase 40 (D0-2): a bulk law under 'code: custom' declares its
+    # compression constraint; 'none' -- the modulus compared here does
+    # not depend on it.
+    mat_code = f", code: {material_code}" if material_code else ""
+    if material_code == "custom":
+        mat_code += ", compression_pivot: none"
     text = _MODEL.format(
         code_line=f"code: {code}" if code else "",
         fck=fck,
-        mat_code=f", code: {material_code}" if material_code else "")
+        mat_code=mat_code)
     return load_yaml(_write(tmp_path, text))
 
 

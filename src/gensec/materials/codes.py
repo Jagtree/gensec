@@ -1520,13 +1520,12 @@ def compression_pivot_of(material):
     the code it was loaded under (``material.code``, stamped by the
     loader).
 
-    A material built outside the loader carries no stamp.  As for the
-    reference modulus, a :class:`~gensec.materials.concrete.Concrete`
-    built through the EN 1992-1-1 bridge (it carries an ``ec2``
-    property object) is governed by that code; any other unstamped law
-    has no code to ask, and the result is ``(None, reason)`` -- no
-    code constraint, said so, and the physical limits of the law still
-    apply.
+    A material built outside the loader carries no stamp and has no
+    code to ask -- the law's type, or the bridge it was built through,
+    is not a declaration (Phases 21/23) -- so the result is ``(None,
+    reason)``: no code constraint, said so, and the physical limits of
+    the law still apply.  The loader never stamps ``UNDECLARED`` (it
+    refuses an undeclared document first).
 
     Returns
     -------
@@ -1536,12 +1535,9 @@ def compression_pivot_of(material):
     """
     code = material.__dict__.get("code")
     if code is None:
-        if material.__dict__.get("ec2") is not None:
-            code = resolve_code(material_type="concrete_ec2_gen1")
-        else:
-            return None, ("no code: the material was built outside the "
-                          "loader and carries no code; only the limits "
-                          "of its own law apply")
+        return None, ("no code: the material was built outside the "
+                      "loader and carries no code; only the limits of "
+                      "its own law apply")
     rule = code.compression_pivot(material)
     if rule is None:
         return None, f"{code.title}: states no compression pivot"
