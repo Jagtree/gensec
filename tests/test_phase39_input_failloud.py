@@ -85,9 +85,10 @@ class TestA1DemandComponents:
         demands = {d["name"]: d
                    for d in load_yaml(os.path.join(
                        EXAMPLES, "example_aci318.yaml"))["demands"]}
-        assert demands["Mu_sag"]["Mx"] == pytest.approx(250.0e6)
+        # Sagging with the bars at the bottom is negative Mx (D0-5).
+        assert demands["Mu_sag"]["Mx"] == pytest.approx(-250.0e6)
         assert demands["service"]["N"] == pytest.approx(-400.0e3)
-        assert demands["service"]["Mx"] == pytest.approx(120.0e6)
+        assert demands["service"]["Mx"] == pytest.approx(-120.0e6)
 
     def test_legacy_m_knm_and_my_are_independent(self, tmp_path):
         doc = _read("A1_sign_right_rebar.yaml")
