@@ -248,7 +248,7 @@ def _prestressed_section():
     conc.name = "C35"
     st = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
     st.name = "B450C"
-    ps = PrestressingSteel(f_p01d=1391.3, Ep=DEP)
+    ps = PrestressingSteel(f_p01d=1391.3, Ep=DEP, sigma_ud=1391.3, eps_ud=0.02, works_in_compression=True)
     ps.name = "Y1860"
     xr, yr = DB / 2.0, DH / 2.0
     reb = [RebarLayer(y=DYS1, As=DAS, material=st, x=xr),

@@ -107,7 +107,7 @@ def _build_section():
     conc.name = "C35"
     st = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
     st.name = "B450C"
-    ps = PrestressingSteel(f_p01d=1391.3, Ep=EP)
+    ps = PrestressingSteel(f_p01d=1391.3, Ep=EP, sigma_ud=1391.3, eps_ud=0.02, works_in_compression=True)
     ps.name = "Y1860"
     reb = [RebarLayer(y=Y_S1, As=AS1, material=st, x=XR),
            RebarLayer(y=Y_S2, As=AS2, material=st, x=XR)]

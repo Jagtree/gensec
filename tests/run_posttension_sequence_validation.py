@@ -155,7 +155,7 @@ def part2_realistic_both_treatments():
 
     conc = Concrete(fck=45.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
     strand = PrestressingSteel(f_p01d=1600.0 / 1.15, sigma_ud=1860.0,
-                               eps_ud=0.0315, Ep=EP)
+                               eps_ud=0.0315, Ep=EP, works_in_compression=True)
     tendons = [Tendon(y=y, x=B / 2, material=strand, Ap=AP, eps_pe=0.0)
                for y in TENDON_YS]
     sec = RectSection(B=B, H=H, bulk_material=conc, rebars=[],

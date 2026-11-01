@@ -717,3 +717,34 @@ class TestReferencesResolveAtLoad:
             src = inspect.getsource(mod)
             assert "except KeyError:\n                pass" not in src
             assert "ERROR in combination" not in src
+
+
+class TestPrestressingSteelDeclared:
+    r"""
+    PRE: ``PrestressingSteel()`` built a Y1860 strand at gamma_S = 1.15
+    (f_p01d 1391.3, eps_ud 0.02, Ep 195000, works in compression), and
+    eps_ud <= eps_el silently zeroed the second-branch slope.
+    """
+
+    def test_no_field_has_a_default(self):
+        import dataclasses
+        from gensec.materials.steel import PrestressingSteel
+        for f in dataclasses.fields(PrestressingSteel):
+            if f.name in ("f_p01d", "sigma_ud", "eps_ud", "Ep",
+                          "works_in_compression"):
+                assert f.default is dataclasses.MISSING, f.name
+
+    @pytest.mark.parametrize("over,field", [
+        ({"eps_ud": 0.005}, "eps_ud"),
+        ({"sigma_ud": 1300.0}, "sigma_ud"),
+        ({"Ep": 0.0}, "Ep"),
+    ])
+    def test_inconsistent_diagrams_are_refused(self, over, field):
+        from gensec.materials.steel import PrestressingSteel
+        kw = dict(f_p01d=1391.3, sigma_ud=1391.3, eps_ud=0.02,
+                  Ep=195000.0, works_in_compression=False)
+        kw.update(over)
+        with pytest.raises(ValueError) as exc:
+            PrestressingSteel(**kw)
+        assert f"PrestressingSteel.{field} = {over[field]!r}" in str(
+            exc.value)

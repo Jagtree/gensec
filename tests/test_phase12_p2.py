@@ -156,7 +156,7 @@ def _tendon_section():
     conc = Concrete(fck=35.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
     conc.name = "C35"
     st = _steel()
-    ps = PrestressingSteel(f_p01d=1391.3, Ep=EP)
+    ps = PrestressingSteel(f_p01d=1391.3, Ep=EP, sigma_ud=1391.3, eps_ud=0.02, works_in_compression=True)
     ps.name = "Y1860"
     return GenericSection(
         polygon=_outline(), bulk_material=conc,

@@ -317,7 +317,7 @@ class TestTheJackPullsAgainstATangent(unittest.TestCase):
         from gensec.solver.posttension import solve_posttension_sequence
 
         ecm = float(_ec2(28.0).ecm)
-        ps = PrestressingSteel(f_p01d=1391.3, Ep=195000.0)
+        ps = PrestressingSteel(f_p01d=1391.3, Ep=195000.0, sigma_ud=1391.3, eps_ud=0.02, works_in_compression=True)
         ps.name = "Y1860"
 
         def _built(bulk):

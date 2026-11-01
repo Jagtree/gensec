@@ -795,7 +795,7 @@ class TestReadFromLedger:
         from gensec.materials.steel import PrestressingSteel
         from gensec.solver.timeline import _tendon_name_index
 
-        steel = PrestressingSteel(f_p01d=1391.3, Ep=195000.0)
+        steel = PrestressingSteel(f_p01d=1391.3, Ep=195000.0, sigma_ud=1391.3, eps_ud=0.02, works_in_compression=True)
         concrete = Concrete(fck=45.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
         # Stamped by hand because this fixture builds its section in
         # Python instead of loading a document.  Since Phase 21 there

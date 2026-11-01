@@ -149,7 +149,7 @@ def _bench():
     topping.name = "C30"
     st = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
     st.name = "B450C"
-    ps = PrestressingSteel(f_p01d=1391.3, Ep=195000.0)
+    ps = PrestressingSteel(f_p01d=1391.3, Ep=195000.0, sigma_ud=1391.3, eps_ud=0.02, works_in_compression=True)
     ps.name = "Y1860"
     poly = Polygon([(0.0, 0.0), (B, 0.0), (B, H), (0.0, H)])
     top = Polygon([(0.0, H - HT), (B, H - HT), (B, H), (0.0, H)])

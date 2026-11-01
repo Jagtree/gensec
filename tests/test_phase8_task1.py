@@ -119,7 +119,7 @@ def _composite(rebars=(), tendons=(), zone_name="topping",
 
 def _ps():
     r"""Prestressing steel with the library defaults (f_p01d, Ep)."""
-    return PrestressingSteel()
+    return PrestressingSteel(f_p01d=1391.3, sigma_ud=1391.3, eps_ud=0.02, Ep=195000.0, works_in_compression=True)
 
 
 # ==================================================================

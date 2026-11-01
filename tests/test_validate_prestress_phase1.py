@@ -122,7 +122,7 @@ def test_centroidal_axial_equilibrium(Ec, Ep):
     """
     B, H, Ap, eps_pe = 300.0, 600.0, 1400.0, 0.0065
     bulk = LinElastic(E=Ec)
-    ps = PrestressingSteel(f_p01d=1391.3, eps_ud=0.02, Ep=Ep)
+    ps = PrestressingSteel(f_p01d=1391.3, eps_ud=0.02, Ep=Ep, sigma_ud=1391.3, works_in_compression=True)
     sec = RectSection(B=B, H=H, bulk_material=bulk, rebars=[],
                       n_fibers_y=200,
                       tendons=[Tendon(y=H / 2, x=B / 2, material=ps,
@@ -162,7 +162,7 @@ def test_eccentric_moment(Ec, Ep):
     """
     B, H, Ap, eps_pe = 300.0, 600.0, 1400.0, 0.0065
     bulk = LinElastic(E=Ec)
-    ps = PrestressingSteel(f_p01d=1391.3, eps_ud=0.02, Ep=Ep)
+    ps = PrestressingSteel(f_p01d=1391.3, eps_ud=0.02, Ep=Ep, sigma_ud=1391.3, works_in_compression=True)
     yt, xt = 100.0, B / 2
     sec = RectSection(B=B, H=H, bulk_material=bulk, rebars=[],
                       n_fibers_y=400,
@@ -202,7 +202,7 @@ def test_analytical_tangent_matches_fd(Ec, Ep):
     B, H = 300.0, 600.0
     bulk = LinElastic(E=Ec)
     ps = PrestressingSteel(f_p01d=1391.3, sigma_ud=1860.0,
-                           eps_ud=0.0315, Ep=Ep)
+                           eps_ud=0.0315, Ep=Ep, works_in_compression=True)
     sec = RectSection(B=B, H=H, bulk_material=bulk, rebars=[],
                       n_fibers_y=120,
                       tendons=[Tendon(y=120.0, x=B / 2, material=ps,
@@ -248,7 +248,7 @@ def test_equilibrium_and_sls_invariant():
     """
     c = Concrete(fck=40, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
     ps = PrestressingSteel(f_p01d=1600 / 1.15, sigma_ud=1860.0,
-                           eps_ud=0.0315, Ep=195000.0)
+                           eps_ud=0.0315, Ep=195000.0, works_in_compression=True)
     B, H = 400.0, 800.0
     sec = RectSection(B=B, H=H, bulk_material=c, rebars=[],
                       n_fibers_y=160,
@@ -285,7 +285,7 @@ def test_equilibrium_and_sls_invariant():
 
 def test_tendon_guards():
     """Phase 1 construction-time guards on the ``Tendon`` dataclass."""
-    ps = PrestressingSteel(f_p01d=1391.3)
+    ps = PrestressingSteel(f_p01d=1391.3, sigma_ud=1391.3, eps_ud=0.02, Ep=195000.0, works_in_compression=True)
 
     # bonded=False is not a section element: an unbonded/external
     # prestressing force on hardened concrete is a load and must be

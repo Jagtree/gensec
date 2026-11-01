@@ -78,7 +78,7 @@ MOD_1 = {"precast": E1}                   # single zone: only what exists
 
 
 def _ps():
-    ps = PrestressingSteel(f_p01d=1391.3, Ep=EP)
+    ps = PrestressingSteel(f_p01d=1391.3, Ep=EP, sigma_ud=1391.3, eps_ud=0.02, works_in_compression=True)
     ps.name = "Y1860"
     return ps
 

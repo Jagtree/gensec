@@ -591,18 +591,23 @@ class PrestressingSteel(Material):
         Design proof stress :math:`f_{p0.1d}` [MPa] (the 0.1 % proof
         stress divided by :math:`\gamma_S`).  End of the elastic
         branch.
-    sigma_ud : float, optional
+    sigma_ud : float
         Stress [MPa] at the design ultimate strain
-        :math:`\varepsilon_{ud}`.  Sets the second-branch slope.
-        Default equals ``f_p01d`` (horizontal top branch).
-    eps_ud : float, optional
-        Design ultimate strain (positive).  Default 0.02.
-    Ep : float, optional
-        Modulus of elasticity [MPa].  Default 195000 (EC2 §3.3.6(3)
-        nominal value for strand; use 205000 for wires and bars).
-    works_in_compression : bool, optional
-        If ``False``, the compressive branch returns zero.  Default
-        ``True`` (symmetric diagram).
+        :math:`\varepsilon_{ud}`.  Sets the second-branch slope;
+        ``sigma_ud = f_p01d`` is the horizontal top branch.
+    eps_ud : float
+        Design ultimate strain (positive).
+    Ep : float
+        Modulus of elasticity [MPa].
+    works_in_compression : bool
+        If ``False``, the compressive branch returns zero.
+
+    Every field is **required** (Phase 39).  Until then all five had
+    defaults -- ``f_p01d = 1391.3`` (a Y1860 strand at
+    :math:`\gamma_S = 1.15`), ``eps_ud = 0.02``, ``Ep = 195000``,
+    ``works_in_compression = True`` -- and ``sigma_ud = 0`` was a
+    sentinel for "horizontal".  The Eurocode route is
+    :func:`gensec.materials.ec2_bridge.prestress_from_ec2`.
 
     Attributes
     ----------
@@ -629,16 +634,17 @@ class PrestressingSteel(Material):
     ...     sigma_ud=1860.0,            # towards f_pk (example)
     ...     eps_ud=0.9 * 0.035,
     ...     Ep=195000.0,
+    ...     works_in_compression=False,
     ... )
     >>> round(ps.eps_el, 5)
     0.00714
     """
 
-    f_p01d: float = 1391.3            # e.g. 1600/1.15
-    sigma_ud: float = 0.0             # 0 → set to f_p01d in __post_init__
-    eps_ud: float = 0.02
-    Ep: float = 195000.0
-    works_in_compression: bool = True
+    f_p01d: float
+    sigma_ud: float
+    eps_ud: float
+    Ep: float
+    works_in_compression: bool
 
     def reference_modulus(self):
         r"""
@@ -653,13 +659,41 @@ class PrestressingSteel(Material):
             source="intrinsic to the constitutive law (E_p)")
 
     def __post_init__(self):
-        if self.sigma_ud <= 0.0:
-            # Default to the horizontal-top idealization.
-            self.sigma_ud = self.f_p01d
+        r"""
+        Validate the declared diagram, one line per defect.
+
+        Refused: a non-positive :math:`f_{p0.1d}` or :math:`E_p`;
+        :math:`\varepsilon_{ud} \le \varepsilon_{el}`, a strand that
+        ruptures before it leaves the elastic branch (the second-branch
+        slope used to be set to zero in silence); :math:`\sigma_{ud} <
+        f_{p0.1d}`, a softening top branch.
+
+        Raises
+        ------
+        ValueError
+        """
+        defects = []
+        for name in ("f_p01d", "Ep"):
+            value = getattr(self, name)
+            if not (value > 0.0):
+                defects.append(f"PrestressingSteel.{name} = {value!r} "
+                               f"is not positive")
+        if defects:
+            raise ValueError("\n".join(f"  - {d}" for d in defects))
         self.eps_el = self.f_p01d / self.Ep
-        denom = self.eps_ud - self.eps_el
-        self.E_hard = ((self.sigma_ud - self.f_p01d) / denom
-                       if denom > 0.0 else 0.0)
+        if not (self.eps_ud > self.eps_el):
+            defects.append(
+                f"PrestressingSteel.eps_ud = {self.eps_ud!r} is not above "
+                f"eps_el = f_p01d / Ep = {self.eps_el!r}: the strand "
+                f"would rupture before it leaves the elastic branch")
+        if not (self.sigma_ud >= self.f_p01d):
+            defects.append(
+                f"PrestressingSteel.sigma_ud = {self.sigma_ud!r} is below "
+                f"f_p01d = {self.f_p01d!r}: a softening top branch")
+        if defects:
+            raise ValueError("\n".join(f"  - {d}" for d in defects))
+        self.E_hard = ((self.sigma_ud - self.f_p01d)
+                       / (self.eps_ud - self.eps_el))
 
     @property
     def E(self):

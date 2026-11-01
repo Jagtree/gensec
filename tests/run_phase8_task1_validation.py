@@ -602,7 +602,7 @@ def v5_hash():
 
 def v6_tendon_in_topping():
     banner("V6  Tendon-in-topping composite (containment chain)")
-    ps = PrestressingSteel()
+    ps = PrestressingSteel(f_p01d=1391.3, sigma_ud=1391.3, eps_ud=0.02, Ep=195000.0, works_in_compression=True)
     t_pre = Tendon(y=100.0, x=300.0, material=ps, Ap=1050.0,
                    eps_pe=6.5e-3)                    # precast strand
     t_top = Tendon(y=1300.0, x=300.0, material=ps, Ap=700.0,
