@@ -728,6 +728,122 @@ class NMDiagram:
             "direction": direction,
         }
 
+    def attained_moment(self, N_fixed, direction='x', side=1, n_chi=200):
+        r"""
+        The largest moment an **admissible** state attains at axial
+        force *N_fixed*, on one side, in *direction* (Phase 40,
+        AUD-D-2).
+
+        Curvatures of sign *side* are swept up to the direction's
+        :math:`\chi_{\max}`, :math:`\varepsilon_0` is solved for
+        :math:`N` (:meth:`_vectorized_solve_N`), the converged planes
+        are filtered by :meth:`_admissible`, and the sweep is refined
+        once around the best curvature.  A Newton that settles on one
+        branch of a non-monotone :math:`N(\varepsilon_0)` can only
+        miss a state, so the value is a lower bound of the attainable
+        moment: a demand above it may be attainable, never the
+        reverse.
+
+        Returns
+        -------
+        float or None
+            ``side * M`` of the best admissible state [N*mm], ``None``
+            if no plane was found converging admissibly at *N_fixed*.
+        """
+        if direction == 'x':
+            ct, st = 1.0, 0.0
+        else:
+            ct, st = 0.0, 1.0
+        chi_max, _span, _p = self._chi_max_for_direction(
+            ct, st, self._all_lx, self._all_ly)
+        if chi_max < 1e-15:
+            return None
+        ftol = _feas_tol(N_fixed)
+
+        # N(eps0) is not monotone when a law softens or cracks, so one
+        # Newton start finds one branch: start from each of them -- the
+        # elastic guess, compressed, just below and past cracking, and
+        # in tension -- and keep the best admissible state.
+        starts = [None] + [f * self._emb for f in (0.9, 0.5, 0.1)]
+        if self._exb > 0.0:
+            starts.append(0.5 * self._exb)
+        starts += [f * self._exg for f in (0.01, 0.1, 0.5)]
+
+        def _best(chis):
+            cx, cy = chis * ct, chis * st
+            m_best = np.full(chis.size, -np.inf)
+            for e_start in starts:
+                init = (None if e_start is None
+                        else np.full(chis.size, float(e_start)))
+                e0, Na, Mx, My = self._vectorized_solve_N(
+                    N_fixed, cx, cy, eps0_init=init, tol=ftol)
+                ok = ((np.abs(Na - N_fixed) <= ftol)
+                      & self._admissible(e0, cx, cy))
+                m = side * (Mx if direction == 'x' else My)
+                m_best = np.maximum(m_best, np.where(ok, m, -np.inf))
+            if not np.isfinite(m_best).any():
+                return None, None
+            k = int(np.argmax(m_best))
+            return float(m_best[k]), k
+
+        frac = np.linspace(0.0, 1.0, n_chi) ** 2
+        chis = side * chi_max * frac
+        best, k = _best(chis)
+        if best is None:
+            return None
+        lo = chis[max(k - 1, 0)]
+        hi = chis[min(k + 1, n_chi - 1)]
+        fine, _k = _best(np.linspace(lo, hi, n_chi))
+        return best if fine is None else max(best, fine)
+
+    def measure_concavity(self, direction='x', n_grid=None):
+        r"""
+        Measured non-convexity of the N-M domain in *direction*
+        (Phase 40, AUD-D-2, decision D0-3 (b)).
+
+        A dense cloud of **admissible** states -- planes on an
+        ``n_grid x n_grid`` grid of edge strains over this domain's own
+        strain envelope, filtered by :meth:`_admissible` -- integrated
+        and handed to :func:`gensec.solver.convexity.measure_concavity`
+        (method of AUDIT_ENG_01 addendum A §A.1).
+
+        Parameters
+        ----------
+        direction : ``'x'`` or ``'y'``
+        n_grid : int or None
+            Grid size per edge; ``None`` is
+            :data:`gensec.solver.convexity.N_GRID`.
+
+        Returns
+        -------
+        gensec.solver.convexity.ConcavityReport
+        """
+        from .convexity import N_GRID, measure_concavity
+        if direction not in ('x', 'y'):
+            raise ValueError(
+                f"direction must be 'x' or 'y', got {direction!r}")
+        n_grid = N_GRID if n_grid is None else int(n_grid)
+        minx, miny, maxx, maxy = self.solver.sec.bbox
+        if direction == 'x':
+            depth, lever = maxy - miny, self.solver.y_ref - miny
+        else:
+            depth, lever = maxx - minx, self.solver.x_ref - minx
+        g = np.unique(np.concatenate([
+            np.linspace(self._emg, self._exg, n_grid),
+            np.linspace(self._emb, 0.0, n_grid // 3),
+            np.linspace(0.0, min(self._exg, 0.003), n_grid // 3)]))
+        EB, ET = np.meshgrid(g, g)
+        EB, ET = EB.ravel(), ET.ravel()
+        chi = (ET - EB) / depth
+        e0 = EB + chi * lever
+        zero = np.zeros_like(chi)
+        cx, cy = (chi, zero) if direction == 'x' else (zero, chi)
+        keep = self._admissible(e0, cx, cy)
+        N, Mx, My = _integrate_chunked(self.solver, e0[keep], cx[keep],
+                                       cy[keep])
+        return measure_concavity(N, Mx if direction == 'x' else My,
+                                 n_planes=e0.size)
+
     # ==================================================================
     #  Shared helpers for biaxial generators
     # ==================================================================

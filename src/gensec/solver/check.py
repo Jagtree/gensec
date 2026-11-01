@@ -160,6 +160,16 @@ class DomainChecker:
             M = nm_3d.get("M", nm_3d.get("Mx"))
             pts = np.column_stack([nm_3d["N"], M])
             self.ndim = 2
+        #: The (N, M) points of a 2-D domain [N, N*mm]: admissible
+        #: states (Phase 40), read by the attained-moment check.
+        self.cloud_NM = pts if self.ndim == 2 else None
+        #: Bending direction of a 2-D domain (``'x'`` or ``'y'``), as
+        #: :meth:`~gensec.solver.capacity.NMDiagram.generate` states it;
+        #: ``None`` when the cloud does not say (its concavity is then
+        #: not measured, and the result says so).
+        self.direction = (nm_3d["direction"]
+                          if self.ndim == 2 and "direction" in nm_3d
+                          else None)
 
         # Axial range — needed both for normalisation and for the
         # delta_N tolerance check used by eta_path_2D.
@@ -1129,6 +1139,11 @@ class VerificationEngine:
         # Contour cache: N_level (float, in N) → MxMyContour or None.
         self._contour_cache = {}
 
+        # Phase 40 (AUD-D-2, D0-3 (b)): the generator of the active
+        # domain (swapped per stage by _active_domain), asked for the
+        # attained moment at a demand's N.
+        self._active_nm = nm_gen
+
     # ------------------------------------------------------------------
     #  Contour cache management
     # ------------------------------------------------------------------
@@ -1323,7 +1338,61 @@ class VerificationEngine:
         result["inside"] = self.domain.is_inside(N, Mx, My)
         result["verified"] = (all(e <= 1.0 for e in etas)
                               if etas else result["inside"])
+        # D0-3 (b): the hull may fill in a concavity of the domain.  A
+        # demand inside the hull is verified only if some admissible
+        # state attains its moment at its own N.
+        if result["inside"]:
+            verdict = self._attained_check(N, Mx, My)
+            if verdict is not None:
+                result["verified"] = False
+                result["convexity_verdict"] = verdict
         return result
+
+    def _attained_check(self, N, Mx, My):
+        r"""
+        ``None`` if an admissible state attains the demand's moment at
+        its N, else the reason (Phase 40, AUD-D-2, D0-3 (b)).
+
+        2-D domains only (the non-convex 3-D representation is Phase
+        2bis).  First the domain's own cloud: its points are admissible
+        states (Phase 40, AUD-D-1), so one in the same N slice
+        (:data:`gensec.solver.convexity.BAND_FRAC` of the N range) with
+        at least the demand's moment on that side settles it.  Else the
+        attained moment at N is computed
+        (:meth:`~gensec.solver.capacity.NMDiagram.attained_moment`) and
+        a demand above it is not verified -- the hull fills in there.
+        """
+        from .convexity import ATTAINED_MARGIN_FRAC, BAND_FRAC
+        dom = self.domain
+        if dom.ndim != 2 or dom.direction is None or self._active_nm is None:
+            return None
+        M = Mx if dom.direction == 'x' else My
+        side = 1 if M >= 0.0 else -1
+        cloud = dom.cloud_NM
+        band = BAND_FRAC * dom.N_range
+        near = np.abs(cloud[:, 0] - N) <= band
+        if near.any() and float((side * cloud[near, 1]).max()) >= side * M:
+            return None
+        # Resolution of the curvature sweep of attained_moment: a demand
+        # within it of the attained moment is on the boundary, not in a
+        # filled-in region.
+        M_ref = float(np.abs(cloud[:, 1]).max())
+        margin = ATTAINED_MARGIN_FRAC * M_ref
+        att = self._active_nm.attained_moment(N, dom.direction, side)
+        if att is not None and att + margin >= side * M:
+            return None
+        if att is None:
+            return (f"not verified: inside the convex hull, but no "
+                    f"admissible state was found at N = {N / 1e3:.3f} kN; "
+                    f"the hull may fill in a region of the domain no "
+                    f"state carries")
+        return (f"not verified: domain not convex at N = {N / 1e3:.3f} "
+                f"kN -- the largest moment an admissible state attains "
+                f"there is {side * att / 1e6:.3f} kNm, the demand "
+                f"{M / 1e6:.3f} kNm lies in the region the convex hull "
+                f"fills in (hull overestimate here at least "
+                f"{100 * (side * M - att) / M_ref:.2f} % of M_ref "
+                f"{M_ref / 1e6:.3f} kNm)")
 
     # ------------------------------------------------------------------
     #  Public: check a single demand
@@ -1466,13 +1535,16 @@ class VerificationEngine:
             return
         prev_domain = self.domain
         prev_cache = self._contour_cache
+        prev_nm = self._active_nm
         self.domain = bundle.domain
         self._contour_cache = bundle.contour_cache
+        self._active_nm = bundle.nm_gen
         try:
             yield
         finally:
             self.domain = prev_domain
             self._contour_cache = prev_cache
+            self._active_nm = prev_nm
 
     def _stage_path_and_point(self, sr, base, target, all_etas):
         r"""
@@ -1568,6 +1640,8 @@ class VerificationEngine:
         if "eta_2D" in cum_etas and cum_etas["eta_2D"] is not None:
             sr["eta_2D"] = cum_etas["eta_2D"]
             all_etas.append(cum_etas["eta_2D"])
+        if "convexity_verdict" in cum_etas:
+            sr["convexity_verdict"] = cum_etas["convexity_verdict"]
 
     def _resolve_stage_states(self, stages):
         r"""
@@ -1802,7 +1876,12 @@ class VerificationEngine:
         # ``inside`` is evaluated on the final stage's domain.
         final_domain = self.domain if static else bundles[-1].domain
         inside = final_domain.is_inside(cum_N, cum_Mx, cum_My)
-        return {
+        # D0-3 (b): a stage whose demand lies where the hull fills in a
+        # concavity is not verified, and neither is the combination.
+        convexity = [f"{sr['name']}: {sr['convexity_verdict']}"
+                     for sr in stage_results
+                     if "convexity_verdict" in sr]
+        out = {
             "name": name,
             "type": "staged",
             "stages": stage_results,
@@ -1814,8 +1893,11 @@ class VerificationEngine:
             },
             "eta_governing": round(eta_gov, 4),
             "inside": inside,
-            "verified": eta_gov <= 1.0,
+            "verified": eta_gov <= 1.0 and not convexity,
         }
+        if convexity:
+            out["convexity_verdict"] = convexity
+        return out
 
     # ------------------------------------------------------------------
     #  Public: check an envelope
@@ -1892,10 +1974,17 @@ class VerificationEngine:
             eta_max = 0.0
             gov_name = ""
 
-        return {
+        # D0-3 (b): a member in a filled-in region is not verified.
+        convexity = [f"{mr['name']}: {mr['convexity_verdict']}"
+                     for mr in member_results
+                     if "convexity_verdict" in mr]
+        out = {
             "name": env_name,
             "eta_max": round(eta_max, 4),
             "governing_member": gov_name,
-            "verified": eta_max <= 1.0,
+            "verified": eta_max <= 1.0 and not convexity,
             "members": member_results,
         }
+        if convexity:
+            out["convexity_verdict"] = convexity
+        return out

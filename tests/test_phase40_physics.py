@@ -342,3 +342,98 @@ class TestR6CrushingEdgePerZone:
         assert reach10 == pytest.approx(-0.010, abs=1e-9)
         assert reach35 == pytest.approx(-0.0035, abs=1e-9)
         assert m10 > m35
+
+
+# ---------------------------------------------------------------------
+# D-2 (b) — measured concavity; demands in the filled-in region
+# ---------------------------------------------------------------------
+
+def _uniaxial(case, n_points):
+    from gensec.solver.capacity import NMDiagram
+    from gensec.solver.check import VerificationEngine
+    from gensec.solver.integrator import FiberSolver
+    sec = load_yaml(os.path.join(DATA, case))["section"]
+    nm = NMDiagram(FiberSolver(sec))
+    r = nm.generate(n_points=n_points, direction="x")
+    eng = VerificationEngine(r, nm, {"eta_norm": True,
+                                     "eta_norm_ray": True},
+                             n_points=n_points)
+    return nm, r, eng
+
+
+def _hull_M(r, Nq_kN):
+    import numpy as np
+    from scipy.spatial import ConvexHull
+    P = np.column_stack([r["N_kN"], r["M_kNm"]])
+    best = None
+    for a, b in ConvexHull(P).simplices:
+        (n1, m1), (n2, m2) = P[a], P[b]
+        if (n1 - Nq_kN) * (n2 - Nq_kN) <= 0 and n1 != n2:
+            m = m1 + (Nq_kN - n1) / (n2 - n1) * (m2 - m1)
+            best = m if best is None else max(best, m)
+    return best
+
+
+class TestD2MeasuredConcavity:
+    """AUD-D-2 (b), decision D0-3: measured, flagged with its size, and
+    the points the hull fills in not verified.  Phase 39: a demand at
+    0.98 x hull at N = 50 kN was 'inside' and 'verified' (+43 % over the
+    attainable moment)."""
+
+    @pytest.fixture(scope="class")
+    def brittle(self):
+        return _uniaxial("D2_brittle_tension.yaml", 800)
+
+    def test_the_brittle_section_is_reported_non_convex(self, brittle):
+        nm, _r, _e = brittle
+        rep = nm.measure_concavity("x")
+        assert rep.flagged
+        assert rep.max_excess_frac == pytest.approx(0.1588, abs=0.002)
+        msg = rep.message()
+        assert msg.startswith("domain not convex: overestimate up to ")
+        assert "at N = " in msg and "are not verified" in msg
+
+    def test_a_convex_section_is_not(self):
+        from gensec.solver.convexity import FLAG_FRAC
+        nm, _r, _e = _uniaxial("D1_plastic_rho4.yaml", 200)
+        rep = nm.measure_concavity("x")
+        assert not rep.flagged
+        assert rep.max_excess_frac < FLAG_FRAC
+
+    def test_the_point_in_the_filled_zone_is_not_verified(self, brittle):
+        _nm, r, eng = brittle
+        hm = _hull_M(r, 50.0)
+        assert hm == pytest.approx(39.931, abs=1e-3)
+        res = eng.check_demand({"name": "d", "N": 50e3,
+                                "Mx": 0.98 * hm * 1e6, "My": 0.0})
+        assert res["inside"] is True
+        assert res["verified"] is False
+        v = res["convexity_verdict"]
+        assert "domain not convex at N = 50.000 kN" in v
+        assert "the largest moment an admissible state attains" in v
+
+    def test_a_point_the_section_carries_is_verified(self, brittle):
+        _nm, r, eng = brittle
+        hm = _hull_M(r, 200.0)
+        res = eng.check_demand({"name": "d", "N": 200e3,
+                                "Mx": 0.98 * hm * 1e6, "My": 0.0})
+        assert res["verified"] is True
+        assert "convexity_verdict" not in res
+
+    def test_an_envelope_member_in_the_filled_zone_fails_it(self, brittle):
+        _nm, r, eng = brittle
+        hm = _hull_M(r, 50.0)
+        env = eng.check_envelope(
+            {"name": "e", "members": [
+                {"name": "m", "N_kN": 50.0, "Mx_kNm": 0.98 * hm,
+                 "My_kNm": 0.0}]}, {})
+        assert env["verified"] is False
+        assert env["convexity_verdict"][0].startswith("m: not verified")
+
+    def test_a_convex_domain_near_its_boundary_is_untouched(self):
+        _nm, r, eng = _uniaxial("D1_plastic_rho4.yaml", 200)
+        for Nq in (-3000.0, -1000.0, 0.0, 1000.0):
+            hm = _hull_M(r, Nq)
+            res = eng.check_demand({"name": "d", "N": Nq * 1e3,
+                                    "Mx": 0.995 * hm * 1e6, "My": 0.0})
+            assert "convexity_verdict" not in res, (Nq, res)
