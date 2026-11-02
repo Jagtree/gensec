@@ -473,4 +473,4 @@ class TestBelowCrackingNothingMoves(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-# GENSEC-COMPLETE phase=39 utc=2026-11-01T18:33:10Z sha256=52dbfcaad582ddcd2d5abb58b1146c9eb2f5840388b054f28823a8e4c5c75047 body_lines=475
+# GENSEC-COMPLETE phase=40 utc=2026-11-02T00:03:45Z sha256=d66d5ff129ccc94be6ad72bbaf9b91467a0fa768ddb8ed345b2ffd342db50fdd body_lines=475

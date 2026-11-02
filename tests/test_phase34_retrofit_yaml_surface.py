@@ -469,4 +469,4 @@ def test_no_distributed_example_declares_a_retrofit():
         f"distributed example(s) {offenders} now declare a retrofit; "
         f"their fingerprints move for that reason and the ledger must "
         f"say so.")
-# GENSEC-COMPLETE phase=39 utc=2026-11-01T18:33:10Z sha256=5b5ef662b9200bd1d6e378a86f50b1893b735c130e2f52819867fcf862081c85 body_lines=450
+# GENSEC-COMPLETE phase=40 utc=2026-11-02T00:03:45Z sha256=126e0fae87458bbbf832a4f2c3a486fd981e93c00bc144fc24d23802ff898109 body_lines=471

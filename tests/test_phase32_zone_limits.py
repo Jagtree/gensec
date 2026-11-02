@@ -591,4 +591,4 @@ def test_a_single_zone_section_keeps_the_number_it_always_had():
     assert len(recs) == 1
     assert recs[0]["name"] == "concrete_compression[base]"
     assert recs[0]["limit_MPa"] == pytest.approx(21.0)
-# GENSEC-COMPLETE phase=39 utc=2026-11-01T18:33:10Z sha256=1565bd7129da3d62d5c7e8edc92ce73cdc973323557b6958659b77f8965e37db body_lines=593
+# GENSEC-COMPLETE phase=40 utc=2026-11-02T00:03:45Z sha256=dba397d52012d33bdb39657fbe219efc7996fb639835588a9e8a0d4b349b2836 body_lines=593

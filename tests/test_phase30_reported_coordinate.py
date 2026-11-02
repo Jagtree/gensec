@@ -308,4 +308,4 @@ def test_convex_zones_are_left_alone():
     assert checked >= 20, (
         "only %d convex zones exercised; the control is too thin to "
         "prove the repair left them alone" % checked)
-# GENSEC-COMPLETE phase=39 utc=2026-10-31T22:45:43Z sha256=50a6e7282baf18ec0cb9010b4811a43a05d2afbec3342abf44720f6ec83b9dde body_lines=310
+# GENSEC-COMPLETE phase=40 utc=2026-11-02T00:03:45Z sha256=8b95cdeb1fbbfb14aedfcbb14954cfb86cbc6d669b165811586a7a7d6da6f3a9 body_lines=310
