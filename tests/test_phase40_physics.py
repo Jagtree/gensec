@@ -437,3 +437,81 @@ class TestD2MeasuredConcavity:
             res = eng.check_demand({"name": "d", "N": Nq * 1e3,
                                     "Mx": 0.995 * hm * 1e6, "My": 0.0})
             assert "convexity_verdict" not in res, (Nq, res)
+
+
+# ---------------------------------------------------------------------
+# B-1 — alpha_cc (annex) separated from k_t (strength basis)
+# ---------------------------------------------------------------------
+
+class TestB1AlphaCcAndKt:
+    """AUD-B-1: f_cd jumped by +17.6 % between 28 and 28.001 days
+    (Phase 39: 17.000 -> 20.000 MPa on a C30, NA French, f_ck unchanged),
+    because k_t was keyed on the evaluation age and on the wrong branch."""
+
+    @staticmethod
+    def _c(t, **kw):
+        from gensec.materials.ec2_bridge import concrete_from_ec2
+        a = dict(ls="F", loadtype="slow", TypeConc="N", NA="French",
+                 time=t, fck_age=28, enable_tension=False)
+        a.update(kw)
+        return concrete_from_ec2(30, **a)
+
+    def test_f_cd_is_continuous_at_28_days(self):
+        f = [self._c(t).fcd for t in (28.0, 28.001, 29.0, 365.0)]
+        assert f == pytest.approx([20.0] * 4, abs=1e-12)
+        assert self._c(27.0).fcd < f[0]
+
+    def test_each_annex_value_carries_its_source(self):
+        e = self._c(28.0).ec2
+        assert e.alpha_cc == 1.0 and e.alpha_ct == 1.0 and e.k_t == 1.0
+        assert "NF EN 1992-1-1/NA" in e.annex_sources["alpha_cc"]
+        assert "§3.1.2(4) does not apply" in e.annex_sources["k_t"]
+
+    def test_k_t_applies_only_to_a_strength_determined_after_28_days(self):
+        late = self._c(365.0, NA="EC2", fck_age=90)
+        assert late.ec2.k_t == 0.85
+        assert late.long_term_reduction_factor == pytest.approx(0.85)
+        assert late.fcd == pytest.approx(0.85 * 30 / 1.5)
+        assert self._c(365.0, NA="EC2").fcd == pytest.approx(20.0)
+
+    def test_an_annex_without_k_t_is_refused_not_filled_in(self):
+        with pytest.raises(ValueError) as ei:
+            self._c(365.0, fck_age=90)
+        msg = str(ei.value)
+        assert "fck_age=90 > 28 asks for k_t" in msg
+        assert "NA='French' states none" in msg
+
+    @pytest.mark.parametrize("bad", [7, 27.9, True, "28"])
+    def test_a_strength_basis_below_28_days_is_refused(self, bad):
+        with pytest.raises(ValueError, match=r"fck_age=.* is not admissible"):
+            self._c(28.0, fck_age=bad)
+
+    def test_a_time_before_the_strength_basis_is_refused(self):
+        with pytest.raises(ValueError,
+                           match="time=60.0 is before fck_age=90"):
+            self._c(60.0, NA="EC2", fck_age=90)
+
+    def test_an_unknown_annex_is_refused_with_the_admissible_set(self):
+        with pytest.raises(ValueError) as ei:
+            self._c(28.0, NA="Italian")
+        assert "NA='Italian'" in str(ei.value)
+        assert "['EC2', 'French']" in str(ei.value)
+
+    def test_the_loader_requires_the_strength_basis(self, tmp_path):
+        doc = _case("F2_example_prestress_copy.yaml")
+        doc["materials"]["conc"].pop("fck_age")
+        with pytest.raises(ValueError) as ei:
+            _load(doc, tmp_path)
+        assert "fck_age" in str(ei.value)
+        assert "conc" in str(ei.value)
+
+    def test_the_signature_has_no_default(self):
+        import inspect
+        from gensec.materials.ec2_bridge import (concrete_from_class,
+                                                 concrete_from_ec2,
+                                                 service_concrete_from_ec2)
+        from gensec.materials.ec2_properties import fben2
+        for f in (fben2, concrete_from_ec2, concrete_from_class,
+                  service_concrete_from_ec2):
+            p = inspect.signature(f).parameters["fck_age"]
+            assert p.kind is p.KEYWORD_ONLY and p.default is p.empty, f

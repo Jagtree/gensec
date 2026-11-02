@@ -173,7 +173,10 @@ class TestB2AdmissibleMembership:
     def test_ls_f_is_unchanged(self):
         c = load_yaml(_case("B2_ls_F.yaml"))["materials"]["c"]
         assert c.gamma_c == 1.5
-        assert c.fcd == pytest.approx(17.0, rel=1e-12)
+        # Phase 40 (AUD-B-1): 17.0 was alpha_cc 0.85 (k_t on the wrong
+        # branch); the French annex value is 1.0.  gamma_c is what B-2
+        # pins, and it is unchanged.
+        assert c.fcd == pytest.approx(20.0, rel=1e-12)
 
     def test_membership_is_typed(self, tmp_path):
         doc = _read("B2_ls_F.yaml")
@@ -186,7 +189,7 @@ class TestB2AdmissibleMembership:
         from gensec.materials.ec2_properties import fben2
         with pytest.raises(ValueError) as exc:
             fben2(fck=30.0, ls=ls, loadtype="slow", TypeConc="N",
-                  NA="French", time=28)
+                  NA="French", time=28, fck_age=28)
         assert repr(ls) in str(exc.value)
         assert "Admissible" in str(exc.value)
 
@@ -196,7 +199,7 @@ class TestB2AdmissibleMembership:
     def test_fben2_known_limit_states(self, ls, gamma):
         from gensec.materials.ec2_properties import fben2
         p = fben2(fck=30.0, ls=ls, loadtype="slow", TypeConc="N",
-                  NA="French", time=28)
+                  NA="French", time=28, fck_age=28)
         assert p.gamma_c == gamma
 
     def test_prestressing_steel_refuses_an_unknown_limit_state(self):
@@ -264,7 +267,7 @@ class TestB3NoContainerDefaults:
     def test_the_eurocode_bridge_is_unaffected(self):
         from gensec.materials.ec2_bridge import concrete_from_class
         c = concrete_from_class("C70/85", ls="F", loadtype="slow",
-                                TypeConc="R", NA="French", time=28, enable_tension=False)
+                                TypeConc="R", NA="French", time=28, enable_tension=False, fck_age=28)
         # EN 1992-1-1 Table 3.1 at f_ck = 70, read off the bridge
         assert c.eps_cu2 == pytest.approx(-0.002656, rel=1e-3)
         assert c.n_parabola == pytest.approx(1.4374, rel=1e-3)
@@ -364,7 +367,7 @@ class TestI1LawBelongsToTheDeclaredCode:
 
     @pytest.mark.parametrize("spec", [
         {"type": "concrete_ec2_gen1", "enable_tension": False, "class": "C30/37", "ls": "F",
-         "loadtype": "slow", "TypeConc": "N", "NA": "French", "time": 28},
+         "loadtype": "slow", "TypeConc": "N", "NA": "French", "time": 28, "fck_age": 28},
         {"type": "prestressing_steel_ec2", "class": "Y1860S7", "ls": "F",
          "NA": "EC2", "eps_ud_factor": 0.9, "diagram": "horizontal",
          "works_in_compression": False},
@@ -549,12 +552,12 @@ class TestB5NoDefaultNormativeArguments:
         from gensec.materials.ec2_bridge import service_concrete_from_ec2
         law = service_concrete_from_ec2(35.0, fct_eff="fctm", ls="QP",
                                         loadtype="slow", TypeConc="N",
-                                        NA="French", time=7.0)
+                                        NA="French", time=7.0, fck_age=28)
         assert round(law.tangent(0.0) / law.Ecm, 4) == 1.05
         with pytest.raises(ValueError):
             service_concrete_from_ec2(35.0, fct_eff="fctm", ls="QP",
                                       loadtype="slow", TypeConc="N",
-                                      NA="Italian", time=7.0)
+                                      NA="Italian", time=7.0, fck_age=28)
 
 
 # ----------------------------------------------------------------------
@@ -655,7 +658,7 @@ class TestFben2ClosedSets:
     def test_unknown_values_are_refused(self, kw, name):
         from gensec.materials.ec2_properties import fben2
         args = dict(fck=30.0, ls="F", loadtype="slow", TypeConc="N",
-                    NA="French", time=7)
+                    NA="French", time=7, fck_age=28)
         args.update(kw)
         with pytest.raises(ValueError) as exc:
             fben2(**args)
@@ -666,7 +669,7 @@ class TestFben2ClosedSets:
     def test_known_cement_classes(self, tc, s):
         from gensec.materials.ec2_properties import fben2
         p = fben2(fck=30.0, ls="F", loadtype="Slow", TypeConc=tc,
-                  NA="French", time=7)
+                  NA="French", time=7, fck_age=28)
         assert p.s_cem == s
 
 

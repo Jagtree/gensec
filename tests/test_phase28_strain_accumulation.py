@@ -114,7 +114,7 @@ def _ec2_at(fck, age):
         ``fctm`` at *age*.
     """
     return fben2(fck=fck, ls="S", loadtype="slow", TypeConc="N",
-                 time=age, NA='French')
+                 time=age, NA='French', fck_age=28)
 
 
 def _service_law(fck, age, name):

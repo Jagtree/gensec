@@ -89,7 +89,7 @@ from gensec.solver.timeline_run import run_timeline
 _HEAD = """
 code: ec2
 materials:
-  conc: {type: concrete_ec2_gen1, enable_tension: false, fck: 40, ls: F, loadtype: slow, TypeConc: R, NA: French, time: 28}
+  conc: {type: concrete_ec2_gen1, enable_tension: false, fck: 40, ls: F, loadtype: slow, TypeConc: R, NA: French, time: 28, fck_age: 28}
   strand:
     type: prestressing_steel_ec2
     works_in_compression: true

@@ -57,7 +57,7 @@ from .prestress_properties import fbpren, PrestressClassData
 
 
 def concrete_from_ec2(fck, ls, loadtype, TypeConc, NA, time, *,
-                      enable_tension, tension_fct=None):
+                      fck_age, enable_tension, tension_fct=None):
     r"""
     Create a GenSec :class:`Concrete` from EC2 Table 3.1 properties.
 
@@ -106,7 +106,7 @@ def concrete_from_ec2(fck, ls, loadtype, TypeConc, NA, time, *,
     EN 1992-1-1 properties (fcm, fctm, Ecm, etc.).
     """
     ec2 = fben2(fck=fck, ls=ls, loadtype=loadtype,
-                TypeConc=TypeConc, NA=NA, time=time)
+                TypeConc=TypeConc, NA=NA, time=time, fck_age=fck_age)
 
     # Resolve tensile strength from the requested source.
     fct_val = 0.0
@@ -162,7 +162,7 @@ def concrete_from_ec2(fck, ls, loadtype, TypeConc, NA, time, *,
 
 
 def concrete_from_class(conc_class, ls, loadtype, TypeConc, NA, time, *,
-                        enable_tension, tension_fct=None):
+                        fck_age, enable_tension, tension_fct=None):
     r"""
     Create a GenSec :class:`Concrete` from an EC2 class name.
 
@@ -192,7 +192,7 @@ def concrete_from_class(conc_class, ls, loadtype, TypeConc, NA, time, *,
         )
     return concrete_from_ec2(
         fck=ConcClassFck[conc_class], ls=ls, loadtype=loadtype,
-        TypeConc=TypeConc, NA=NA, time=time,
+        TypeConc=TypeConc, NA=NA, time=time, fck_age=fck_age,
         enable_tension=enable_tension, tension_fct=tension_fct,
     )
 
@@ -381,7 +381,7 @@ SERVICE_FCT_SOURCES = ("fctm", "fctk_005", "fctd_005")
 
 
 def service_concrete_from_ec2(fck, fct_eff, *, ls, loadtype, TypeConc,
-                              NA, time):
+                              NA, time, fck_age):
     r"""
     Build a :class:`ServiceConcrete` from EN 1992-1-1 Table 3.1.
 
@@ -429,7 +429,7 @@ def service_concrete_from_ec2(fck, fct_eff, *, ls, loadtype, TypeConc,
     1.05
     """
     props = fben2(fck=fck, ls=ls, loadtype=loadtype, TypeConc=TypeConc,
-                  NA=NA, time=time)
+                  NA=NA, time=time, fck_age=fck_age)
     if isinstance(fct_eff, str):
         if fct_eff not in SERVICE_FCT_SOURCES:
             raise ValueError(

@@ -92,7 +92,7 @@ TOY_YAML = """
 # model: the code is not inferred from a material type.
 code: ec2
 materials:
-  conc: {type: concrete_ec2_gen1, enable_tension: false, class: 'C25/30', ls: F, loadtype: slow, TypeConc: R, NA: French, time: 28}
+  conc: {type: concrete_ec2_gen1, enable_tension: false, class: 'C25/30', ls: F, loadtype: slow, TypeConc: R, NA: French, time: 28, fck_age: 28}
   steel: {type: steel, fyk: 450, gamma_s: 1.15}
 
 section:

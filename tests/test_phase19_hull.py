@@ -233,7 +233,7 @@ _SLAB_YAML = """
 # model: the code is not inferred from a material type.
 code: ec2
 materials:
-  conc: {type: concrete_ec2_gen1, enable_tension: false, class: C45/55, ls: F, loadtype: slow, TypeConc: R, NA: French, time: 28}
+  conc: {type: concrete_ec2_gen1, enable_tension: false, class: C45/55, ls: F, loadtype: slow, TypeConc: R, NA: French, time: 28, fck_age: 28}
   y1860:
     type: prestressing_steel_ec2
     works_in_compression: true

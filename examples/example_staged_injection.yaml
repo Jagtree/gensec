@@ -59,6 +59,7 @@ materials:
     TypeConc: "R"
     NA: "French"
     time: 28
+    fck_age: 28  # Phase 40 (AUD-B-1): fck is the 28-day strength
   strand:
     type: prestressing_steel_ec2
     class: Y1860S7          # f_p01k=1600, f_pk=1860, eps_uk=0.035, Ep=195000

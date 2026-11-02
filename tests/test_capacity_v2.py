@@ -58,7 +58,7 @@ def _ec2_section():
     EC2 concrete provides fctm/Ecm → cracking detection is active.
     """
     concrete = concrete_from_class("C25/30", ls="F", loadtype="slow",
-                                   TypeConc="R", NA='French', time=28, enable_tension=False)
+                                   TypeConc="R", NA='French', time=28, enable_tension=False, fck_age=28)
     steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
     As = np.pi / 4 * 16 ** 2
     rb = [

@@ -31,6 +31,7 @@ materials:
     TypeConc: "R"
     NA: "French"
     time: 28
+    fck_age: 28  # Phase 40 (AUD-B-1): fck is the 28-day strength
   # Prestressing steel — option A: standard EN 10138 designation.
   # The inclined design branch towards f_pd is selected; gamma_S = 1.15
   # is resolved from ls='F'.

@@ -105,7 +105,7 @@ H_DIFF = 1.0e-9
 def _props(age, fck=35.0):
     r"""EN 1992-1-1 constants at ``age``, through their only home."""
     return fben2(fck=float(fck), ls="F", loadtype="slow", TypeConc="N",
-                 time=float(age), NA='French')
+                 time=float(age), NA='French', fck_age=28)
 
 
 def _initial_tangent(props):
@@ -248,8 +248,8 @@ def _svc_props(fck=35.0, time=None):
     r"""EN 1992-1-1 Table 3.1 constants, from the module that owns them."""
     from gensec.materials.ec2_properties import fben2
     if time is None:
-        return fben2(fck=fck, ls="F", loadtype="slow", TypeConc="N", NA='French', time=28)
-    return fben2(fck=fck, ls="F", loadtype="slow", TypeConc="N", time=time, NA='French')
+        return fben2(fck=fck, ls="F", loadtype="slow", TypeConc="N", NA='French', time=28, fck_age=28)
+    return fben2(fck=fck, ls="F", loadtype="slow", TypeConc="N", time=time, NA='French', fck_age=28)
 
 
 def _svc_law(fck=35.0, time=None, age=28.0):

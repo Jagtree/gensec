@@ -99,8 +99,12 @@ def _ec2_at(fck, cement_class, t):
     # It selects alpha_cc / alpha_ct only -- design factors this
     # function never reads -- and 'French' is the one annex fben2
     # implements, so the properties read here do not depend on it.
+    # fck_age=28 for the same reason (Phase 40, AUD-B-1): it selects
+    # k_t, which multiplies only alpha_cc / alpha_ct, and the
+    # development of f_cm(t), E_cm(t) read here is written on the
+    # 28-day class.
     return fben2(fck=fck, ls="S", loadtype="slow", TypeConc=cement_class,
-                 NA="French", time=t)
+                 NA="French", time=t, fck_age=28)
 
 __all__ = [
     "EC2RheologicalModel",

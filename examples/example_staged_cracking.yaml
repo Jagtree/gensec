@@ -89,6 +89,7 @@ materials:
     TypeConc: "R"
     NA: "French"
     time: 28
+    fck_age: 28  # Phase 40 (AUD-B-1): fck is the 28-day strength
   c_topping:
     type: concrete_ec2_gen1
     enable_tension: false   # Phase 39: was a loader default
@@ -98,6 +99,7 @@ materials:
     TypeConc: "R"
     NA: "French"
     time: 28
+    fck_age: 28  # Phase 40 (AUD-B-1): fck is the 28-day strength
   steel:
     type: steel
     fyk: 450.0

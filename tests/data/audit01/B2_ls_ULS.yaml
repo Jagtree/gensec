@@ -5,7 +5,7 @@
 # AUD-B: loader validation of 'ls' (declared value 'ULS')
 code: ec2
 materials:
-  c: {type: concrete_ec2_gen1, enable_tension: false, class: C30/37, ls: ULS, loadtype: slow, TypeConc: N, NA: French, time: 28}
+  c: {type: concrete_ec2_gen1, enable_tension: false, class: C30/37, ls: ULS, loadtype: slow, TypeConc: N, NA: French, time: 28, fck_age: 28}
   s: {type: steel, fyk: 450.0, gamma_s: 1.15, Es: 200000.0, k_hardening: 1.0, eps_su: 0.01, works_in_compression: true}
 section:
   shape: rect

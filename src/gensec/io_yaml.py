@@ -332,6 +332,10 @@ _NA_WHAT = ("It selects the National Annex the partial factors come "
 _TIME_WHAT = ("It is the concrete age in days at which the EN 1992 "
               "properties are evaluated; 28 is a reference age, not a "
               "value GenSec may assume.")
+_FCK_AGE_WHAT = ("It is the age in days at which fck is determined (the "
+                 "strength basis): EN 1992-1-1 §3.1.2(4) reduces "
+                 "alpha_cc and alpha_ct by k_t only for a strength "
+                 "determined after 28 days (Phase 40, AUD-B-1).")
 
 
 def _declared(spec, key, name, what, admissible=None):
@@ -514,6 +518,7 @@ def _construct_material(name, spec, mat_type):
                                    admissible=_TYPECONC_VALUES),
                 NA=_declared(spec, "NA", name, _NA_WHAT),
                 time=_declared(spec, "time", name, _TIME_WHAT),
+                fck_age=_declared(spec, "fck_age", name, _FCK_AGE_WHAT),
                 enable_tension=enable_tension,
                 tension_fct=tension_fct,
             )
@@ -533,6 +538,7 @@ def _construct_material(name, spec, mat_type):
                            admissible=_TYPECONC_VALUES),
             NA=_declared(spec, "NA", name, _NA_WHAT),
             time=_declared(spec, "time", name, _TIME_WHAT),
+            fck_age=_declared(spec, "fck_age", name, _FCK_AGE_WHAT),
             enable_tension=enable_tension,
             tension_fct=tension_fct,
         )

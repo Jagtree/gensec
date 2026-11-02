@@ -50,6 +50,7 @@ materials:
     TypeConc: R
     NA: French
     time: 28
+    fck_age: 28  # Phase 40 (AUD-B-1): fck is the 28-day strength
   ps_strand:
     type: prestressing_steel_ec2
     works_in_compression: true
@@ -366,7 +367,7 @@ class TestLoadBetweenJacks:
 def _named_section(mesh=40.0):
     r"""A section whose three materials all carry a declared ``name``."""
     b, h = 400.0, 800.0
-    conc = concrete_from_class("C35/45", ls="S", loadtype='slow', TypeConc='R', NA='French', time=28, enable_tension=False)
+    conc = concrete_from_class("C35/45", ls="S", loadtype='slow', TypeConc='R', NA='French', time=28, enable_tension=False, fck_age=28)
     conc.name = "C35/45-deck"
     st = Steel(fyk=450.0, Es=200000.0, gamma_s=1.15, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
     st.name = "B450C-top"
@@ -438,7 +439,7 @@ def _strand_only_slab(mesh=25.0):
     rebar there is nothing else to widen the tensile end.
     """
     b, h = 1200.0, 200.0
-    conc = concrete_from_class("C45/55", ls="S", loadtype='slow', TypeConc='R', NA='French', time=28, enable_tension=False)
+    conc = concrete_from_class("C45/55", ls="S", loadtype='slow', TypeConc='R', NA='French', time=28, enable_tension=False, fck_age=28)
     ps = prestress_from_ec2(f_p01k=1600.0, f_pk=1860.0, eps_uk=0.035,
                             Ep=195000.0, ls='F', NA='EC2', eps_ud_factor=0.9, diagram='horizontal', works_in_compression=True)
     tend = [Tendon(y=40.0, x=x, Ap=93.0, material=ps,
@@ -500,7 +501,7 @@ class TestSweepEnvelope:
         envelope: with no tendons the envelope is what it always was.
         """
         b, h = 400.0, 600.0
-        conc = concrete_from_class("C35/45", ls="S", loadtype='slow', TypeConc='R', NA='French', time=28, enable_tension=False)
+        conc = concrete_from_class("C35/45", ls="S", loadtype='slow', TypeConc='R', NA='French', time=28, enable_tension=False, fck_age=28)
         st = Steel(fyk=450.0, Es=200000.0, gamma_s=1.15, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
         sec = GenericSection(
             polygon=Polygon([(0, 0), (b, 0), (b, h), (0, h)]),

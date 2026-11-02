@@ -74,6 +74,38 @@ _S_CEM = {"R": 0.20, "N": 0.25, "S": 0.38}
 #: Loading rates fben2 recognises.
 _LOADTYPES = ("slow", "fast")
 
+#: National annexes fben2 implements: the nationally determined
+#: parameters it reads, each with the source it is taken from (Phase 40,
+#: AUD-B-1).  ``None`` = the source consulted states no value; reaching
+#: that parameter is refused, never filled in.
+#:
+#: * ``alpha_cc``, ``alpha_ct``: §3.1.6(1)P / (2)P, the coefficients on
+#:   f_cd and f_ctd.
+#: * ``k_t``: §3.1.2(4), the reduction of alpha_cc and alpha_ct "where
+#:   the concrete strength is determined at an age t > 28 days".
+_ANNEXES = {
+    "EC2": {
+        "alpha_cc": (1.0, "EN 1992-1-1:2004 §3.1.6(1)P, Note: "
+                          "recommended value 1.0"),
+        "alpha_ct": (1.0, "EN 1992-1-1:2004 §3.1.6(2)P, Note: "
+                          "recommended value 1.0"),
+        "k_t": (0.85, "EN 1992-1-1:2004 §3.1.2(4), Note: recommended "
+                      "value 0.85"),
+    },
+    "French": {
+        "alpha_cc": (1.0, "NF EN 1992-1-1/NA:2007-03 §3.1.6(1)P: the "
+                          "recommended value is used (reported as "
+                          "'Using the default EN' for France in SCIA "
+                          "Engineer, Theoretical Background - National "
+                          "Annexes to EN 1992; the annex text itself was "
+                          "not read in Phase 40)"),
+        "alpha_ct": (1.0, "NF EN 1992-1-1/NA:2007-03 §3.1.6(2)P: as "
+                          "alpha_cc, same secondary source"),
+        "k_t": (None, "NF EN 1992-1-1/NA:2007-03 §3.1.2(4): the source "
+                      "consulted in Phase 40 does not report the value"),
+    },
+}
+
 
 class fben2:
     r'''
@@ -101,10 +133,18 @@ class fben2:
         classification of cimentrs can be found in EN 197. See also the Notes
         section below.
     NA : str
-        is the choosen National Annex. At the moment, only the French one
-        is supported.  No default (Phase 39, AUD-B-5).
+        The National Annex whose nationally determined parameters are
+        read: ``'EC2'`` (the recommended values of EN 1992-1-1) or
+        ``'French'``; see ``_ANNEXES`` for each value and its source.
+        No default (Phase 39, AUD-B-5).
     time : float
-        Concrete age [days].  No default (Phase 39, AUD-B-5).
+        Concrete age [days] at which the properties are evaluated.  No
+        default (Phase 39, AUD-B-5).
+    fck_age : float
+        Age [days] at which ``fck`` is determined -- the strength basis.
+        28 for a strength class (§3.1.2(1)); above 28, the annex's
+        :math:`k_t` reduces :math:`\alpha_{cc}` and :math:`\alpha_{ct}`
+        (§3.1.2(4)).  No default (Phase 40, AUD-B-1).
 
 
     Attributes
@@ -232,6 +272,7 @@ class fben2:
                  TypeConc: str,
                  NA: str,
                  time: float,
+                 fck_age: float,
                  ):
         """Initialise a concrete properties object from :math:`f_{ck}`.
 
@@ -255,6 +296,8 @@ class fben2:
             National Annex.
         time : float
             Concrete age [days].
+        fck_age : float
+            Age [days] at which ``fck`` is determined.
 
         Every argument after ``fck`` is keyword-only and has no default
         (Phase 39, AUD-B-5): each one selects a value EN 1992-1-1 or its
@@ -276,24 +319,59 @@ class fben2:
         self.gamma_c = _LS_GAMMA_C[_ls]
         # Time of concrete properties evaluation
         self.time = time  # [days]
-        # Load type --> SEE THE NATIONAL ANNEX
-        if NA == 'French':
-            if time > 28:
-                kt = 1
-            else:
-                kt = 0.85
-            # The French annex gives the same alpha_cc / alpha_ct for both
-            # loading rates; the value is still checked, so that a
-            # misspelt rate is refused rather than read as 'fast'.
-            if str(loadtype).lower() not in _LOADTYPES:
+        # Neither annex gives alpha_cc / alpha_ct per loading rate; the
+        # value is still checked, so that a misspelt rate is refused
+        # rather than read as 'fast'.
+        if str(loadtype).lower() not in _LOADTYPES:
+            raise ValueError(
+                f"fben2: loadtype={loadtype!r} is not recognised. It "
+                f"selects the loading rate the strength is evaluated "
+                f"for.\n    Admissible: {list(_LOADTYPES)}")
+        if NA not in _ANNEXES:
+            raise ValueError(
+                f"fben2: NA={NA!r} is not an implemented National Annex. "
+                f"It selects the nationally determined alpha_cc, alpha_ct "
+                f"and k_t.\n    Admissible: {list(_ANNEXES)}")
+        annex = _ANNEXES[NA]
+        # The strength basis (Phase 40, AUD-B-1).  Until then k_t was
+        # keyed on the evaluation age: alpha_cc 0.85 up to 28 d and 1.0
+        # just after, so f_cd jumped by +17.6 % between 28 and 28.001 d
+        # with f_ck unchanged.  EN 1992-1-1 §3.1.2(4) keys it on the age
+        # at which the STRENGTH is determined, and reduces by it.
+        if (isinstance(fck_age, bool)
+                or not isinstance(fck_age, (int, float))
+                or not fck_age >= 28):
+            raise ValueError(
+                f"fben2: fck_age={fck_age!r} is not admissible. It is the "
+                f"age in days at which fck is determined: 28 for a "
+                f"strength class (EN 1992-1-1 §3.1.2(1)), more than 28 "
+                f"for a strength determined later (§3.1.2(4)); below 28 "
+                f"the class is not defined.")
+        if fck_age > 28:
+            k_t, k_src = annex["k_t"]
+            if k_t is None:
                 raise ValueError(
-                    f"fben2: loadtype={loadtype!r} is not recognised. It "
-                    f"selects the loading rate the strength is evaluated "
-                    f"for.\n    Admissible: {list(_LOADTYPES)}")
-            self.alpha_cc = 1*kt
-            self.alpha_ct = 1*kt
+                    f"fben2: fck_age={fck_age!r} > 28 asks for k_t "
+                    f"(EN 1992-1-1 §3.1.2(4)), and NA={NA!r} states none "
+                    f"here: {k_src}.")
+            if time < fck_age:
+                raise ValueError(
+                    f"fben2: time={time!r} is before fck_age={fck_age!r}. "
+                    f"The strength development of EN 1992-1-1 §3.1.2(6) "
+                    f"is written on the 28-day strength; from a strength "
+                    f"determined at {fck_age!r} days it states none.")
         else:
-            raise ValueError('National Annex not yet implemented.')
+            k_t, k_src = 1.0, ("strength determined at 28 days: "
+                               "§3.1.2(4) does not apply")
+        a_cc, a_cc_src = annex["alpha_cc"]
+        a_ct, a_ct_src = annex["alpha_ct"]
+        self.fck_age = fck_age
+        self.k_t = k_t
+        self.alpha_cc = a_cc * k_t
+        self.alpha_ct = a_ct * k_t
+        #: Where each nationally determined value came from.
+        self.annex_sources = {"alpha_cc": a_cc_src, "alpha_ct": a_ct_src,
+                              "k_t": k_src}
         # Definition of ciment type (CEM) in concrete, EN 1992-1-1
         # 3.1.2(6).  An unrecognised class used to give s = 0, i.e.
         # beta_cc = 1 at every age: no strength development at all.
@@ -549,7 +627,8 @@ def en2sargin(
 
     Examples
     --------
-    >>> props = fben2(fck=35.0, ls='F', loadtype='slow', TypeConc='N')
+    >>> props = fben2(fck=35.0, ls='F', loadtype='slow', TypeConc='N',
+    ...               NA='EC2', time=28, fck_age=28)
     >>> round(en2sargin(props.eps_c1, props), 9) == props.fcm
     True
     """

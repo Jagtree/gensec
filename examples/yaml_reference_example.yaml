@@ -94,6 +94,7 @@ materials:
                            # first-cracking marker, which always uses
                            # the mean fctm/Ecm of this class.
     # tension_fct: fctd    # which fct the tension branch uses (default fctd)
+    fck_age: 28  # Phase 40 (AUD-B-1): fck is the 28-day strength
 
   # ----------------------------------------------------------------
   # (3) Reinforcing steel
