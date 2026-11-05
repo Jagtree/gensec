@@ -211,7 +211,9 @@ class TestYAMLConcreteEC2(unittest.TestCase):
     def test_loads_ec2_class(self):
         data = load_yaml(_BIAXIAL_YAML)
         c = data["materials"]["C30"]
-        self.assertAlmostEqual(c.fcd, 0.85 * 30 / 1.5, places=2)
+        # Phase 40 (AUD-B-1): alpha_cc is the French annex value, 1.0;
+        # 0.85 was k_t applied on the wrong branch of the evaluation age.
+        self.assertAlmostEqual(c.fcd, 1.0 * 30 / 1.5, places=2)
         self.assertEqual(c.eps_cu2, -0.0035)
         self.assertEqual(c.n_parabola, 2.0)
         self.assertTrue(hasattr(c, "ec2"))

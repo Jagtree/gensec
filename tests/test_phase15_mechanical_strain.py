@@ -101,7 +101,7 @@ def _with_ec2_concrete(path):
             rf"^  {name}:\n(?:    [^\n]*\n)+",
             f"  {name}: {{type: concrete_ec2_gen1, enable_tension: false, class: '{cls}', "
             f"ls: F, loadtype: slow, TypeConc: R, NA: French, "
-            f"time: 28}}\n",
+            f"time: 28, fck_age: 28}}\n",
             text, flags=re.MULTILINE)
     fd, out = tempfile.mkstemp(suffix=".yaml", prefix="gensec_ec2_")
     with os.fdopen(fd, "w", encoding="utf-8") as fh:
