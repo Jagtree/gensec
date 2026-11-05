@@ -515,3 +515,24 @@ class TestB1AlphaCcAndKt:
                   service_concrete_from_ec2):
             p = inspect.signature(f).parameters["fck_age"]
             assert p.kind is p.KEYWORD_ONLY and p.default is p.empty, f
+
+
+class TestD1BiaxialAnchoring:
+    """D-1 follow-up: the biaxial template anchored its crush-limited
+    planes on the outermost fibre centroids, half a fibre inside the
+    edge the admissibility filter reads; the filter then dropped every
+    such plane (Phase 34 retrofit bench: 12240 -> 8060 points, the
+    stressing state outside the domain, eta 0.92 -> 1.18)."""
+
+    def test_the_biaxial_domain_keeps_the_uniaxial_extremes(self):
+        import numpy as np
+        from gensec.solver.capacity import NMDiagram
+        from gensec.solver.integrator import FiberSolver
+        sec = load_yaml(os.path.join(DATA, "C2_rect_h12.5.yaml"))[
+            "section"]
+        nm = NMDiagram(FiberSolver(sec))
+        r1 = nm.generate(n_points=200, direction="x")
+        r3 = nm.generate_biaxial(n_angles=36, n_points_per_angle=80)
+        for f in (np.max, np.min):
+            assert f(r3["Mx"]) == pytest.approx(f(r1["M"]), rel=0.01)
+        assert r3["N"].min() == pytest.approx(r1["N"].min(), rel=0.01)

@@ -1209,8 +1209,21 @@ class NMDiagram:
 
         thetas = np.linspace(0, 2 * np.pi, n_angles, endpoint=False)
         ebot, etop = self._build_edge_template(n_points_per_angle)
+        # Phase 40 (D-1): the template's edge strains sit on the extreme
+        # projections, and the admissibility filter reads the bulk at
+        # the vertices of each zone region -- the geometric edges.  The
+        # projections are therefore taken on those vertices too (plus
+        # the point elements), not on the outermost fibre centroids:
+        # anchored half a fibre inside, every crush-limited plane put
+        # the true edge past eps_cu and the filter dropped it
+        # (measured on the Phase 34 retrofit bench: 12240 -> 8060
+        # points, Mx,max 2794 -> 1875 kNm).
+        geo_x = [self._all_lx] + [lx for lx, _ly, _o
+                                  in self.solver._bulk_extreme_points()]
+        geo_y = [self._all_ly] + [ly for _lx, ly, _o
+                                  in self.solver._bulk_extreme_points()]
         angle_params = self._compute_angle_params(
-            thetas, self._all_lx, self._all_ly)
+            thetas, np.concatenate(geo_x), np.concatenate(geo_y))
 
         # Phase 40 (AUD-D-1): the template planes of every angle, plus
         # the boundary planes it lacks, filtered to admissible states
