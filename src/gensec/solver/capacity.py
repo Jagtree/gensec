@@ -460,19 +460,23 @@ class NMDiagram:
         Strain on the plane is :math:`\varepsilon = \varepsilon_0 +
         \chi\,p` with :math:`p = l_y\cos\theta - l_x\sin\theta`.
 
-        1. **Pivot-C fan** (per zone with a code constraint): the
-           strain at the fraction :math:`f = 1 -
-           \varepsilon_c/\varepsilon_{cu}` of the zone's depth held at
-           :math:`\varepsilon_c`, the less compressed face from 0 to
-           :math:`\varepsilon_c`.  This is the boundary the filter
+        1. **Pivot-C fan** (per code constraint, on the SECTION's bulk
+           depth, as the code states it): the strain at the fraction
+           :math:`f = 1 - \varepsilon_c/\varepsilon_{cu}` of that depth
+           held at :math:`\varepsilon_c`, the less compressed face from
+           0 to :math:`\varepsilon_c`.  This is the boundary the filter
            would otherwise only cut: without it the domain between the
            pivot-B planes and uniform :math:`\varepsilon_c` would be a
            chord.
         2. **Crushing edge per zone** (sections with more than one bulk
-           zone, residue R-6): the zone's own most compressed fibre at
-           its own ``eps_min``, the far face of the section from the
-           tensile envelope to that strain.  The templates pivot on the
-           primary bulk law at the section edges only.
+           zone, residue R-6, or with an imposed bulk strain): the
+           zone's own most compressed edge at its own ``eps_min``, the
+           far face of the section from the tensile envelope to that
+           strain.  The templates pivot on the primary bulk law at the
+           section edges only.
+
+        Both families are anchored on the zone's MECHANICAL strain
+        (section strain plus the zone's offset at that edge).
 
         Returns
         -------
@@ -490,24 +494,44 @@ class NMDiagram:
             e0s.append(ea - chi * pa)
             chis.append(np.broadcast_to(chi, np.shape(e0s[-1])).copy())
 
-        for g, ((mat, _idx), (lxe, lye, _off)) in enumerate(
-                zip(sv._bulk_groups, sv._bulk_extreme_points())):
+        extremes = sv._bulk_extreme_points()
+        # A zone with an imposed strain (a locked-in datum plane, a
+        # prestrain) is limited on its MECHANICAL strain eps + off, so
+        # its boundary planes are anchored there: the section strain at
+        # a face is the mechanical target minus the offset at that
+        # face.  The templates anchor the section strain and miss it.
+        offset = any(np.any(off != 0.0) for _lx, _ly, off in extremes)
+        for g, ((mat, _idx), (lxe, lye, off)) in enumerate(
+                zip(sv._bulk_groups, extremes)):
             pz = lye * cos_t - lxe * sin_t
-            lo, hi = float(pz.min()), float(pz.max())
+            k_lo, k_hi = int(np.argmin(pz)), int(np.argmax(pz))
+            lo, hi = float(pz[k_lo]), float(pz[k_hi])
+            o_lo, o_hi = float(off[k_lo]), float(off[k_hi])
             if hi - lo < 1e-9:
                 continue
-            if g in self._pivots:
-                ec, ecu = self._pivots[g]
-                f = 1.0 - ec / ecu
-                et = np.linspace(0.0, ec, n)
-                ef = (ec - f * et) / (1.0 - f)
-                _line(lo, et, hi, ef)        # compressed face at hi
-                _line(hi, et, lo, ef)        # compressed face at lo
-            if self._multi_zone:
+            if self._multi_zone or offset:
                 emz = float(mat.eps_min)
-                far = np.linspace(self._exg, emz, n)
-                _line(P_lo, far, hi, np.full(n, emz))
-                _line(P_hi, far, lo, np.full(n, emz))
+                _line(P_lo, np.linspace(self._exg, emz - o_hi, n),
+                      hi, np.full(n, emz - o_hi))
+                _line(P_hi, np.linspace(self._exg, emz - o_lo, n),
+                      lo, np.full(n, emz - o_lo))
+        # Pivot-C fan on the SECTION's bulk depth, one per distinct
+        # code rule (the clause is the code's: EC2Code.compression_pivot).
+        if self._pivots:
+            pts = [(lye * cos_t - lxe * sin_t, off)
+                   for lxe, lye, off in extremes]
+            pz = np.concatenate([p for p, _o in pts])
+            oz = np.concatenate([o for _p, o in pts])
+            k_lo, k_hi = int(np.argmin(pz)), int(np.argmax(pz))
+            lo, hi = float(pz[k_lo]), float(pz[k_hi])
+            o_lo, o_hi = float(oz[k_lo]), float(oz[k_hi])
+            if hi - lo >= 1e-9:
+                for ec, ecu in {tuple(v) for v in self._pivots.values()}:
+                    f = 1.0 - ec / ecu
+                    et = np.linspace(0.0, ec, n)
+                    ef = (ec - f * et) / (1.0 - f)
+                    _line(lo, et - o_lo, hi, ef - o_hi)   # compressed at hi
+                    _line(hi, et - o_hi, lo, ef - o_lo)   # compressed at lo
         if not e0s:
             return np.empty(0), np.empty(0)
         return np.concatenate(e0s), np.concatenate(chis)

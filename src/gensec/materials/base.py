@@ -424,6 +424,12 @@ class Material(ABC):
     #: shape and never of an input.
     cracks_in_tension = False
 
+    #: What lies below :attr:`eps_min`.  ``False``: crushing or
+    #: buckling, a limit.  ``True``: the law carries no compression and
+    #: is slack there (a strand or bar declared not to work in
+    #: compression), a physical state, not a failure (Phase 40).
+    slack_in_compression = False
+
     @property
     @abstractmethod
     def eps_min(self):

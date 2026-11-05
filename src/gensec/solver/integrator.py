@@ -2735,19 +2735,23 @@ class FiberSolver:
           (beyond it the law carries no stress, which is a physical
           state -- a crack -- not a failure);
         * rebars at :math:`\varepsilon_{sec}`: within
-          ``[eps_min, eps_max]``;
+          ``[eps_min, eps_max]`` (below ``eps_min`` only if not
+          ``slack_in_compression``);
         * tendons at :math:`\varepsilon_{sec} + \varepsilon_{init}`:
-          within ``[eps_min, eps_max]`` -- ``eps_min = 0`` for a strand
-          declared ``works_in_compression: false``, so no compressed
-          strand passes (AUD-F-4).
+          within ``[eps_min, eps_max]``.  A strand or bar declared
+          ``works_in_compression: false`` is ``slack_in_compression``:
+          below ``eps_min`` (0) its law carries nothing -- slack, not
+          failed -- so no plane puts it in compression STRESS (AUD-F-4)
+          and an unstressed strand does not remove every plane that
+          shortens it.
 
-        Optionally, per bulk group, a **compression shape constraint**
-        stated by the code (decision D0-2, part 2): with
+        Optionally, a **compression shape constraint** stated by the
+        code for the bulk laws (decision D0-2, part 2): with
         :math:`(\varepsilon_c, \varepsilon_{cu})`, the strain at the
         fraction :math:`1 - \varepsilon_c/\varepsilon_{cu}` of the
-        group's depth from its most compressed point must not be below
-        :math:`\varepsilon_c`.  The kernel only evaluates it; which
-        constraint applies is the code's statement.
+        SECTION's bulk depth from its most compressed point must not be
+        below :math:`\varepsilon_c`.  The kernel only evaluates it;
+        which constraint applies is the code's statement.
 
         Parameters
         ----------
@@ -2774,18 +2778,29 @@ class FiberSolver:
             return s.max(axis=1) > lim + r * abs(lim) + 1e-15
 
         pivots = pivots or {}
+        bulk_s = []
         for g, ((mat, _idx), (lxe, lye, offe)) in enumerate(
                 zip(self._bulk_groups, self._bulk_extreme_points())):
             s = (e0[:, None] + cx[:, None] * lye[None, :]
                  - cy[:, None] * lxe[None, :] + offe[None, :])
+            bulk_s.append(s)
             ok &= ~_below(s, float(mat.eps_min))
             if not mat.cracks_in_tension:
                 ok &= ~_above(s, float(mat.eps_max))
-            if g in pivots:
-                eps_c, eps_cu = (float(v) for v in pivots[g])
+        if pivots and bulk_s:
+            # On the SECTION: the code writes the depth as the
+            # cross-section's (EC2Code.compression_pivot cites the
+            # clause; the kernel does not).  Taken per zone, a fully
+            # compressed topping slab was held to 3/7 of its own
+            # thickness (measured: example_composite_timeline Mx,min
+            # -9.4 %).  With zones of different concretes each zone's
+            # rule is applied on the section depth: the strictest holds.
+            s_all = np.concatenate(bulk_s, axis=1)
+            e_c = s_all.min(axis=1)
+            e_t = s_all.max(axis=1)
+            for eps_c, eps_cu in {tuple(float(v) for v in pv)
+                                  for pv in pivots.values()}:
                 f = 1.0 - eps_c / eps_cu
-                e_c = s.min(axis=1)
-                e_t = s.max(axis=1)
                 e_at_c = e_c + f * (e_t - e_c)
                 ok &= ~(e_at_c < eps_c - r * abs(eps_c) - 1e-15)
 
@@ -2795,7 +2810,8 @@ class FiberSolver:
                 continue
             s = (e0[:, None] + cx[:, None] * self._ly_rebar[idx][None, :]
                  - cy[:, None] * self._lx_rebar[idx][None, :])
-            ok &= ~_below(s, float(mat.eps_min))
+            if not mat.slack_in_compression:
+                ok &= ~_below(s, float(mat.eps_min))
             ok &= ~_above(s, float(mat.eps_max))
 
         if self._has_tendons:
@@ -2807,6 +2823,7 @@ class FiberSolver:
                      + cx[:, None] * self._ly_tendon[idx][None, :]
                      - cy[:, None] * self._lx_tendon[idx][None, :]
                      + np.asarray(eps_init, dtype=float)[None, :])
-                ok &= ~_below(s, float(mat.eps_min))
+                if not mat.slack_in_compression:
+                    ok &= ~_below(s, float(mat.eps_min))
                 ok &= ~_above(s, float(mat.eps_max))
         return ok

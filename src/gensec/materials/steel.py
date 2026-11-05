@@ -260,6 +260,14 @@ class Steel(Material):
             raise ValueError("\n".join(f"  - {d}" for d in defects))
 
     @property
+    def slack_in_compression(self):
+        r"""``True`` when the law carries no compression: below
+        :attr:`eps_min` (0) it is slack, stress 0, not failed (Phase 40,
+        AUD-D-1 / F-4) -- the compressive counterpart of
+        :attr:`~gensec.materials.base.Material.cracks_in_tension`."""
+        return not self.works_in_compression
+
+    @property
     def eps_min(self):
         return -self.eps_su if self.works_in_compression else 0.0
 
@@ -703,6 +711,14 @@ class PrestressingSteel(Material):
         machinery and by sections building lever-arm-weighted moduli.
         """
         return self.Ep
+
+    @property
+    def slack_in_compression(self):
+        r"""``True`` when the law carries no compression: below
+        :attr:`eps_min` (0) it is slack, stress 0, not failed (Phase 40,
+        AUD-D-1 / F-4) -- the compressive counterpart of
+        :attr:`~gensec.materials.base.Material.cracks_in_tension`."""
+        return not self.works_in_compression
 
     @property
     def eps_min(self):

@@ -536,3 +536,45 @@ class TestD1BiaxialAnchoring:
         for f in (np.max, np.min):
             assert f(r3["Mx"]) == pytest.approx(f(r1["M"]), rel=0.01)
         assert r3["N"].min() == pytest.approx(r1["N"].min(), rel=0.01)
+
+
+class TestD1SlackAndSectionPivot:
+    """D-1 follow-up.  (1) A strand declared works_in_compression: false
+    is slack, not failed, when shortened: read as a limit, it removed
+    every plane that shortens an unstressed strand, and the domain of
+    example_composite_losses lost its positive side (Mx,max 3966 ->
+    -163 kNm, the unloaded section outside).  (2) Pivot C is on the
+    section depth (EN 1992-1-1 Fig. 6.1), not per zone: per zone, a
+    compressed topping was held to 3/7 of its own thickness
+    (example_composite_timeline Mx,min -9.4 %)."""
+
+    def test_an_unstressed_slack_strand_keeps_the_domain(self):
+        from gensec.solver.capacity import NMDiagram
+        from gensec.solver.check import DomainChecker
+        from gensec.solver.integrator import FiberSolver
+        sec = load_yaml(os.path.join(_ROOT, "examples",
+                                     "example_composite_losses.yaml"))[
+            "section"]
+        assert not sec.tendons[0].material.works_in_compression
+        r = NMDiagram(FiberSolver(sec)).generate(n_points=200)
+        assert r["M_kNm"].max() > 3900.0
+        assert DomainChecker(r).is_inside(0.0, 0.0, 0.0)
+
+    def test_pivot_C_is_on_the_section_not_on_a_zone(self, tmp_path):
+        import numpy as np
+        from gensec.solver.capacity import NMDiagram
+        from gensec.solver.integrator import FiberSolver
+        doc = _case("C2_rect_h12.5.yaml")
+        one = _load(doc, tmp_path, "one.yaml")["section"]
+        two = copy.deepcopy(doc)
+        c = two["section"]
+        c["material_zones"] = [{
+            "shape": "custom", "name": "top", "material": c["bulk_material"],
+            "params": {"exterior": [[0, 400], [300, 400], [300, 500],
+                                    [0, 500]]}}]
+        two = _load(two, tmp_path, "two.yaml")["section"]
+        r1 = NMDiagram(FiberSolver(one)).generate(n_points=200)
+        r2 = NMDiagram(FiberSolver(two)).generate(n_points=200)
+        for k in ("N_kN", "M_kNm"):
+            for f in (np.min, np.max):
+                assert f(r2[k]) == pytest.approx(f(r1[k]), rel=1e-6), (k, f)
