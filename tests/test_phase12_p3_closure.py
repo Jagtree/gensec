@@ -440,13 +440,15 @@ class TestStandaloneGroutBranch:
             base_N=0.0, base_Mx=0.0, base_My=0.0)
         assert result.converged
         # On the design laws (no modulus map) the bonded section is
-        # nonlinear and the fixed point contracts more slowly than the
-        # n*rho of a linear view the default cap of 8 is set for:
-        # measured, 9 iterations to 4.1e-10.
+        # nonlinear and the fixed point contracts more slowly than on a
+        # service view.  Phase 41 (M-9) re-measured it: ratio 0.113,
+        # 8 iterations to 3.1e-10 (the "9 to 4.1e-10" written in Phase
+        # 40 is not reproduced), i.e. exactly the old cap of 8.  The
+        # cap is now 12, from the measured contraction, and the case
+        # runs on the default again (max_iter=20 removed).
         gres, by_local, n_it, res_rel = grout_selfconsistent(
-            section, result, [0], demand_after=(0.0, 0.0, 0.0),
-            max_iter=20)
-        assert 1 <= n_it <= 20
+            section, result, [0], demand_after=(0.0, 0.0, 0.0))
+        assert 1 <= n_it <= 8
         assert res_rel < 1e-9
         assert np.isfinite(by_local[0])
 

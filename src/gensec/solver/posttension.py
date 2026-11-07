@@ -1395,7 +1395,7 @@ def _bonded_state(section, base_state, grouted_local, eps_init_local):
 
 def grout_selfconsistent(section, result, indices, *, demand_after,
                          base_state=None, modmap=None,
-                         readback_rel=1.0e-9, max_iter=8,
+                         readback_rel=1.0e-9, max_iter=12,
                          eps_c_linear_limit=None):
     r"""
     Grout, then **close the loop** on the tendon force.
@@ -1467,7 +1467,14 @@ def grout_selfconsistent(section, result, indices, *, demand_after,
         Default ``1e-9``.
     max_iter : int, optional
         Iteration cap.  Reaching it raises: a contraction that does not
-        contract is a finding.
+        contract is a finding.  Default 12, from the measured
+        contraction (Phase 41, M-9): on the design view of the Phase 12
+        stand-alone case and on the service views of every distributed
+        example with a grout, the ratio of successive moves is at most
+        0.113 (design) / 0.105 (service), the first move at most
+        6.4e-2, and the iterations to 1e-9 at most 8; the envelope of
+        the two worst figures needs 10.  The former cap, 8, was met
+        exactly by two of the measured calls, with no margin.
     eps_c_linear_limit : float or None, optional
         Forwarded to :func:`grout`.
 
@@ -2594,4 +2601,4 @@ def grout(
         residual_actions=residual,
         report=report,
     )
-# GENSEC-COMPLETE phase=40 utc=2026-11-02T00:03:45Z sha256=5a6ee548475ee5b23eae37ecfa3b53fad06512d4f9639089941cdd61ece810fd body_lines=2596
+# GENSEC-COMPLETE phase=41 utc=2026-11-07T14:20:16Z sha256=db50cedf83ec2a5f7652748fbd65369a4e430b16cab282e3dfa1c6eb3fcbf529 body_lines=2603
