@@ -261,3 +261,62 @@ class TestM6D1Coverage:
             checked += 1
         # Measured on all 35 cases (Phase 41): both states admissible.
         assert checked == 2
+
+
+# ----------------------------------------------------------------------
+#  M-10 -- alpha_cc of the French annex: value and source in the report
+# ----------------------------------------------------------------------
+
+class TestM10AlphaCcProvenance:
+    """B-1 took alpha_cc = 1.0 for NA French from a secondary source
+    (SCIA, verified after delivery: ledger 40 s8).  Phase 41: the source
+    is declared secondary with its page, travels with the material and
+    is printed in the report of every run (PRE: the report printed
+    f_cd only)."""
+
+    def test_the_source_is_declared_secondary_with_its_page(self):
+        from gensec.materials.ec2_properties import _ANNEXES
+        for k in ("alpha_cc", "alpha_ct"):
+            v, src = _ANNEXES["French"][k]
+            assert v == 1.0
+            assert src.startswith("SECONDARY SOURCE")
+            assert "annex text itself was not read" in src
+        assert "p. 63, PDF p. 67" in _ANNEXES["French"]["alpha_cc"][1]
+
+    def test_the_material_carries_value_and_source(self):
+        sec = load_yaml(os.path.join(_ROOT, "examples",
+                                     "biaxial_column.yaml"))["section"]
+        fs = sec.bulk_material.factor_sources
+        assert fs["alpha_cc"][0] == 1.0
+        assert fs["alpha_cc"][1].startswith("SECONDARY SOURCE")
+        assert fs["k_t"] == (1.0, "strength determined at 28 days: "
+                                  "§3.1.2(4) does not apply")
+
+    def test_the_run_report_prints_it(self, tmp_path):
+        import subprocess
+        import sys
+        env = dict(os.environ, MPLBACKEND="Agg",
+                   PYTHONPATH=os.path.join(_ROOT, "src"),
+                   PYTHONIOENCODING="utf-8")
+        p = subprocess.run(
+            [sys.executable, "-c",
+             "from gensec.io_yaml import load_yaml\n"
+             "from gensec.output.report import print_section_info\n"
+             "import sys\n"
+             "print_section_info(load_yaml(sys.argv[1])['section'])",
+             os.path.join(_ROOT, "examples", "biaxial_column.yaml")],
+            capture_output=True, text=True, encoding="utf-8", env=env,
+            timeout=600)
+        assert p.returncode == 0, p.stderr
+        assert "alpha_cc = 1.000  [source: SECONDARY SOURCE" in p.stdout
+        assert "k_t = 1.000  [source: strength determined at 28 days" \
+            in p.stdout
+
+    def test_a_material_without_sources_prints_none(self, capsys):
+        from gensec.output.report import _print_factor_sources
+        from gensec.materials import Concrete
+        _print_factor_sources(Concrete(
+            fck=30.0, gamma_c=1.5, long_term_reduction_factor=0.85,
+            n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0,
+            Ec=0.0))
+        assert capsys.readouterr().out == ""

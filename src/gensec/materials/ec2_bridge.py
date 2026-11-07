@@ -158,6 +158,14 @@ def concrete_from_ec2(fck, ls, loadtype, TypeConc, NA, time, *,
     )
     # Attach the full EC2 object for downstream access
     c.ec2 = ec2
+    # Phase 41 (M-10): the nationally determined factors and where each
+    # came from, in a code-neutral shape the report prints without
+    # knowing which document stated them: {name: (value, source)}.
+    c.factor_sources = {
+        "alpha_cc": (float(ec2.alpha_cc), ec2.annex_sources["alpha_cc"]),
+        "alpha_ct": (float(ec2.alpha_ct), ec2.annex_sources["alpha_ct"]),
+        "k_t": (float(ec2.k_t), ec2.annex_sources["k_t"]),
+    }
     return c
 
 

@@ -93,14 +93,20 @@ _ANNEXES = {
                       "value 0.85"),
     },
     "French": {
-        "alpha_cc": (1.0, "NF EN 1992-1-1/NA:2007-03 §3.1.6(1)P: the "
-                          "recommended value is used (reported as "
-                          "'Using the default EN' for France in SCIA "
-                          "Engineer, Theoretical Background - National "
-                          "Annexes to EN 1992; the annex text itself was "
-                          "not read in Phase 40)"),
-        "alpha_ct": (1.0, "NF EN 1992-1-1/NA:2007-03 §3.1.6(2)P: as "
-                          "alpha_cc, same secondary source"),
+        # Phase 41 (M-10): SECONDARY source, read in session.  The text
+        # of NF EN 1992-1-1/NA was not available; the value is the EN
+        # recommended one, as the secondary source reports for France.
+        "alpha_cc": (1.0, "SECONDARY SOURCE -- SCIA Engineer, Theoretical "
+                          "Background - National Annexes to EN 1992 "
+                          "(2016), France, 'According to French National "
+                          "annex NF EN 1992-1-1/NA:2007-03': '3.1.6 (1)P "
+                          "Using the default EN' (p. 63, PDF p. 67), i.e. "
+                          "the EN 1992-1-1 §3.1.6(1)P recommended value; "
+                          "the annex text itself was not read"),
+        "alpha_ct": (1.0, "SECONDARY SOURCE -- same document and page: "
+                          "'3.1.6 (2)P Using the default EN', i.e. the EN "
+                          "1992-1-1 §3.1.6(2)P recommended value; the "
+                          "annex text itself was not read"),
         "k_t": (None, "NF EN 1992-1-1/NA:2007-03 §3.1.2(4): the source "
                       "consulted in Phase 40 does not report the value"),
     },

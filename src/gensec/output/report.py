@@ -27,6 +27,21 @@ Supports both :class:`GenericSection` and legacy :class:`RectSection`.
 """
 
 
+def _print_factor_sources(mat):
+    r"""
+    Print the nationally determined factors a material declares with
+    their sources (Phase 41, M-10), one line each.
+
+    A material built through a code module carries them as
+    ``factor_sources = {name: (value, source)}``; a material without
+    them prints nothing -- the report does not know which document
+    would have stated them.
+    """
+    for name, (value, source) in mat.__dict__.get(
+            "factor_sources", {}).items():
+        print(f"    {name} = {value:.3f}  [source: {source}]")
+
+
 def print_section_info(sec):
     r"""
     Print a formatted summary of section properties.
@@ -70,6 +85,7 @@ def print_section_info(sec):
           f"  eps=[{b.eps_min:.5f}, {b.eps_max:.5f}]")
     if hasattr(b, 'fcd'):
         print(f"    fcd = {b.fcd:.2f} MPa")
+    _print_factor_sources(b)
 
     # Multi-material zones
     bulk_mats = getattr(sec, 'bulk_materials', [])
@@ -79,6 +95,7 @@ def print_section_info(sec):
             mn = getattr(mat, 'name', type(mat).__name__)
             print(f"    Zone {i+1}: {mn}"
                   f"  eps=[{mat.eps_min:.5f}, {mat.eps_max:.5f}]")
+            _print_factor_sources(mat)
 
     # Rebars table
     print(f"\n  {'#':>3} {'x':>7} {'y':>7} {'dia':>5} {'As':>8}"
