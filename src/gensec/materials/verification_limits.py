@@ -636,4 +636,4 @@ def ec2_stress_limits(kind, *, fyk=None, fpk=None,
         f"Unknown kind {kind!r}. Valid: 'transfer', "
         f"'characteristic', 'quasi_permanent'."
     )
-# GENSEC-COMPLETE phase=32 utc=2026-09-05T13:56:13Z sha256=88c28da9e7c937f6ac0ecc9f1739df75f568f0b86984cc5337350bab3e65c408 body_lines=638
+# GENSEC-COMPLETE phase=41 utc=2026-11-07T14:22:42Z sha256=7fab7b39672f776488bc08a2c2da54e75c4ed8cf657ef29349aeac697bf5c940 body_lines=638

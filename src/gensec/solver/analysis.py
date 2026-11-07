@@ -759,4 +759,4 @@ class AnalysisEngine:
             },
             "stages": stage_results,
         }
-# GENSEC-COMPLETE phase=34 utc=2026-09-06T10:33:16Z sha256=bdd63a9c952fb3f032073abad3454282e284e385f57b368900b6877ef90c1cd3 body_lines=761
+# GENSEC-COMPLETE phase=41 utc=2026-11-07T14:22:42Z sha256=097207cecc892818205a0d75b45bf8b5a1269aa622caa58f7c570cae04136c5c body_lines=761

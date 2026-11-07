@@ -214,4 +214,4 @@ class LinearElastic(Material):
         """
         eps = np.asarray(eps, dtype=float)
         return np.full_like(eps, self.E)
-# GENSEC-COMPLETE phase=30 utc=2026-09-04T07:30:41Z sha256=d45ad5d266b606945a50b29fd2ce4bc413b4141ff657d6f00230d49a2c6bdc78 body_lines=216
+# GENSEC-COMPLETE phase=41 utc=2026-11-07T14:22:41Z sha256=9d3d35f0d41a3f747276cfe0d877ff65771d1f63992eaf4497d32fc3cd2159db body_lines=216

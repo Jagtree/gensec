@@ -492,4 +492,4 @@ def custom_poly(exterior_coords, holes=None):
     if holes:
         return Polygon(exterior_coords, holes)
     return Polygon(exterior_coords)
-# GENSEC-COMPLETE phase=30 utc=2026-09-04T07:30:41Z sha256=f73e32e8153e1617dd268e91c01b6a85f57ca732b1c018305656a925ae20e40d body_lines=494
+# GENSEC-COMPLETE phase=41 utc=2026-11-07T14:22:41Z sha256=51855ae93645ee3c5542b503d50e8922733b45840f96c8d8434ba6a7887373e9 body_lines=494
