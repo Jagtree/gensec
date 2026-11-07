@@ -1,0 +1,111 @@
+# observation baseline — one line per module of src/gensec, and the
+# fingerprint families that observe it.  Written by
+#     python tools/observation_inventory.py --baseline
+# from tools/observation_reasons.py, which is where the
+# declarations are edited.  Do not hand-edit this file.
+#
+# A line whose family list is UNOBSERVED declares that no key of
+# any capture watches the module; its reason says why nothing
+# could, or -- tag DEBT -- that a probe is owed.
+__init__.py                           numeric:ageing
+    # The package surface. The ageing bench builds its objects through the names it exports, so a re-export pointing at the wrong home is caught by the family that consumes it. domain:RheologicalModel was named here and is withdrawn: the domain capture never resolves a provider through this module.
+__main__.py                           UNOBSERVED
+    # REEXPORT: a four-line shim that calls gensec.cli.main. It has no behaviour of its own to observe; what it forwards to is DEBT below, and naming the shim would put the debt in the wrong place.
+_about.py                             UNOBSERVED
+    # CONSTANTS: author, licence and project URLs. No number.
+_version.py                           UNOBSERVED
+    # GENERATED: written by setuptools_scm at build time. Its only content is a version string and a tuple; no arithmetic, and its value legitimately differs between two checkouts of the same commit, so pinning it would make the fingerprint depend on the build rather than on the physics.
+api.py                                UNOBSERVED
+    # DEBT: the request and response schemas and the load/solve orchestration behind them. tests/test_api.py exercises it, and a test is not a fingerprint: it asserts what its author thought to assert, whereas a key moves whether or not anyone thought of it.
+cli.py                                numeric:cli
+    # The 'run' verb's wiring. numeric:cli holds which engines the verb invokes and in what order, whether the timeline came back active, run_sls's own count of combinations that asked for a stress verification, and the exit code on a valid and on a rejected document. What the verb PRINTS is deliberately NOT held here: report.* has held that since Phase 36, and a second key on the same fact is a second thing to update and no extra discriminator. Argument parsing beyond the 'run' verb is still unobserved and this entry does not claim otherwise.
+geometry/__init__.py                  numeric:sls
+    # Not a re-export shim: it carries the package-level construction helpers the SLS bench calls by name. Their return values reach numeric:sls keys.
+geometry/fiber.py                     numeric:coord numeric:examples numeric:sls numeric:c5 numeric:d1c numeric:dec numeric:retrofit datum:examples datum:d1c datum:retrofit
+    # The fibre and point-element carriers. numeric:coord records fibre centroids and areas directly; every mechanical family integrates over them, so a wrong area or a wrong lever arm moves a resultant in all of them. datum:* holds the locked-in strain carried on the element, which is a field of this module and of no other.
+geometry/geometry.py                  numeric:coord numeric:examples numeric:checks datum:examples
+    # Polygon algebra and the reference point. numeric:coord records convexity, hole count and the reported coordinates of each example; a change of reference point moves every recorded coordinate, which is the shortest path from this module to a key.
+geometry/primitives.py                numeric:coord numeric:examples numeric:entry datum:examples
+    # The shape factories. Their output is the polygon whose vertices numeric:coord records verbatim, so a wrong primitive is a wrong recorded vertex before it is a wrong resultant.
+geometry/properties.py                numeric:examples numeric:sls
+    # Gross and ideal section properties. The example walk records A, I and the elastic centroid per document; numeric:sls records the homogenised properties the stress check divides by.
+geometry/section.py                   numeric:coord numeric:examples numeric:checks numeric:sls numeric:entry datum:examples
+    # The section container and its meshing. The fibre count and the per-fibre coordinates it produces are recorded by numeric:coord; a change of mesh method or size moves every integrated resultant in the mechanical families.
+io_yaml.py                            numeric:examples numeric:coord numeric:c5 numeric:yaml_sls numeric:yaml_retrofit datum:examples
+    # The document reader. The example walk records the parse of all 24 distributed documents; numeric:yaml_sls and numeric:yaml_retrofit record the acceptance or refusal of synthetic documents key by key, including the verdict string of a refusal, so a refusal that stops refusing is a moved key and not a silence.
+materials/__init__.py                 numeric:ageing
+    # Carries the material factory, not only re-exports: the ageing bench builds materials through it, so a wrong dispatch is a wrong law. domain:RheologicalModel was named here and is withdrawn: the domain capture imports the providers directly and builds nothing through this module.
+materials/base.py                     numeric:ageing numeric:examples numeric:c5 numeric:sls numeric:dec domain:RheologicalModel domain:EC2RheologicalModel domain:TabulatedRheologicalModel
+    # The material protocol and its shared arithmetic. numeric:ageing samples what it returns against age. All three domain families are named because this module OWNS DOMAIN, DOMAIN_SOURCE and QUANTITIES: EC2RheologicalModel overrides them, TabulatedRheologicalModel does not and publishes this module's, so an edit here moves keys of all three. numeric:law is deliberately NOT named: measured, that bench enters only ec2_properties and service_concrete, and naming it here would be the category absolution this file exists to refuse.
+materials/codes.py                    numeric:examples numeric:c5 numeric:yaml_sls numeric:yaml_retrofit datum:examples
+    # Code registry and resolution. Every family that loads a document resolves its code here; a wrong resolution changes which partial factors are applied and moves the verdict keys of all of them.
+materials/concrete.py                 numeric:Concrete numeric:ageing numeric:examples numeric:sls numeric:dec numeric:checks numeric:entry
+    # The concrete laws. numeric:Concrete is the synthetic bench for the undeclared container and holds this class's refusals verbatim; numeric:dec holds the decompression strain, which is a concrete quantity; the mechanical families integrate its sigma(eps) and would move on a wrong branch of it. numeric:law is NOT named: measured, the law bench never enters this module. domain:EC2RheologicalModel is NOT named either: measured in Phase 37, that class and every attribute the domain capture reads off it live in rheology.py and base.py, so no edit here can move a domain key.
+materials/ec2_bridge.py               numeric:ageing numeric:c5 numeric:examples numeric:yaml_retrofit
+    # The adapter from the EN 1992 property set to the rheological protocol. numeric:c5 holds the loss chain that consumes it, so a wrong creep coefficient reaches a key as a wrong loss. domain:EC2RheologicalModel is NOT named: the adapter runs at solve time and the domain capture never calls it.
+materials/ec2_properties.py           numeric:law numeric:ageing numeric:examples numeric:c5 numeric:sls
+    # EN 1992-1-1 derived properties (f_cm, E_cm, eps_c1, creep and shrinkage). numeric:ageing samples them against age directly, which is the only family that varies the argument they are functions of. domain:EC2RheologicalModel is NOT named: the domain capture reads declared class attributes, never these functions, and Phase 37 measured that no edit here moves one.
+materials/elastic.py                  numeric:examples numeric:sls numeric:sls_nl numeric:dec numeric:c5 numeric:yaml_sls
+    # The linear-elastic law. It is the reference the non-linear families are compared against, so a wrong modulus moves the recorded stresses of numeric:sls and the recorded losses of numeric:c5. numeric:law is NOT named: measured, it never enters this module.
+materials/en10025_properties.py       numeric:ageing
+    # EN 10025 structural-steel grades. A table of declared values, sampled by numeric:ageing through the material it builds. Named here rather than as CONSTANTS because the grade lookup has a branch, and a wrong branch is a wrong f_y in a recorded law. domain:RheologicalModel is NOT named: steel grades are not a rheological provider and the domain capture never reaches here.
+materials/prestress_properties.py     numeric:ageing numeric:c5 numeric:examples numeric:yaml_retrofit datum:examples
+    # Strand and bar properties, including relaxation. numeric:c5 is the loss bench and holds the relaxation loss this module computes; datum:examples holds the effective prestrain that results.
+materials/rheology.py                 numeric:c5 numeric:examples numeric:yaml_sls domain:EC2RheologicalModel domain:TabulatedRheologicalModel
+    # The rheological protocol and its registry. The domain fingerprint exists for this module: its 31 declarations are the validity intervals and their normative sources, and nothing else in the tree records them. domain:RheologicalModel is NOT named: that base class is defined in base.py and only its subclasses live here.
+materials/service_concrete.py         numeric:law numeric:sls numeric:sls_nl numeric:ageing numeric:examples numeric:yaml_sls
+    # The service-level concrete law. numeric:law samples it point by point and numeric:sls holds the stresses it returns under the verification moduli, so both the curve and its use are watched.
+materials/steel.py                    numeric:ageing numeric:examples numeric:analysis numeric:sls numeric:checks numeric:dec datum:examples
+    # Reinforcing and structural steel laws. The yield plateau they declare is what numeric:analysis's ductility keys are measured against, and numeric:ageing samples the material built from them. numeric:law is NOT named: measured, it never enters this module, which is why a wrong steel branch has no dedicated law key.
+materials/tabulated.py                numeric:ageing
+    # TabulatedMaterial, a tabulated constitutive law. numeric:ageing samples its interpolation. domain:TabulatedRheologicalModel was named here until Phase 37 and was a name collision read as a relationship: TabulatedRheologicalModel is a different class, in rheology.py, and nothing in this module reaches the domain capture.
+materials/verification_limits.py      numeric:checks numeric:sls numeric:sls_nl numeric:entry numeric:yaml_sls numeric:dec
+    # The limit provider. numeric:yaml_sls records the per-zone provenance string of every limit it returns, which is the only place in the tree where a limit's origin is held still, and numeric:checks records its refusals.
+output/__init__.py                    UNOBSERVED
+    # REEXPORT: the body is imports. A wrong re-export is caught by the family that consumes the re-exported name, not by a key of its own.
+output/_polydraw.py                   UNOBSERVED
+    # DEBT: polygon drawing primitives, including hole handling. Geometric arithmetic downstream of the observed geometry and upstream of nothing that is recorded.
+output/export.py                      UNOBSERVED
+    # DEBT: the JSON export of verification results. The exported documents are the artefact a user keeps; their field names and values are unobserved.
+output/geometry_plot.py               UNOBSERVED
+    # DEBT: the section drawing. Same shape as plots.py — the coordinates are observed by numeric:coord, their rendering is not.
+output/plots.py                       UNOBSERVED
+    # DEBT: the N-M and moment-curvature figures. The curves plotted are observed at their source (numeric:examples records the hull and the scan); what this module does to them on the way to a PNG is not.
+output/report.py                      numeric:report
+    # The printed verification and SLS tables. Z-12's first half -- a caller -- closed in Phase 33; the second half stayed open until this inventory measured it, and this entry is what changed: numeric:report holds what print_sls_results RENDERS, read back out of the lines it printed, not the dict behind it. A table that starts reporting the wrong column, or formats eta from the wrong field, moves report.eta[...] and nothing else, which is the point. Column widths and rule characters are deliberately not recorded: they are formatting, and a fingerprint that fought over them would be one nobody could move.
+output/summary.py                     UNOBSERVED
+    # DEBT: the verification summary and its statistics — counts, minima, governing combination. These are derived numbers, exactly the kind a fingerprint holds well, and none is held.
+output/timeline_dump.py               UNOBSERVED
+    # DEBT: the per-stage timeline dump. The staged families record the solver's state, not this module's rendering of it, so the two can disagree without any key noticing.
+output/timeline_projections.py        UNOBSERVED
+    # DEBT: projections of timeline quantities onto the reporting axes. Arithmetic with no key on it.
+server.py                             UNOBSERVED
+    # DEBT: the HTTP surface over api.py. Same reasoning as api.py, one layer out. Phase 38 measured the cost and Andrea deferred it to the phase that builds the GUI: a key on this module's numbers would re-observe api.py through a transport, and would drag an HTTP client into the fingerprint tool -- a new dependency in an instrument, which is the worst place for one. What server.py adds of its own is routing, not arithmetic (38_2 section 7.3). The debt stands; the deferral is ratified, not forgotten.
+solver/__init__.py                    numeric:sls
+    # Carries the solver-level construction helpers the SLS bench calls by name; their return values reach numeric:sls keys.
+solver/analysis.py                    numeric:analysis numeric:examples numeric:sls
+    # Combination and demand resolution. numeric:analysis was added in Phase 34 for exactly this module: before it, zero keys named it, and the merge of its private duplicate resolver would have read INERT whatever it did (Z-14). It is the worked example of what this whole inventory is for.
+solver/capacity.py                    numeric:examples numeric:sls numeric:c5 numeric:yaml_sls numeric:yaml_retrofit datum:examples
+    # The N-M domain and the moment-curvature machinery. The example walk records the hull, the scan and the ductility ratios; the chunking added in Phase 35 is watched through the same keys, because a wrong split changes the recorded hull.
+solver/check.py                       numeric:examples numeric:analysis numeric:sls numeric:c5 numeric:yaml_sls numeric:yaml_retrofit
+    # The verification engine. numeric:yaml_sls holds its verdicts produced from a document, including refusals, so a check that declines to answer is recorded as such rather than as a pass. numeric:checks is NOT named, and the name is misleading: measured, that bench exercises the zone checks and the silences through solver/sls.py and materials/verification_limits.py and never enters this module.
+solver/integrator.py                  numeric:coord numeric:examples numeric:sls numeric:sls_nl numeric:d1c numeric:dec numeric:c5 numeric:entry numeric:checks datum:examples datum:d1c
+    # The fibre integration kernel. Every resultant in the fingerprint passes through it, and numeric:d1c exercises its increment form on a law whose tangent varies, which no distributed example reaches.
+solver/losses.py                      numeric:c5 numeric:coord numeric:examples numeric:yaml_sls datum:examples
+    # Prestress losses. numeric:c5 is the loss bench and holds each contribution by name — friction, wedge, elastic, creep, shrinkage, relaxation — so a compensating pair of errors does not cancel in the recorded total.
+solver/posttension.py                 numeric:c5 numeric:d1c numeric:retrofit numeric:examples numeric:yaml_retrofit datum:d1c datum:retrofit
+    # The post-tension sequence solver. datum:d1c holds the effective prestrain and the grout reference strain per tendon, which are this module's state and are not recoverable from a resultant.
+solver/prestress_ledger.py            numeric:c5 numeric:coord numeric:examples numeric:yaml_sls numeric:yaml_retrofit datum:examples
+    # The per-tendon force ledger. numeric:c5 records its entries individually, which is what makes a loss attributed to the wrong tendon visible at all.
+solver/prestress_transfer.py          numeric:d1c
+    # The independent closed-form references for elastic-shortening losses. numeric:d1c compares the fiber driver against sequential_posttension_loss on the linear law, where the two must agree to the last bit, and on the service law, where the gap is the constant-modulus assumption priced.
+solver/section_state.py               numeric:c5 numeric:examples numeric:sls numeric:d1c numeric:retrofit numeric:checks datum:examples datum:retrofit
+    # Staged section state and stage resolution. datum:retrofit exercises PreexistingState directly, and the locked-in strain it carries is a datum key of its own rather than an inference from a resultant.
+solver/sls.py                         numeric:sls numeric:sls_nl numeric:dec numeric:c5 numeric:examples numeric:yaml_sls numeric:checks datum:examples
+    # The service-level engine. numeric:sls holds the per-stage stress records, numeric:sls_nl the non-linear branch, and numeric:dec the decompression search, so its three paths are watched separately rather than through one aggregate.
+solver/timeline.py                    numeric:c5 numeric:coord numeric:examples numeric:yaml_sls numeric:yaml_retrofit datum:examples
+    # The construction timeline compiler. The staged examples record one set of keys per compiled stage, so a stage compiled at the wrong age moves a recorded age and not only a downstream stress.
+solver/timeline_run.py                numeric:yaml_sls numeric:yaml_retrofit
+    # The document-to-verdict driver. These two families are the whole of its observation, and they exist because it had none: before Phase 33 no key saw an SLS result produced from a YAML document, and before Phase 34 none saw a retrofit declaration.
+tolerances.py                         numeric:c5 numeric:coord numeric:examples numeric:yaml_sls numeric:yaml_retrofit
+    # Convergence and comparison tolerances. Every iterative family reads them, and a loosened tolerance shows up as a moved residual in numeric:c5 before it shows up as a wrong answer.
