@@ -159,6 +159,49 @@ _CLAUSE_NAMED_KEYS = {
                  "EN 1992-1-1 §3.1.6(1)P"),
 }
 
+#: Keys every material mapping may carry, whatever its type: the type
+#: itself, the per-material ``code:`` override (read by
+#: :func:`~gensec.materials.codes.resolve_code`) and the pivot
+#: declaration (read by :func:`_read_compression_pivot`, which refuses
+#: it under a code with its own message).
+_MATERIAL_COMMON_KEYS = ("type", "code", "compression_pivot")
+
+#: Keys read by the two EN 1992 module routes of
+#: :func:`_construct_material`, one tuple per type.  Phase 41 (M-5):
+#: until then a material key outside these was ignored in silence
+#: (``compression_pivt`` beside ``compression_pivot`` loaded).
+_MATERIAL_ROUTE_KEYS = {
+    "prestressing_steel_ec2": (
+        "ls", "NA", "eps_ud_factor", "gamma_s_override", "diagram",
+        "works_in_compression", "class", "f_p01k", "f_pk", "eps_uk",
+        "Ep"),
+    "concrete_ec2_gen1": (
+        "enable_tension", "tension_fct", "class", "fck", "ls",
+        "loadtype", "TypeConc", "NA", "time", "fck_age"),
+}
+
+
+def _refuse_unknown_material_keys(name, spec, mat_type):
+    r"""
+    Refuse a material key that no reader of *mat_type* honours.
+
+    The valid set is the union of :data:`_MATERIAL_COMMON_KEYS` and the
+    keys of the type's own route (:data:`_MATERIAL_ROUTE_KEYS`, or the
+    ``params`` of :data:`_MATERIAL_BUILDERS`).  On a builder type the
+    clause-named keys of :data:`_CLAUSE_NAMED_KEYS` are left out of the
+    check, not listed as valid, so that they reach their own, more
+    specific refusal in :func:`_construct_material`.
+    """
+    if mat_type in _MATERIAL_ROUTE_KEYS:
+        route, checked = _MATERIAL_ROUTE_KEYS[mat_type], spec
+    else:
+        route = tuple(_MATERIAL_BUILDERS[mat_type]["params"])
+        checked = {k: v for k, v in spec.items()
+                   if k not in _CLAUSE_NAMED_KEYS}
+    _refuse_unknown_keys(checked, where=f"material {name!r} of type "
+                                        f"{mat_type!r}",
+                         valid=_MATERIAL_COMMON_KEYS + route)
+
 # Backward-compatible aliases for material type names.
 _MATERIAL_ALIASES = {
     "concrete": "concrete_ec2_gen1_custom",
@@ -417,6 +460,10 @@ def _construct_material(name, spec, mat_type):
     -------
     Material
     """
+
+    if (mat_type in _MATERIAL_ROUTE_KEYS
+            or mat_type in _MATERIAL_BUILDERS):
+        _refuse_unknown_material_keys(name, spec, mat_type)
 
     if mat_type == "prestressing_steel_ec2":
         # EC2 §3.3 prestressing steel. Either a standard designation
