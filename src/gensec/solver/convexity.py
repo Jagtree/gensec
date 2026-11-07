@@ -156,6 +156,27 @@ def _hull_M_at(P, simplices, Nq):
     return hi, lo
 
 
+def _hull_M_at_many(P, simplices, Nqs):
+    r"""
+    :func:`_hull_M_at` for every slice at once (Phase 41, M-8).
+
+    The same expression, evaluated elementwise in float64 on the same
+    operands, so each ``hi`` / ``lo`` is bit-identical to the scalar
+    loop's; ``None`` where no edge spans the slice.
+    """
+    a, b = simplices[:, 0], simplices[:, 1]
+    n1, m1, n2, m2 = P[a, 0], P[a, 1], P[b, 0], P[b, 1]
+    Nq = np.asarray(Nqs, dtype=float)[:, None]
+    span = ((n1 - Nq) * (n2 - Nq) <= 0) & (n1 != n2)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        m = m1 + (Nq - n1) / (n2 - n1) * (m2 - m1)
+    hi = np.where(span, m, -np.inf).max(axis=1)
+    lo = np.where(span, m, np.inf).min(axis=1)
+    has = span.any(axis=1)
+    return ([h if k else None for h, k in zip(hi, has)],
+            [v if k else None for v, k in zip(lo, has)])
+
+
 def measure_concavity(N, M, *, n_planes=None, n_slices=N_SLICES,
                       band_frac=BAND_FRAC, flag_frac=FLAG_FRAC):
     r"""
@@ -183,11 +204,12 @@ def measure_concavity(N, M, *, n_planes=None, n_slices=N_SLICES,
     M_ref = float(np.abs(M).max())
     worst = (0.0, 0.0, None, None)
     zones = []
-    for Nq in np.linspace(N_lo + 2 * band, N_hi - 2 * band, n_slices):
+    slices = np.linspace(N_lo + 2 * band, N_hi - 2 * band, n_slices)
+    his, los = _hull_M_at_many(P, simp, slices)
+    for Nq, hi, lo in zip(slices, his, los):
         sel = np.abs(N - Nq) <= band
         if sel.sum() < 5:
             continue
-        hi, lo = _hull_M_at(P, simp, Nq)
         for side, h in ((+1, hi), (-1, lo)):
             if h is None:
                 continue

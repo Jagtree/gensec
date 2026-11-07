@@ -152,6 +152,40 @@ def _integrate_chunked(solver, eps0, chi_x, chi_y):
     return N, Mx, My
 
 
+def _integrate_chunked_parallel(solver, eps0, chi_x, chi_y, workers=4):
+    r""":func:`_integrate_chunked` with the chunks spread over threads.
+
+    Phase 41 (M-8): the dense concavity cloud spends 87 % of its time
+    integrating (measured: 10.0 of 11.5 s on 1500 fibres, 217 918
+    planes), elementwise numpy work that releases the GIL.  Each
+    configuration is integrated independently (the property
+    :func:`_integrate_chunked` documents and test_phase35 asserts), so
+    spreading the chunks over threads leaves every value bit-identical.
+    The chunk is ``max_configs_for / workers``: the *workers* chunks in
+    flight together stay within the same memory budget as one serial
+    chunk.  Four workers: measured 4 -> 1.45x, 8 -> 1.40x (memory
+    bandwidth bound).
+    """
+    from concurrent.futures import ThreadPoolExecutor
+    total = len(eps0)
+    size = max(1, max_configs_for(solver.sec.n_fibers) // max(workers, 1))
+    if total <= size or workers <= 1:
+        return _integrate_chunked(solver, eps0, chi_x, chi_y)
+    bounds = [(s, min(s + size, total)) for s in range(0, total, size)]
+    N = np.empty(total)
+    Mx = np.empty(total)
+    My = np.empty(total)
+
+    def _one(ab):
+        a, b = ab
+        N[a:b], Mx[a:b], My[a:b] = solver.integrate_batch(
+            eps0[a:b], chi_x[a:b], chi_y[a:b])
+
+    with ThreadPoolExecutor(max_workers=workers) as ex:
+        list(ex.map(_one, bounds))
+    return N, Mx, My
+
+
 # --- Mx-My domain degeneracy ---------------------------------------
 # The interaction domain is declared collapsed (axial limit, M_Rd ~ 0)
 # when its outer radius falls below this fraction of a section plastic
@@ -878,8 +912,8 @@ class NMDiagram:
         zero = np.zeros_like(chi)
         cx, cy = (chi, zero) if direction == 'x' else (zero, chi)
         keep = self._admissible(e0, cx, cy)
-        N, Mx, My = _integrate_chunked(self.solver, e0[keep], cx[keep],
-                                       cy[keep])
+        N, Mx, My = _integrate_chunked_parallel(
+            self.solver, e0[keep], cx[keep], cy[keep])
         return measure_concavity(N, Mx if direction == 'x' else My,
                                  n_planes=e0.size)
 

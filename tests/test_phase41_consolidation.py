@@ -320,3 +320,52 @@ class TestM10AlphaCcProvenance:
             n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0,
             Ec=0.0))
         assert capsys.readouterr().out == ""
+
+
+# ----------------------------------------------------------------------
+#  M-8 -- time of measure_concavity, same report bit for bit
+# ----------------------------------------------------------------------
+
+class TestM8ConcavityTime:
+    """Measured PRE: 87 % of measure_concavity is the integration of the
+    dense cloud (10.0 of 11.5 s, 1500 fibres), not _hull_M_at (0.64 s).
+    Both are now done differently and must give the same report."""
+
+    def test_the_vector_hull_lookup_is_the_scalar_one(self):
+        import numpy as np
+        from scipy.spatial import ConvexHull
+        from gensec.solver.convexity import _hull_M_at, _hull_M_at_many
+        rng = np.random.default_rng(41)
+        P = rng.normal(size=(400, 2)) * (3e6, 2e8)
+        simp = ConvexHull(P).simplices
+        Nq = np.linspace(P[:, 0].min() - 1, P[:, 0].max() + 1, 157)
+        his, los = _hull_M_at_many(P, simp, Nq)
+        for q, h, lo in zip(Nq, his, los):
+            assert (h, lo) == _hull_M_at(P, simp, q)
+            assert type(h) is type(_hull_M_at(P, simp, q)[0])
+
+    def test_the_report_is_bit_identical_to_the_serial_path(self,
+                                                             monkeypatch):
+        import dataclasses
+        import pickle
+        import numpy as np
+        from gensec.solver import capacity, convexity
+        from gensec.solver.capacity import NMDiagram
+        from gensec.solver.integrator import FiberSolver
+        sec = load_yaml(os.path.join(DATA, "D2_brittle_tension.yaml"))[
+            "section"]
+        nm = NMDiagram(FiberSolver(sec))
+        new = nm.measure_concavity("x")
+        assert new.flagged and new.zones            # a case with content
+
+        def scalar_many(P, simp, Nqs):
+            out = [convexity._hull_M_at(P, simp, q) for q in Nqs]
+            return [o[0] for o in out], [o[1] for o in out]
+
+        monkeypatch.setattr(capacity, "_integrate_chunked_parallel",
+                            lambda sv, e, cx, cy: capacity._integrate_chunked(
+                                sv, e, cx, cy))
+        monkeypatch.setattr(convexity, "_hull_M_at_many", scalar_many)
+        old = nm.measure_concavity("x")
+        assert (pickle.dumps(dataclasses.asdict(new))
+                == pickle.dumps(dataclasses.asdict(old)))
