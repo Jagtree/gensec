@@ -469,11 +469,16 @@ class NMDiagram:
            pivot-B planes and uniform :math:`\varepsilon_c` would be a
            chord.
         2. **Crushing edge per zone** (sections with more than one bulk
-           zone, residue R-6, or with an imposed bulk strain): the
+           zone, residue R-6, or with an imposed bulk strain, or with a
+           point element outside the bulk along this direction): the
            zone's own most compressed edge at its own ``eps_min``, the
            far face of the section from the tensile envelope to that
            strain.  The templates pivot on the primary bulk law at the
-           section edges only.
+           section edges only -- and the biaxial template's edges are
+           the scan hull's, which a non-embedded element below the
+           soffit (an external tendon) moves off the concrete: measured
+           in Phase 41 (M-6) on ``example_external_tendon``, no bottom
+           crushing plane, biaxial Mx,max 0.806 x the uniaxial one.
 
         Both families are anchored on the zone's MECHANICAL strain
         (section strain plus the zone's offset at that edge).
@@ -501,6 +506,12 @@ class NMDiagram:
         # a face is the mechanical target minus the offset at that
         # face.  The templates anchor the section strain and miss it.
         offset = any(np.any(off != 0.0) for _lx, _ly, off in extremes)
+        # A point element beyond the bulk along this direction: the scan
+        # hull's faces are then not the concrete's (Phase 41, M-6).
+        pb = np.concatenate([lye * cos_t - lxe * sin_t
+                             for lxe, lye, _o in extremes])
+        outside = (P_lo < float(pb.min()) - 1e-9
+                   or P_hi > float(pb.max()) + 1e-9)
         for g, ((mat, _idx), (lxe, lye, off)) in enumerate(
                 zip(sv._bulk_groups, extremes)):
             pz = lye * cos_t - lxe * sin_t
@@ -509,7 +520,7 @@ class NMDiagram:
             o_lo, o_hi = float(off[k_lo]), float(off[k_hi])
             if hi - lo < 1e-9:
                 continue
-            if self._multi_zone or offset:
+            if self._multi_zone or offset or outside:
                 emz = float(mat.eps_min)
                 _line(P_lo, np.linspace(self._exg, emz - o_hi, n),
                       hi, np.full(n, emz - o_hi))
@@ -720,6 +731,9 @@ class NMDiagram:
         dict
             ``N``, ``M`` [N, N*mm], ``N_kN``, ``M_kNm``.
             Also ``Mx`` or ``My`` alias depending on direction.
+            ``eps0``, ``chi``: the admissible plane behind each point,
+            index-aligned with ``N`` (curvature about *direction*, the
+            other curvature zero) -- Phase 41, M-6.
 
         Raises
         ------
@@ -750,6 +764,7 @@ class NMDiagram:
             "N_kN": Na / 1e3, "M_kNm": Ma / 1e6,
             f"{M_key}_kNm": Ma / 1e6,
             "direction": direction,
+            "eps0": eps0_arr, "chi": chi_arr,
         }
 
     def attained_moment(self, N_fixed, direction='x', side=1, n_chi=200):
@@ -951,6 +966,16 @@ class NMDiagram:
         etop_parts.append(ev4 * 0.5)
         ebot_parts.append(ev4 * 0.5)
         etop_parts.append(ev4)
+        # One edge at the tensile envelope, the other swept: the family
+        # the uniaxial sweep has (its branch 3) and this template did
+        # not.  Phase 41 (M-6): on example_staged_injection the largest
+        # tension is such a plane (bottom at eps_max, top at 0.0088,
+        # each element near its own limit), and the biaxial N_max was
+        # 0.988 x the uniaxial one at every resolution.
+        ebot_parts.append(np.full(n4, exg))
+        etop_parts.append(ev4.copy())
+        ebot_parts.append(ev4.copy())
+        etop_parts.append(np.full(n4, exg))
 
         # Branch 5: bridge — variable compression at one edge,
         # max steel strain at the other.

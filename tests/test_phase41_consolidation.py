@@ -110,3 +110,154 @@ class TestM5UnknownMaterialKeys:
         assert len(EXAMPLES) == 26
         for p in EXAMPLES:
             load_yaml(p)
+
+
+# ----------------------------------------------------------------------
+#  M-6 -- coverage of D-1 on every distributed example
+# ----------------------------------------------------------------------
+
+#: The audit02 documents that load as domains (F1 and F1b with their
+#: double-counted action are refused by F-1 and have a _domain copy).
+AUDIT_DOMAINS = ["F1_domain", "F1b_domain", "F2_example_prestress_copy",
+                 "C2_rect_h12.5", "D1_plastic_rho4", "D1_hardening_rho4",
+                 "D2_brittle_tension"]
+
+
+def _api_section(bridge=False):
+    """Materials built in Python, no code stamp.  With *bridge* the
+    concrete comes from the EN 1992-1-1 bridge and carries ``ec2``: the
+    case 2c9c21f fixed (the pivot lookup read the bridge as a code
+    declaration, got UNDECLARED and refused every such section)."""
+    import numpy as np
+    from gensec.geometry import RebarLayer, RectSection
+    from gensec.materials import Concrete, Steel, concrete_from_class
+    if bridge:
+        c = concrete_from_class("C30/37", ls="F", loadtype="slow",
+                                TypeConc="R", NA="French", time=28,
+                                enable_tension=False, fck_age=28)
+    else:
+        c = Concrete(fck=30.0, gamma_c=1.5,
+                     long_term_reduction_factor=0.85, n_parabola=2.0,
+                     eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
+    s = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0,
+              eps_su=0.01, works_in_compression=True)
+    As = np.pi / 4 * 20 ** 2
+    rb = [RebarLayer(y=45, x=45, As=As, material=s),
+          RebarLayer(y=45, x=255, As=As, material=s),
+          RebarLayer(y=455, x=45, As=As, material=s),
+          RebarLayer(y=455, x=255, As=As, material=s)]
+    return RectSection(B=300, H=500, bulk_material=c, rebars=rb,
+                       n_fibers_y=30, n_fibers_x=15)
+
+
+def _d1_cases():
+    out = [(os.path.basename(p)[:-5], p) for p in EXAMPLES]
+    out += [("audit02/" + a, os.path.join(DATA, a + ".yaml"))
+            for a in AUDIT_DOMAINS]
+    out.append(("api/rect_no_code", None))
+    out.append(("api/rect_bridge_no_code", "bridge"))
+    return out
+
+
+_D1_CACHE = {}
+
+
+def _d1(case):
+    """Domains of one case, built once: uniaxial x and y (200 points,
+    with the planes), biaxial (36 angles x 200 points -- the uniaxial
+    resolution; at the default 80 per angle example_aci318 sits 1.26 %
+    inside its uniaxial Mx,min, which is resolution, C-2, Phase 3)."""
+    if case in _D1_CACHE:
+        return _D1_CACHE[case]
+    from gensec.solver.capacity import NMDiagram
+    from gensec.solver.integrator import FiberSolver
+    path = dict(_d1_cases())[case]
+    if path in (None, "bridge"):
+        sec = _api_section(bridge=path == "bridge")
+    else:
+        sec = load_yaml(path)["section"]
+    sv = FiberSolver(sec)
+    nm = NMDiagram(sv)
+    uni = {d: nm.generate(n_points=200, direction=d) for d in ("x", "y")}
+    bx = nm.generate_biaxial(n_angles=36, n_points_per_angle=200)
+    _D1_CACHE.clear()                 # one case at a time in memory
+    _D1_CACHE[case] = (sec, sv, uni, bx)
+    return _D1_CACHE[case]
+
+
+_D1_IDS = [c for c, _p in _d1_cases()]
+
+
+class TestM6D1Coverage:
+    """Ledger 40 s8: three corrections of D-1 were found only by
+    measuring domains (2c9c21f, 0511e4a, 4204778).  These are the three
+    invariants that found them, on every distributed example, on the
+    audit cases and on a section built through the API, judged by an
+    oracle that shares no code with the kernel's admissibility
+    (tests/_phase41_oracles.py)."""
+
+    @pytest.mark.parametrize("case", _D1_IDS)
+    def test_every_hull_vertex_is_an_admissible_state(self, case):
+        import numpy as np
+        from scipy.spatial import ConvexHull
+        from tests._phase41_oracles import admissible
+        sec, sv, uni, _bx = _d1(case)
+        for d, dom in uni.items():
+            v = ConvexHull(np.column_stack([dom["N_kN"],
+                                            dom["M_kNm"]])).vertices
+            chi = dom["chi"][v]
+            cx, cy = (chi, 0.0 * chi) if d == "x" else (0.0 * chi, chi)
+            ok = admissible(sec, sv.x_ref, sv.y_ref, dom["eps0"][v], cx, cy)
+            assert ok.all(), (d, int((~ok).sum()), len(v))
+
+    @pytest.mark.parametrize("case", _D1_IDS)
+    def test_the_biaxial_domain_contains_the_uniaxial_extremes(self, case):
+        """The biaxial sweep holds the uniaxial plane families, so each
+        of its six extremes reaches the uniaxial one (1 %).  Containment,
+        not equality: the largest tension of a section whose tendons
+        sit at different prestrains is a tilted plane, and a biaxial
+        tilt can exceed it (measured: example_composite_losses N_max
+        3401 kN biaxial, 3313 / 2738 kN uniaxial x / y)."""
+        _sec, _sv, uni, bx = _d1(case)
+        ux, uy = uni["x"], uni["y"]
+        pairs = {
+            "Mx,max": (bx["Mx"].max(), ux["M"].max()),
+            "Mx,min": (-bx["Mx"].min(), -ux["M"].min()),
+            "My,max": (bx["My"].max(), uy["M"].max()),
+            "My,min": (-bx["My"].min(), -uy["M"].min()),
+            "N,min": (-bx["N"].min(), -min(ux["N"].min(), uy["N"].min())),
+            "N,max": (bx["N"].max(), max(ux["N"].max(), uy["N"].max())),
+        }
+        for what, (b, u) in pairs.items():
+            assert b >= 0.99 * u - 1e-6 * abs(u) - 1.0, (what, b, u)
+
+    @pytest.mark.parametrize("case", _D1_IDS)
+    def test_the_unloaded_section_is_in_its_domain(self, case):
+        """When the zero-strain plane is admissible, its resultant (the
+        prestress alone, or zero) is a state the section carries; and
+        when the unloaded equilibrium is admissible, (0, 0, 0) is."""
+        import numpy as np
+        from tests._phase41_oracles import admissible, inside
+        sec, sv, uni, bx = _d1(case)
+        P = {d: np.column_stack([u["N_kN"], u["M_kNm"]])
+             for d, u in uni.items()}
+        B = np.column_stack([bx["N_kN"], bx["Mx_kNm"], bx["My_kNm"]])
+        checked = 0
+        if admissible(sec, sv.x_ref, sv.y_ref, 0.0, 0.0, 0.0)[0]:
+            N0, Mx0, My0 = (float(a[0]) / s for a, s in zip(
+                sv.integrate_batch(np.zeros(1), np.zeros(1), np.zeros(1)),
+                (1e3, 1e6, 1e6)))
+            assert inside(P["x"], (N0, Mx0)), (N0, Mx0)
+            assert inside(P["y"], (N0, My0)), (N0, My0)
+            assert inside(B, (N0, Mx0, My0))
+            checked += 1
+        sol = sv.solve_equilibrium(0.0, 0.0, 0.0)
+        if sol["converged"] and admissible(
+                sec, sv.x_ref, sv.y_ref, sol["eps0"], sol["chi_x"],
+                sol["chi_y"])[0]:
+            assert inside(P["x"], (0.0, 0.0))
+            assert inside(P["y"], (0.0, 0.0))
+            assert inside(B, (0.0, 0.0, 0.0))
+            checked += 1
+        # Measured on all 35 cases (Phase 41): both states admissible.
+        assert checked == 2
