@@ -11,7 +11,7 @@
 # See tools/element_class_reasons.py for what each one claims.
 api.py:_Session.build B--                                                     # ENTRY: builds the session's section and solver and forwards.
 api.py:_section_info BR-                                                      # REPORT: serialises the geometry summary; the tendon block is emitted by the timeline dump.
-cli.py:_run B--                                                               # ENTRY: command dispatch.
+cli.py:_run BR-                                                               # ENTRY: command dispatch. Phase 41 M-3: the R is the output option 'show_rebar_labels' (02aca33) forwarded to the figures; the CLI enumerates no element class itself. The figures it calls draw no tendon: see output/plots.py:plot_section (DEFECT).
 cli.py:_print_analysis_table B--                                              # REPORT: prints the analysis table; the per-class rows come from the decomposition it is handed.
 geometry/fiber.py:RebarLayer.__post_init__ -R-                                # SUBJECT: validates a rebar layer.
 geometry/fiber.py:Tendon.__post_init__ --T                                    # SUBJECT: validates a tendon.
@@ -48,7 +48,7 @@ io_yaml.py:_tendon_name_map --T                                               # 
 io_yaml.py:_resolve_single_prestress_action --T                               # PARSER: the singular form of _resolve_prestress_actions.
 io_yaml.py:_parse_section_ops_spec B--                                        # PARSER: the section_ops block, whose operands are zones.
 io_yaml.py:_union_name_map -RT                                                # UNION: builds the union name map from rebars + tendons; it enumerates both element classes and no bulk zone has a union index.
-io_yaml.py:_parse_output_flags B--                                            # CONFIG: the output flags block.
+io_yaml.py:_parse_output_flags BR-                                            # CONFIG: the output flags block. Phase 41 M-3: 'fiber_details_top_k' and 'show_rebar_labels' are flag names, not element walks.
 materials/concrete.py:Concrete.reference_modulus B--                          # SUBJECT (BULK): the conventional secant modulus of the bulk concrete. It names no rebar and no tendon because it is a property of one material and not a walk over the section. Since Phase 21 it does not derive the value either -- it asks the NormativeCode the material was declared under, and declines when none was declared. F-P21-1: EN 1992-1-1 Table 3.1 and ACI 318-19 19.2.2.1 read the same f_ck and disagree by 33.9 % at C25.
 materials/concrete.py:Concrete.stress_array B--                               # MATERIAL: the concrete constitutive law.
 materials/concrete.py:Concrete.tangent_array B--                              # MATERIAL: its tangent.
@@ -70,7 +70,7 @@ output/plots.py:_draw_cast_zones B--                                          # 
 output/plots.py:_cast_legend_entry B--                                        # RENDER: its legend entry.
 output/plots.py:_draw_neutral_axis B--                                        # RENDER: the neutral axis, a property of the plane.
 output/plots.py:plot_section_state BR-                                        # RENDER: composes the per-family artists.
-output/plots.py:plot_section B--                                              # RENDER: the bulk outline; elements are drawn by their own artists.
+output/plots.py:plot_section BR-                                              # DEFECT (Phase 41 M-3, open for Phase 3 J-2/J-3): draws the bulk outline and the rebars (sec.x_rebars, one label per bar); tendons are NOT drawn, there is no tendon artist in output/plots.py. Measured: 0 occurrences of 'tendon' in plots.py, state_plots.py, sls_state_plots.py, export.py. The Phase 18 reason ('elements are drawn by their own artists') was false for tendons.
 output/plots.py:_draw_geometry_panel BR-                                      # RENDER: the geometry panel.
 output/plots.py:_draw_field_panel BR-                                         # RENDER: the field panel.
 output/plots.py:plot_moment_curvature B--                                     # RENDER: an M-chi curve carries no element class.
@@ -234,3 +234,6 @@ solver/convexity.py:ConcavityReport.as_dict B--                               # 
 solver/convexity.py:measure_concavity B--                                     # REPORT: measures an (N, M) cloud; it enumerates no element class (scanner match on a word).
 solver/integrator.py:FiberSolver._bulk_extreme_points B--                     # SUBJECT: the extreme points of each bulk zone region (Phase 40, D-1); rebars and tendons are points and are checked whole in admissible_batch.
 solver/capacity.py:NMDiagram.generate_biaxial B--                             # SUBJECT: takes the extreme projections on the bulk zone region vertices (Phase 40, D-1 follow-up); rebars and tendons enter through the scan hull _all_lx/_all_ly, which walks all three classes.
+output/sls_state_plots.py:export_sls_state_plots BR-                          # DEFECT (Phase 41 M-3, open for Phase 3 J-3): writes the fibre CSV and the section/state maps of each SLS stage from the stage's fiber_field, which carries bulk and rebars only (verify_sls_staged keeps kind == 'rebar'); the stage's tendons are neither plotted nor exported.
+output/state_plots.py:_write_state BR-                                        # DEFECT (Phase 41 M-3, open for Phase 3 J-3): writes the fibre table and the two figures from get_fiber_results; its 'tendons' entry is neither exported (export_fiber_results_csv reads bulk and rebars) nor drawn (plot_section).
+output/state_plots.py:export_demand_state_plots BR-                           # DELEGATE: selects the demands and forwards each state to _write_state, where the tendon gap is recorded (DEFECT); it enumerates no element class itself (scanner match on 'show_rebar_labels' and the docstring).
