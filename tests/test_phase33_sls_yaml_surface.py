@@ -527,7 +527,9 @@ def test_every_distributed_example_still_loads():
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     ex = sorted(f for f in os.listdir(os.path.join(root, "examples"))
                 if f.endswith(".yaml"))
-    assert len(ex) == 24, ex
+    # 24 -> 26 (Phase 41, M-4): section_trave_getto2/3.yaml, added by
+    # 02aca33.  Revisited deliberately, as the test below asks.
+    assert len(ex) == 26, ex
     for name in ex:
         load_yaml(os.path.join(root, "examples", name))
 
@@ -538,6 +540,11 @@ def test_no_distributed_example_declares_an_sls_block():
 
     If a later phase adds one, this turns red and the count above has
     to be revisited deliberately rather than drifting.
+
+    Revisited in Phase 41 (M-4): 02aca33 added the two section_trave
+    examples, and both declare ``sls`` on their 20 SLE combinations.
+    The fixture now pins exactly those two, so a third still turns it
+    red.
     """
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     declaring = []
@@ -548,5 +555,7 @@ def test_no_distributed_example_declares_an_sls_block():
         for combo in data.get("combinations", []) or []:
             if "sls" in combo:
                 declaring.append(name)
-    assert declaring == [], declaring
-# GENSEC-COMPLETE phase=39 utc=2026-10-31T22:45:43Z sha256=e414ebacd32f70081a7ae01c22f3efee7e3cf76f9ded275a9b7d243ac285f803 body_lines=551
+    assert sorted(set(declaring)) == ["section_trave_getto2.yaml",
+                                      "section_trave_getto3.yaml"], declaring
+    assert len(declaring) == 40, len(declaring)
+# GENSEC-COMPLETE phase=41 utc=2026-11-07T13:25:13Z sha256=6beb99d0ae9956f354efab1f5cbd7dc858703be82f756a89126287632f4742aa body_lines=560

@@ -250,7 +250,10 @@ def test_every_distributed_example_still_loads():
 
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     files = sorted(glob.glob(os.path.join(root, "examples", "*.yaml")))
-    assert len(files) == 24
+    # 24 -> 26 (Phase 41, M-4): section_trave_getto2.yaml and
+    # section_trave_getto3.yaml are distributed examples since 02aca33;
+    # the pin had not been revisited.  Both load, 0 unknown keys below.
+    assert len(files) == 26
     unknown = []
     for path in files:
         data = yaml.safe_load(open(path, encoding="utf-8"))
@@ -337,8 +340,13 @@ def test_the_probe_debt_is_pinned_at_its_measured_value():
 
     debt = sorted(m for m, r in R.UNOBSERVED.items()
                   if r.lstrip().lstrip("*").startswith("DEBT"))
-    assert len(R.OBSERVED) + len(R.UNOBSERVED) == 51
-    assert len(debt) == 9, debt
+    # 51 -> 54 and 9 -> 12 (Phase 41, M-4): output/state_plots.py,
+    # output/sls_state_plots.py (02aca33) and solver/convexity.py
+    # (Phase 40) reached src/gensec with no declaration; each joined the
+    # debt with its reason in observation_reasons.  _presets.py, which
+    # 02aca33 had carried back, is removed again (Phase 38 decision).
+    assert len(R.OBSERVED) + len(R.UNOBSERVED) == 54
+    assert len(debt) == 12, debt
     # Removed in Phase 38 rather than observed.  Asserted absent from
     # both tables, not merely off the debt list: a module that came back
     # into the declarations without coming back into the tree would be a

@@ -605,4 +605,27 @@ _unobs({
    "Geometric arithmetic downstream of the observed geometry and "
    "upstream of nothing that is recorded.",
 
+ # Phase 41 (M-4): three modules that reached the tree after the Phase
+ # 38 table without a declaration (the gate's NO ENTRY).  Each joins
+ # the debt with its reason, as the pin in test_phase36 requires.
+ "output/state_plots.py":
+   "DEBT: the per-demand fibre table and section/state figures of the "
+   "run verb (02aca33).  The state it draws is a solver state observed "
+   "at its source; the selection, the fallback to the hull boundary "
+   "along the ray and the files written are not held by any key.",
+
+ "output/sls_state_plots.py":
+   "DEBT: the same figures for every checked SLS stage (02aca33), from "
+   "the stage's fiber_field.  numeric:sls holds the stresses, not this "
+   "repackaging of them; a stage drawn with the wrong arrays would "
+   "move no key.",
+
+ "solver/convexity.py":
+   "DEBT: the concavity report (measure_concavity) and the thresholds "
+   "of the D-2 verdict (FLAG_FRAC, ATTAINED_MARGIN_FRAC, BAND_FRAC), "
+   "Phase 40.  No distributed example has a demand in a filled zone "
+   "(Phase 40: D-2 moved 0 numeric keys), so a change in these numbers "
+   "moves no key; the tests of Phase 40/41 assert them, and a test is "
+   "not a fingerprint.",
+
 })
