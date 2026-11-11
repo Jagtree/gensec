@@ -145,6 +145,7 @@ def attained_oracle(sec, solver, direction, side, N_levels, n_chi=241,
     p_lo, p_hi, e_lo, e_hi = _span(sec, x_ref, y_ref, direction)
     chi_max = (e_hi - e_lo) / max(p_hi - p_lo, 1e-9)
     Nq = np.asarray(N_levels, float)
+    n_tol = 1.0 + 1e-9 * float(np.abs(Nq).max(initial=0.0))
 
     def planes(chi, e0):
         z = np.zeros_like(chi)
@@ -190,10 +191,15 @@ def attained_oracle(sec, solver, direction, side, N_levels, n_chi=241,
                 a_ = np.where(left, a_, m)
                 fa = np.where(left, fa, fm)
             m = 0.5 * (a_ + b_)
-            ok = admissible(sec, x_ref, y_ref, *planes(cc, m))
+            # A sign change across a jump of N(eps0) (a brittle law
+            # cracking) is not a root: bisection lands on the jump with
+            # N != N_q.  Only planes that carry N_q are kept.
+            Nm, Mm = integrate(cc, m)
+            ok = (np.abs(Nm - nq) <= n_tol) & admissible(
+                sec, x_ref, y_ref, *planes(cc, m))
             if not ok.any():
                 continue
-            _Nm, Mm = integrate(cc[ok], m[ok])
+            Mm = Mm[ok]
             v = side * Mm
             j = int(np.argmax(v))
             best[q], best_row[q] = float(v[j]), int(r[ok][j])

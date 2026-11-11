@@ -514,8 +514,14 @@ class NMDiagram:
            in Phase 41 (M-6) on ``example_external_tendon``, no bottom
            crushing plane, biaxial Mx,max 0.806 x the uniaxial one.
 
-        Both families are anchored on the zone's MECHANICAL strain
-        (section strain plus the zone's offset at that edge).
+        3. **Element-limit fan** (Phase 41): each bar group's outermost
+           bar and each tendon held at its own limit (a tendon's in
+           section strain, ``eps_max - eps_init``), the far bulk face
+           swept -- pivot A at the reinforcement, which the templates
+           miss when the global envelope is wider than a bar's limit.
+
+        The first two families are anchored on the zone's MECHANICAL
+        strain (section strain plus the zone's offset at that edge).
 
         Returns
         -------
@@ -577,6 +583,44 @@ class NMDiagram:
                     ef = (ec - f * et) / (1.0 - f)
                     _line(lo, et - o_lo, hi, ef - o_hi)   # compressed at hi
                     _line(hi, et - o_hi, lo, ef - o_lo)   # compressed at lo
+        # Element-limit fan (Phase 41, M-7): a point element held at its
+        # OWN limit, the far bulk face swept.  The templates anchor the
+        # global envelope at the section's faces; when a tendon's shifted
+        # limit widens that envelope past a bar's, every plane that takes
+        # the bar to its ultimate strain (pivot A at the reinforcement)
+        # takes it past, and the filter drops it.  Measured on
+        # example_composite_losses (top bars at eps_su, concrete at
+        # -0.72 permil): attained 321 kNm at N = -145 kN against a hull
+        # of 262, at any resolution.  Bars: the outermost of each group
+        # on each side; tendons: each, at eps_max - eps_init.
+        B_lo, B_hi = float(pb.min()), float(pb.max())
+        e_crush = min(float(m.eps_min) for m, _i in sv._bulk_groups)
+        anchors = set()
+        groups = [(m, np.asarray(i, dtype=int), sv._ly_rebar, sv._lx_rebar,
+                   None) for m, _b, i in sv._rebar_groups]
+        if sv._has_tendons:
+            groups += [(m, np.asarray(i, dtype=int), sv._ly_tendon,
+                        sv._lx_tendon, np.asarray(ei, dtype=float))
+                       for m, _b, i, ei in sv._tendon_groups]
+        for mat, idx, ly, lx, e_init in groups:
+            if idx.size == 0:
+                continue
+            p = ly[idx] * cos_t - lx[idx] * sin_t
+            ks = (range(idx.size) if e_init is not None
+                  else {int(np.argmax(p)), int(np.argmin(p))})
+            for k in ks:
+                shift = 0.0 if e_init is None else float(e_init[k])
+                anchors.add((round(float(p[k]), 9),
+                             float(mat.eps_max) - shift))
+                if not mat.slack_in_compression:
+                    anchors.add((round(float(p[k]), 9),
+                                 float(mat.eps_min) - shift))
+        if B_hi - B_lo >= 1e-9:
+            for pa, ea in sorted(anchors):
+                far = B_lo if pa - B_lo >= B_hi - pa else B_hi
+                sweep = (np.linspace(e_crush, ea, n) if ea > 0.0
+                         else np.linspace(self._exg, ea, n))
+                _line(pa, np.full(n, ea), far, sweep)
         if not e0s:
             return np.empty(0), np.empty(0)
         return np.concatenate(e0s), np.concatenate(chis)
