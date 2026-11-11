@@ -369,3 +369,87 @@ class TestM8ConcavityTime:
         old = nm.measure_concavity("x")
         assert (pickle.dumps(dataclasses.asdict(new))
                 == pickle.dumps(dataclasses.asdict(old)))
+
+
+# ----------------------------------------------------------------------
+#  M-7 -- robustness of the D-2 verdict (attained_moment vs an oracle)
+# ----------------------------------------------------------------------
+
+def _verdict(nm, r, d, Nq, M):
+    from gensec.solver.check import VerificationEngine
+    eng = VerificationEngine({"N": r["N"], "M": r["M"], "direction": d},
+                             nm, {"eta_norm": True, "eta_norm_ray": True},
+                             n_points=200)
+    return eng.check_demand({"name": "q", "N": float(Nq),
+                             "Mx": M if d == "x" else 0.0,
+                             "My": M if d == "y" else 0.0})
+
+
+class TestM7AttainedVerdict:
+    """The M-7 battery (ledger 41 s7): 35 cases x 2 directions x 2 sides
+    x 20 levels of N, attained_moment against the enumeration oracle
+    (tests/_phase41_oracles.py) and the D-2 verdict on demands 2 %
+    inside the oracle.  These are its worst cases, re-run."""
+
+    def test_composite_losses_row_for_row(self):
+        # The case of the pivot-A finding (7952130): the hull was below
+        # the attained moment by up to 18 %.  Battery: method/oracle in
+        # [0.99662, 1.00263], every demand at 0.98 x oracle verified.
+        import numpy as np
+        from scipy.spatial import ConvexHull
+        from gensec.solver.capacity import NMDiagram
+        from gensec.solver.convexity import ATTAINED_MARGIN_FRAC, _hull_M_at
+        from gensec.solver.integrator import FiberSolver
+        from tests._phase41_oracles import attained_oracle_both
+        sec = load_yaml(dict(_d1_cases())["example_composite_losses"])[
+            "section"]
+        sv = FiberSolver(sec)
+        nm = NMDiagram(sv)
+        r = nm.generate(n_points=200, direction="x")
+        P = np.column_stack([r["N"], r["M"]])
+        simp = ConvexHull(P).simplices
+        M_ref = float(np.abs(r["M"]).max())
+        lv = np.linspace(r["N"].min(), r["N"].max(), 22)[1:-1]
+        orc = attained_oracle_both(sec, sv, "x", lv)
+        for side in (1, -1):
+            for Nq, o in zip(lv, orc[side]):
+                a = nm.attained_moment(float(Nq), "x", side)
+                assert a is not None and np.isfinite(o)
+                assert 0.995 <= a / o <= 1.005, (side, Nq, a, o)
+                hi, lo = _hull_M_at(P, simp, Nq)
+                h = hi if side > 0 else -lo
+                # Measured (ledger 41 s7): the hull is below the attained
+                # moment by at most 2.47 kNm = 6.2e-4 M_ref (side +1,
+                # N = -16261 kN, 200 points; 0.9995 at 800) and 0.27 kNm
+                # at N_min on side -1 -- within the verdict's own margin.
+                assert h >= a - ATTAINED_MARGIN_FRAC * M_ref, (side, Nq, h, a)
+                M = side * (o - 0.02 * abs(o))
+                assert _verdict(nm, r, "x", Nq, M)["verified"], (side, Nq)
+
+    def test_brittle_gap_is_the_fibre_mesh(self, tmp_path):
+        # The only demands the battery declared NOT verified by the D-2
+        # verdict: D2_brittle_tension N-My at N = -40.71 kN, oracle
+        # 19.885, method 19.269 kNm.  The oracle's extra moment is on
+        # the teeth N(eps0) makes when one fibre row cracks (fct, then
+        # 0): measured, mesh 10 / 5 / 2.5 mm, method 19.269 / 19.309 /
+        # 19.325, oracle 19.960 / 19.677 / 19.456 -- the method
+        # converges, the oracle comes down to it.  At mesh 5 the demand
+        # 2 % inside the oracle is verified.
+        from gensec.solver.capacity import NMDiagram
+        from gensec.solver.integrator import FiberSolver
+        from tests._phase41_oracles import attained_oracle
+        Nq = -40706.039849844296
+        gap = {}
+        for mesh in (10, 5):
+            doc = _case("D2_brittle_tension.yaml")
+            doc["section"]["mesh_size"] = mesh
+            sec = _load(doc, tmp_path, f"m{mesh}.yaml")["section"]
+            sv = FiberSolver(sec)
+            nm = NMDiagram(sv)
+            a = nm.attained_moment(Nq, "y", 1)
+            o = float(attained_oracle(sec, sv, "y", 1, [Nq])[0])
+            gap[mesh] = 1.0 - a / o
+        assert gap[10] > 0.03                  # the battery's case
+        assert gap[5] < 0.6 * gap[10]          # shrinks with the mesh
+        r = nm.generate(n_points=200, direction="y")
+        assert _verdict(nm, r, "y", Nq, o - 0.02 * abs(o))["verified"]
