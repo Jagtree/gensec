@@ -53,5 +53,15 @@ REASONS = {
         'declared f_p01d to refuse a non-positive value, eps_ud <= '
         'f_p01d/Ep and sigma_ud < f_p01d, and names it in the refusal.  '
         'It replaced the dataclass default 1391.3; nothing is assumed.',
+    'symbol|src/gensec/materials/ec2_bridge.py|alpha_cc':
+        'Phase 41 (M-10): concrete_from_class stores factor_sources = '
+        '{"alpha_cc": (value, source), ...} so the report prints the '
+        'annex value with its declared source.  It reads the value the '
+        'annex resolution already gave and copies its source string; '
+        'it derives and assumes nothing.',
+    'symbol|src/gensec/materials/ec2_bridge.py|alpha_ct':
+        'Phase 41 (M-10): the same factor_sources entry for alpha_ct, '
+        'value and source read from the annex resolution, printed by '
+        'the report.  Nothing is assumed.',
 }
-# GENSEC-COMPLETE phase=40 utc=2026-11-02T00:03:45Z sha256=080d52c6b1fc487122a6a10126c33b0f13071ca56c1796e7dc9c9d9d575e76c0 body_lines=56
+# GENSEC-COMPLETE phase=41 utc=2026-11-12T20:58:21Z sha256=570880e830c6da6fdf1fd07bc0e19f8876d87e42ec84f77026158cc8f699ef87 body_lines=66

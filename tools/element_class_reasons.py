@@ -136,6 +136,11 @@ _add({
    "once per slice.  It never touches an element; the element walk is "
    "one level down, and that walk enumerates all three.  The word "
    "'fibre' appears only in the size arithmetic that fixes the slice.",
+ "solver/capacity.py:_integrate_chunked_parallel":
+   "DELEGATE: Phase 41 (M-8).  _integrate_chunked's slices handed to "
+   "a thread pool, each one a FiberSolver.integrate_batch call.  It "
+   "never touches an element; the element walk is one level down and "
+   "enumerates all three.",
 
  "solver/integrator.py:FiberSolver._build_rebar_groups":
    "SUBJECT: builds the rebar groups.  _build_bulk_groups and "
@@ -594,7 +599,6 @@ _add({
  "io_yaml.py:_refuse_undeclared_pivots": 'SUBJECT: asks each BULK material for its compression constraint (Phase 40, D0-2); pivot C is a statement on a bulk law only.',
  "io_yaml.py:_tendon_ref_index": 'PARSER: the index a prestress_actions ref names; only tendons are refs.',
  "materials/codes.py:EC2Code.compression_pivot": 'SUBJECT: EN 1992-1-1 6.1(5) pivot C on the bulk concrete law (Phase 40, D0-2); bars and tendons have no such clause.',
- "solver/capacity.py:NMDiagram._extra_planes": 'SUBJECT: boundary planes anchored on bulk zones (pivot-C fan, crushing edge per zone, Phase 40 D-1 / R-6); rebar and tendon limits are applied by admissible_batch, which walks all three.',
  "solver/convexity.py:ConcavityReport.as_dict": "REPORT: the concavity report's dict; 'bulk' is not an element walk here (scanner match on a word).",
  "solver/convexity.py:measure_concavity": 'REPORT: measures an (N, M) cloud; it enumerates no element class (scanner match on a word).',
  "solver/integrator.py:FiberSolver._bulk_extreme_points": 'SUBJECT: the extreme points of each bulk zone region (Phase 40, D-1); rebars and tendons are points and are checked whole in admissible_batch.',
@@ -810,4 +814,4 @@ def repaired_reason_for(key: str) -> Optional[str]:
     """
     val = REPAIRED.get(key)
     return None if val is None else " ".join(val.split())
-# GENSEC-COMPLETE phase=41 utc=2026-11-07T13:19:54Z sha256=087621bb549b6d1e8991582c326598fcfbe3d2df099bade63d7345a1b21582ad body_lines=812
+# GENSEC-COMPLETE phase=41 utc=2026-11-12T20:58:21Z sha256=7ff54f42be51b34a10a75c28a96bb2614e4e091f95c5970de2ec83e2b6e9da13 body_lines=816
