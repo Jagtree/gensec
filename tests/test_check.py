@@ -116,13 +116,30 @@ class TestDomainChecker3D(unittest.TestCase):
 
     def test_eta_norm_centre_is_zero(self):
         # alpha: eta_norm = 0 at the Chebyshev centre of the
-        # normalised domain.  Take the centroid of the (raw) point
-        # cloud as a proxy that should be deep inside the domain
+        # normalised domain.  Take the volume centroid of the convex
+        # hull as a proxy that should be deep inside the domain
         # (typically not exactly the Chebyshev centre, but close
         # enough that eta_norm should be small).
-        c_N = float(np.mean(self.nm_3d["N"]))
-        c_Mx = float(np.mean(self.nm_3d["Mx"]))
-        c_My = float(np.mean(self.nm_3d["My"]))
+        #
+        # Phase 41 (M-7): the proxy was the mean of the raw point
+        # cloud, which measures the sampling, not the domain.  The
+        # element-limit planes added 3840 points, nearly all at
+        # N_max = 314.7 kN; same N range, same hull, volume centroid
+        # eta 0.0013 -> 0.0012, but the cloud mean moved -384 -> -245
+        # kN and its eta 0.467 -> 0.573.  The hull's volume centroid
+        # depends on the domain only.
+        from scipy.spatial import ConvexHull
+        P = np.column_stack([self.nm_3d["N"], self.nm_3d["Mx"],
+                             self.nm_3d["My"]])
+        hull = ConvexHull(P)
+        o = P[hull.vertices].mean(axis=0)
+        vol, cen = 0.0, np.zeros(3)
+        for s in hull.simplices:
+            a, b, c = P[s]
+            v = abs(np.dot(a - o, np.cross(b - o, c - o))) / 6.0
+            vol += v
+            cen += v * (a + b + c + o) / 4.0
+        c_N, c_Mx, c_My = (float(x) for x in cen / vol)
         eta = self.checker.eta_norm(c_N, c_Mx, c_My)
         # Centroid is well inside; eta_norm must be < 0.5 (deep
         # interior).  Cannot expect exactly 0 unless we reverse-
