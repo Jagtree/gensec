@@ -417,34 +417,36 @@ def v2_masked_vs_standalone():
 #: trees); this re-run asserts rtol=1e-12 — bit-exactness across
 #: BLAS builds is not a portable contract.
 _V3_REFS = {
+    # RE-PINNED in Phase 42 (H-2, REVIEW_02 R-0).  The Phase 18 tuples were
+    # reproduced exactly on this machine at f29be61 (max rel. diff 4e-20);
+    # every later change was measured commit by commit (36 commits touching
+    # src/ or examples/, evidence/v3_table.jsonl of the Phase 42 zip):
+    #   7a9c358 F-4a  cloud sums of example_prestress (works_in_compression)
+    #   be77aed C-3   sum Mx of example_input (bars declare x)
+    #   6cd6c50 D-1   cloud sums of all six (only admissible states)
+    #   7c05472 B-1   SOLVED PLANE and cloud of the five class-concrete
+    #                 examples (alpha_cc from the annex: 1.0, not 0.85)
+    #   7952130 M-7   cloud sums of all six (pivot A at the reinforcement)
+    # No other commit moves a value; the plane of example_input is unchanged
+    # (3e-16).  Values below = 7952130 = HEAD of Phase 41.
     "example_input.yaml": (
-        -4.1593708096457384e-05, 6.995360452591111e-07,
-        -602983473.4004353, 1.6689300537109375e-06),
+        -4.159370809677358e-05, 6.995360452581862e-07,
+        -339281479.1823325, 0.0),
     "example_tee.yaml": (
-        -3.952335865666795e-05, 4.4907087353668365e-07,
-        -808573842.0096023, -4050220485.100918),
+        -3.190576689779263e-05, 3.99146567423562e-07,
+        -652689393.9538304, 3158929845.4450893),
     "vcaslu_1.yaml": (
-        2.838982425116848e-05, 1.921290488436274e-06,
-        -464204715.00370455, -3.2782554626464844e-07),
-    # RE-PINNED in Phase 18, attributed to N-14.  The two cloud sums
-    # moved because ``NMDiagram`` stopped building its strain-plane
-    # sweep envelope from bulk and rebar alone; on any section with
-    # tendons the swept domain widens, so the cloud is sampled over a
-    # different -- and now complete -- range.  The isolation is the
-    # attribution: with only ``capacity.py`` reverted to 066f5c9 the
-    # four values return to the previous tuple exactly, and the SOLVED
-    # PLANE (eps0, chi_x) is IDENTICAL on both trees to 17 digits --
-    # N-14 moves the domain of the scan, not the equilibrium.
-    #   was: -912772316.9084029, -135255742964.064
+        4.131231826428473e-05, 1.769744828690832e-06,
+        -354816654.9314835, 7.152557373046875e-07),
     "example_prestress.yaml": (
-        0.00014167202634475092, 3.5467171585641617e-06,
-        -789851550.4010632, -112144276121.54279),
+        0.00011413563804098442, 2.9693997714081373e-06,
+        -747064250.9053032, -130446407190.53735),
     "biaxial_column.yaml": (
-        -1.1873085585995818e-05, 5.840807851662742e-07,
-        -885006210.3702846, 1.1920928955078125e-06),
+        -5.77061114778151e-06, 5.320347992916693e-07,
+        -694499991.2091631, 3.337860107421875e-06),
     "example_staged_construction.yaml": (
-        -2.3295977264924258e-05, 1.3790253279603822e-06,
-        -493601637.3038286, -2.0265579223632812e-06),
+        -9.302900558511818e-06, 1.282247010664421e-06,
+        -355198079.12723464, -4.291534423828125e-06),
 }
 
 
