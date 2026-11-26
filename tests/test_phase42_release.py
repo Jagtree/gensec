@@ -6,13 +6,19 @@ load of the following stages fell by the force it carried (a 300x300 column
 at -2100 kN, above its plain-concrete capacity, verified with eta 0.98).  A
 stage that deactivates elements now declares ``release``, and a passive bar
 is refused with ``release: true``; tendons keep both readings (cut / kept
-anchored).
+anchored).  The stop sits at the verdict boundary (``gensec run``, the API):
+the library's release mechanism is itself right (review oracle O-59).
 """
+import os
+import subprocess
+import sys
 import textwrap
 
 import pytest
 
-from gensec.io_yaml import load_yaml
+from gensec.io_yaml import _refuse_implicit_or_passive_release, load_yaml
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 _BASE = textwrap.dedent("""\
     code: ec2
@@ -50,20 +56,39 @@ _BASE = textwrap.dedent("""\
 def _load(tmp_path, ops):
     p = tmp_path / "m.yaml"
     p.write_text(_BASE % ops, encoding="utf-8")
-    return load_yaml(str(p))
+    d = load_yaml(str(p))                 # the library accepts all three
+    return d, str(p)
+
+
+def _stop(d):
+    _refuse_implicit_or_passive_release(d["combinations"], d["section"])
 
 
 def test_undeclared_release_is_refused(tmp_path):
+    d, _ = _load(tmp_path, "{deactivate: [B1, B2]}")
     with pytest.raises(ValueError, match="without 'release'"):
-        _load(tmp_path, "{deactivate: [B1, B2]}")
+        _stop(d)
 
 
 def test_release_of_a_passive_bar_is_refused(tmp_path):
+    d, _ = _load(tmp_path, "{deactivate: [B1], release: true}")
     with pytest.raises(ValueError, match="passive bar"):
-        _load(tmp_path, "{deactivate: [B1], release: true}")
+        _stop(d)
 
 
 def test_clean_removal_of_a_passive_bar_is_accepted(tmp_path):
-    d = _load(tmp_path, "{deactivate: [B1, B2], release: false}")
+    d, _ = _load(tmp_path, "{deactivate: [B1, B2], release: false}")
+    _stop(d)
     ops = d["combinations"][0]["stages"][1]["section_ops"]
     assert ops["release"] is False and sorted(ops["deactivate"]) == [0, 1]
+
+
+def test_gensec_run_refuses_before_any_result(tmp_path):
+    _, path = _load(tmp_path, "{deactivate: [B1, B2]}")
+    env = dict(os.environ, PYTHONPATH=os.path.join(ROOT, "src"),
+               MPLBACKEND="Agg", PYTHONIOENCODING="utf-8")
+    p = subprocess.run([sys.executable, "-m", "gensec", "run", path,
+                        "--output-dir", str(tmp_path / "o")],
+                       env=env, capture_output=True, text=True,
+                       encoding="utf-8", timeout=600)
+    assert p.returncode == 1 and "without 'release'" in p.stdout

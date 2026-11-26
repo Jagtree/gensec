@@ -932,11 +932,6 @@ def load_yaml(filepath):
     # element states are known.
     _refuse_prestress_counted_twice(combinations, section, action_refs)
 
-    # Phase 42 S-8 (REVIEW_02 R-39, D5c): a deactivation states whether
-    # the element's force is released as an action; a passive bar cannot
-    # keep pushing once removed.
-    _refuse_implicit_or_passive_release(combinations, section)
-
     # ---- Envelopes ----
     envelopes = [_parse_envelope(e)
                  for e in data.get("envelopes", [])]

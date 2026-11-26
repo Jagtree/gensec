@@ -136,10 +136,6 @@ def run_timeline(data: dict, *, n_points: int = 40,
         losses_models=data.get("losses_models"),
         zone_rheology=data.get("zone_rheology"))
     resolution = tl.resolve(section, ddb)
-    # Phase 42 S-9 (REVIEW_02 R-21): the retrofit prestress is absent
-    # from the ULS stage states too.  After resolve, so that structural
-    # refusals of the history (unknown tendon, ...) come first.
-    refuse_unbalanced_handover(data, tl)
 
     if biaxial is None:
         biaxial = bool(getattr(section, "n_fibers_x", 1) > 1
@@ -317,6 +313,51 @@ def points_after_grout(tl):
             if any(e.kind == "grout" for e in events[:n])}
 
 
+def mark_points_after_grout(sls_out, tl):
+    r"""
+    Mark the SLS points after a ``grout`` as not computable, in place
+    (Phase 42 S-9; REVIEW_02 R-14).
+
+    Applied at the verdict boundary (``gensec run``), not inside
+    :func:`run_sls`: the library keeps computing every point, because the
+    state at the grout itself is the object of tests that are right (the
+    tendon reads back its stress, Phase 40 F-2) -- what is wrong is the
+    concrete stress the walk reports from then on, which a verdict must
+    not rest on.  Each such point becomes ``{"verified": False,
+    "not_computable": reason}`` and its combination is not verified.
+
+    Parameters
+    ----------
+    sls_out : dict
+        Output of :func:`run_sls`.
+    tl : ConstructionTimeline or None
+
+    Returns
+    -------
+    list of (str, str)
+        ``(combination, point)`` marked.
+    """
+    if tl is None:
+        return []
+    after = points_after_grout(tl)
+    marked = []
+    for rec in sls_out.get("combinations", []):
+        if rec.get("skipped"):
+            continue
+        for pname in list(rec["points"]):
+            if pname in after:
+                rec["points"][pname] = {"verified": False,
+                                        "not_computable": _AFTER_GROUT_REASON}
+                marked.append((rec["name"], pname))
+        if any(rec["name"] == c for c, _ in marked):
+            rec["verified"] = False
+    if marked:
+        sls_out["verified"] = all(
+            r["verified"] for r in sls_out["combinations"]
+            if not r.get("skipped"))
+    return marked
+
+
 _AFTER_GROUT_REASON = (
     "not computable: this point follows a 'grout' event, and the SLS walk "
     "does not carry the grouted tendon's force on the concrete there, so "
@@ -478,8 +519,6 @@ def run_sls(data, *, n_points=40, biaxial=None, gamma_P_provider=None):
             losses_models=data.get("losses_models"),
             zone_rheology=data.get("zone_rheology"))
         resolution = tl.resolve(section, ddb)
-        # Phase 42 S-9 (REVIEW_02 R-21), after the structural refusals.
-        refuse_unbalanced_handover(data, tl)
 
     if biaxial is None:
         biaxial = bool(getattr(section, "n_fibers_x", 1) > 1
@@ -515,15 +554,8 @@ def run_sls(data, *, n_points=40, biaxial=None, gamma_P_provider=None):
         limits = spec["limits"]
 
         points: Dict[str, dict] = {}
-        after_grout = points_after_grout(tl) if tl is not None else set()
         for pname, stages in _sls_stage_items(
                 combo, tl, resolution, section, ddb, gamma_P_provider):
-            if pname in after_grout:
-                # Phase 42 S-9 (REVIEW_02 R-14): not computable, so not
-                # verified; the points before the grout are computed.
-                points[pname] = {"verified": False,
-                                 "not_computable": _AFTER_GROUT_REASON}
-                continue
             states, _hashes, _bundles, _deact = mgr.resolve_stages(stages)
             sls_stages = []
             for k, stage in enumerate(stages):

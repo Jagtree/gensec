@@ -246,6 +246,12 @@ def _run(args):
     # Asked before any domain is generated, so the refusal comes first.
     from .solver.verdict import refuse_unapplied_capacity_format
     refuse_unapplied_capacity_format(data["materials"].values())
+    # Phase 42 S-8 (REVIEW_02 R-39, D5c): a deactivation declares its
+    # release, and a passive bar is not released.  At the verdict
+    # boundary, not in the loader: the library's release mechanism is
+    # itself right (oracle O-59); verifying a demand lowered by it is not.
+    from .io_yaml import _refuse_implicit_or_passive_release
+    _refuse_implicit_or_passive_release(combinations, section)
 
     # --- Construction-history pre-flight ------------------------------
     # ``run_timeline`` is called at the far end of this function, after
@@ -262,11 +268,13 @@ def _run(args):
             data["construction_history"],
             losses_models=data.get("losses_models"))
         _tl.validate(section)
-        # Phase 42 S-9 (REVIEW_02 R-14, R-21): states the engines hand
-        # over out of equilibrium are refused here, before any result.
+        # Phase 42 S-9 (REVIEW_02 R-21): a retrofit whose existing
+        # prestress no stage state carries is refused before any result.
         refuse_unbalanced_handover(data, _tl)
         print(f"  Construction history: "
               f"{len(data['construction_history'])} events, pre-flight OK.")
+    else:
+        _tl = None
 
     # Output flags (v2.1, with defaults applied by io_yaml).
     output_opts = data.get("output_options", {})
@@ -490,6 +498,10 @@ def _run(args):
     from .output.sls_state_plots import export_sls_state_plots
     sls_out = run_sls(data, n_points=args.n_points,
                       biaxial=(nm_3d is not None))
+    # Phase 42 S-9 (REVIEW_02 R-14): no verdict rests on the concrete
+    # stresses the SLS walk reports after a grout.
+    from .solver.timeline_run import mark_points_after_grout
+    mark_points_after_grout(sls_out, _tl)
     if sls_out["combinations"]:
         print("\n  SLS stress verification...")
         if sls_out["requested"] == 0:

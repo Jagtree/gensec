@@ -36,4 +36,3 @@ keeps its entry unless its reproducer asserts exactly that refusal.
 | `suite/test_pass12.py` (O-61) | `open(..., encoding="utf-8")` | on Windows the default encoding is cp1252 and `CLOSURE.md` is UTF-8 |
 | `suite/conftest.py` | rewritten: `review` marker, xfail registry, `timeout(900)` per test | the review ran with `--timeout=900`; the project default is 60 s |
 | `suite/_xfail_registry.py`, `suite/test_xfail_registry.py` | new | registry and its consistency check |
-| `probes/p28_concentric_tendon.py` | its module-level print loop skips a point marked `not_computable` | Phase 42 S-9: SLS points after a `grout` are not computable (R-14); the probe runs at import in the R-14 oracle's fixture, whose own assertion (point `jacked` = closed form) is unchanged |

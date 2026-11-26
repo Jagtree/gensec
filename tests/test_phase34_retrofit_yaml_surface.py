@@ -172,25 +172,8 @@ def _write(tmp_path, body):
 
 
 def _run(tmp_path, body):
-    r"""Load and resolve one bench document.
-
-    Phase 42 S-9 (REVIEW_02 R-21): ``run_timeline`` now refuses this
-    bench, because ``P_old`` is declared at sigma_pe = 1100 MPa with
-    ``eps_pe: 0`` on its section entry, so its prestress is absent from
-    every stage state the verification reads.  What this file asserts is
-    the *resolution* -- the sequence driver, which does read sigma_pe and
-    is unaffected -- so the timeline is resolved here directly, exactly
-    as ``run_timeline`` resolves it, without the verification on top.
-    """
-    from gensec.solver.timeline import ConstructionTimeline
-    from gensec.solver.timeline_run import _demand_db
-    data = load_yaml(_write(tmp_path, body))
-    tl = ConstructionTimeline.from_block(
-        data["construction_history"],
-        losses_models=data.get("losses_models"),
-        zone_rheology=data.get("zone_rheology"))
-    return {"resolution": tl.resolve(data["section"],
-                                     _demand_db(data["demands"]))}
+    r"""Load and resolve one bench document."""
+    return run_timeline(load_yaml(_write(tmp_path, body)))
 
 
 def _refusal(tmp_path, body):
@@ -486,4 +469,4 @@ def test_no_distributed_example_declares_a_retrofit():
         f"distributed example(s) {offenders} now declare a retrofit; "
         f"their fingerprints move for that reason and the ledger must "
         f"say so.")
-# GENSEC-COMPLETE phase=42 utc=2026-11-26T17:39:55Z sha256=c8c41e38b1703e95f50b1b698f1d9411e413aa9813bdba025e3bac370d51c859 body_lines=488
+# GENSEC-COMPLETE phase=40 utc=2026-11-02T00:03:45Z sha256=126e0fae87458bbbf832a4f2c3a486fd981e93c00bc144fc24d23802ff898109 body_lines=471

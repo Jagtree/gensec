@@ -436,6 +436,16 @@ class _Session:
         # Phase 42 S-3 (REVIEW_02 R-3): same stop as ``gensec run``.
         from .solver.verdict import refuse_unapplied_capacity_format
         refuse_unapplied_capacity_format(data["materials"].values())
+        # Phase 42 S-8 (REVIEW_02 R-39) and S-9 (R-21): same stops.
+        from .io_yaml import _refuse_implicit_or_passive_release
+        _refuse_implicit_or_passive_release(
+            data.get("combinations", []), data["section"])
+        if data.get("construction_history"):
+            from .solver.timeline import ConstructionTimeline
+            from .solver.timeline_run import refuse_unbalanced_handover
+            refuse_unbalanced_handover(data, ConstructionTimeline.from_block(
+                data["construction_history"],
+                losses_models=data.get("losses_models")))
 
         section      = data["section"]
         demands      = data["demands"]
