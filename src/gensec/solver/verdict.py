@@ -49,7 +49,8 @@ and every part is verified.
 
 import math
 
-__all__ = ["issue_verdict", "all_verified"]
+__all__ = ["issue_verdict", "all_verified", "capacity_format_defects",
+           "refuse_unapplied_capacity_format"]
 
 
 def _finite(value):
@@ -105,3 +106,67 @@ def all_verified(parts):
     """
     parts = list(parts)
     return bool(parts) and all(p.get("verified") is True for p in parts)
+
+
+def capacity_format_defects(materials):
+    r"""
+    Why no verdict can be issued under the codes of *materials*, if any.
+
+    A code states where it turns characteristic into design values
+    (:meth:`~gensec.materials.codes.NormativeCode.design_reduction`): at
+    the material, before integration, or at the capacity, after it.  This
+    build integrates the declared laws and verifies the resulting domain
+    as it is: it applies no capacity-side factor or cut to the cloud
+    (:meth:`~gensec.materials.codes.NormativeCode.capacity_envelope` has no
+    caller).  Under a code that reduces at the capacity the domain is
+    therefore the **nominal** one, and a verdict on it would publish a
+    nominal resistance as a design one (REVIEW_02 R-3, Phase 42 S-3).
+
+    The question is put to each material's code through the slot, never
+    by name: any code, present or future, that declares a reduction at the
+    capacity is stopped here until the capacity format is wired (roadmap
+    02, Phase 44 L-3).
+
+    Parameters
+    ----------
+    materials : iterable of Material
+        The loaded materials; each carries its governing ``code``.
+
+    Returns
+    -------
+    list of str
+        One line per code that reduces at the capacity; empty otherwise.
+    """
+    from ..materials.base import NormativeChoiceNotDeclared
+
+    seen, defects = set(), []
+    for material in materials:
+        code = getattr(material, "code", None)
+        if code is None or id(code) in seen:
+            continue
+        try:
+            reduction = code.design_reduction(material)
+        except NormativeChoiceNotDeclared:
+            continue
+        if reduction.where == "capacity":
+            seen.add(id(code))
+            defects.append(
+                f"{code.title} reduces the capacity, not the materials "
+                f"({reduction.source}); this build applies no "
+                f"capacity-side factor or cut to the resistance domain, "
+                f"so the domain is the nominal one and no verdict is "
+                f"issued under {code.title}")
+    return defects
+
+
+def refuse_unapplied_capacity_format(materials):
+    r"""
+    Raise :class:`NotImplementedError` when :func:`capacity_format_defects`
+    finds any (Phase 42 S-3).  A scope boundary, not a rejected input:
+    the CLI reports it as outside GenSec's modelled scope.
+    """
+    defects = capacity_format_defects(materials)
+    if defects:
+        raise NotImplementedError(
+            "no verdict can be issued:\n"
+            + "\n".join(f"  - {d}" for d in defects))

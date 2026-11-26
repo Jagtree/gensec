@@ -433,6 +433,9 @@ class _Session:
         from .solver.check import VerificationEngine
 
         data = _load_normalised_yaml(normalised_yaml)
+        # Phase 42 S-3 (REVIEW_02 R-3): same stop as ``gensec run``.
+        from .solver.verdict import refuse_unapplied_capacity_format
+        refuse_unapplied_capacity_format(data["materials"].values())
 
         section      = data["section"]
         demands      = data["demands"]

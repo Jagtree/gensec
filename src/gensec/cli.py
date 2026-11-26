@@ -241,6 +241,12 @@ def _run(args):
     combinations = data.get("combinations", [])
     envelopes = data.get("envelopes", [])
 
+    # Phase 42 S-3 (REVIEW_02 R-3): a code that reduces at the capacity
+    # gets no verdict from a build that does not apply that reduction.
+    # Asked before any domain is generated, so the refusal comes first.
+    from .solver.verdict import refuse_unapplied_capacity_format
+    refuse_unapplied_capacity_format(data["materials"].values())
+
     # --- Construction-history pre-flight ------------------------------
     # ``run_timeline`` is called at the far end of this function, after
     # the N-M diagrams, the 3D resistance surface and a printed
