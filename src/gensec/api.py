@@ -56,7 +56,7 @@ import time
 from functools import lru_cache
 from pathlib import Path
 from typing import Any, Literal, Optional, Union
-from gensec._version import __version__  # noqa: F401
+from gensec import __version__  # noqa: F401  (Phase 42 H-3: one resolution, in gensec/__init__)
 
 import yaml as _yaml
 from pydantic import BaseModel, Field

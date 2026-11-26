@@ -1069,7 +1069,7 @@ def build_timeline_dump(timeline, resolution, section, demand_db, *,
     >>> dump["schema"]                                    # doctest: +SKIP
     'gensec.timeline.dump'
     """
-    from .._version import __version__ as _gensec_version
+    from .. import __version__ as _gensec_version
 
     absences = _Absences()
 
