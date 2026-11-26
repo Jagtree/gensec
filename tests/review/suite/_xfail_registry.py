@@ -76,7 +76,6 @@ REPRODUCERS = {
     "test_pass11.py::test_R46_bar_declared_by_area_is_drawn_to_scale": "R-46",
     "test_pass12.py::test_R55_zero_demand_on_over_prestressed_section_is_not_verified": "R-55",
     "test_pass12.py::test_R54_thin_zone_keeps_its_area": "R-54",
-    "test_pass12.py::test_R56_cross_stage_double_count_is_refused": "R-56",
     "test_pass12.py::test_R57_documented_bare_yaml_invocation_runs": "R-57",
     "test_pass12.py::test_R59_inspect_of_shipped_example_returns_a_result": "R-59",
     "test_pass7.py::test_R34_dump_shows_the_tendon_stress_after_an_interval": "R-34",

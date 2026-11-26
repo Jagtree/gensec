@@ -2684,9 +2684,10 @@ def _resolve_prestress_actions(combinations, section):
     Returns
     -------
     dict
-        ``{(combination index, stage index): [(ref, tendon index),
-        ...]}`` for every entry that names a tendon by ``ref``; read by
-        :func:`_refuse_prestress_counted_twice`.
+        ``{(combination index, stage index): [(ref, tendon index) or
+        None, ...]}``, one item per entry of that stage's
+        ``_prestress_actions`` (``None`` for an entry located by
+        ``x``/``y``); read by :func:`_refuse_prestress_counted_twice`.
 
     Raises
     ------
@@ -2721,9 +2722,13 @@ def _resolve_prestress_actions(combinations, section):
                     spec, section, x_ref, y_ref, name_map)
                 for spec in specs
             ]
+            # Aligned with ``_prestress_actions``: ``(ref, tendon index)``
+            # for an entry that names a tendon, ``None`` for one located
+            # by x/y (Phase 42 S-7: the cumulative guard reads both).
             refs[(ci, si)] = [
-                (spec["ref"], _tendon_ref_index(spec["ref"], name_map))
-                for spec in specs if "ref" in spec
+                ((spec["ref"], _tendon_ref_index(spec["ref"], name_map))
+                 if "ref" in spec else None)
+                for spec in specs
             ]
     return refs
 
@@ -2893,13 +2898,28 @@ def _refuse_prestress_counted_twice(combinations, section, action_refs):
     state of :meth:`StagedDomainManager.initial_state`: every element
     active and bonded, tendon ``eps_init`` = declared ``eps_pe``.
 
+    **Cumulatively** (Phase 42 S-7, REVIEW_02 R-56, decision D7 (a)
+    ratified 2026-11-26).  The stage demand is cumulative, so an action
+    declared by ``ref`` while its tendon had no prestrain stays in the
+    demand of every later stage.  When a later stage gives that tendon
+    its prestrain (``eps_override``, i.e. grouting) the same force is
+    then counted twice -- until Phase 42 only the declaring stage was
+    checked.  The guard keeps, per tendon, the resultant of the ``ref``
+    actions still outstanding, and refuses a stage at whose end a tendon
+    carries prestrain while such an action is outstanding.  The action
+    is withdrawn by an entry whose resultant is exactly opposite, at
+    that stage or earlier: by ``ref`` (the exception to the letter of
+    F-1 ratified in D7) or by ``x``/``y`` at the tendon.  Any other
+    ``ref`` action on a prestrained tendon is refused as before.
+
     Parameters
     ----------
     combinations : list of dict
         Combinations after :func:`_resolve_section_ops`.
     section : GenericSection
     action_refs : dict
-        Output of :func:`_resolve_prestress_actions`.
+        Output of :func:`_resolve_prestress_actions`: per stage, one
+        item per resolved action, ``(ref, tendon index)`` or ``None``.
 
     Raises
     ------
@@ -2912,6 +2932,12 @@ def _refuse_prestress_counted_twice(combinations, section, action_refs):
     n_reb = int(section.x_rebars.size)
     eps_pe = np.asarray(section.eps_init_tendons, dtype=float)
     defects = []
+
+    def _opposite(v, s):
+        # Exact withdrawal: v = -s to the round-off of the resolution.
+        scale = max(float(np.abs(s).max()), 1.0)
+        return bool(np.all(np.abs(v + s) <= 1e-9 * scale))
+
     for ci, combo in enumerate(combinations):
         if "stages" not in combo:
             continue
@@ -2919,7 +2945,10 @@ def _refuse_prestress_counted_twice(combinations, section, action_refs):
         active = np.ones(n, bool)
         eps = np.zeros(n)
         eps[n_reb:] = eps_pe
+        outstanding = {}          # tendon index -> (ref, resultant)
+        cname = combo.get("name", ci)
         for si, stage in enumerate(combo["stages"]):
+            sname = stage.get("name", si)
             ops = stage.get("section_ops", {}) or {}
             if ops.get("activate"):
                 active[np.asarray(ops["activate"], dtype=int)] = True
@@ -2927,17 +2956,44 @@ def _refuse_prestress_counted_twice(combinations, section, action_refs):
                 active[np.asarray(ops["deactivate"], dtype=int)] = False
             for i, e in (ops.get("eps_override") or {}).items():
                 eps[int(i)] = float(e)
-            for ref, t in action_refs.get((ci, si), ()):
+            actions = stage.get("_prestress_actions", [])
+            tags = action_refs.get((ci, si), [None] * len(actions))
+            for act, tag in zip(actions, tags):
+                v = np.asarray(act.triple(), dtype=float)
+                withdrawn = next(
+                    (t for t, (_r, s) in outstanding.items()
+                     if _opposite(v, s)), None)
+                if withdrawn is not None:
+                    del outstanding[withdrawn]
+                    continue
+                if tag is None:
+                    continue          # a force located by x/y
+                ref, t = tag
                 u = n_reb + t
                 if active[u] and eps[u] != 0.0:
                     defects.append(
-                        f"    - combination '{combo.get('name', ci)}', "
-                        f"stage '{stage.get('name', si)}': ref "
-                        f"{ref!r} names a bonded tendon that is active "
+                        f"    - combination '{cname}', stage '{sname}': "
+                        f"ref {ref!r} names a bonded tendon that is active "
                         f"with prestrain eps_init = {float(eps[u])!r}. "
                         f"Its prestress is already in the section "
                         f"resultant; as an action it would be counted "
                         f"twice.")
+                else:
+                    prev = outstanding.get(t, (ref, np.zeros(3)))[1]
+                    outstanding[t] = (ref, prev + v)
+            for t, (ref, s) in list(outstanding.items()):
+                u = n_reb + t
+                if active[u] and eps[u] != 0.0:
+                    defects.append(
+                        f"    - combination '{cname}', stage '{sname}': "
+                        f"tendon {ref!r} receives its prestrain "
+                        f"eps_init = {float(eps[u])!r} while the action "
+                        f"declared for it at an earlier stage is still in "
+                        f"the cumulative demand (N = {s[0] / 1e3:.6g} kN): "
+                        f"its force would be counted twice.  Withdraw that "
+                        f"action at this stage by an entry with the "
+                        f"opposite resultant (ref or x/y).")
+                    del outstanding[t]
     if defects:
         raise ValueError(
             "prestress_actions: prestress counted twice (action and "
