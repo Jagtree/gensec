@@ -345,7 +345,10 @@ def test_the_probe_debt_is_pinned_at_its_measured_value():
     # (Phase 40) reached src/gensec with no declaration; each joined the
     # debt with its reason in observation_reasons.  _presets.py, which
     # 02aca33 had carried back, is removed again (Phase 38 decision).
-    assert len(R.OBSERVED) + len(R.UNOBSERVED) == 54
+    # 54 -> 55 (Phase 42, S-1): solver/verdict.py, the one verdict, joins
+    # the declarations as OBSERVED (numeric:examples, numeric:yaml_sls),
+    # not as debt; the debt stays 12.
+    assert len(R.OBSERVED) + len(R.UNOBSERVED) == 55
     assert len(debt) == 12, debt
     # Removed in Phase 38 rather than observed.  Asserted absent from
     # both tables, not merely off the debt list: a module that came back

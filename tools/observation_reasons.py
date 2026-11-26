@@ -375,6 +375,16 @@ _obs({
    "solver/sls.py and materials/verification_limits.py and never "
    "enters this module."),
 
+ "solver/verdict.py": (
+   ("numeric:examples", "numeric:yaml_sls"),
+   "The one verdict (Phase 42 S-1) and the capacity-format stop (S-3).  "
+   "Called only by solver/check.py, solver/timeline.py, "
+   "output/summary.py, cli.py and api.py, so it is watched through the "
+   "verdicts those families record (numeric:yaml_sls holds verdicts "
+   "produced from a document, refusals included).  To be confirmed by "
+   "the Phase 42 POST fingerprint diff: verdict keys must move where "
+   "S-1/S-2 changed a verdict, or this entry becomes DEBT."),
+
  "solver/analysis.py": (
    ("numeric:analysis", "numeric:examples", "numeric:sls"),
    "Combination and demand resolution.  numeric:analysis was added in "
