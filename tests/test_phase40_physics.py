@@ -69,7 +69,9 @@ class TestF1PrestressCountedTwice:
     def test_a_tendon_inactive_at_that_stage_is_an_action(self, tmp_path):
         doc = _case("F1_pretensioned_uls.yaml")
         stage = doc["combinations"][0]["stages"][0]
-        stage["section_ops"] = {"deactivate": ["T1"]}
+        # Phase 42 S-8: a deactivation declares its release (no
+        # effect at the first stage).
+        stage["section_ops"] = {"deactivate": ["T1"], "release": False}
         d = _load(doc, tmp_path)
         assert len(d["combinations"][0]["stages"][0]
                    ["_prestress_actions"]) == 1
@@ -86,7 +88,8 @@ class TestF1PrestressCountedTwice:
         its prestrain (the same action refused, on s2 only)."""
         doc = _case("F1_pretensioned_uls.yaml")
         s1 = doc["combinations"][0]["stages"][0]
-        s1["section_ops"] = {"deactivate": ["T1"]}
+        # Phase 42 S-8: a deactivation declares its release.
+        s1["section_ops"] = {"deactivate": ["T1"], "release": False}
         s2 = copy.deepcopy(s1)
         s2["name"] = "s2"
         s2["section_ops"] = {"activate": ["T1"]}

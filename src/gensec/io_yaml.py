@@ -932,6 +932,11 @@ def load_yaml(filepath):
     # element states are known.
     _refuse_prestress_counted_twice(combinations, section, action_refs)
 
+    # Phase 42 S-8 (REVIEW_02 R-39, D5c): a deactivation states whether
+    # the element's force is released as an action; a passive bar cannot
+    # keep pushing once removed.
+    _refuse_implicit_or_passive_release(combinations, section)
+
     # ---- Envelopes ----
     envelopes = [_parse_envelope(e)
                  for e in data.get("envelopes", [])]
@@ -3002,6 +3007,71 @@ def _refuse_prestress_counted_twice(combinations, section, action_refs):
             + "\n    An action may name a tendon that is inactive at "
               "that stage or carries no prestrain; an unbonded or "
               "external tendon is located by 'x'/'y'.")
+
+
+def _refuse_implicit_or_passive_release(combinations, section):
+    r"""
+    Refuse a ``deactivate`` whose force release is undeclared, or
+    declared on a passive bar (Phase 42 S-8; REVIEW_02 R-39; D5c).
+
+    ``release: true`` adds to the cumulative demand the action ``-F`` of
+    the element's force.  For a bar that carried compression that is a
+    *tensile* increment: the external load of the following stages fell
+    by the force the bar held (measured: a 300x300 column at -2100 kN,
+    above its plain-concrete capacity of 2011.5 kN, verified with eta
+    0.98).  Statics wants the opposite: the external load is unchanged
+    and the remaining section takes the bar's share -- which is
+    ``release: false`` (the active set changes, the demand does not).
+    A tendon has two readings, both legitimate: cut (``false``) or kept
+    anchored and pulling, an external tendon (``true``).
+
+    So: a stage that deactivates elements must declare ``release`` (no
+    default), and ``release: true`` is refused when a passive bar is
+    among them.  The release as a declared action with its destination
+    is roadmap 02 F47 T-10.
+
+    Parameters
+    ----------
+    combinations : list of dict
+        Combinations after :func:`_resolve_section_ops`.
+    section : GenericSection
+
+    Raises
+    ------
+    ValueError
+        One line per offending stage.
+    """
+    n_reb = int(getattr(section, "x_rebars", np.empty(0)).size)
+    defects = []
+    for combo in combinations:
+        for stage in combo.get("stages", ()):
+            ops = stage.get("section_ops", {}) or {}
+            deact = list(ops.get("deactivate", []) or [])
+            if not deact:
+                continue
+            where = (f"    - combination '{combo.get('name')}', stage "
+                     f"'{stage.get('name')}'")
+            if "release" not in ops:
+                defects.append(
+                    f"{where}: deactivate {deact} without 'release'.  It "
+                    f"states whether the removed elements' force is put "
+                    f"back on the section as an action (true) or the "
+                    f"remaining section takes it at unchanged external "
+                    f"demand (false).  Admissible: true, false")
+            elif ops["release"] is True:
+                bars = [i for i in deact if int(i) < n_reb]
+                if bars:
+                    defects.append(
+                        f"{where}: release: true with passive bar(s) "
+                        f"{bars} among the deactivated elements.  The "
+                        f"released action of a bar lowers the external "
+                        f"demand by the force it carried, which a removed "
+                        f"bar cannot exert.  Admissible for a passive "
+                        f"bar: release: false")
+    if defects:
+        raise ValueError(
+            "section_ops: force release of deactivated elements "
+            "(Phase 42, REVIEW_02 R-39).\n" + "\n".join(defects))
 
 
 # ---- Section-ops parsing + resolution (Phase-3 staged YAML) ----

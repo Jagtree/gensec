@@ -30,7 +30,9 @@ combinations:
     stages:
       - name: build-A
         components: [{ref: G, factor: 1.0}]
-        section_ops: {deactivate: [B1, B2]}
+        # Phase 42 S-8: bars not yet installed, never stressed: removed
+        # cleanly (the release has no effect at the first stage).
+        section_ops: {deactivate: [B1, B2], release: false}
         time: 0
       - name: add-B
         components: [{ref: E, factor: 1.0}]

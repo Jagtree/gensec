@@ -117,7 +117,9 @@ combinations:
     stages:
       - name: build-A
         components: [{ref: G, factor: 1.0}]
-        section_ops: {deactivate: [B1, B2]}
+        # Phase 42 S-8: a deactivation declares its release; bars not
+        # yet installed are removed cleanly (no effect at stage 0).
+        section_ops: {deactivate: [B1, B2], release: false}
         time: 0
       - name: add-B
         components: [{ref: E, factor: 1.0}]
@@ -243,7 +245,8 @@ def test_reference_mechanism():
 
     # The loader resolved the YAML ops: names -> union indices.
     stages = data["combinations"][0]["stages"]
-    assert stages[0]["section_ops"] == {"deactivate": [2, 3]}
+    assert stages[0]["section_ops"] == {"deactivate": [2, 3],
+                                         "release": False}
     assert stages[1]["section_ops"] == {"activate": [2, 3]}
     assert "_section_ops_spec" not in stages[0]
     print("    OK")
@@ -274,7 +277,8 @@ def test_yaml_equals_api():
     stages_b = [
         {"name": "build-A",
          "components": [{"ref": "G", "factor": 1.0}],
-         "section_ops": {"deactivate": [2, 3]}, "time": 0.0},
+         "section_ops": {"deactivate": [2, 3], "release": False},
+         "time": 0.0},
         {"name": "add-B",
          "components": [{"ref": "E", "factor": 1.0}],
          "section_ops": {"activate": [2, 3]}, "time": 28.0,
@@ -312,7 +316,9 @@ def test_yaml_equals_api():
 def test_capacity_frozen_identity():
     print("[4] capacity-frozen staged YAML == legacy engine output")
     frozen_yaml = TOY_YAML.replace(
-        "        section_ops: {deactivate: [B1, B2]}\n", "").replace(
+        # Phase 42 S-8: the toy now declares its release.
+        "        section_ops: {deactivate: [B1, B2], release: false}\n",
+        "").replace(
         "        section_ops: {activate: [2, 3]}\n", "")
     data = _load_toy(frozen_yaml)
     sec = data["section"]
