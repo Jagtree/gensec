@@ -16,7 +16,6 @@ REPRODUCERS = {
     "test_R03_aci_nominal_strength.py::test_aci_beam_above_phi_mn_is_not_verified": "R-3",
     "test_R03_aci_nominal_strength.py::test_aci_column_above_phi_pn_max_is_not_verified": "R-3",
     "test_R06_eta2d_available.py::test_eta_2d_at_n_minus_1500": "R-6",
-    "test_R07_eta2d_origin_outside.py::test_outside_demand_not_verified_when_eta_2d_is_the_only_metric": "R-7",
     "test_R07_eta2d_origin_outside.py::test_inside_demand_has_eta_2d_below_one": "R-7",
     "test_R08_silent_keys.py::test_tendon_misspelt_bonded_is_refused": "R-8",
     "test_R08_silent_keys.py::test_tendon_misspelt_prestrain_is_refused": "R-8",

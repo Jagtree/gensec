@@ -239,25 +239,32 @@ class DomainChecker:
     #  Point queries
     # ------------------------------------------------------------------
 
+    def _in_plane(self, Mx, My):
+        r"""
+        ``(in-plane moment, off-plane moment, its name)`` of a 2-D domain.
+
+        A 2-D domain is N-Mx (``direction`` ``'x'`` or unset) or N-My
+        (``'y'``, built by ``generate(direction='y')``).  Until Phase 42
+        :meth:`_make_point` took ``Mx`` for both, so on an N-My domain a
+        demand ``(N, 0, My)`` was checked at ``(N, 0)``: the hull metrics
+        never saw ``My`` (found by the S-5 stop on the Phase 41 M-7 test).
+        """
+        if self.direction == "y":
+            return My, Mx, "Mx"
+        return Mx, My, "My"
+
     def _make_point(self, N, Mx, My=0.0):
         """Build a point array consistent with hull dimensionality.
 
-        On a 2-D (N-M) domain a non-zero ``My`` is refused, not dropped
-        (Phase 42 S-5, REVIEW_02 R-5): until then a triangle-meshed or
-        one-column section verified ``(N, Mx, My)`` as ``(N, Mx)``, so a
-        demand at 3.8 times the biaxial capacity was reported verified.
+        On a 2-D domain the in-plane moment is taken by direction
+        (:meth:`_in_plane`); the off-plane one is not part of the point.
+        Refusing a demand that carries it is the verification engine's
+        job (Phase 42 S-5), because helpers such as
+        :meth:`boundary_point_along_ray` pass it through by design.
         """
         if self.ndim == 3:
             return np.array([N, Mx, My], dtype=float)
-        if My != 0.0:
-            raise ValueError(
-                f"a demand with My = {My / 1e6:.6g} kNm cannot be checked "
-                f"on this resistance domain: it is two-dimensional "
-                f"(N-Mx), so My would be dropped.  The section was "
-                f"classified uniaxial (a triangle mesh or a single fibre "
-                f"column); a 3-D domain for such sections is roadmap 02 "
-                f"F45 G-1")
-        return np.array([N, Mx], dtype=float)
+        return np.array([N, self._in_plane(Mx, My)[0]], dtype=float)
 
     def _to_norm(self, p):
         """
@@ -1318,6 +1325,24 @@ class VerificationEngine:
         - ``eta_2D`` — ray-cast in the :math:`(M_x,M_y)` plane at
           fixed :math:`N`.  Flexural growth at fixed axial force.
         """
+        # Phase 42 S-5 (REVIEW_02 R-5): on a 2-D domain the off-plane
+        # moment is refused, not dropped.  Until then a triangle-meshed
+        # or one-column section verified (N, Mx, My) as (N, Mx): a demand
+        # at 3.8 times the biaxial capacity was reported verified.  A
+        # non-finite component is not refused here: it makes the point
+        # not verified, like any non-finite demand (S-1).
+        if self.domain.ndim == 2:
+            _inp, off, off_name = self.domain._in_plane(Mx, My)
+            if np.isfinite(off) and off != 0.0:
+                plane = "N-My" if off_name == "Mx" else "N-Mx"
+                raise ValueError(
+                    f"a demand with {off_name} = {off / 1e6:.6g} kNm "
+                    f"cannot be checked on this resistance domain: it is "
+                    f"two-dimensional ({plane}), so {off_name} would be "
+                    f"dropped.  A section classified uniaxial (a triangle "
+                    f"mesh or a single fibre column) has a 2-D domain; a "
+                    f"3-D domain for such sections is roadmap 02 F45 G-1")
+
         result = {}
         etas = []          # used for ``verified``
 

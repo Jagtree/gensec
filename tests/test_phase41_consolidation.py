@@ -452,4 +452,13 @@ class TestM7AttainedVerdict:
         assert gap[10] > 0.03                  # the battery's case
         assert gap[5] < 0.6 * gap[10]          # shrinks with the mesh
         r = nm.generate(n_points=200, direction="y")
-        assert _verdict(nm, r, "y", Nq, o - 0.02 * abs(o))["verified"]
+        # Phase 42 (W-2): until Phase 42 DomainChecker checked a demand on
+        # an N-My domain at (N, Mx) = (N, 0), so this assertion passed with
+        # My never seen.  Checked at (N, My), measured: the demand (0.98 x
+        # oracle = 19.283 kNm) lies outside the hull of generate, whose
+        # largest My near N is 19.216 kNm -- the known under-sampling of
+        # the brittle branch (ledger 41 s11.1), conservative.  So it is
+        # not verified, and is outside rather than in a filled concavity.
+        res = _verdict(nm, r, "y", Nq, o - 0.02 * abs(o))
+        assert res["inside"] is False and res["verified"] is False
+        assert "convexity_verdict" not in res
