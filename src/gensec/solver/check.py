@@ -119,6 +119,8 @@ import numpy as np
 from scipy.spatial import ConvexHull
 from scipy.optimize import linprog
 
+from .verdict import all_verified, issue_verdict
+
 
 # ==================================================================
 #  DomainChecker — 3-D hull operations
@@ -1329,23 +1331,27 @@ class VerificationEngine:
                     etas.append(e2)
                 else:
                     result["eta_2D"] = None
+                    etas.append(None)     # asked for, not computable
             except Exception as exc:
                 import sys
                 print(f"  WARNING: eta_2D failed at N={N/1e3:.1f} kN:"
                       f" {exc}", file=sys.stderr)
                 result["eta_2D"] = None
+                etas.append(None)         # asked for, not computable
 
-        result["inside"] = self.domain.is_inside(N, Mx, My)
-        result["verified"] = (all(e <= 1.0 for e in etas)
-                              if etas else result["inside"])
+        result["inside"] = bool(self.domain.is_inside(N, Mx, My))
         # D0-3 (b): the hull may fill in a concavity of the domain.  A
         # demand inside the hull is verified only if some admissible
         # state attains its moment at its own N.
+        convexity = None
         if result["inside"]:
-            verdict = self._attained_check(N, Mx, My)
-            if verdict is not None:
-                result["verified"] = False
-                result["convexity_verdict"] = verdict
+            convexity = self._attained_check(N, Mx, My)
+            if convexity is not None:
+                result["convexity_verdict"] = convexity
+        # Phase 42 S-1 (D1-i): the one verdict, from unrounded values.
+        result["verified"] = issue_verdict(
+            inside=result["inside"], etas=etas,
+            attained_failure=convexity)
         return result
 
     def _attained_check(self, N, Mx, My):
@@ -1578,6 +1584,10 @@ class VerificationEngine:
             "My_kNm": round(prev_My / 1e6, 4),
         }
 
+        # Enabled path metrics of this step, unrounded, for the verdict
+        # (Phase 42 S-1).  ``None`` = asked for and not computable.
+        path_etas = []
+
         # eta_path_norm_ray (3D ray-cast in normalised space)
         if self.do_path:
             ep = self.domain.eta_path_norm_ray(
@@ -1585,6 +1595,7 @@ class VerificationEngine:
                 cum_N, cum_Mx, cum_My)
             sr["eta_path_norm_ray"] = round(ep, 4)
             all_etas.append(ep)
+            path_etas.append(ep)
 
         # eta_path_norm_beta (composite-ratio along segment)
         if self.do_path_norm_beta:
@@ -1593,6 +1604,7 @@ class VerificationEngine:
                 cum_N, cum_Mx, cum_My)
             sr["eta_path_norm_beta"] = round(epb, 4)
             all_etas.append(epb)
+            path_etas.append(epb)
 
         # eta_path_2D (conditional on delta_N)
         if self.do_path_2D:
@@ -1610,14 +1622,21 @@ class VerificationEngine:
                         prev_Mx, prev_My, cum_Mx, cum_My)
                     sr["eta_path_2D"] = round(ep2, 4)
                     all_etas.append(ep2)
+                    path_etas.append(ep2)
                 else:
                     sr["eta_path_2D"] = None
+                    path_etas.append(None)    # not computable: fails
                     sr["warning"] = (
                         "Mx-My contour degenerate at "
                         f"N={cum_N/1e3:.1f} kN, "
-                        "eta_path_2D skipped"
+                        "eta_path_2D not computable"
                     )
             else:
+                # Not applicable by definition (the metric is defined
+                # for a step at near-constant N only, delta_N_tol): the
+                # step is judged by its other metrics.  Phase 42 S-1
+                # keeps this documented skip distinct from "not
+                # computable", which fails the verdict.
                 sr["eta_path_2D"] = None
                 sr["warning"] = (
                     f"delta_N={delta_N_ratio*100:.1f}% "
@@ -1642,6 +1661,12 @@ class VerificationEngine:
             all_etas.append(cum_etas["eta_2D"])
         if "convexity_verdict" in cum_etas:
             sr["convexity_verdict"] = cum_etas["convexity_verdict"]
+        sr["inside"] = cum_etas["inside"]
+        # Phase 42 S-1: the step is verified iff its cumulative point is
+        # (on this stage's domain) and every computed path metric is a
+        # finite number not above 1.
+        sr["verified"] = (cum_etas["verified"] is True
+                          and issue_verdict(inside=True, etas=path_etas))
 
     def _resolve_stage_states(self, stages):
         r"""
@@ -1892,8 +1917,11 @@ class VerificationEngine:
                 "N": cum_N, "Mx": cum_Mx, "My": cum_My,
             },
             "eta_governing": round(eta_gov, 4),
-            "inside": inside,
-            "verified": eta_gov <= 1.0 and not convexity,
+            "inside": bool(inside),
+            # Phase 42 S-1: every stage verified on its own domain (a
+            # NaN stage, an exterior stage, a non-computable metric or a
+            # filled-in concavity each fail it).
+            "verified": all_verified(stage_results),
         }
         if convexity:
             out["convexity_verdict"] = convexity
@@ -1982,7 +2010,10 @@ class VerificationEngine:
             "name": env_name,
             "eta_max": round(eta_max, 4),
             "governing_member": gov_name,
-            "verified": eta_max <= 1.0 and not convexity,
+            # Phase 42 S-1: at least one member and every member
+            # verified (an exterior member whose eta rounds to 1.0000,
+            # a NaN member and an empty envelope all fail).
+            "verified": all_verified(member_results),
             "members": member_results,
         }
         if convexity:

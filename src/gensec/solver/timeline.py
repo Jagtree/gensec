@@ -3014,18 +3014,29 @@ def governing_point(per_point_results: Dict[str, dict]) -> dict:
         ``{"governing_point", "eta_governing", "verified",
         "per_point": {...}}``.
     """
+    from .verdict import all_verified
+
     best_pt, best_eta = None, -float("inf")
     for pt, res in per_point_results.items():
         eta = res.get("eta_governing", res.get("eta_norm"))
         if eta is not None and np.isfinite(eta) and eta > best_eta:
             best_eta, best_pt = eta, pt
-    return {
+    # Phase 42 S-1 (REVIEW_02 R-40): the governing eta is reported, but
+    # the verdict needs every anchor point solved and verified -- a point
+    # with no result is no longer skipped, and an exterior point whose
+    # eta rounds to 1.0 no longer passes.
+    unsolved = sorted(pt for pt, res in per_point_results.items()
+                      if res.get("verified") is not True)
+    out = {
         "governing_point": best_pt,
         "eta_governing": (round(best_eta, 4)
                           if best_pt is not None else None),
-        "verified": (best_eta <= 1.0 if best_pt is not None else False),
+        "verified": all_verified(per_point_results.values()),
         "per_point": per_point_results,
     }
+    if unsolved:
+        out["not_verified_points"] = unsolved
+    return out
 
 
 # ---------------------------------------------------------------------------

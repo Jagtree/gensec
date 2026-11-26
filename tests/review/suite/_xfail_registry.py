@@ -12,9 +12,6 @@ fixes the finding, and update audit/20271117/TRACKER.csv.
 
 REPRODUCERS = {
     "test_R01_exterior_eta.py::test_exterior_demand_reports_eta_above_one": "R-1",
-    "test_R01_exterior_eta.py::test_envelope_of_an_exterior_member_is_not_verified": "R-1",
-    "test_R01_exterior_eta.py::test_summary_statistics_count_the_exterior_demand_as_failed": "R-1",
-    "test_R01_exterior_eta.py::test_staged_combination_of_an_exterior_demand_is_not_verified": "R-1",
     "test_R02_exterior_eta_monotone.py::test_exterior_eta_is_monotone_in_the_exceedance": "R-2",
     "test_R03_aci_nominal_strength.py::test_aci_beam_above_phi_mn_is_not_verified": "R-3",
     "test_R03_aci_nominal_strength.py::test_aci_column_above_phi_pn_max_is_not_verified": "R-3",
@@ -70,7 +67,6 @@ REPRODUCERS = {
     "test_R37_R45_pass6.py::test_R37_banded_slice_is_not_outside_the_reference_contour": "R-37",
     "test_R37_R45_pass6.py::test_R38_analyze_applies_the_history_of_an_anchored_combination": "R-38",
     "test_R37_R45_pass6.py::test_R39_removing_loaded_bars_does_not_unload_the_section": "R-39",
-    "test_R37_R45_pass6.py::test_R40_unsolved_anchor_point_is_not_verified": "R-40",
     "test_R37_R45_pass6.py::test_R41_unloaded_section_has_zero_utilisation": "R-41",
     "test_R37_R45_pass6.py::test_R42_gamma_P_keyword_needs_a_declared_code": "R-42",
     "test_R37_R45_pass6.py::test_R43_ideal_area_includes_non_embedded_reinforcement": "R-43",
@@ -90,8 +86,6 @@ REPRODUCERS = {
     "test_pass7.py::test_R34_dump_shows_the_tendon_stress_after_an_interval": "R-34",
     "test_pass8.py::test_R46_polar_figure_draws_the_computed_curvatures": "R-46",
     "test_pass8.py::test_R46_missing_eta_is_not_a_zero_bar": "R-46",
-    "test_pass9.py::test_R47_staged_combination_with_a_NaN_stage_is_not_verified": "R-47",
-    "test_pass9.py::test_R47_empty_envelope_is_not_verified": "R-47",
     "test_pass9.py::test_R48_declared_phi_changes_the_loss": "R-48",
     "test_pass9.py::test_R48_unknown_declared_quantity_is_refused": "R-48",
     "test_pass9.py::test_R49_api_polar_plot_renders": "R-49",

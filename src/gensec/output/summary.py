@@ -206,8 +206,9 @@ def compute_summary_stats(results, result_type="demand"):
         Summary with keys:
 
         - ``n_total`` (int): total number of items.
-        - ``n_verified`` (int): items with :math:`\eta \le 1`.
-        - ``n_fail`` (int): items with :math:`\eta > 1`.
+        - ``n_verified`` (int): items whose ``verified`` is True.
+        - ``n_fail`` (int): items not verified (Phase 42 S-1: the
+          engine's verdicts are counted, not :math:`\eta > 1`).
         - ``eta_max`` (float): worst :math:`\eta`.
         - ``eta_mean`` (float): mean of governing :math:`\eta`.
         - ``eta_p95`` (float): 95th percentile.
@@ -242,7 +243,10 @@ def compute_summary_stats(results, result_type="demand"):
     etas = np.array([r["_eta_governing"] for r in ranked])
 
     n_total = len(etas)
-    n_fail = int(np.sum(etas > 1.0))
+    # Phase 42 S-1 (REVIEW_02 R-1): the counts are the engine's verdicts,
+    # not eta > 1 -- an exterior demand whose eta rounds to 1.0000 is a
+    # failure, and so is an item without a verdict.
+    n_fail = sum(1 for r in ranked if r.get("verified") is not True)
     governing = ranked[0]
 
     return {
