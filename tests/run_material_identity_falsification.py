@@ -559,9 +559,10 @@ from gensec.materials.concrete import Concrete
 from gensec.materials.steel import Steel
 from gensec.solver.section_state import geometry_signature
 
+# Phase 42 H-2 (R-0): declared since Phase 39 (no default); values = the former defaults.
 conc = Concrete(fck=45.0, gamma_c=1.5,
-                long_term_reduction_factor=0.85); conc.name = "C45"
-steel = Steel(fyk=450.0); steel.name = "B450C"
+                long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0); conc.name = "C45"
+steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True); steel.name = "B450C"
 sec = GenericSection(
     polygon=Polygon([(0.0, 0.0), (300.0, 0.0), (300.0, 600.0), (0.0, 600.0)]),
     bulk_material=conc,
@@ -730,7 +731,7 @@ def axis_a7():
         "from gensec.output.timeline_dump import build_timeline_dump;"
         "a = np.ascontiguousarray([1.0, 2.0, 3.0]);"
         "m = Concrete(fck=45.0, gamma_c=1.5, "
-        "             long_term_reduction_factor=0.85);"
+        "             long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0);"  # Phase 42 H-2 (R-0)
         "d = load_yaml(%r);"
         "tl = ConstructionTimeline.from_document(d);"
         "db = {x['name']: {'N': x.get('N', 0.0), 'Mx': x.get('Mx', 0.0),"

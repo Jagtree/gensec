@@ -528,10 +528,11 @@ from gensec.solver.section_state import (
     SectionState, digest_to_int, geometry_digest, geometry_signature,
 )
 
+# Phase 42 H-2 (R-0): declared since Phase 39 (no default); values = the former defaults.
 conc = Concrete(fck=45.0, gamma_c=1.5, fct=3.8, Ec=36283.0,
-                long_term_reduction_factor=0.85)
+                long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035)
 conc.name = "whatever-{seed}"
-steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0)
+steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
 poly = Polygon([(0.,0.), (400.,0.), (400.,700.), (0.,700.)])
 rebars = [RebarLayer(x=50.,  y=50.,  As=452.4, material=steel),
           RebarLayer(x=350., y=50.,  As=452.4, material=steel),
