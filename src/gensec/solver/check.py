@@ -240,9 +240,23 @@ class DomainChecker:
     # ------------------------------------------------------------------
 
     def _make_point(self, N, Mx, My=0.0):
-        """Build a point array consistent with hull dimensionality."""
+        """Build a point array consistent with hull dimensionality.
+
+        On a 2-D (N-M) domain a non-zero ``My`` is refused, not dropped
+        (Phase 42 S-5, REVIEW_02 R-5): until then a triangle-meshed or
+        one-column section verified ``(N, Mx, My)`` as ``(N, Mx)``, so a
+        demand at 3.8 times the biaxial capacity was reported verified.
+        """
         if self.ndim == 3:
             return np.array([N, Mx, My], dtype=float)
+        if My != 0.0:
+            raise ValueError(
+                f"a demand with My = {My / 1e6:.6g} kNm cannot be checked "
+                f"on this resistance domain: it is two-dimensional "
+                f"(N-Mx), so My would be dropped.  The section was "
+                f"classified uniaxial (a triangle mesh or a single fibre "
+                f"column); a 3-D domain for such sections is roadmap 02 "
+                f"F45 G-1")
         return np.array([N, Mx], dtype=float)
 
     def _to_norm(self, p):
@@ -1426,7 +1440,10 @@ class VerificationEngine:
             "Mx_kNm": round(Mx / 1e6, 4),
             "My_kNm": round(My / 1e6, 4),
         }
-        result.update(self._compute_etas(N, Mx, My))
+        try:
+            result.update(self._compute_etas(N, Mx, My))
+        except ValueError as exc:
+            raise ValueError(f"demand {demand['name']!r}: {exc}") from exc
         return result
 
     def check_demands(self, demands):
