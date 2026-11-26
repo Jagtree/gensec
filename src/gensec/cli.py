@@ -85,8 +85,27 @@ _ANALYZE_DOMAIN_N_POINTS = 60
 #  Main entry point
 # ==================================================================
 
+def _utf8_stdio():
+    """Write the CLI's text as UTF-8 whatever the stream's locale encoding.
+
+    The reports print symbols (eta, epsilon, chi) that a legacy code page
+    such as cp1252 cannot encode.  An interactive Windows console is
+    already UTF-8 (PEP 528); a redirected stdout is not, and the first
+    such symbol raised ``UnicodeEncodeError`` -- a ``ValueError`` -- which
+    ``main`` then reported as a rejected input (Phase 42, W-1).  A stream
+    that cannot be reconfigured (a caller's own object) is left alone.
+    """
+    for stream in (sys.stdout, sys.stderr):
+        encoding = (getattr(stream, "encoding", None) or "").lower()
+        if encoding.replace("-", "").replace("_", "") == "utf8":
+            continue
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8")
+
+
 def main(argv=None):
     """GenSec CLI entry point with subcommands."""
+    _utf8_stdio()
     parser = argparse.ArgumentParser(
         prog="gensec",
         description="GenSec -- fiber-based cross-section analysis.",
