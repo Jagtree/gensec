@@ -166,6 +166,10 @@ def concrete_from_ec2(fck, ls, loadtype, TypeConc, NA, time, *,
         "alpha_ct": (float(ec2.alpha_ct), ec2.annex_sources["alpha_ct"]),
         "k_t": (float(ec2.k_t), ec2.annex_sources["k_t"]),
     }
+    # Phase 42 S-4 (REVIEW_02 R-4): the annex the factors were read
+    # from, under a code-neutral name, so that the governing code can
+    # say whether it adopts it (NormativeCode.national_annexes).
+    c.national_annex = NA
     return c
 
 

@@ -15,8 +15,6 @@ REPRODUCERS = {
     "test_R02_exterior_eta_monotone.py::test_exterior_eta_is_monotone_in_the_exceedance": "R-2",
     "test_R03_aci_nominal_strength.py::test_aci_beam_above_phi_mn_is_not_verified": "R-3",
     "test_R03_aci_nominal_strength.py::test_aci_column_above_phi_pn_max_is_not_verified": "R-3",
-    "test_R04_ntc_class_concrete.py::test_ntc18_class_concrete_fcd[EC2]": "R-4",
-    "test_R04_ntc_class_concrete.py::test_ntc18_class_concrete_fcd[French]": "R-4",
     "test_R05_triangle_mesh_drops_my.py::test_my_demand_is_not_silently_dropped": "R-5",
     "test_R06_eta2d_available.py::test_eta_2d_at_n_minus_1500": "R-6",
     "test_R07_eta2d_origin_outside.py::test_outside_demand_not_verified_when_eta_2d_is_the_only_metric": "R-7",

@@ -304,6 +304,14 @@ class NormativeCode(ABC):
     #: under it (AUD-I-1).
     laws = frozenset({"steel", "tabulated"})
 
+    #: The national annexes whose nationally determined factors this code
+    #: adopts, for a law that reads them from an annex (the material
+    #: carries ``national_annex``).  ``None``: the code states nothing
+    #: about annexes, and admits no such law anyway.  An empty set: it
+    #: adopts none of those implemented -- its own factors are not in
+    #: this build (Phase 42 S-4, REVIEW_02 R-4).
+    national_annexes = None
+
     def __repr__(self):
         return f"<{type(self).__name__} {self.key!r}>"
 
@@ -356,6 +364,15 @@ class NormativeCode(ABC):
                         f"capacity, not the materials ({reduction.source}),"
                         f" so a material partial factor is the constant "
                         f"of a code that reduces at the material")
+        annex = getattr(material, "national_annex", None)
+        if annex is not None and self.national_annexes is not None                 and annex not in self.national_annexes:
+            adopted = (sorted(self.national_annexes)
+                       if self.national_annexes else "none")
+            defects.append(
+                f"NA = {annex!r}: the law reads its nationally determined "
+                f"factors (alpha_cc, alpha_ct, k_t) from that annex, and "
+                f"{self.title} does not adopt it.  Annexes adopted under "
+                f"{self.title} in this build: {adopted}")
         defects.extend(self._constant_defects(material_type, material))
         return defects
 
@@ -695,6 +712,12 @@ class EC2Code(NormativeCode):
     laws = NormativeCode.laws | {"concrete_ec2_gen1",
                                  "concrete_ec2_gen1_custom",
                                  "prestressing_steel_ec2"}
+
+    @property
+    def national_annexes(self):
+        r"""The annexes of EN 1992-1-1 implemented in this build."""
+        from .ec2_properties import _ANNEXES
+        return frozenset(_ANNEXES)
     _GAMMA_SOURCE = ("EN 1992-1-1:2004 §2.4.2.4 -- partial factors for "
                      "materials at the ultimate limit state")
     _SOURCE = ("EN 1992-1-1:2004 §3.1.3 Table 3.1 -- E_cm, secant "
@@ -850,6 +873,15 @@ class NTC18Code(EC2Code):
 
     key = "ntc18"
     title = "NTC 2018 (D.M. 17/01/2018)"
+    #: Phase 42 S-4 (REVIEW_02 R-4): NTC 2018 is not EN 1992-1-1 with a
+    #: national annex.  It states its own alpha_cc (§4.1.2.1.1.1), which
+    #: is not implemented here because its text has not been read in a
+    #: session (roadmap 02, D9 / A-2).  So it adopts none of the EN
+    #: annexes: a class concrete declared with NA EC2 or French under
+    #: ``ntc18`` integrated with alpha_cc = 1.0 and is now refused.  The
+    #: law with its constants declared (``concrete_ec2_gen1_custom``)
+    #: carries no annex and is unaffected.
+    national_annexes = frozenset()
     _GAMMA_SOURCE = ("NTC 2018 §4.1.2.1.1.1 -- coefficienti parziali "
                      "sui materiali allo stato limite ultimo")
     _SOURCE = ("NTC 2018 §11.2.10.3 -- modulo elastico secante del "
