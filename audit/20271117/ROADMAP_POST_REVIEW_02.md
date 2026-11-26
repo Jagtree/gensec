@@ -1,4 +1,4 @@
-# ROADMAP post REVIEW_02 (review cieca) — bozza da ratificare
+# ROADMAP post REVIEW_02 (review cieca) — decisioni ratificate il 2026‑11‑26
 
 Fonti: `REVIEW_GenSec.md` (12 passate, 61 finding R‑0 … R‑60) e
 `review_GenSec.zip` (`findings/`, `TRACKER.csv`, `tests/` = 84 riproduttori
@@ -57,7 +57,28 @@ la ratifica di G5 (ledger 41 §12). Proposta in §1, D‑10.
 
 ---
 
-## 1. Decisioni da ratificare prima di codificare (Fase 0‑bis)
+## 1. Decisioni (Fase 0‑bis)
+
+### 1.0 Esito della ratifica (utente, 2026‑11‑26)
+
+| ID | Decisione ratificata |
+|---|---|
+| D1 | (i) **Verdetto separato da η**: un'unica funzione, `verified = risolto ∧ η finito ∧ inside ∧ attained (se disponibile)`, per CLI, API, inviluppi, staged, timeline. (ii) `eta_norm`/`eta_norm_beta` esterni = **distanza esatta dal politopo** (piccolo problema quadratico per domanda), non il massimo sui semipiani violati. (iii) Metriche a raggio con base fuori dal dominio = **non calcolabile** (quindi non verificato). (iv) η dallo stato di riferimento dichiarato: **rinviato**, registrato in §6‑bis. |
+| D2 | (a) Modulo norma unico fornitore dei fattori. |
+| D3 | (a) Nessun default: omissione → rifiuto che nomina la chiave. |
+| D3‑bis | (a) Fibre ritagliate sul poligono di zona (aree esatte). |
+| D4 | (a) Legge di trazione dichiarata in ogni verifica SLS, memoria della fessurazione, rifiuto se assente. |
+| D5a | (a) `sequence: listed \| simultaneous` obbligatoria per eventi `stress` con più cavi. |
+| D5b | (a) `analyze` rifiuta le combinazioni ancorate (Fase 42), poi rigioca la storia (Fase 47). |
+| D5c | (a) Disattivare cambia solo l'insieme attivo; `release` obbligatoria e documentata per i cavi. |
+| D6 | (a) Intervallo chiuso, stessa tolleranza per legge e ammissibilità, definita in un solo punto. |
+| D7 | (a) Guardia F‑1 cumulativa; annullamento con `ref` ammesso solo come annullamento esatto della propria azione precedente. **Eccezione esplicita alla lettera di F‑1, ratificata.** |
+| D8 | (a) ACI rifiutato in Fase 42, implementato in Fase 44. **Principio nuovo, vincolante:** GenSec deve poter ospitare *qualsiasi* norma, attuale o futura, nota o sconosciuta. Quindi il modulo norma è un'interfaccia a slot generici (fattori costanti, fattori dipendenti dallo stato applicati per punto prima dell'inviluppo, tagli del dominio, parametri di legge, γ, tabelle), **non** una serie di rami per norma. ACI è il primo cliente dell'interfaccia, non un caso speciale; la generalità si prova con una norma fittizia dichiarata in un test. |
+| D9 | I PDF delle norme verranno messi dall'utente in una cartella dedicata (non ancora fornita). Fino ad allora: nessun valore normativo cambiato su fonte non letta; R‑4, R‑30, R‑36, R‑42 e l'oracolo ACI di R‑3 restano in attesa (fermi attivi). Registrato in §6‑bis. |
+| D10 | (b) Ratifica di G5 della Fase 41 (lettura fisica); `main` avanza per fast‑forward **a fine Fase 42**, con i fermi dentro. **Vincolo:** nessun push fuori dall'orario 9:00–18:00 (i push restano all'utente). |
+| D11 | Suite della review in `tests/review/`, riproduttori `xfail(strict=True)`, marcatore `review`, `TRACKER.csv` vivo in `audit/20271117/`. |
+
+### 1.1 Proposte originali (per riferimento)
 
 Prima opzione = raccomandazione. Le decisioni D1–D6 sono quelle della
 review §7.4, riconciliate con le decisioni già ratificate; D7–D11 sono
@@ -113,6 +134,7 @@ diventa parte della suite.
 |---|---|---|---|
 | H‑1 | — | Suite della review in `tests/review/` (D11): oracoli verdi, riproduttori `xfail(strict=True, reason="R‑n")`; `TRACKER.csv` della review copiato in `audit/20271117/` come registro di stato vivo | 122 oracoli verdi, 84 `xfail`, 0 `xpass` |
 | H‑2 | R‑0 | I 4 validatori stantii: aggiornati all'API corrente **con** la nuova misura scritta accanto, oppure ritirati dicendo cosa verificavano e dove è ora coperto (principio 6). V3 checksum: rigenerati solo dopo aver spiegato il diff | 19/19 validatori EXIT 0 |
+| H‑4 | W‑1 (nuovo, §7) | `gensec analyze` con stdout non UTF‑8 (Windows, output rediretto): `UnicodeEncodeError` su η/ε/χ, EXIT 1. Stessa configurazione dello stdout per tutti i sotto‑comandi (`run` è già immune); test con `PYTHONIOENCODING=cp1252` | `analyze` rediretto su file → EXIT 0; oracolo O‑42 verde su Windows |
 | H‑3 | R‑13 (parte) | `_version.py` fuori dall'indice (oggi `uv sync` sporca il tree e fa saltare `test_phase31`) | `uv sync` → `git status --porcelain` vuoto |
 | S‑1 | **R‑1**, R‑40, R‑47 | Verdetto unico: `verified = solved ∧ finite ∧ inside ∧ (attained se disponibile)` per domande, inviluppi, combinazioni staged, `governing_point`, sommario; η `None`/NaN = non verificato; inviluppo vuoto rifiutato al caricamento; η non arrotondato prima del confronto | `test_R01_*` (4), `test_R47_*` (2), `test_R37_R45_pass6::R40` verdi |
 | S‑2 | **R‑17** | Le combinazioni ancorate entrano in `verification_summary.json`, `verification_statistics.json`, blocco "ALL VERIFIED" ed exit code con la stessa regola delle altre | `test_R17_*` verde; `example_staged_injection` → `all_verified: false` |
@@ -120,11 +142,11 @@ diventa parte della suite.
 | S‑4 | **R‑4** | Coppia (`ntc18`, `concrete_ec2_gen1` con `NA ∈ {EC2, French}`) rifiutata | sonda `p02_materials` → rifiuto |
 | S‑5 | **R‑5** | Domanda con My ≠ 0 su un dominio 2‑D (triangle, sezione a una colonna) rifiutata, non troncata | `test_R05_*` del messaggio verde; fix vero in Fase 45 |
 | S‑6 | **R‑38** | `gensec analyze` rifiuta le combinazioni ancorate (D5b) | sonda `v04` → rifiuto |
-| S‑7 | **R‑56** | Guardia F‑1 cumulativa (D7) | `test_R56_*` verde |
+| S‑7 | **R‑56** | D7(a): guardia F‑1 cumulativa; annullamento con `ref` ammesso solo se annulla esattamente la propria azione di uno stage precedente (eccezione a F‑1 ratificata) | `test_R56_*` verde; casi A rifiutato, B accettato, C e R invariati (sonda `c17`) |
 | S‑8 | **R‑39** | Rifiuto di `deactivate` di un elemento passivo carico con il rilascio implicito, finché la Fase 47 non lo corregge (D5c) | sonda `v06` → rifiuto |
 | S‑9 | **R‑14**, **R‑21** | Punti SLS dopo un `grout` e `retrofit` con cavo pre‑esistente a `eps_pe: 0` e `sigma_pe > 0`: rifiuto con motivo (stato non in equilibrio) finché la Fase 47 non chiude la consegna dello stato | sonde `p28`, `q06` → rifiuto |
 | S‑10 | **R‑22** | SLS lineare non fessurato: ogni verifica SLS stampa "analisi lineare non fessurata, trazione del calcestruzzo illimitata" e la massima trazione del calcestruzzo trovata. Un rifiuto oltre f_ct,eff non è possibile oggi, perché la grammatica non ha una chiave per dichiararla (il default sarebbe normativo): arriva con D4 in Fase 47 | flag e trazione massima stampati negli esempi con `sls` |
-| C‑1 | — | Consegna su `main` (D10) se G1–G5 verdi | `main` = HEAD, tag `phase42` |
+| C‑1 | — | Consegna su `main` (D10): ratifica di G5 della Fase 41 registrata; se G1–G5 della Fase 42 verdi, `git merge --ff-only` locale e tag `phase42`. **Nessun push** (lo fa l'utente, solo 9:00–18:00) | `main` = HEAD, tag `phase42` |
 
 Fingerprint: S‑1…S‑10 sono rifiuti o flag; i numeri dei domini non devono
 muoversi (un diff è stop‑and‑report). Cambiano solo esiti di verdetto, da
@@ -159,13 +181,13 @@ default (R‑9: `example_composite_losses`, `rheo_topping` senza
 |---|---|---|---|
 | L‑1 | **R‑55** | D6: ammissibilità e legge usano lo stesso limite chiuso con la stessa tolleranza; nessun piano tenuto con un elemento integrato a σ = 0 | `test_R55_*`; sonda `c12`: 0 piani tenuti con ε > ε_max; l'origine fuori dal dominio della sezione y = 40 |
 | L‑2 | **R‑11** | Ramo incrudente fino a (ε_uk, k·f_yk/γ_s), tagliato a ε_ud: nuovo parametro dichiarato `eps_uk`; doc di `k_hardening`/`eps_su` corretta | `test_R11_*`: 443.97 MPa a ε_ud |
-| L‑3 | **R‑3** | D8(a): `capacity_envelope` ACI applicato per punto prima dell'inviluppo; oracolo da un esempio pubblicato ACI letto in sessione | `test_R03_*` (3) |
+| L‑3 | **R‑3** | D8(a): **interfaccia generica del modulo norma**, a slot: fattori costanti; fattori dipendenti dallo stato applicati per punto della nuvola prima dell'inviluppo; tagli del dominio (es. cap assiale); parametri di legge; γ; tabelle. Il kernel interroga gli slot, mai il nome della norma. ACI 318‑19 è il primo cliente: φ(ε_t), cap 0.80/0.85·P_o con tipo di staffatura dichiarato. Generalità provata da una **norma fittizia** dichiarata in un test, che usa ogni slot senza toccare il kernel. Oracolo ACI da un esempio pubblicato letto in sessione (D9: in attesa del PDF) | `test_R03_*` (3); test della norma fittizia; `grep` di nomi di norma in `solver/` vuoto |
 | L‑4 | **R‑4** | Annesso NTC 2018 in `_ANNEXES` con α_cc = 0.85 e fonte letta (D9), oppure il fermo S‑4 resta | `test_R04_*` (2) |
 | L‑5 | R‑42 | γ_P servito dal modulo norma (D2); `custom` chiede il numero; EN: 1.3 vs 1.2 (2.4.2.2(2)/(3)) letto e dichiarato | test sotto `custom` → rifiuto della parola chiave |
 | L‑6 | R‑28 | Range di deformazioni del generatore dai limiti di **tutti** i materiali (zone comprese, non solo barre/cavi) | `test_R28_*` (2): +532.5 kN, 85.9 kNm |
 | L‑7 | R‑30 | EN 10025‑2: S235 16–40 mm = 225 MPa; intervallo di t chiuso correttamente a 3 mm; `young` senza default | `test_R30_*` |
 | L‑8 | R‑36 | Tabella dei trefoli contro l'edizione di prEN 10138‑3 dichiarata (D9); se non letta, resta e si dichiara la fonte | voce `[Likely]`: prima confermare |
-| L‑9 | R‑54 | Zone assegnate per area tagliata (fibre ritagliate sul poligono di zona) oppure rifiuto quando l'area di una zona devia oltre una tolleranza dichiarata; zona senza fibre → rifiuto | `test_R54_*`; aree esatte entro la tolleranza |
+| L‑9 | R‑54 | D3‑bis(a): fibre ritagliate sul poligono di zona, area e baricentro della parte ritagliata; costo misurato PRE/POST sui kernel numba | `test_R54_*`; area integrata di ogni zona = area del poligono (errore di macchina) |
 | L‑10 | (ex R‑6 roadmap 01) | Bordo di schiacciamento con più zone bulk: misurato, corretto se diverge | sonda su `section_trave_getto*` |
 
 Fingerprint: **si muovono** (R‑55, R‑11, R‑4, R‑54, R‑28): i valori attesi
@@ -189,7 +211,7 @@ riferimento, mai ri‑registrati dall'output (review §7.7).
 
 | Voce | Finding | Intervento | Chiusura |
 |---|---|---|---|
-| E‑1 | **R‑2** | `eta_norm`/`eta_norm_beta` esterni = distanza dall'inviluppo (D0‑4), monotoni lungo un raggio | `test_R02_*`; `test_R01_*::exterior_demand_reports_eta_above_one` |
+| E‑1 | **R‑2** | D1(ii): `eta_norm`/`eta_norm_beta` esterni = distanza esatta dal politopo (problema quadratico per domanda), monotoni lungo un raggio; costo misurato | `test_R02_*`; `test_R01_*::exterior_demand_reports_eta_above_one`; oracolo sull'ellissoide analitico di `v01` |
 | E‑2 | **R‑7** | Metriche a raggio con base fuori dal dominio → non calcolabile (D1‑iii) | `test_R07_*` (2); sonda `v01`: niente 53509 |
 | E‑3 | R‑41 | Doc di `eta_norm` come indice di profondità; nessun verdetto derivato da esso | testo in doc + output |
 | E‑4 | R‑27 | `strains_within_limits` coerente con `admissible_batch` (trazione nel calcestruzzo senza resistenza a trazione non è violazione); `compute_eta` di `analyze` | `test_R27_*` (2): η ≈ 0.67 |
@@ -290,6 +312,9 @@ output), poi T‑9…T‑16.
 | R‑29 | S2 | — | F45 G‑6 | | R‑60 | S4 | — | F48 O‑7 |
 | R‑30 | S2 | — | F44 L‑7 | | | | | |
 
+Finding trovato in sessione, fuori dalla review: **W‑1** (S3, solo Windows,
+`gensec analyze` con stdout non UTF‑8) → F42 H‑4.
+
 S1 senza fermo in Fase 42 (restano aperti fino al fix): R‑7, R‑11, R‑12,
 R‑15, R‑16, R‑18, R‑37, R‑55. Motivo: non hanno un rifiuto economico che
 non sia già il fix. Le più urgenti fra queste (R‑55: origine nel dominio di
@@ -336,12 +361,45 @@ possono anticipare nella Fase 42 se D6 e D1 sono ratificate subito.
 
 ## 6. Prima azione
 
-1. Ratifica di D1–D11 e delle risposte alle domande aperte (entrambe in §1).
+1. ~~Ratifica di D1–D11~~ — fatta il 2026‑11‑26 (§1.0). Le risposte alle
+   domande aperte della review (§1.1) seguono le decisioni ratificate.
 2. Prompt della Fase 42 (`handoff/PROMPT_FASE_42.md`) nel formato delle
    Fasi 40–41, con H‑1…H‑3, S‑1…S‑10, C‑1 e i gate G1–G6.
+
+## 6‑bis. Azioni registrate (da non perdere)
+
+| # | Azione | Origine | Quando |
+|---|---|---|---|
+| A‑1 | η dallo stato di riferimento dichiarato (raggio dallo stato dei carichi permanenti, verificato interno; "nessun riferimento interno" = rifiuto), come η aggiuntivo accanto a quelli di D0‑4 | D1(iv) | dopo la Fase 49 |
+| A‑2 | Cartella dei PDF normativi (fornita dall'utente). Quando c'è: NTC 2018 §4.1.2.1.1.1 (R‑4), EN 1992‑1‑1 2.4.2.2 (R‑42) e 3.2.7 (R‑11), EN 10025‑2 Tab. 7 (R‑30), edizione di prEN 10138‑3 (R‑36), ACI 318‑19 §21.2.2, §22.4.2.1 + esempio svolto (R‑3). Fino ad allora i valori non cambiano e i fermi restano | D9 | prima della Fase 44 |
+| A‑3 | Principio di generalità normativa (D8) da aggiungere ai principi vincolanti del prompt di ogni fase: "GenSec deve poter ospitare qualsiasi norma, attuale o futura, nota o sconosciuta; il kernel interroga slot, mai nomi di norma" | D8 | dal prompt della Fase 42 |
+| A‑4 | Vincolo sui push: solo 9:00–18:00, eseguiti dall'utente | D10 | sempre |
+| A‑5 | Nome della cartella `audit/20271117` (anno probabilmente errato, la review è del 2026): lasciato com'è finché l'utente non decide | — | — |
 
 ---
 
 ## 7. Misura PRE in sessione
 
-*(da completare con l'esito della suite della review su HEAD)*
+Suite della review (`review_GenSec.zip` → `review/tests`) su un export
+pulito di HEAD (`git archive afc2ae3`) in una cartella temporanea, Windows 10,
+Python 3.13.13 del `.venv` di progetto, `PYTHONPATH=src`, `MPLBACKEND=Agg`,
+`-o addopts=""`, `--timeout=900`; exit code letto dal processo:
+
+| | Review (Linux, 2 core) | In sessione (Windows) |
+|---|---|---|
+| falliti / passati | 84 / 122 | **86 / 120**, EXIT 1 |
+| durata | 16 min 16 s | 35 min 09 s |
+
+- Gli 84 riproduttori falliscono tutti, come nella review.
+- I due oracoli in più rossi sono ambientali, nessuno è un difetto di
+  fisica:
+  - **O‑61** `UnicodeDecodeError`: il test apre `CLOSURE.md` con la codifica
+    di sistema (cp1252). Adattamento del test: `encoding="utf-8"` (D11).
+  - **O‑42** risultato vuoto: è un **difetto di GenSec visibile solo su
+    Windows**, registrato come **W‑1** (S3) e affidato a H‑4.
+    `gensec analyze` con stdout rediretto (cp1252) termina con
+    `ERROR: 'charmap' codec can't encode characters` ed EXIT 1, perché
+    stampa η/ε/χ (es. `cli.py:791`). Con `PYTHONIOENCODING=utf-8`: EXIT 0.
+    `gensec run` rediretto: EXIT 0.
+
+Base attesa dopo H‑1 e H‑4: 84 `xfail`, 122 oracoli verdi.
