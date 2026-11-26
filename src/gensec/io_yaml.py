@@ -3041,7 +3041,7 @@ def _refuse_implicit_or_passive_release(combinations, section):
     ValueError
         One line per offending stage.
     """
-    n_reb = int(getattr(section, "x_rebars", np.empty(0)).size)
+    n_reb = int(section.x_rebars.size)
     defects = []
     for combo in combinations:
         for stage in combo.get("stages", ()):

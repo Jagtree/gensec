@@ -262,9 +262,8 @@ def retrofit_handover_defects(data, tl):
     if not events or events[0].kind != "retrofit":
         return []
     section = data["section"]
-    names = {getattr(t, "name", None): i
-             for i, t in enumerate(getattr(section, "tendons", []))}
-    eps = np.asarray(getattr(section, "eps_init_tendons", []), dtype=float)
+    names = {t.name: i for i, t in enumerate(section.tendons)}
+    eps = np.asarray(section.eps_init_tendons, dtype=float)
     defects = []
     for name, spec in events[0].payload["tendons"].items():
         i = names.get(name)

@@ -114,6 +114,25 @@ def _add(entries: Dict[str, str]) -> None:
 
 
 # ======================================================================
+#  Phase 42 -- two sites added by the REVIEW_02 safety stops, read here.
+# ======================================================================
+
+_add({
+ "materials/codes.py:NormativeCode.admission_defects:national_annex#0":
+   "OPTIONAL: only a law that reads its factors from a national annex "
+   "carries national_annex (the class concrete of ec2_bridge, Phase 42 "
+   "S-4); for every other material absence means no annex to admit, and "
+   "the default None skips a check that does not apply.",
+ "solver/verdict.py:capacity_format_defects:code#0":
+   "OPTIONAL: a material built outside the loader carries no code stamp; "
+   "an unstamped material declares no code, so there is no capacity "
+   "format to ask about (the D-1 follow-up rule 'an unstamped material "
+   "has no code to ask', 2c9c21f).  The CLI and the API load every "
+   "material through the loader, which stamps it (Phase 42 S-3).",
+})
+
+
+# ======================================================================
 #  solver/integrator.py — 13 sites.
 #
 #  Read first, and read whole, because this is the module the fiber

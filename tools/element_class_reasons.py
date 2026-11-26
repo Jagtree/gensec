@@ -453,6 +453,8 @@ _add({
  "solver/timeline_run.py:run_timeline":
    "ENTRY: the timeline entry point.  It forwards to resolve and "
    "compile_combination and prints; it enumerates nothing itself.",
+ "solver/timeline_run.py:_service_model": "REPORT: the largest concrete (bulk) tension of an SLS result (Phase 42 S-10, REVIEW_02 R-22); the statement is about the concrete's tension law only, bars and tendons have none in question.",
+ "solver/timeline_run.py:retrofit_handover_defects": "SUBJECT: refuses a retrofit tendon declared at sigma_pe > 0 with eps_pe = 0 on its section entry (Phase 42 S-9, REVIEW_02 R-21); a retrofit declares tendons only.",
  "solver/timeline_run.py:run_sls":
    "DRIVER: walks the combinations of a document to the SLS engine.  "
    "It names 'tendon' only through a stage's prestress actions, which "
@@ -596,6 +598,7 @@ _add({
  "io_yaml.py:_parse_tendons": "PARSER: the tendons block; _parse_rebars is its sibling.",
  "io_yaml.py:_refuse_rebars_without_x": "SUBJECT: refuses a rebar layer without x (Phase 39, AUD-C-3); a tendon's x is not in that finding.",
  "io_yaml.py:_refuse_prestress_counted_twice": 'SUBJECT: refuses a prestress action on a bonded prestrained tendon (Phase 40, AUD-F-1); it replays rebar+tendon union indices, bulk zones are not in that finding.',
+ "io_yaml.py:_refuse_implicit_or_passive_release": 'SUBJECT: refuses an undeclared release, and release: true on a deactivated passive bar (Phase 42 S-8, REVIEW_02 R-39); it tells rebars from tendons by union index, bulk zones are not deactivated by this op.',
  "io_yaml.py:_refuse_undeclared_pivots": 'SUBJECT: asks each BULK material for its compression constraint (Phase 40, D0-2); pivot C is a statement on a bulk law only.',
  "io_yaml.py:_tendon_ref_index": 'PARSER: the index a prestress_actions ref names; only tendons are refs.',
  "materials/codes.py:EC2Code.compression_pivot": 'SUBJECT: EN 1992-1-1 6.1(5) pivot C on the bulk concrete law (Phase 40, D0-2); bars and tendons have no such clause.',

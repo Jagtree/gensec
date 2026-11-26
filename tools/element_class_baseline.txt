@@ -48,6 +48,7 @@ io_yaml.py:_tendon_name_map --T                                               # 
 io_yaml.py:_resolve_single_prestress_action --T                               # PARSER: the singular form of _resolve_prestress_actions.
 io_yaml.py:_tendon_ref_index --T                                              # PARSER: the index a prestress_actions ref names; only tendons are refs.
 io_yaml.py:_refuse_prestress_counted_twice -RT                                # SUBJECT: refuses a prestress action on a bonded prestrained tendon (Phase 40, AUD-F-1); it replays rebar+tendon union indices, bulk zones are not in that finding.
+io_yaml.py:_refuse_implicit_or_passive_release -R-                            # SUBJECT: refuses an undeclared release, and release: true on a deactivated passive bar (Phase 42 S-8, REVIEW_02 R-39); it tells rebars from tendons by union index, bulk zones are not deactivated by this op.
 io_yaml.py:_parse_section_ops_spec B--                                        # PARSER: the section_ops block, whose operands are zones.
 io_yaml.py:_union_name_map -RT                                                # UNION: builds the union name map from rebars + tendons; it enumerates both element classes and no bulk zone has a union index.
 io_yaml.py:_parse_output_flags BR-                                            # CONFIG: the output flags block. Phase 41 M-3: 'fiber_details_top_k' and 'show_rebar_labels' are flag names, not element walks.
@@ -235,5 +236,7 @@ solver/timeline.py:_classify_pre_post B-T                                     # 
 solver/timeline.py:_n_zones B--                                               # SUBJECT: zone count of a staged manager.
 solver/timeline.py:_zone_elements B--                                         # UNION: returns the union indices belonging to a zone — it walks rebars and tendons together and returns one index set. The scanner reads 'zone'; the code reads both classes.
 solver/timeline_run.py:run_timeline B--                                       # ENTRY: the timeline entry point. It forwards to resolve and compile_combination and prints; it enumerates nothing itself.
+solver/timeline_run.py:retrofit_handover_defects --T                          # SUBJECT: refuses a retrofit tendon declared at sigma_pe > 0 with eps_pe = 0 on its section entry (Phase 42 S-9, REVIEW_02 R-21); a retrofit declares tendons only.
+solver/timeline_run.py:_service_model B--                                     # REPORT: the largest concrete (bulk) tension of an SLS result (Phase 42 S-10, REVIEW_02 R-22); the statement is about the concrete's tension law only, bars and tendons have none in question.
 solver/timeline_run.py:run_sls B-T                                            # DRIVER: walks the combinations of a document to the SLS engine. It names 'tendon' only through a stage's prestress actions, which only tendons carry; it enumerates no element class itself.
 tolerances.py:Tolerances.grout_readback_rel --T                               # CONFIG: a tolerance name. The lexical scan matches the word 'grout', not a walk over elements.
