@@ -606,4 +606,4 @@ def removed_reason_for(key: str) -> Optional[str]:
     """
     value = REMOVED.get(key)
     return None if value is None else " ".join(value.split())
-# GENSEC-COMPLETE phase=32 utc=2026-09-05T13:56:13Z sha256=bbfa9c462f7f9aabc236510380f134e471005c6ea115f2ab7cd145859fd4a613 body_lines=589
+# GENSEC-COMPLETE phase=42 utc=2026-11-26T17:40:18Z sha256=518d52b0bf13ad9110effc594502c63a61a1d66b35ac00d75992d88b35d95529 body_lines=608

@@ -3620,4 +3620,4 @@ def _parse_output_flags(output_spec):
     flags.setdefault("show_rebar_labels", True)
 
     return flags
-# GENSEC-COMPLETE phase=41 utc=2026-11-07T14:22:40Z sha256=58372802c6722a5c7f029f6759e67769c5dc3659559b041bd3be8944ee132c06 body_lines=3496
+# GENSEC-COMPLETE phase=42 utc=2026-11-26T17:39:55Z sha256=2e48f290b60c7edde2b813f8c72359915821b5738f81ee3f650ceb85166d0edb body_lines=3622

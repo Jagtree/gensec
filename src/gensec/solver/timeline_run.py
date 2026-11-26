@@ -552,4 +552,4 @@ def run_sls(data, *, n_points=40, biaxial=None, gamma_P_provider=None):
         "verified": all(r["verified"] for r in records
                         if not r.get("skipped")),
     }
-# GENSEC-COMPLETE phase=41 utc=2026-11-07T14:22:41Z sha256=61695669c1f46e65c3dcb9530583a20792232e9089201e9c7e26e226b6644936 body_lines=411
+# GENSEC-COMPLETE phase=42 utc=2026-11-26T17:39:55Z sha256=c7340dae7ed6a301e7e64af9ca04df43936a8e4f69d1cdddce99f7f69d3133b5 body_lines=554

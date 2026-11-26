@@ -989,4 +989,4 @@ def _print_staged_analysis(cr):
 
 if __name__ == "__main__":
     main()
-# GENSEC-COMPLETE phase=41 utc=2026-11-07T14:22:40Z sha256=cb6fa1dbd0a31f35e0c3ff292c09bd194fe33f87b96c7a6b110bee7f3100bf72 body_lines=934
+# GENSEC-COMPLETE phase=42 utc=2026-11-26T17:39:55Z sha256=f1cd11169b970abecda03b747363932f4cafe22b6462a131229f8c57064325eb body_lines=991

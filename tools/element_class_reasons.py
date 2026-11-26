@@ -817,4 +817,4 @@ def repaired_reason_for(key: str) -> Optional[str]:
     """
     val = REPAIRED.get(key)
     return None if val is None else " ".join(val.split())
-# GENSEC-COMPLETE phase=41 utc=2026-11-12T20:58:21Z sha256=7ff54f42be51b34a10a75c28a96bb2614e4e091f95c5970de2ec83e2b6e9da13 body_lines=816
+# GENSEC-COMPLETE phase=42 utc=2026-11-26T17:40:18Z sha256=6a34a3738c24231e0f26425679d57786fd28fede4fe89ae6a8a7f4c823a74d93 body_lines=819
