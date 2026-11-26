@@ -1,0 +1,490 @@
+[
+ {
+  "probe": "c08_sls",
+  "case": "SlsPolicy.bulk_material: a zone whose law declares Es/Ep is returned unchanged",
+  "ok": true,
+  "expect": "check",
+  "detail": "(195000.0, True)",
+  "note": ""
+ },
+ {
+  "probe": "c08_sls",
+  "case": "SlsPolicy.elem_material: an element without intrinsic modulus -> None",
+  "ok": true,
+  "expect": "check",
+  "detail": "",
+  "note": ""
+ },
+ {
+  "probe": "c08_sls",
+  "case": "DatumPolicy.bulk_material: active zone, no provider, no reference -> None (declines)",
+  "ok": true,
+  "expect": "check",
+  "detail": "",
+  "note": ""
+ },
+ {
+  "probe": "c08_sls",
+  "case": "DatumPolicy.bulk_material: provider without an age -> refused",
+  "ok": true,
+  "expect": "raises:ValueError",
+  "detail": "ValueError: datum: zone 0 ('base') declares a rheological model but the timeline gives it no age at this instant. The service law is a function of age -- a provider without one cannot be evaluated, and assuming 28 days at a 3-day tr",
+  "note": ""
+ },
+ {
+  "probe": "c08_sls",
+  "case": "DatumPolicy.elem_material: element without intrinsic modulus -> None",
+  "ok": true,
+  "expect": "check",
+  "detail": "",
+  "note": ""
+ },
+ {
+  "probe": "c08_sls",
+  "case": "DatumPolicy.explain: element slot -> None",
+  "ok": true,
+  "expect": "check",
+  "detail": "",
+  "note": ""
+ },
+ {
+  "probe": "c08_sls",
+  "case": "DatumPolicy.explain: zone slot -> the restraint note",
+  "ok": true,
+  "expect": "check",
+  "detail": "\"The zone has no declared rheological model.  It does not creep -- but it keeps its stiffness, and therefore restrains the zones that do, which is frequently th",
+  "note": ""
+ },
+ {
+  "probe": "c08_sls",
+  "case": "resolve_moduli under DatumPolicy with an uncovered zone: refusal carries the policy note",
+  "ok": true,
+  "expect": "check",
+  "detail": "\"No modulus for zone 0 ('base', conc): supply it explicitly through the 'moduli' mapping, keyed by slot \u2014 ('zone', name or index) for a bulk zone, ('rebar'/'ten",
+  "note": ""
+ },
+ {
+  "probe": "c08_sls",
+  "case": "MaterialMap: a non-material entry is refused",
+  "ok": true,
+  "expect": "raises:ValueError",
+  "detail": "ValueError: MaterialMap.bulk[0] is not a material: got float. Since Phase 27 the map carries the material a zone answers a strain with, not a single number -- a non-linear law ages in a stiffness, a strength and a strain at peak, an",
+  "note": ""
+ },
+ {
+  "probe": "c08_sls",
+  "case": "MaterialMap: labels not index-aligned are refused",
+  "ok": true,
+  "expect": "raises:ValueError",
+  "detail": "ValueError: MaterialMap: 1 material(s) in 'bulk' but 2 label(s). Labels are index-aligned with the values; a mismatch means the map was assembled against a different section.",
+  "note": ""
+ },
+ {
+  "probe": "c08_sls",
+  "case": "MaterialMap: empty bulk is refused",
+  "ok": true,
+  "expect": "raises:ValueError",
+  "detail": "ValueError: MaterialMap.bulk is empty: every section has at least the base bulk zone (index 0).",
+  "note": ""
+ },
+ {
+  "probe": "c08_sls",
+  "case": "MaterialMap: material without a reference modulus is refused",
+  "ok": true,
+  "expect": "raises:ValueError",
+  "detail": "ValueError: MaterialMap: bulk[0] ('a') declares no reference modulus (TypeError: none). A material that cannot say what modulus a homogenisation should be written on cannot enter a map that is read that way.",
+  "note": ""
+ },
+ {
+  "probe": "c08_sls",
+  "case": "MaterialMap: negative reference modulus is refused",
+  "ok": true,
+  "expect": "raises:ValueError",
+  "detail": "ValueError: MaterialMap: every reference modulus must be finite and strictly positive; 1 entry violate(s) it: bulk[0] ('a') = -1.0.",
+  "note": ""
+ },
+ {
+  "probe": "c08_sls",
+  "case": "require_cover: zone count mismatch refused",
+  "ok": true,
+  "expect": "raises:ValueError",
+  "detail": "ValueError: modulus map covers 1 bulk zone(s) but the section has 2. Resolve the map on the same section the view came from.",
+  "note": ""
+ },
+ {
+  "probe": "c08_sls",
+  "case": "require_cover: union index beyond the map refused",
+  "ok": true,
+  "expect": "raises:ValueError",
+  "detail": "ValueError: modulus map covers 0 union element(s) but index 2 is read. Resolve the map on the *base* section, not on a stage view.",
+  "note": ""
+ },
+ {
+  "probe": "c08_sls",
+  "case": "_slot_inventory: section without get_all_bulk_materials / zone_names -> one 'base' slot",
+  "ok": true,
+  "expect": "('eq', ['base'], 0)",
+  "detail": "['base']",
+  "note": ""
+ },
+ {
+  "probe": "c08_sls",
+  "case": "_slot_inventory: zone names not aligned with zone materials refused",
+  "ok": true,
+  "expect": "raises:ValueError",
+  "detail": "ValueError: section: 2 bulk zone(s) but 1 zone name(s); zone_names is index-aligned with the zone materials by contract.",
+  "note": ""
+ },
+ {
+  "probe": "c08_sls",
+  "case": "_slot_inventory: duplicate element names refused",
+  "ok": true,
+  "expect": "raises:ValueError",
+  "detail": "ValueError: section: duplicate element name 'dup' (union indices 0 and 1). A name is a reference; a duplicate makes it ambiguous.",
+  "note": ""
+ },
+ {
+  "probe": "c08_sls",
+  "case": "_key_error('x'): non-integer key -> message names the accepted forms",
+  "ok": true,
+  "expect": "check",
+  "detail": "\"modulus override key 'x': expected a material name (str, broadcast to every slot carrying that name) or a slot key ('zone', <name|index>), ('rebar', <name|inde",
+  "note": ""
+ },
+ {
+  "probe": "c08_sls",
+  "case": "_key_error(3): bare integer key -> message names the ('zone', 3) successor",
+  "ok": true,
+  "expect": "check",
+  "detail": "\"modulus override key 3: a bare integer is not a slot.  It is ambiguous between a bulk-zone index and a union-element index, and the ``id(material)`` form it us",
+  "note": ""
+ },
+ {
+  "probe": "c08_sls",
+  "case": "override key ('zone', 2.5): neither name nor index -> refused",
+  "ok": true,
+  "expect": "raises:ValueError",
+  "detail": "ValueError: modulus override key ('zone', 2.5): a slot reference is a name (str) or an index (int), got float.",
+  "note": ""
+ },
+ {
+  "probe": "c08_sls",
+  "case": "override key ('elem', 99) beyond the elements -> refused",
+  "ok": true,
+  "expect": "raises:ValueError",
+  "detail": "ValueError: modulus override key ('elem', 99): elem index 99 is out of range (the section has 1 union element(s)).",
+  "note": ""
+ },
+ {
+  "probe": "c08_sls",
+  "case": "two canonical keys on the same slot with different values -> refused",
+  "ok": true,
+  "expect": "raises:ValueError",
+  "detail": "ValueError: modulus overrides: keys ('zone', 0) and ('zone', 'base') both address slot 0 ('base'). Two slot keys for one slot leave the winner to dictionary order; keep one.",
+  "note": ""
+ },
+ {
+  "probe": "c08_sls",
+  "case": "_as_material: a string modulus is refused",
+  "ok": true,
+  "expect": "raises:ValueError",
+  "detail": "ValueError: zone slot 0 ('base'): override 'k' gave str, which is neither a material nor a modulus. Since Phase 27 the map carries the material a zone answers a strain with; a bare number is accepted and means LinearElastic at that ",
+  "note": ""
+ },
+ {
+  "probe": "c08_sls",
+  "case": "_as_material: same (name, E) twice with a cache -> the same LinearElastic object",
+  "ok": true,
+  "expect": "check",
+  "detail": "True",
+  "note": ""
+ },
+ {
+  "probe": "c08_sls",
+  "case": "sls_view: view without _union_index -> identity map (runs)",
+  "ok": true,
+  "expect": "runs",
+  "detail": "GenericSection(B=300.0, H=300.0, n_fibers=3600, ideal_gross_area=90000.0 mm\u00b2, mesh=grid@5.0mm, n_rebars=0)",
+  "note": ""
+ },
+ {
+  "probe": "c08_sls",
+  "case": "sls_view: _union_index inconsistent with the element lists -> refused",
+  "ok": true,
+  "expect": "raises:ValueError",
+  "detail": "ValueError: sls_view: the view publishes 3 union index(es) for 0 rebar(s) + 1 tendon(s). _union_index is index-aligned with the view's own element lists, in that order.",
+  "note": ""
+ },
+ {
+  "probe": "c08_sls",
+  "case": "sls_transformed_properties on a two-zone section -> NotImplementedError (single zone only)",
+  "ok": true,
+  "expect": "raises:NotImplementedError",
+  "detail": "NotImplementedError: sls_transformed_properties currently supports a single bulk zone (mirrors compute_ideal_properties).",
+  "note": ""
+ },
+ {
+  "probe": "c08_sls",
+  "case": "[fault] _solve_linear with a non-converging solver -> RuntimeError",
+  "ok": true,
+  "expect": "raises:RuntimeError",
+  "detail": "RuntimeError: SLS linear equilibrium solve failed to converge (ctx; target N=0 N, Mx=0 N\u00b7mm, My=0 N\u00b7mm). Either the view is degenerate, or the section carries no equilibrium at this demand under the declared laws.",
+  "note": ""
+ },
+ {
+  "probe": "c08_sls",
+  "case": "[fault] _element_states: _union_index size != element count -> RuntimeError",
+  "ok": true,
+  "expect": "raises:RuntimeError",
+  "detail": "RuntimeError: View element count does not match _union_index \u2014 the view was not produced by materialize_view.",
+  "note": ""
+ },
+ {
+  "probe": "c08_sls",
+  "case": "[fault] _element_states: material list size != element count -> RuntimeError",
+  "ok": true,
+  "expect": "raises:RuntimeError",
+  "detail": "RuntimeError: View element count does not match its material list \u2014 the view was not produced by materialize_view.",
+  "note": ""
+ },
+ {
+  "probe": "c08_sls",
+  "case": "_active_zone_labels: zone_active None -> every zone, index label when names are short",
+  "ok": true,
+  "expect": "('eq', ['base', '1'], 0)",
+  "detail": "['base', '1']",
+  "note": ""
+ },
+ {
+  "probe": "c08_sls",
+  "case": "_resist_mask: mask length != n_union refused",
+  "ok": true,
+  "expect": "raises:ValueError",
+  "detail": "ValueError: SectionState arrays have length 1, expected the union length 7 of the base section.",
+  "note": ""
+ },
+ {
+  "probe": "c08_sls",
+  "case": "_check_entry: zero limit refused",
+  "ok": true,
+  "expect": "raises:ValueError",
+  "detail": "ValueError: check 'x': the limit must be a finite positive magnitude [MPa], got 0.0. A utilisation eta = value / limit has no meaning otherwise, and reporting one would be a number with no content. If the intent is that this check d",
+  "note": ""
+ },
+ {
+  "probe": "c08_sls",
+  "case": "_region_vertices: holed polygon includes the interior ring",
+  "ok": true,
+  "expect": "('eq', 10, 0)",
+  "detail": "10",
+  "note": ""
+ },
+ {
+  "probe": "c08_sls",
+  "case": "_region_vertices: an empty part is skipped",
+  "ok": true,
+  "expect": "('eq', 5, 0)",
+  "detail": "5",
+  "note": ""
+ },
+ {
+  "probe": "c08_sls",
+  "case": "_zone_candidates: empty region -> no candidates",
+  "ok": true,
+  "expect": "('eq', [], 0)",
+  "detail": "[]",
+  "note": ""
+ },
+ {
+  "probe": "c08_sls",
+  "case": "_zone_candidates vs dense grid: [Sargin law] two disjoint squares, peak strain in the gap (closed min, grid min, closed max, grid max, all points in region)",
+  "ok": true,
+  "expect": "check",
+  "detail": "(-34.518, -34.518, 0.0, 0.0, True)",
+  "note": ""
+ },
+ {
+  "probe": "c08_sls",
+  "case": "_zone_candidates vs dense grid: [Sargin law] holed square, peak strain across the hole (closed min, grid min, closed max, grid max, all points in region)",
+  "ok": true,
+  "expect": "check",
+  "detail": "(-38.0, -38.0, -5.8028, -5.8028, True)",
+  "note": ""
+ },
+ {
+  "probe": "c08_sls",
+  "case": "_zone_candidates vs dense grid: [Sargin law] holed square, oblique field (closed min, grid min, closed max, grid max, all points in region)",
+  "ok": true,
+  "expect": "check",
+  "detail": "(-38.0, -37.9999, -15.343, -15.343, True)",
+  "note": ""
+ },
+ {
+  "probe": "c08_sls",
+  "case": "_zone_candidates vs dense grid: [design law] two disjoint squares (closed min, grid min, closed max, grid max, all points in region)",
+  "ok": true,
+  "expect": "check",
+  "detail": "(-22.6667, -22.6667, -0.0, -0.0, True)",
+  "note": ""
+ },
+ {
+  "probe": "c08_sls",
+  "case": "[fault] _snap_to_isostrain: an empty member in the intersection is skipped; point on eps = e_b",
+  "ok": true,
+  "expect": "check",
+  "detail": "(49.99999999999999, 0.0)",
+  "note": ""
+ },
+ {
+  "probe": "c08_sls",
+  "case": "_extreme_fibre: zone index beyond the regions skipped; nothing left -> RuntimeError",
+  "ok": true,
+  "expect": "raises:RuntimeError",
+  "detail": "RuntimeError: extreme-fibre stress: no present zone has a region.",
+  "note": ""
+ },
+ {
+  "probe": "c08_sls",
+  "case": "_extreme_fibre_by_zone: zone index beyond the regions skipped -> empty",
+  "ok": true,
+  "expect": "('eq', {}, 0)",
+  "detail": "{}",
+  "note": ""
+ },
+ {
+  "probe": "c08_sls",
+  "case": "_extreme_fibre_by_zone: zone whose region yields no candidate skipped",
+  "ok": true,
+  "expect": "('eq', {}, 0)",
+  "detail": "{}",
+  "note": ""
+ },
+ {
+  "probe": "c08_sls",
+  "case": "verify_sls_staged: None-fallback for mat_indices arrays reached, then materialize_view needs the arrays (defensive branch ineffective; a GenericSection always sets them)",
+  "ok": true,
+  "expect": "raises:TypeError",
+  "detail": "TypeError: 'NoneType' object is not subscriptable",
+  "note": ""
+ },
+ {
+  "probe": "c08_sls",
+  "case": "verify_sls_staged: stage without 'state' refused",
+  "ok": true,
+  "expect": "raises:ValueError",
+  "detail": "ValueError: Stage 0: every stage dict requires 'name' and 'state'.",
+  "note": ""
+ },
+ {
+  "probe": "c08_sls",
+  "case": "verify_sls_staged: state that is not a SectionState refused",
+  "ok": true,
+  "expect": "raises:ValueError",
+  "detail": "ValueError: Stage 'a': 'state' must be a SectionState, got dict.",
+  "note": ""
+ },
+ {
+  "probe": "c08_sls",
+  "case": "verify_sls_staged: per-stage 'moduli' key refused",
+  "ok": true,
+  "expect": "raises:ValueError",
+  "detail": "ValueError: Stage 's1': a per-stage 'moduli' override is no longer accepted. It expressed ageing as a modulus swap, which the strain accumulation of Phase 28 cannot honour: at constant load a stiffer modulus would move the reported ",
+  "note": ""
+ },
+ {
+  "probe": "c08_sls",
+  "case": "verify_sls_staged: limits that are not a StressLimits refused",
+  "ok": true,
+  "expect": "raises:ValueError",
+  "detail": "ValueError: Stage 's1': 'limits' must be a StressLimits, got dict.",
+  "note": ""
+ },
+ {
+  "probe": "c08_sls",
+  "case": "verify_sls_staged: later stages with bulk_active None (every zone persists) = original result",
+  "ok": true,
+  "expect": "('eq', [(-15.445026, [874.60733]), (-15.445026, [874.60733])",
+  "detail": "[(-15.445026, [874.60733]), (-15.445026, [874.60733]), (-15.445026, [874.60733])]",
+  "note": ""
+ },
+ {
+  "probe": "c08_sls",
+  "case": "verify_sls_staged: bulk eigenstrain changes while an element enters -> refused",
+  "ok": true,
+  "expect": "raises:ValueError",
+  "detail": "ValueError: Stage 's2': compound transition \u2014 elements enter the resistance set while initial strains change on persisting elements. Split into two stages (Phase-7 transition taxonomy).",
+  "note": ""
+ },
+ {
+  "probe": "c08_sls",
+  "case": "verify_sls_staged: persisting zone re-datumed between stages -> NotImplementedError",
+  "ok": true,
+  "expect": "raises:NotImplementedError",
+  "detail": "NotImplementedError: Stage 's2': the locked-in datum of persisting bulk zone(s) [0] changed since the previous stage. A cast zone's datum is frozen; a mid-history change is either re-datuming of cured concrete or a multi-body merge, neither ",
+  "note": ""
+ },
+ {
+  "probe": "c08_sls",
+  "case": "verify_sls_staged: k_c None -> concrete check skipped (named)",
+  "ok": true,
+  "expect": "check",
+  "detail": "[('concrete_compression[base]', True), ('steel_tension', True), ('tendon_stress', None)]",
+  "note": ""
+ },
+ {
+  "probe": "c08_sls",
+  "case": "verify_sls_staged: sigma_p_max None with a member-level unbonded stress -> skipped",
+  "ok": true,
+  "expect": "check",
+  "detail": "[('concrete_compression[base]', None), ('steel_tension', True), ('tendon_stress', True), ('tendon_stress[T]', True)]",
+  "note": ""
+ },
+ {
+  "probe": "c08_sls",
+  "case": "verify_sls_staged: decompression with no bonded tendon at the stage -> skipped",
+  "ok": true,
+  "expect": "check",
+  "detail": "[('concrete_compression[base]', None), ('steel_tension', True), ('tendon_stress', True), ('decompression', True)]",
+  "note": ""
+ },
+ {
+  "probe": "c08_sls",
+  "case": "verify_sls_staged: zone material without fck and no declared strength -> concrete check skipped",
+  "ok": true,
+  "expect": "check",
+  "detail": "[('concrete_compression[base]', True), ('steel_tension', True), ('tendon_stress', None)]",
+  "note": ""
+ },
+ {
+  "probe": "c08_sls",
+  "case": "[fault] verify_sls_staged: present zone without an extreme-fibre record -> concrete check skipped",
+  "ok": true,
+  "expect": "check",
+  "detail": "[('concrete_compression[base]', True), ('steel_tension', True), ('tendon_stress', None)]",
+  "note": ""
+ },
+ {
+  "probe": "c08_sls",
+  "case": "verify_sls_staged: no zone cast at the only stage -> RuntimeError",
+  "ok": true,
+  "expect": "raises",
+  "detail": "ValueError: materialize_view: zone 0 ('base') is inactive. The base bulk zone is always active by contract; bulk deactivation (demolition) is not supported.",
+  "note": ""
+ },
+ {
+  "probe": "c08_sls",
+  "case": "a zone covering the whole section leaves the base zone with 0 fibres (accepted silently)",
+  "ok": true,
+  "expect": "check",
+  "detail": "[0, 2400]",
+  "note": ""
+ },
+ {
+  "probe": "c08_sls",
+  "case": "verify_sls_staged: only the base zone present and it has no fibres -> refused by materialize_view (empty active bulk)",
+  "ok": true,
+  "expect": "raises:ValueError",
+  "detail": "ValueError: materialize_view: the active bulk is empty (no fiber belongs to an active zone). A stage with no bulk material is meaningless.",
+  "note": ""
+ }
+]

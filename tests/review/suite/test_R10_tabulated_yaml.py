@@ -1,0 +1,21 @@
+"""R-10: a `type: tabulated` material (README: "user-defined
+piecewise-linear sigma-eps curves") must load from YAML."""
+import gs
+
+Y = """
+code: custom
+materials:
+  m: {type: tabulated, strains: [-0.01, 0.01], stresses: [-300.0, 300.0]}
+section:
+  B: 300
+  H: 500
+  bulk_material: m
+  n_fibers_y: 20
+demands:
+  - {name: D, N_kN: 0.0, Mx_kNm: -20.0, My_kNm: 0.0}
+"""
+
+
+def test_tabulated_material_loads():
+    d = gs.load(Y)
+    assert d["section"].bulk_material is not None

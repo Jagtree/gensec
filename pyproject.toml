@@ -50,6 +50,9 @@ packages = ["src/gensec"]
 testpaths = ["tests"]
 addopts = "--cov=gensec --cov-report=term-missing --cov-report=html:htmlcov"
 timeout = 60
+markers = [
+    "review: REVIEW_02 suite (tests/review, audit/20271117): oracles and xfail-strict reproducers",
+]
 
 [tool.coverage.run]
 source = ["src/gensec"]

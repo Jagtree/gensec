@@ -1,0 +1,450 @@
+[
+ {
+  "probe": "c14_state_integrator",
+  "case": "digest_to_int of a 3-byte digest refused",
+  "ok": true,
+  "expect": "raises:ValueError",
+  "detail": "ValueError: digest_to_int: need at least 8 bytes, got 3.",
+  "note": ""
+ },
+ {
+  "probe": "c14_state_integrator",
+  "case": "_material_token(None) -> the null token",
+  "ok": true,
+  "expect": "check",
+  "detail": "True",
+  "note": ""
+ },
+ {
+  "probe": "c14_state_integrator",
+  "case": "_material_token of an object without a token method -> refused (no reproducible identity)",
+  "ok": true,
+  "expect": "raises:NotImplementedError",
+  "detail": "NotImplementedError: builtins.object declares no content token, so it cannot take part in a reproducible section identity. Subclass gensec.materials.base.Material as a dataclass (the token is then derived from its fields), or implement conte",
+  "note": ""
+ },
+ {
+  "probe": "c14_state_integrator",
+  "case": "capacity_digest of a state with bulk_active and no bulk_planes (zeros used) = same digest as explicit zero planes",
+  "ok": true,
+  "expect": "check",
+  "detail": "True",
+  "note": ""
+ },
+ {
+  "probe": "c14_state_integrator",
+  "case": "with_grouted without an eps_init for a grouted index -> KeyError",
+  "ok": true,
+  "expect": "raises:KeyError",
+  "detail": "KeyError: 'with_grouted: no reconciled eps_init for grouted index/indices [1]. Grouting requires an explicit locked-in strain for every grouted element (single-side invariant: a tendon enters the resistance domain with its reconci",
+  "note": ""
+ },
+ {
+  "probe": "c14_state_integrator",
+  "case": "with_bulk_activated on a state without bulk_active refused",
+  "ok": true,
+  "expect": "raises:ValueError",
+  "detail": "ValueError: with_bulk_activated: this state carries no zone arrays (bulk_active is None \u2014 legacy direct construction). Derive states from StagedDomainManager.initial_state(), which sizes bulk_active/bulk_planes on the section's zone",
+  "note": ""
+ },
+ {
+  "probe": "c14_state_integrator",
+  "case": "with_bulk_activated without a datum plane for the zone -> KeyError",
+  "ok": true,
+  "expect": "raises:KeyError",
+  "detail": "KeyError: 'with_bulk_activated: no locked-in datum plane for zone(s) [1]. Casting requires an explicit (eps0, chi_x, chi_y) for every activated zone (single-side invariant: a zone enters the resistance domain with its casting datu",
+  "note": ""
+ },
+ {
+  "probe": "c14_state_integrator",
+  "case": "with_bulk_activated with bulk_planes None -> zero planes created, zone 1 plane set",
+  "ok": true,
+  "expect": "('eq', [[0.0, 0.0, 0.0], [0.0001, 0.0, 0.0]], 0)",
+  "detail": "[[0.0, 0.0, 0.0], [0.0001, 0.0, 0.0]]",
+  "note": ""
+ },
+ {
+  "probe": "c14_state_integrator",
+  "case": "with_bulk_activated of zone 0 refused",
+  "ok": true,
+  "expect": "raises:ValueError",
+  "detail": "ValueError: with_bulk_activated: zone 0 ('base') is always active and not activatable.",
+  "note": ""
+ },
+ {
+  "probe": "c14_state_integrator",
+  "case": "with_bulk_activated of zone 5 (out of range) refused",
+  "ok": true,
+  "expect": "raises:ValueError",
+  "detail": "ValueError: with_bulk_activated: zone index 5 out of range (state has 2 zone(s)).",
+  "note": ""
+ },
+ {
+  "probe": "c14_state_integrator",
+  "case": "with_bulk_plane_delta without bulk planes refused",
+  "ok": true,
+  "expect": "raises:ValueError",
+  "detail": "ValueError: with_bulk_plane_delta: this state carries no zone arrays (legacy direct construction). Derive states from StagedDomainManager.initial_state().",
+  "note": ""
+ },
+ {
+  "probe": "c14_state_integrator",
+  "case": "with_bulk_plane_delta on zone 7 refused",
+  "ok": true,
+  "expect": "raises:ValueError",
+  "detail": "ValueError: with_bulk_plane_delta: zone index 7 out of range (state has 2 zone(s)).",
+  "note": ""
+ },
+ {
+  "probe": "c14_state_integrator",
+  "case": "with_bulk_plane_delta on an inactive zone refused",
+  "ok": true,
+  "expect": "raises:ValueError",
+  "detail": "ValueError: with_bulk_plane_delta: zone 1 is not active, so it cannot accumulate a creep/shrinkage eigenstrain \u2014 concrete that has not been cast does not creep. Cast the zone (activate_bulk) before the interval that loads it.",
+  "note": ""
+ },
+ {
+  "probe": "c14_state_integrator",
+  "case": "with_bulk_plane_delta with a 2-component delta refused",
+  "ok": true,
+  "expect": "raises:ValueError",
+  "detail": "ValueError: with_bulk_plane_delta: the increment for zone 0 must be three finite floats (d_eps0, d_chi_x, d_chi_y), got (1e-05, 0).",
+  "note": ""
+ },
+ {
+  "probe": "c14_state_integrator",
+  "case": "PrestressAction.eps_pe guard -> TypeError",
+  "ok": true,
+  "expect": "raises:TypeError",
+  "detail": "TypeError: PrestressAction has no eps_pe: it is a demand-side load (unbonded/external prestress), not a strain-compatible element. Model a bonded tendon with geometry.fiber.Tendon; for the ULS force of an unbonded tendon use Prestr",
+  "note": ""
+ },
+ {
+  "probe": "c14_state_integrator",
+  "case": "PrestressAction.sectional_strain guard -> TypeError",
+  "ok": true,
+  "expect": "raises:TypeError",
+  "detail": "TypeError: PrestressAction has no sectional strain: requesting sectional strain compatibility of a PrestressAction is a modelling error (unbonded != bonded).",
+  "note": ""
+ },
+ {
+  "probe": "c14_state_integrator",
+  "case": "PrestressAction.from_force_uls with Ap <= 0 refused",
+  "ok": true,
+  "expect": "raises:ValueError",
+  "detail": "ValueError: PrestressAction.from_force_uls: Ap must be positive (got 0.0).",
+  "note": ""
+ },
+ {
+  "probe": "c14_state_integrator",
+  "case": "PrestressAction.from_force_uls with a negative stress increase refused",
+  "ok": true,
+  "expect": "raises:ValueError",
+  "detail": "ValueError: PrestressAction.from_force_uls: delta_sigma_p is the ULS stress *increase* and must be >= 0 (got -10.0). A relaxation/loss reduction belongs in P_eff, not here.",
+  "note": ""
+ },
+ {
+  "probe": "c14_state_integrator",
+  "case": "released_force_action at N = -900 kN: N_action vs -(sigma_s - sigma_c) * A_s and -sigma_s * A_s (hand, either convention)",
+  "ok": true,
+  "expect": "check",
+  "detail": "(24911.155879954633, 24911.155879954633, 27704.923182521212)",
+  "note": ""
+ },
+ {
+  "probe": "c14_state_integrator",
+  "case": "released_force_action when the pre-removal solve does not converge -> zero action (silent, origin 'release_unconverged'; see note N6)",
+  "ok": true,
+  "expect": "('eq', 'release_unconverged', 0)",
+  "detail": "'release_unconverged'",
+  "note": ""
+ },
+ {
+  "probe": "c14_state_integrator",
+  "case": "deactivation_actions with release=False -> no action",
+  "ok": true,
+  "expect": "('eq', [], 0)",
+  "detail": "[]",
+  "note": ""
+ },
+ {
+  "probe": "c14_state_integrator",
+  "case": "deactivation_actions with an unconverged pre-removal solve -> one zero action",
+  "ok": true,
+  "expect": "('eq', ['release_unconverged'], 0)",
+  "detail": "['release_unconverged']",
+  "note": ""
+ },
+ {
+  "probe": "c14_state_integrator",
+  "case": "deactivation_actions of an element absent from the view -> skipped",
+  "ok": true,
+  "expect": "('eq', [], 0)",
+  "detail": "[]",
+  "note": ""
+ },
+ {
+  "probe": "c14_state_integrator",
+  "case": "_staging_parents of a section without parent arrays -> all zone 0",
+  "ok": true,
+  "expect": "('eq', [0, 0, 0], 0)",
+  "detail": "[0, 0, 0]",
+  "note": ""
+ },
+ {
+  "probe": "c14_state_integrator",
+  "case": "resolve_stages: initially_inactive zone 0 refused",
+  "ok": true,
+  "expect": "raises:ValueError",
+  "detail": "ValueError: resolve_stages: initially_inactive zone index 0 out of range (section has 2 zone(s); zone 0 = 'base' is always active).",
+  "note": ""
+ },
+ {
+  "probe": "c14_state_integrator",
+  "case": "resolve_stages: deactivate_bulk -> NotImplementedError",
+  "ok": true,
+  "expect": "raises:NotImplementedError",
+  "detail": "NotImplementedError: bulk deactivation not yet supported (demolition needs the released-stress resultant of a bulk region, the bulk analog of deactivation_actions).",
+  "note": ""
+ },
+ {
+  "probe": "c14_state_integrator",
+  "case": "resolve_stages: activate_bulk of zone 9 refused",
+  "ok": true,
+  "expect": "raises:ValueError",
+  "detail": "ValueError: resolve_stages: activate_bulk zone index 9 out of range (section has 2 zone(s); zone 0 = 'base' is always active and not activatable).",
+  "note": ""
+ },
+ {
+  "probe": "c14_state_integrator",
+  "case": "resolve_stages: activate_bulk of an already active zone refused",
+  "ok": true,
+  "expect": "raises:ValueError",
+  "detail": "ValueError: resolve_stages: stage 1 ('b') re-activates already-active bulk zone(s) [1]. A zone is cast exactly once; a second activation would silently overwrite its locked-in datum plane.",
+  "note": ""
+ },
+ {
+  "probe": "c14_state_integrator",
+  "case": "_yield_strain_of: Es and fyd only -> fyd/Es",
+  "ok": true,
+  "expect": "('eq', 0.002, 1e-15)",
+  "detail": "0.002",
+  "note": ""
+ },
+ {
+  "probe": "c14_state_integrator",
+  "case": "_yield_strain_of: Ep and f_p01d -> f_p01d/Ep",
+  "ok": true,
+  "expect": "('eq', 0.007134871794871794, 1e-15)",
+  "detail": "0.007134871794871794",
+  "note": ""
+ },
+ {
+  "probe": "c14_state_integrator",
+  "case": "_yield_strain_of: nothing declared -> None",
+  "ok": true,
+  "expect": "check",
+  "detail": "",
+  "note": ""
+ },
+ {
+  "probe": "c14_state_integrator",
+  "case": "_yield_strain_of_rebar of an index not in any group -> None",
+  "ok": true,
+  "expect": "check",
+  "detail": "",
+  "note": ""
+ },
+ {
+  "probe": "c14_state_integrator",
+  "case": "_yield_strain_of_tendon(0) -> strand yield strain (f_p01d/Ep or eps_yd)",
+  "ok": true,
+  "expect": "check",
+  "detail": "0.007134894091415831",
+  "note": ""
+ },
+ {
+  "probe": "c14_state_integrator",
+  "case": "sectional_state on a tension plane: the strand is the most strained element",
+  "ok": true,
+  "expect": "('eq', 0.002, 1e-15)",
+  "detail": "0.002",
+  "note": ""
+ },
+ {
+  "probe": "c14_state_integrator",
+  "case": "strains_within_limits of a plane past the strand rupture -> False",
+  "ok": true,
+  "expect": "check",
+  "detail": "False",
+  "note": ""
+ },
+ {
+  "probe": "c14_state_integrator",
+  "case": "FiberSolver on a section without mat_indices_rebar / _tendon (defensive zeros) = same N at a plane",
+  "ok": true,
+  "expect": "('eq', 0.0, 1e-06)",
+  "detail": "0.0",
+  "note": ""
+ },
+ {
+  "probe": "c14_state_integrator",
+  "case": "three-zone section (C45 / C20 / C30): extreme points per zone; N_min vs hand sum A_z*f_cd,z (alpha_cc = 0.85 assumed in the hand value)",
+  "ok": true,
+  "expect": "check",
+  "detail": "(3, -5100.0, -4335.0)",
+  "note": ""
+ },
+ {
+  "probe": "c14_state_integrator",
+  "case": "[fault] zone holding fibres but with an empty region -> refused (zone geometry and fibre assignment disagree)",
+  "ok": true,
+  "expect": "raises:ValueError",
+  "detail": "ValueError: admissibility: bulk zone 2 holds 900 fibre(s) but its region is empty; the zone geometry and the fibre assignment disagree.",
+  "note": ""
+ },
+ {
+  "probe": "c14_state_integrator",
+  "case": "_yield_strain_of_tendon of an index in no group -> None",
+  "ok": true,
+  "expect": "check",
+  "detail": "",
+  "note": ""
+ },
+ {
+  "probe": "c14_state_integrator",
+  "case": "[fault] _solve_uniaxial with Newton disabled: fallback scan converges and integrates back (|dN| kN, |dM| kNm)",
+  "ok": true,
+  "expect": "check",
+  "detail": "(1.2223608791828156e-12, 2.0861625671386718e-13)",
+  "note": ""
+ },
+ {
+  "probe": "c14_state_integrator",
+  "case": "[fault] _solve_uniaxial_y with Newton disabled: fallback scan converges and integrates back",
+  "ok": true,
+  "expect": "check",
+  "detail": "(1.7957796808332206e-07, 3.5836584866046905e-09)",
+  "note": ""
+ },
+ {
+  "probe": "c14_state_integrator",
+  "case": "[fault] axial reach with no root -> refusal reason 'reach_not_measurable'",
+  "ok": true,
+  "expect": "('eq', 'reach_not_measurable', 0)",
+  "detail": "'reach_not_measurable'",
+  "note": ""
+ },
+ {
+  "probe": "c14_state_integrator",
+  "case": "[fault] unconverged pure-axial solve with a root within 1 % -> reason 'search_failed_inside_reach'",
+  "ok": true,
+  "expect": "('eq', 'search_failed_inside_reach', 0)",
+  "detail": "'search_failed_inside_reach'",
+  "note": ""
+ },
+ {
+  "probe": "c14_state_integrator",
+  "case": "y-uniaxial section, pure axial demand of -100000 kN: refused with a reason",
+  "ok": true,
+  "expect": "check",
+  "detail": "(np.True_, False, 'reach_not_measurable')",
+  "note": ""
+ },
+ {
+  "probe": "c14_state_integrator",
+  "case": "[fault] admissible_batch with an empty element group: skipped, plane -1e-3 admissible",
+  "ok": true,
+  "expect": "('eq', [True], 0)",
+  "detail": "[True]",
+  "note": ""
+ },
+ {
+  "probe": "c14_state_integrator",
+  "case": "[fault] _solve_biaxial with the first Newton failing: uniaxial warm start, plane integrates back (kN, kNm, kNm)",
+  "ok": true,
+  "expect": "check",
+  "detail": "(3.842171281576156e-09, 1.8649548292160035e-10, 3.113001585006714e-10)",
+  "note": ""
+ },
+ {
+  "probe": "c14_state_integrator",
+  "case": "[fault] axial reach when no plane meets M = 0 -> roots 0, N range (0, 0)",
+  "ok": true,
+  "expect": "('eq', (0, 0.0, 0.0), 0)",
+  "detail": "(0, 0.0, 0.0)",
+  "note": ""
+ },
+ {
+  "probe": "c14_state_integrator",
+  "case": "[fault] FiberSolver with bulk datum planes of the wrong shape refused",
+  "ok": true,
+  "expect": "raises:ValueError",
+  "detail": "ValueError: bulk_planes_active has shape (1, 2); expected (n_zones >= 1, 3) for this section's zone indices.",
+  "note": ""
+ },
+ {
+  "probe": "c14_state_integrator",
+  "case": "bulk datum plane with mat_indices arrays absent (defensive zeros) = same N as with the arrays",
+  "ok": true,
+  "expect": "('eq', 0.0, 1e-06)",
+  "detail": "0.0",
+  "note": ""
+ },
+ {
+  "probe": "c14_state_integrator",
+  "case": "strains_within_limits, tension-capable concrete, bar strain 0.012 > eps_su 0.01 at chi = -6e-5: False (bulk limits shown)",
+  "ok": true,
+  "expect": "check",
+  "detail": "([(-0.0035, 0.0001)], False)",
+  "note": ""
+ },
+ {
+  "probe": "c14_state_integrator",
+  "case": "resolve_stages: a bar anchored in the topping while the topping is not cast -> refused",
+  "ok": true,
+  "expect": "raises:ValueError",
+  "detail": "ValueError: resolve_stages: stage 0 ('a'): union element 0 is active but its staging-parent bulk zone 'topping' (index 1) is inactive. Deactivate the element until the zone is cast (activate_bulk), then activate/grout it.",
+  "note": ""
+ },
+ {
+  "probe": "c14_state_integrator",
+  "case": "materialize_view: same state directly -> refused (bar in an uncast zone)",
+  "ok": true,
+  "expect": "raises:ValueError",
+  "detail": "ValueError: materialize_view: union element 0 is active but its staging-parent bulk zone 'topping' (index 1) is inactive \u2014 an element cannot exist before the zone that carries it is cast.",
+  "note": ""
+ },
+ {
+  "probe": "c14_state_integrator",
+  "case": "resolve_stages: the only active zone (base) has no fibre -> refused",
+  "ok": true,
+  "expect": "raises:ValueError",
+  "detail": "ValueError: resolve_stages: stage 0 ('a'): the active bulk is empty (no fiber belongs to an active zone). A stage with no bulk material is meaningless.",
+  "note": ""
+ },
+ {
+  "probe": "c14_state_integrator",
+  "case": "[fault] materialize_view with mat_indices None (defensive zeros): every fibre treated as base (runs)",
+  "ok": true,
+  "expect": "runs",
+  "detail": "'ran'",
+  "note": ""
+ },
+ {
+  "probe": "c14_state_integrator",
+  "case": "[fault] materialize_view where the inactive zone polygon covers the outline (active polygon empty) -> refused",
+  "ok": true,
+  "expect": "raises:ValueError",
+  "detail": "ValueError: materialize_view: the active geometry is empty (inactive zones cover the whole section).",
+  "note": ""
+ },
+ {
+  "probe": "c14_state_integrator",
+  "case": "strains_within_limits: concrete within [-3.5, 0] permil, external bar at y = -1500 strained beyond eps_su -> False (bar strain shown)",
+  "ok": true,
+  "expect": "check",
+  "detail": "(0.0105, False)",
+  "note": ""
+ }
+]

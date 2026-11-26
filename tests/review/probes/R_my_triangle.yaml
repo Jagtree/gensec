@@ -1,0 +1,45 @@
+
+code: ec2
+materials:
+  c:
+    type: concrete_ec2_gen1_custom
+    fck: 30.0
+    gamma_c: 1.5
+    long_term_reduction_factor: 0.85
+    n_parabola: 2.0
+    eps_c2: -0.002
+    eps_cu2: -0.0035
+    fct: 0.0
+    Ec: 0.0
+  s:
+    type: steel
+    fyk: 450.0
+    gamma_s: 1.15
+    Es: 200000.0
+    k_hardening: 1.0
+    eps_su: 0.01
+    works_in_compression: true
+section:
+  shape: custom
+  params:
+    exterior:
+      - [0, 0]
+      - [400.0, 0]
+      - [400.0, 600.0]
+      - [0, 600.0]
+  bulk_material: c
+  mesh_size: 20
+  mesh_method: triangle
+  rebars:
+    - {y: 50, x: 50, As: 314.1592653589793, material: s}
+    - {y: 50, x: 200, As: 314.1592653589793, material: s}
+    - {y: 50, x: 350, As: 314.1592653589793, material: s}
+    - {y: 300, x: 50, As: 314.1592653589793, material: s}
+    - {y: 300, x: 350, As: 314.1592653589793, material: s}
+    - {y: 550, x: 50, As: 314.1592653589793, material: s}
+    - {y: 550, x: 200, As: 314.1592653589793, material: s}
+    - {y: 550, x: 350, As: 314.1592653589793, material: s}
+demands:
+  - {name: Mx_only, N_kN: -1000.0, Mx_kNm: 100.0, My_kNm: 0.0}
+  - {name: My_huge, N_kN: -1000.0, Mx_kNm: 100.0, My_kNm: 2000.0}
+  - {name: My_only, N_kN: -1000.0, Mx_kNm: 0.0, My_kNm: 2000.0}

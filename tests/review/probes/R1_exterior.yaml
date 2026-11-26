@@ -1,0 +1,41 @@
+
+code: ec2
+materials:
+  c:
+    type: concrete_ec2_gen1_custom
+    fck: 25.0
+    gamma_c: 1.5
+    long_term_reduction_factor: 0.85
+    n_parabola: 2.0
+    eps_c2: -0.002
+    eps_cu2: -0.0035
+    fct: 0.0
+    Ec: 0.0
+  s:
+    type: steel
+    fyk: 450.0
+    gamma_s: 1.15
+    Es: 200000.0
+    k_hardening: 1.0
+    eps_su: 0.0675
+    works_in_compression: true
+section:
+  B: 300.0
+  H: 500.0
+  bulk_material: c
+  n_fibers_y: 50
+  n_fibers_x: 1
+  rebars:
+    - {y: 40, x: 40, As: 201.06192982974676, material: s}
+    - {y: 40, x: 150, As: 201.06192982974676, material: s}
+    - {y: 40, x: 260, As: 201.06192982974676, material: s}
+    - {y: 460, x: 40, As: 201.06192982974676, material: s}
+    - {y: 460, x: 150, As: 201.06192982974676, material: s}
+    - {y: 460, x: 260, As: 201.06192982974676, material: s}
+demands:
+  - {name: OUT, N_kN: -1500.0, Mx_kNm: 216.88, My_kNm: 0.0}
+
+envelopes:
+  - name: ENV
+    members:
+      - {ref: OUT}

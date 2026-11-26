@@ -1,0 +1,17 @@
+
+code: ec2
+materials:
+  conc: {type: concrete, fck: 30.0, gamma_c: 1.5, long_term_reduction_factor: 0.85, n_parabola: 2.0, eps_c2: -0.002, eps_cu2: -0.0035, fct: 0.0, Ec: 0.0}
+  steel: {type: steel, fyk: 450.0, gamma_s: 1.15, Es: 200000.0, k_hardening: 1.0, eps_su: 0.01, works_in_compression: true}
+section:
+  B: 300
+  H: 500
+  bulk_material: conc
+  n_fibers_y: 250
+  rebars:
+    - {name: A1, x: 50,  y: 50, diameter: 20, material: steel}
+    - {name: A2, x: 117, y: 50, diameter: 20, material: steel}
+    - {name: A3, x: 183, y: 50, diameter: 20, material: steel}
+    - {name: A4, x: 250, y: 50, diameter: 20, material: steel}
+demands:
+  - {name: D, N_kN: -200.0, Mx_kNm: -150.0}

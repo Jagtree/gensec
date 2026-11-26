@@ -1,0 +1,34 @@
+# Two-stage composite; the anchored combination carries 30 x Q and cannot be resisted
+# (N = -17000 kN on a section whose squash load is about 5600 kN). Both plain demands are inside.
+code: ec2
+materials:
+  c1: {type: concrete, fck: 45.0, gamma_c: 1.5, long_term_reduction_factor: 0.85, n_parabola: 2.0, eps_c2: -0.002, eps_cu2: -0.0035, fct: 0.0, Ec: 0.0}
+  c2: {type: concrete, fck: 30.0, gamma_c: 1.5, long_term_reduction_factor: 0.85, n_parabola: 2.0, eps_c2: -0.002, eps_cu2: -0.0035, fct: 0.0, Ec: 0.0}
+section:
+  shape: rect
+  params: {B: 300, H: 800}
+  bulk_material: c1
+  mesh_size: 25
+  material_zones:
+    - shape: custom
+      name: topping
+      material: c2
+      params:
+        exterior: [[0, 600], [300, 600], [300, 800], [0, 800]]
+demands:
+  - {name: G1, N_kN: -2000.0, Mx_kNm: -90.0}
+  - {name: Q,  N_kN: -500.0, Mx_kNm: -20.0}
+construction_history:
+  - load:  {demand: G1}
+  - cast:  {zone: topping, datum: auto}
+  - load:  {demand: Q}
+  - point: service
+combinations:
+  - name: ULS_anchored
+    at: service
+    history_factors: {G1: 1.0, Q: 30.0}
+    components: []
+output:
+  generate_mx_my: false
+  generate_3d_surface: false
+  generate_moment_curvature: false

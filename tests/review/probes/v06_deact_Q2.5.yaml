@@ -1,0 +1,32 @@
+
+code: ec2
+materials:
+  conc: {type: concrete, fck: 40.0, gamma_c: 1.5, long_term_reduction_factor: 0.85, n_parabola: 2.0, eps_c2: -0.002, eps_cu2: -0.0035, fct: 0.0, Ec: 0.0}
+  steel: {type: steel, fyk: 500.0, gamma_s: 1.15, Es: 200000.0, k_hardening: 1.0, eps_su: 0.01, works_in_compression: true}
+section:
+  B: 300
+  H: 300
+  bulk_material: conc
+  n_fibers_y: 60
+  rebars:
+    - {name: A1, x: 50,  y: 50,  diameter: 20, material: steel}
+    - {name: A2, x: 250, y: 50,  diameter: 20, material: steel}
+    - {name: A3, x: 50,  y: 250, diameter: 20, material: steel}
+    - {name: A4, x: 250, y: 250, diameter: 20, material: steel}
+demands:
+  - {name: G, N_kN: -900.0, Mx_kNm: 0.0}
+  - {name: Q, N_kN: -300.0, Mx_kNm: 0.0}
+combinations:
+  - name: S
+    stages:
+      - name: loaded
+        components: [{ref: G, factor: 1.0}]
+      - name: bars_removed
+        components: []
+        section_ops: {deactivate: [A1, A2, A3, A4]}
+      - name: more_load
+        components: [{ref: Q, factor: 2.5}]
+output:
+  generate_mx_my: false
+  generate_3d_surface: false
+  generate_moment_curvature: false
