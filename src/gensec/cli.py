@@ -791,6 +791,21 @@ def _analyze(args):
     demands = data["demands"]
     combinations = data.get("combinations", [])
 
+    # Phase 42 S-6 (REVIEW_02 R-38, roadmap 02 D5b): ``analyze`` resolves
+    # a combination from its components only.  For one anchored to the
+    # construction timeline that drops the history loads and the
+    # prestress: the decomposition printed was of another load case (42 %
+    # of the declared moment on example_staged_cracking).  Refused until
+    # ``analyze`` replays the history (roadmap 02 F47 T-12).
+    anchored = [c["name"] for c in combinations if "at" in c]
+    if anchored:
+        raise NotImplementedError(
+            f"gensec analyze does not replay the construction history, "
+            f"so it cannot decompose the combination(s) anchored to it "
+            f"(at:): {anchored}.  Their history loads and prestress "
+            f"would be dropped.  'gensec run' verifies them per anchor "
+            f"point.")
+
     print_section_info(section)
 
     solver = FiberSolver(section)
