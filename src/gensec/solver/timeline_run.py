@@ -325,6 +325,45 @@ _AFTER_GROUT_REASON = (
     "roadmap 02 F47 T-4).  Counted as not verified.")
 
 
+def _service_model(res):
+    r"""
+    The service model a YAML SLS check ran on, stated (Phase 42 S-10).
+
+    The YAML route hands :func:`~gensec.solver.sls.verify_sls_staged`
+    moduli only, which become linear-elastic laws with no tensile limit:
+    every SLS check from a document is a linear **uncracked** analysis
+    with unlimited concrete tension.  Past the cracking moment that
+    understates the reinforcement stress several times (REVIEW_02 R-22:
+    34.7 MPa reported where the cracked state gives 193.6 MPa) and was
+    reported verified with no flag.  Until a tension law can be declared
+    (roadmap 02 D4, F47 T-13) the model and the largest concrete tension
+    it produced are stated with every result; no threshold is applied,
+    because f_ct,eff is not declarable and a default would be normative.
+
+    Parameters
+    ----------
+    res : dict
+        Output of ``verify_sls_staged`` for one point.
+
+    Returns
+    -------
+    dict
+    """
+    worst, stage = None, None
+    for st in res.get("stages", ()):
+        c = st.get("concrete") or {}
+        s = c.get("sigma_max_MPa")
+        if s is not None and (worst is None or s > worst):
+            worst, stage = float(s), st.get("name")
+    return {
+        "analysis": "linear, uncracked: concrete tension unlimited "
+                    "(no tension law declarable yet; REVIEW_02 R-22)",
+        "max_concrete_tension_MPa": (max(worst, 0.0)
+                                     if worst is not None else None),
+        "at_stage": stage if worst is not None and worst > 0.0 else None,
+    }
+
+
 def run_sls(data, *, n_points=40, biaxial=None, gamma_P_provider=None):
     r"""
     Verify the SLS stresses of every combination that declares them.
@@ -501,6 +540,7 @@ def run_sls(data, *, n_points=40, biaxial=None, gamma_P_provider=None):
                 })
             points[pname] = verify_sls_staged(
                 section, sls_stages, moduli=moduli)
+            points[pname]["service_model"] = _service_model(points[pname])
         records.append({
             "name": combo["name"],
             "points": points,

@@ -206,6 +206,15 @@ def print_sls_results(res):
     print("SLS STAGED STRESS VERIFICATION")
     print(f"  reference point: x_ref={res['x_ref']:.1f} mm, "
           f"y_ref={res['y_ref']:.1f} mm")
+    # Phase 42 S-10 (REVIEW_02 R-22): the service model is stated.
+    sm = res.get("service_model")
+    if sm is not None:
+        print(f"  model: {sm['analysis']}")
+        t = sm["max_concrete_tension_MPa"]
+        if t is not None:
+            where = (f" (stage '{sm['at_stage']}')"
+                     if sm.get("at_stage") else "")
+            print(f"  largest concrete tension: {t:.3f} MPa{where}")
     print("=" * 66)
 
     for st in res["stages"]:
