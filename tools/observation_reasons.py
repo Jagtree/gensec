@@ -375,16 +375,6 @@ _obs({
    "solver/sls.py and materials/verification_limits.py and never "
    "enters this module."),
 
- "solver/verdict.py": (
-   ("numeric:examples", "numeric:yaml_sls"),
-   "The one verdict (Phase 42 S-1) and the capacity-format stop (S-3).  "
-   "Called only by solver/check.py, solver/timeline.py, "
-   "output/summary.py, cli.py and api.py, so it is watched through the "
-   "verdicts those families record (numeric:yaml_sls holds verdicts "
-   "produced from a document, refusals included).  To be confirmed by "
-   "the Phase 42 POST fingerprint diff: verdict keys must move where "
-   "S-1/S-2 changed a verdict, or this entry becomes DEBT."),
-
  "solver/analysis.py": (
    ("numeric:analysis", "numeric:examples", "numeric:sls"),
    "Combination and demand resolution.  numeric:analysis was added in "
@@ -629,6 +619,15 @@ _unobs({
    "the stage's fiber_field.  numeric:sls holds the stresses, not this "
    "repackaging of them; a stage drawn with the wrong arrays would "
    "move no key.",
+
+ "solver/verdict.py":
+   "DEBT: the one verdict (Phase 42 S-1) and the capacity-format stop "
+   "(S-3).  Declared OBSERVED by numeric:examples / numeric:yaml_sls in "
+   "48e0b42 pending the POST diff; measured, the diff PRE -> POST moved "
+   "no verdict key although S-1/S-2 changed verdicts (the staged_injection "
+   "anchored combinations): no distributed example's recorded verdict "
+   "depends on the rules that changed, so no key watches this module.  "
+   "The tests of Phase 42 assert it, and a test is not a fingerprint.",
 
  "solver/convexity.py":
    "DEBT: the concavity report (measure_concavity) and the thresholds "
