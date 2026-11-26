@@ -36,3 +36,4 @@ keeps its entry unless its reproducer asserts exactly that refusal.
 | `suite/test_pass12.py` (O-61) | `open(..., encoding="utf-8")` | on Windows the default encoding is cp1252 and `CLOSURE.md` is UTF-8 |
 | `suite/conftest.py` | rewritten: `review` marker, xfail registry, `timeout(900)` per test | the review ran with `--timeout=900`; the project default is 60 s |
 | `suite/_xfail_registry.py`, `suite/test_xfail_registry.py` | new | registry and its consistency check |
+| `suite/conftest.py` | autouse fixture: snapshot of the `gensec`/`scipy`/`shapely` module and class namespaces, replaced names restored after each review test | the probes patch library functions in place (q21 via test_R23 never restores `posttension.grout_selfconsistent`); alone that was harmless, inside the project suite it leaked into test_phase12_p3_closure ×2 and test_phase40 F-2 (`KeyError: 'modmap'`) |
