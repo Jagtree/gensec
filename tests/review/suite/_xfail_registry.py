@@ -41,7 +41,6 @@ REPRODUCERS = {
     "test_R16_cast_datum_modulus.py::test_topping_stress_with_declared_modulus[45000.0]": "R-16",
     "test_R16_cast_datum_modulus.py::test_reported_field_balances_the_external_demand[30000.0]": "R-16",
     "test_R16_cast_datum_modulus.py::test_reported_field_balances_the_external_demand[45000.0]": "R-16",
-    "test_R17_anchored_verdict_exported.py::test_all_verified_is_false_when_an_anchored_combination_fails": "R-17",
     "test_R18_jacked_force.py::test_external_force_at_jacked_point": "R-18",
     "test_R19_driver_bonded_stiffness.py::test_loss_of_bonded_tendon_not_above_unbonded_loss": "R-19",
     "test_R19_driver_bonded_stiffness.py::test_driver_matches_hand_with_bonded_stiffness": "R-19",

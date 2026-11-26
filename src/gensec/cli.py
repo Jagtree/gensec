@@ -62,6 +62,7 @@ from .output.summary import (
     print_combination_summary,
     print_envelope_summary,
     build_verification_summary,
+    anchored_rows, print_anchored_summary,
     select_demands_for_fiber_details,
     rank_results as _rank_results,
 )
@@ -411,6 +412,15 @@ def _run(args):
         _anchored_names = set(timeline_out["anchored"])
         combinations = [c for c in combinations
                         if c.get("name") not in _anchored_names]
+        # Phase 42 S-2 (REVIEW_02 R-17): the anchored verdicts are
+        # combination results like any other -- exported, counted in the
+        # statistics and in their own summary block.  They are not
+        # entered in combination_results_db: an anchored combination has
+        # one resultant per point, so an envelope cannot reference it.
+        anchored_results = anchored_rows(timeline_out["anchored"])
+        print_anchored_summary(anchored_results)
+    else:
+        anchored_results = []
 
     # --- 2. Combination verification ---
     combination_results = []
@@ -431,6 +441,8 @@ def _run(args):
         print_combination_summary(combination_results,
                                   top_k=verification_top_k)
 
+    combination_results = combination_results + anchored_results
+    if combination_results:
         export_combination_results_json(
             combination_results,
             os.path.join(outdir, "combination_summary.json"))

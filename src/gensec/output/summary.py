@@ -533,6 +533,68 @@ def print_envelope_summary(envelope_results, top_k=10):
 
 
 # ======================================================================
+#  Anchored (timeline) combinations -- Phase 42 S-2, REVIEW_02 R-17
+# ======================================================================
+
+def anchored_rows(anchored):
+    r"""
+    One combination row per anchored combination of a timeline run.
+
+    Until Phase 42 an anchored combination was printed and then dropped:
+    its verdict reached no exported file and no statistic, so a failed
+    one left ``all_verified`` true (REVIEW_02 R-17).  The rows built here
+    enter the combination exports and statistics with ``type:
+    'anchored'``.  An anchored combination has one resultant **per anchor
+    point**, so the row carries no single ``resultant``; it carries the
+    governing point and a summary of every point instead.
+
+    Parameters
+    ----------
+    anchored : dict
+        ``{name: governing_point(...)}``, the ``"anchored"`` entry of
+        :func:`~gensec.solver.timeline_run.run_timeline`.
+
+    Returns
+    -------
+    list of dict
+    """
+    rows = []
+    for name, gov in anchored.items():
+        per_point = {}
+        for pt, r in gov["per_point"].items():
+            res = r.get("resultant", {})
+            per_point[pt] = {
+                "resultant": {k: res.get(k) for k in
+                              ("N_kN", "Mx_kNm", "My_kNm")},
+                "eta_governing": r.get("eta_governing"),
+                "inside": r.get("inside"),
+                "verified": r.get("verified") is True,
+            }
+        row = {
+            "name": name,
+            "type": "anchored",
+            "governing_point": gov["governing_point"],
+            "eta_governing": gov["eta_governing"],
+            "inside": all(p["inside"] is True for p in per_point.values())
+                      and bool(per_point),
+            "verified": gov["verified"] is True,
+            "per_point": per_point,
+        }
+        if gov.get("not_verified_points"):
+            row["not_verified_points"] = list(gov["not_verified_points"])
+        rows.append(row)
+    return rows
+
+
+def print_anchored_summary(rows):
+    r"""Tier-1 summary block of the anchored combinations (Phase 42 S-2)."""
+    if not rows:
+        return
+    stats = compute_summary_stats(rows, "combination")
+    print(_format_summary_block("ANCHORED COMBINATION VERIFICATION", stats))
+
+
+# ======================================================================
 #  Summary export (JSON)
 # ======================================================================
 

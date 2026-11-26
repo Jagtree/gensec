@@ -156,6 +156,11 @@ def export_combination_results_json(results, filepath):
     for r in results:
         entry = {"name": r["name"], "type": r.get("type", "simple")}
 
+        if entry["type"] == "anchored":          # Phase 42 S-2 (R-17)
+            entry.update(_anchored_fields(r))
+            clean.append(entry)
+            continue
+
         # Resultant in display units.
         res = r.get("resultant", {})
         entry["resultant"] = {
@@ -177,6 +182,26 @@ def export_combination_results_json(results, filepath):
 
     with open(filepath, 'w') as f:
         json.dump({"combinations": clean}, f, indent=2)
+
+
+def _anchored_fields(r):
+    r"""
+    Exported fields of an anchored (timeline) combination row.
+
+    An anchored combination has one resultant per anchor point, so no
+    single ``resultant`` is written (a zero one would be read as a
+    load case); the governing point and every point's summary are.
+    """
+    out = {
+        "governing_point": r.get("governing_point"),
+        "eta_governing": r.get("eta_governing"),
+        "inside": bool(r.get("inside", False)),
+        "verified": bool(r.get("verified", False)),
+        "per_point": r.get("per_point", {}),
+    }
+    if r.get("not_verified_points"):
+        out["not_verified_points"] = list(r["not_verified_points"])
+    return out
 
 
 def _clean_stages(stages):
@@ -258,6 +283,10 @@ def export_verification_json(demand_results, combination_results,
         combs = []
         for r in combination_results:
             entry = {"name": r["name"], "type": r.get("type", "simple")}
+            if entry["type"] == "anchored":      # Phase 42 S-2 (R-17)
+                entry.update(_anchored_fields(r))
+                combs.append(entry)
+                continue
             res = r.get("resultant", {})
             entry["resultant"] = {
                 "N_kN": res.get("N_kN", 0),
