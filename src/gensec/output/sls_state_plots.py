@@ -116,7 +116,8 @@ def export_sls_state_plots(sls_out, outdir, show_rebar_labels=True):
         if combo.get("skipped"):
             continue
         for pname, point in combo["points"].items():
-            for stage in point["stages"]:
+            # Phase 42 S-9: a point marked not computable has no state.
+            for stage in point.get("stages", ()):
                 if "checks" not in stage:
                     continue
                 ff = stage["fiber_field"]

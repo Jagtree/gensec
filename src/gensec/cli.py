@@ -257,9 +257,14 @@ def _run(args):
     # ``validate`` is a syntactic walk with no solver in it: run it now.
     if data.get("construction_history"):
         from .solver.timeline import ConstructionTimeline
-        ConstructionTimeline.from_block(
+        from .solver.timeline_run import refuse_unbalanced_handover
+        _tl = ConstructionTimeline.from_block(
             data["construction_history"],
-            losses_models=data.get("losses_models")).validate(section)
+            losses_models=data.get("losses_models"))
+        _tl.validate(section)
+        # Phase 42 S-9 (REVIEW_02 R-14, R-21): states the engines hand
+        # over out of equilibrium are refused here, before any result.
+        refuse_unbalanced_handover(data, _tl)
         print(f"  Construction history: "
               f"{len(data['construction_history'])} events, pre-flight OK.")
 

@@ -191,8 +191,17 @@ def print_sls_results(res):
     Parameters
     ----------
     res : dict
-        Output of :func:`gensec.solver.sls.verify_sls_staged`.
+        Output of :func:`gensec.solver.sls.verify_sls_staged`, or a
+        point marked ``not_computable`` (Phase 42 S-9), printed as its
+        reason and verdict.
     """
+    if "not_computable" in res:
+        print("=" * 66)
+        print("SLS STAGED STRESS VERIFICATION")
+        print(f"  {res['not_computable']}")
+        print("  --> NOT VERIFIED")
+        print("=" * 66)
+        return
     print("=" * 66)
     print("SLS STAGED STRESS VERIFICATION")
     print(f"  reference point: x_ref={res['x_ref']:.1f} mm, "

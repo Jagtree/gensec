@@ -35,6 +35,8 @@ from __future__ import annotations
 
 from typing import Dict, List, Optional
 
+import numpy as np
+
 from .check import VerificationEngine
 from .capacity import NMDiagram
 from .integrator import FiberSolver
@@ -134,6 +136,10 @@ def run_timeline(data: dict, *, n_points: int = 40,
         losses_models=data.get("losses_models"),
         zone_rheology=data.get("zone_rheology"))
     resolution = tl.resolve(section, ddb)
+    # Phase 42 S-9 (REVIEW_02 R-21): the retrofit prestress is absent
+    # from the ULS stage states too.  After resolve, so that structural
+    # refusals of the history (unknown tendon, ...) come first.
+    refuse_unbalanced_handover(data, tl)
 
     if biaxial is None:
         biaxial = bool(getattr(section, "n_fibers_x", 1) > 1
@@ -228,6 +234,95 @@ def _sls_stage_items(combo, tl, resolution, section, ddb,
         return [("-", combo["stages"])]
     return [("-", [{"name": combo["name"],
                     "components": combo.get("components", [])}])]
+
+
+def retrofit_handover_defects(data, tl):
+    r"""
+    Retrofit tendons whose declared prestress no stage state carries
+    (Phase 42 S-9; REVIEW_02 R-21).  One line per tendon.
+
+    A ``retrofit`` declares the effective stress ``sigma_pe`` of a
+    pre-existing tendon, which feeds the sequence driver only; the stage
+    states read the tendon's ``eps_pe`` on the section entry.  With
+    ``eps_pe: 0`` the existing cable is a passive strand at 0 MPa in every
+    state the checks read, ULS and SLS alike (probe: concrete 0.000 MPa
+    against -11.24 by hand).  The repair is roadmap 02 F47 T-5.
+
+    Parameters
+    ----------
+    data : dict
+        Output of :func:`~gensec.io_yaml.load_yaml`.
+    tl : ConstructionTimeline
+
+    Returns
+    -------
+    list of str
+    """
+    events = list(tl.events)
+    if not events or events[0].kind != "retrofit":
+        return []
+    section = data["section"]
+    names = {getattr(t, "name", None): i
+             for i, t in enumerate(getattr(section, "tendons", []))}
+    eps = np.asarray(getattr(section, "eps_init_tendons", []), dtype=float)
+    defects = []
+    for name, spec in events[0].payload["tendons"].items():
+        i = names.get(name)
+        if i is None or i >= eps.size:
+            continue              # an unknown tendon is refused elsewhere
+        if float(spec["sigma_pe"]) > 0.0 and eps[i] == 0.0:
+            defects.append(
+                f"retrofit tendon '{name}' is declared at sigma_pe = "
+                f"{float(spec['sigma_pe'])!r} MPa while its section entry "
+                f"carries eps_pe = 0: the stage states read the section "
+                f"entry, so the existing prestress would be absent from "
+                f"every state checked, ULS and SLS (REVIEW_02 R-21)")
+    return defects
+
+
+def refuse_unbalanced_handover(data, tl):
+    r"""
+    Raise :class:`NotImplementedError` when
+    :func:`retrofit_handover_defects` finds any: a limit of this build,
+    reported before any result (Phase 42 S-9).
+    """
+    defects = retrofit_handover_defects(data, tl)
+    if defects:
+        raise NotImplementedError(
+            "this construction history cannot be verified in this "
+            "build:\n" + "\n".join(f"  - {d}" for d in defects))
+
+
+def points_after_grout(tl):
+    r"""
+    Anchor points located after a ``grout`` event (Phase 42 S-9; R-14).
+
+    At a ``grout`` the SLS walk removes the tendon's equivalent action and
+    activates the tendon with its locked-in strain, but nothing puts the
+    tendon force back on the concrete: from then on the stress field it
+    reports does not balance the tendon force (a centred tendon: -11.12
+    MPa before grouting, -0.65 MPa after, where statics says grouting
+    changes nothing).  The SLS stresses at these points are therefore not
+    computable in this build; the repair is roadmap 02 F47 T-4.
+
+    Parameters
+    ----------
+    tl : ConstructionTimeline
+
+    Returns
+    -------
+    set of str
+    """
+    events = list(tl.events)
+    return {p for p, n in tl.points.items()
+            if any(e.kind == "grout" for e in events[:n])}
+
+
+_AFTER_GROUT_REASON = (
+    "not computable: this point follows a 'grout' event, and the SLS walk "
+    "does not carry the grouted tendon's force on the concrete there, so "
+    "the stresses it would report are not in equilibrium (REVIEW_02 R-14; "
+    "roadmap 02 F47 T-4).  Counted as not verified.")
 
 
 def run_sls(data, *, n_points=40, biaxial=None, gamma_P_provider=None):
@@ -345,6 +440,8 @@ def run_sls(data, *, n_points=40, biaxial=None, gamma_P_provider=None):
             losses_models=data.get("losses_models"),
             zone_rheology=data.get("zone_rheology"))
         resolution = tl.resolve(section, ddb)
+        # Phase 42 S-9 (REVIEW_02 R-21), after the structural refusals.
+        refuse_unbalanced_handover(data, tl)
 
     if biaxial is None:
         biaxial = bool(getattr(section, "n_fibers_x", 1) > 1
@@ -380,8 +477,15 @@ def run_sls(data, *, n_points=40, biaxial=None, gamma_P_provider=None):
         limits = spec["limits"]
 
         points: Dict[str, dict] = {}
+        after_grout = points_after_grout(tl) if tl is not None else set()
         for pname, stages in _sls_stage_items(
                 combo, tl, resolution, section, ddb, gamma_P_provider):
+            if pname in after_grout:
+                # Phase 42 S-9 (REVIEW_02 R-14): not computable, so not
+                # verified; the points before the grout are computed.
+                points[pname] = {"verified": False,
+                                 "not_computable": _AFTER_GROUT_REASON}
+                continue
             states, _hashes, _bundles, _deact = mgr.resolve_stages(stages)
             sls_stages = []
             for k, stage in enumerate(stages):

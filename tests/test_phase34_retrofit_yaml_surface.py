@@ -172,8 +172,25 @@ def _write(tmp_path, body):
 
 
 def _run(tmp_path, body):
-    r"""Load and resolve one bench document."""
-    return run_timeline(load_yaml(_write(tmp_path, body)))
+    r"""Load and resolve one bench document.
+
+    Phase 42 S-9 (REVIEW_02 R-21): ``run_timeline`` now refuses this
+    bench, because ``P_old`` is declared at sigma_pe = 1100 MPa with
+    ``eps_pe: 0`` on its section entry, so its prestress is absent from
+    every stage state the verification reads.  What this file asserts is
+    the *resolution* -- the sequence driver, which does read sigma_pe and
+    is unaffected -- so the timeline is resolved here directly, exactly
+    as ``run_timeline`` resolves it, without the verification on top.
+    """
+    from gensec.solver.timeline import ConstructionTimeline
+    from gensec.solver.timeline_run import _demand_db
+    data = load_yaml(_write(tmp_path, body))
+    tl = ConstructionTimeline.from_block(
+        data["construction_history"],
+        losses_models=data.get("losses_models"),
+        zone_rheology=data.get("zone_rheology"))
+    return {"resolution": tl.resolve(data["section"],
+                                     _demand_db(data["demands"]))}
 
 
 def _refusal(tmp_path, body):

@@ -54,11 +54,15 @@ if rec is None:
     for pt in ("jacked", "grouted"):
         rec = run(Y.replace("at: [jacked, grouted]", f"at: {pt}"))
         for pname, r in rec["points"].items():
+            if "stages" not in r:   # Phase 42 S-9 adaptation: not computable
+                print(f"point {pname:8s}: {r['not_computable'][:60]}"); continue
             st = r["stages"][-1]; c = st["concrete"]
             el = [(e["kind"], round(e["sigma_MPa"], 3)) for e in st["elements"]]
             print(f"point {pname:8s}: last stage {st['name']:14s} concrete sigma in [{c['sigma_min_MPa']:.3f}, {c['sigma_max_MPa']:.3f}] MPa  elements {el}  verified={r['verified']}")
 else:
     for pname, r in rec["points"].items():
+        if "stages" not in r:       # Phase 42 S-9 adaptation: not computable
+            print(f"point {pname:8s}: {r['not_computable'][:60]}"); continue
         st = r["stages"][-1]; c = st["concrete"]
         el = [(e["kind"], round(e["sigma_MPa"], 3)) for e in st["elements"]]
         print(f"point {pname:8s}: last stage {st['name']:14s} concrete sigma in [{c['sigma_min_MPa']:.3f}, {c['sigma_max_MPa']:.3f}] MPa  elements {el}  verified={r['verified']}")
