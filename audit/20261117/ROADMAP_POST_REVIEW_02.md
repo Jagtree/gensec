@@ -76,7 +76,7 @@ la ratifica di G5 (ledger 41 §12). Proposta in §1, D‑10.
 | D8 | (a) ACI rifiutato in Fase 42, implementato in Fase 44. **Principio nuovo, vincolante:** GenSec deve poter ospitare *qualsiasi* norma, attuale o futura, nota o sconosciuta. Quindi il modulo norma è un'interfaccia a slot generici (fattori costanti, fattori dipendenti dallo stato applicati per punto prima dell'inviluppo, tagli del dominio, parametri di legge, γ, tabelle), **non** una serie di rami per norma. ACI è il primo cliente dell'interfaccia, non un caso speciale; la generalità si prova con una norma fittizia dichiarata in un test. |
 | D9 | I PDF delle norme verranno messi dall'utente in una cartella dedicata (non ancora fornita). Fino ad allora: nessun valore normativo cambiato su fonte non letta; R‑4, R‑30, R‑36, R‑42 e l'oracolo ACI di R‑3 restano in attesa (fermi attivi). Registrato in §6‑bis. |
 | D10 | (b) Ratifica di G5 della Fase 41 (lettura fisica); `main` avanza per fast‑forward **a fine Fase 42**, con i fermi dentro. **Vincolo:** nessun push fuori dall'orario 9:00–18:00 (i push restano all'utente). |
-| D11 | Suite della review in `tests/review/`, riproduttori `xfail(strict=True)`, marcatore `review`, `TRACKER.csv` vivo in `audit/20271117/`. |
+| D11 | Suite della review in `tests/review/`, riproduttori `xfail(strict=True)`, marcatore `review`, `TRACKER.csv` vivo in `audit/20261117/`. |
 
 ### 1.1 Proposte originali (per riferimento)
 
@@ -132,7 +132,7 @@ diventa parte della suite.
 
 | Voce | Finding | Intervento | Chiusura |
 |---|---|---|---|
-| H‑1 | — | Suite della review in `tests/review/` (D11): oracoli verdi, riproduttori `xfail(strict=True, reason="R‑n")`; `TRACKER.csv` della review copiato in `audit/20271117/` come registro di stato vivo | 122 oracoli verdi, 84 `xfail`, 0 `xpass` |
+| H‑1 | — | Suite della review in `tests/review/` (D11): oracoli verdi, riproduttori `xfail(strict=True, reason="R‑n")`; `TRACKER.csv` della review copiato in `audit/20261117/` come registro di stato vivo | 122 oracoli verdi, 84 `xfail`, 0 `xpass` |
 | H‑2 | R‑0 | I 4 validatori stantii: aggiornati all'API corrente **con** la nuova misura scritta accanto, oppure ritirati dicendo cosa verificavano e dove è ora coperto (principio 6). V3 checksum: rigenerati solo dopo aver spiegato il diff | 19/19 validatori EXIT 0 |
 | H‑4 | W‑1 (nuovo, §7) | `gensec analyze` con stdout non UTF‑8 (Windows, output rediretto): `UnicodeEncodeError` su η/ε/χ, EXIT 1. Stessa configurazione dello stdout per tutti i sotto‑comandi (`run` è già immune); test con `PYTHONIOENCODING=cp1252` | `analyze` rediretto su file → EXIT 0; oracolo O‑42 verde su Windows |
 | H‑3 | R‑13 (parte) | `_version.py` fuori dall'indice (oggi `uv sync` sporca il tree e fa saltare `test_phase31`) | `uv sync` → `git status --porcelain` vuoto |
@@ -374,7 +374,7 @@ possono anticipare nella Fase 42 se D6 e D1 sono ratificate subito.
 | A‑2 | Cartella dei PDF normativi (fornita dall'utente). Quando c'è: NTC 2018 §4.1.2.1.1.1 (R‑4), EN 1992‑1‑1 2.4.2.2 (R‑42) e 3.2.7 (R‑11), EN 10025‑2 Tab. 7 (R‑30), edizione di prEN 10138‑3 (R‑36), ACI 318‑19 §21.2.2, §22.4.2.1 + esempio svolto (R‑3). Fino ad allora i valori non cambiano e i fermi restano | D9 | prima della Fase 44 |
 | A‑3 | Principio di generalità normativa (D8) da aggiungere ai principi vincolanti del prompt di ogni fase: "GenSec deve poter ospitare qualsiasi norma, attuale o futura, nota o sconosciuta; il kernel interroga slot, mai nomi di norma" | D8 | dal prompt della Fase 42 |
 | A‑4 | Vincolo sui push: solo 9:00–18:00, eseguiti dall'utente | D10 | sempre |
-| A‑5 | Nome della cartella `audit/20271117` (anno probabilmente errato, la review è del 2026): lasciato com'è finché l'utente non decide | — | — |
+| A‑5 | Nome della cartella: era `audit/20271117` (anno errato, la review è del 2026). **Fatto**: rinominata `audit/20261117` su decisione dell'utente (2026‑12‑06); riferimenti aggiornati nei file tracciati. I documenti di handoff non tracciati (es. `PROMPT_FASE_42.md`) restano col nome storico | — | fatto (Fase 42) |
 
 ---
 

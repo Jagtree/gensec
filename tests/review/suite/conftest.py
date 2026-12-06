@@ -1,4 +1,4 @@
-"""Review suite of REVIEW_02 (audit/20271117/review_GenSec.zip), Phase 42 H-1.
+"""Review suite of REVIEW_02 (audit/20261117/review_GenSec.zip), Phase 42 H-1.
 
 Every test here carries the ``review`` marker (run alone with ``-m review``).
 Reproducers listed in ``_xfail_registry.REPRODUCERS`` are marked

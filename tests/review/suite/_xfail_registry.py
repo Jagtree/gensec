@@ -1,4 +1,4 @@
-"""Reproducers of REVIEW_02 (audit/20271117) that fail on HEAD afc2ae3.
+"""Reproducers of REVIEW_02 (audit/20261117) that fail on HEAD afc2ae3.
 
 Measured 2026-11-26 on a clean export of HEAD: 84 failing reproducers
 (review suite 86 failed / 120 passed on Windows; the two extra reds, O-61 and
@@ -7,7 +7,7 @@ O-42, are environmental and are fixed in Phase 42, H-1 and H-4).
 Each entry is applied by conftest.py as xfail(strict=True, reason=<finding>):
 when a fix makes the reproducer pass, the run turns red until the entry is
 removed here (no silent closure).  Remove an entry only in the commit that
-fixes the finding, and update audit/20271117/TRACKER.csv.
+fixes the finding, and update audit/20261117/TRACKER.csv.
 """
 
 REPRODUCERS = {

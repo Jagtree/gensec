@@ -1,11 +1,11 @@
 # REVIEW_02 suite
 
-Imported in Phase 42 (H-1) from `audit/20271117/review_GenSec.zip`
+Imported in Phase 42 (H-1) from `audit/20261117/review_GenSec.zip`
 (`review/tests`, `review/oracles`, `review/probes`,
 `review/baseline/closure/CLOSURE.md`). The report is
-`audit/20271117/REVIEW_GenSec.md`; the campaign plan is
-`audit/20271117/ROADMAP_POST_REVIEW_02.md`; the status of each finding is
-`audit/20271117/TRACKER.csv`.
+`audit/20261117/REVIEW_GenSec.md`; the campaign plan is
+`audit/20261117/ROADMAP_POST_REVIEW_02.md`; the status of each finding is
+`audit/20261117/TRACKER.csv`.
 
 | Path | Content |
 |---|---|
@@ -22,7 +22,7 @@ the root). Run time ≈ 35 min on the development machine.
 
 1. The fix makes the reproducer pass, so the run fails as XPASS(strict).
 2. In the same commit, remove the entry from `suite/_xfail_registry.py` and
-   set the row of `audit/20271117/TRACKER.csv` to `fixed` (commit, test).
+   set the row of `audit/20261117/TRACKER.csv` to `fixed` (commit, test).
 
 A finding stopped by a refusal (Phase 42 safety stops) stays `mitigated` and
 keeps its entry unless its reproducer asserts exactly that refusal.

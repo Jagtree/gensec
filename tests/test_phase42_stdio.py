@@ -4,7 +4,7 @@ Before the fix, ``gensec analyze`` with stdout redirected to a cp1252 stream
 (the Windows default for a file or a pipe) stopped at the first eta with
 ``UnicodeEncodeError``; ``main`` caught it as a ``ValueError`` and printed
 it as a rejected input, exit 1.  Found while running the REVIEW_02 oracle
-O-42 on Windows (audit/20271117/ROADMAP_POST_REVIEW_02.md, section 7).
+O-42 on Windows (audit/20261117/ROADMAP_POST_REVIEW_02.md, section 7).
 """
 import io
 import os
