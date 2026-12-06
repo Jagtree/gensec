@@ -56,6 +56,10 @@ def _import_gensec_modules():
     import pkgutil
     import gensec
     for info in pkgutil.walk_packages(gensec.__path__, "gensec."):
+        # gensec.__main__ runs the CLI on import (and exits): not a library
+        # module, never patched by a probe.
+        if info.name.rsplit(".", 1)[-1] == "__main__":
+            continue
         try:
             importlib.import_module(info.name)
         except Exception:
