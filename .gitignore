@@ -11,3 +11,7 @@ __pycache__/
 
 # setuptools_scm writes it on every install (Phase 42 H-3)
 src/gensec/_version.py
+
+# Copyrighted norm texts (NTC 2018, EC2 national annexes, ...): local only,
+# read by the developer, never published -- the repository is public.
+norms/*
