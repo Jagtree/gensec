@@ -409,8 +409,18 @@ class TestFactorsAndReduction(unittest.TestCase):
         self.section, self.ddb = _load()
 
     def test_gamma_P_keywords_and_provider(self):
-        self.assertEqual(_resolve_gamma_P("favourable", None), 1.0)
-        self.assertEqual(_resolve_gamma_P("unfavourable", None), 1.3)
+        # Phase 43 (R-42): a keyword with no provider was the EN pair for
+        # every code; it is now refused, and the EN pair is the EC2 code
+        # module's slot.
+        from gensec.materials.codes import resolve_code
+        ec2 = resolve_code(model_code="ec2").gamma_P_values
+        self.assertEqual(_resolve_gamma_P("favourable", ec2.__getitem__),
+                         1.0)
+        self.assertEqual(_resolve_gamma_P("unfavourable", ec2.__getitem__),
+                         1.3)
+        with self.assertRaises(ValueError):
+            _resolve_gamma_P("unfavourable", None)
+        self.assertIsNone(resolve_code(model_code="ntc18").gamma_P_values)
         self.assertEqual(_resolve_gamma_P(1.25, None), 1.25)
         self.assertEqual(
             _resolve_gamma_P("unfavourable", lambda k: 1.1), 1.1)

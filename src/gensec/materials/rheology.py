@@ -219,10 +219,14 @@ class EC2ReferenceModulus(ReferenceModulusRule):
             fck = getattr(material, "fck", None)
             if fck is None:
                 return None
-            try:
-                ecm = _ec2_at(float(fck), "N", 28.0).ecm
-            except Exception:                            # noqa: BLE001
-                return None
+            # R-42 / R-58 (Phase 43): until then any error here returned
+            # None in silence, and f_ck = -5 MPa returned 15 330.6 MPa
+            # (E_cm on f_cm = 3).  A non-positive strength is refused.
+            if not float(fck) > 0.0:
+                raise ValueError(
+                    f"EC2ReferenceModulus: f_ck = {fck!r} MPa is not a "
+                    f"positive strength; Table 3.1 has no E_cm for it.")
+            ecm = _ec2_at(float(fck), "N", 28.0).ecm
         ecm = float(ecm)
         return ecm if ecm > 0.0 else None
 

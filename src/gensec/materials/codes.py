@@ -312,6 +312,15 @@ class NormativeCode(ABC):
     #: this build (Phase 42 S-4, REVIEW_02 R-4).
     national_annexes = None
 
+    #: Slot (Phase 43, R-42): the partial factor on prestress a
+    #: combination's ``gamma_P: favourable | unfavourable`` keyword stands
+    #: for, as ``{"favourable": float, "unfavourable": float}``.  ``None``:
+    #: this code supplies none in this build, and the keyword is refused
+    #: under it (an explicit number is always accepted).  Until Phase 43
+    #: the EN 1992-1-1 pair lived in ``solver/timeline.py`` and served
+    #: every code.
+    gamma_P_values = None
+
     def __repr__(self):
         return f"<{type(self).__name__} {self.key!r}>"
 
@@ -713,6 +722,10 @@ class EC2Code(NormativeCode):
                                  "concrete_ec2_gen1_custom",
                                  "prestressing_steel_ec2"}
 
+    #: EN 1992-1-1 §5.10.9 recommended persistent/transient pair (moved
+    #: unchanged from ``solver/timeline.py``, Phase 43).
+    gamma_P_values = {"favourable": 1.0, "unfavourable": 1.3}
+
     @property
     def national_annexes(self):
         r"""The annexes of EN 1992-1-1 implemented in this build."""
@@ -771,6 +784,9 @@ class EC2Code(NormativeCode):
                     f"the modulus directly.",
                     material=type(material).__name__)
             from .rheology import EC2RheologicalModel
+            # The class is inert at 28 d (beta_cc = 1 for S, N and R:
+            # measured equal to the last digit, Phase 43); it is passed
+            # only because the constructor asks for one.
             ecm = EC2RheologicalModel(fck=fck, cement_class="N").E_c(28.0)
         return ReferenceModulus(value=float(ecm), reference_age=28.0,
                                 source=self._SOURCE)
@@ -882,6 +898,11 @@ class NTC18Code(EC2Code):
     #: law with its constants declared (``concrete_ec2_gen1_custom``)
     #: carries no annex and is unaffected.
     national_annexes = frozenset()
+    #: Phase 43 (R-42): NTC 2018's partial factor on prestress has not
+    #: been read in a session (D9, roadmap 02 Phase 44 L-5), so the
+    #: EN 1992-1-1 pair is not inherited: 'gamma_P: favourable' is
+    #: refused under ntc18 until it is; an explicit number is accepted.
+    gamma_P_values = None
     _GAMMA_SOURCE = ("NTC 2018 §4.1.2.1.1.1 -- coefficienti parziali "
                      "sui materiali allo stato limite ultimo")
     _SOURCE = ("NTC 2018 §11.2.10.3 -- modulo elastico secante del "

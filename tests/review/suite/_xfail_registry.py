@@ -51,7 +51,6 @@ REPRODUCERS = {
     "test_R37_R45_pass6.py::test_R38_analyze_applies_the_history_of_an_anchored_combination": "R-38",
     "test_R37_R45_pass6.py::test_R39_removing_loaded_bars_does_not_unload_the_section": "R-39",
     "test_R37_R45_pass6.py::test_R41_unloaded_section_has_zero_utilisation": "R-41",
-    "test_R37_R45_pass6.py::test_R42_gamma_P_keyword_needs_a_declared_code": "R-42",
     "test_R37_R45_pass6.py::test_R43_ideal_area_includes_non_embedded_reinforcement": "R-43",
     "test_R37_R45_pass6.py::test_R45_n_my_file_is_labelled_My": "R-45",
     "test_pass10.py::test_R52_pure_axial_overload_is_not_zero_utilisation": "R-52",

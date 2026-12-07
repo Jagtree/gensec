@@ -45,6 +45,22 @@ from .timeline import ConstructionTimeline, governing_point
 from .sls import verify_sls_staged
 
 
+def _document_gamma_P_provider(data):
+    r"""
+    The ``gamma_P`` keyword provider of the document's declared code.
+
+    ``None`` when the code's ``gamma_P_values`` slot is empty or no code
+    is declared: the keyword is then refused and a number is required
+    (R-42).  One home, so the CLI and the API get the same answer.
+    """
+    from ..materials.codes import known_codes, resolve_code
+    code = data.get("code")
+    if code is None or str(code) not in known_codes():
+        return None
+    values = resolve_code(model_code=code).gamma_P_values
+    return None if values is None else values.__getitem__
+
+
 def _demand_db(demands) -> Dict[str, dict]:
     r"""Build the SI demand database ``{name: {N, Mx, My}}``."""
     return {d["name"]: {"N": d.get("N", 0.0), "Mx": d.get("Mx", 0.0),
@@ -88,9 +104,10 @@ def run_timeline(data: dict, *, n_points: int = 40,
         section mesh, matching the CLI.
     gamma_P_provider : callable or None, optional
         ``provider(kind) -> float`` supplying the favourable /
-        unfavourable :math:`\gamma_P` per the active normative
-        (EN 1992-1-1, NTC 2018, ACI, …).  ``None`` uses the EN
-        recommended pair.
+        unfavourable :math:`\gamma_P` per the active normative.
+        ``None`` (Phase 43, R-42): the document's declared code's
+        ``gamma_P_values`` slot; a keyword under a code without one is
+        refused.
 
     Returns
     -------
@@ -130,6 +147,8 @@ def run_timeline(data: dict, *, n_points: int = 40,
     demands = data["demands"]
     combinations = data.get("combinations", [])
     ddb = _demand_db(demands)
+    if gamma_P_provider is None:
+        gamma_P_provider = _document_gamma_P_provider(data)
 
     tl = ConstructionTimeline.from_block(
         data["construction_history"],
@@ -472,7 +491,8 @@ def run_sls(data, *, n_points=40, biaxial=None, gamma_P_provider=None):
     gamma_P_provider : callable or None, optional
         ``provider(kind) -> float`` for the favourable / unfavourable
         :math:`\gamma_P` of the governing document, forwarded to the
-        timeline compiler.
+        timeline compiler.  ``None``: the declared code's slot, as in
+        :func:`run_timeline`.
 
     Returns
     -------
@@ -510,6 +530,8 @@ def run_sls(data, *, n_points=40, biaxial=None, gamma_P_provider=None):
     section = data["section"]
     ddb = _demand_db(data["demands"])
     combinations = data.get("combinations", [])
+    if gamma_P_provider is None:
+        gamma_P_provider = _document_gamma_P_provider(data)
 
     tl = None
     resolution = None

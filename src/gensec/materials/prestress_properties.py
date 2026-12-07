@@ -71,7 +71,7 @@ from typing import Dict
 #  Limit-state → partial-factor resolution
 # ---------------------------------------------------------------------------
 
-def gamma_s_prestress(ls='F', NA='EC2', gamma_s_override=None):
+def gamma_s_prestress(ls, NA, gamma_s_override=None):
     r"""
     Resolve the prestressing-steel partial factor :math:`\gamma_S`.
 
@@ -82,13 +82,14 @@ def gamma_s_prestress(ls='F', NA='EC2', gamma_s_override=None):
 
     Parameters
     ----------
-    ls : str, optional
+    ls : str
         Limit state: ``'F'`` (fundamental / persistent-transient),
-        ``'A'`` (accidental), or ``'S'`` (serviceability).  Default
-        ``'F'``.
-    NA : str, optional
-        National Annex selector.  Default ``'EC2'`` (recommended
-        values).  Unknown values raise :class:`ValueError`.
+        ``'A'`` (accidental), or ``'S'`` (serviceability).  Required
+        (Phase 43, R-50: the default ``'F'`` is gone).
+    NA : str
+        National Annex selector (``'EC2'`` = recommended values).
+        Required (Phase 43, R-50).  Unknown values raise
+        :class:`ValueError`.
     gamma_s_override : float or None, optional
         If given, bypasses the table and returns this value verbatim.
         Provided so a caller can inject an annex-specific factor
@@ -133,7 +134,7 @@ def gamma_s_prestress(ls='F', NA='EC2', gamma_s_override=None):
 
 
 
-def delta_sigma_p_uls(NA='EC2', delta_override=None):
+def delta_sigma_p_uls(NA, delta_override=None):
     r"""
     Recommended ULS stress increment for unbonded / external tendons.
 
@@ -158,9 +159,10 @@ def delta_sigma_p_uls(NA='EC2', delta_override=None):
 
     Parameters
     ----------
-    NA : str, optional
-        National Annex selector.  Default ``'EC2'``.  Unknown values raise
-        :class:`ValueError`.
+    NA : str
+        National Annex selector (``'EC2'`` = recommended values).
+        Required (Phase 43, R-50: the default ``'EC2'`` is gone).
+        Unknown values raise :class:`ValueError`.
     delta_override : float or None, optional
         If given, bypasses the table and returns this value verbatim --
         the hook for a member-level result or a national value not yet

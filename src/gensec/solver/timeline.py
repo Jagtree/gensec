@@ -3066,10 +3066,9 @@ def governing_point(per_point_results: Dict[str, dict]) -> dict:
 #  gamma_P provider (C1) — normative-agnostic
 # ---------------------------------------------------------------------------
 
-#: EN 1992-1-1 §5.10.9 recommended persistent/transient pair, used when
-#: no provider is supplied.  Any normative may override via a provider
-#: (mirror ``gamma_s_prestress`` / ``delta_sigma_p_uls``).
-_GAMMA_P_EC2 = {"favourable": 1.0, "unfavourable": 1.3}
+# Phase 43 (R-42): the EN 1992-1-1 pair that served here as the value of
+# the keyword under every code now lives in the code module
+# (NormativeCode.gamma_P_values); the kernel names no document's factor.
 
 
 def _validate_losses_spec(spec, losses_models, ev_index):
@@ -3161,8 +3160,8 @@ def _resolve_gamma_P(spec, provider) -> float:
     spec : str or float
         ``'favourable'`` | ``'unfavourable'`` | an explicit float.
     provider : callable or None
-        ``provider(kind) -> float`` for the active normative.  ``None``
-        uses :data:`_GAMMA_P_EC2`.
+        ``provider(kind) -> float`` for the active normative.  ``None``:
+        no code supplies the factor, and a keyword is refused (R-42).
 
     Returns
     -------
@@ -3171,7 +3170,7 @@ def _resolve_gamma_P(spec, provider) -> float:
     Raises
     ------
     ValueError
-        Unknown keyword.
+        Unknown keyword; a keyword with no provider.
     """
     if isinstance(spec, (int, float)):
         return float(spec)
@@ -3185,9 +3184,13 @@ def _resolve_gamma_P(spec, provider) -> float:
         )
     key = key.replace("favorable", "favourable") \
         .replace("unfavorable", "unfavourable")
-    if provider is not None:
-        return float(provider(key))
-    return _GAMMA_P_EC2[key]
+    if provider is None:
+        raise ValueError(
+            f"gamma_P: {spec!r} is a keyword, and the declared code "
+            f"supplies no partial factor on prestress in this build "
+            f"(its 'gamma_P_values' slot is empty).  Declare gamma_P as "
+            f"a number.")
+    return float(provider(key))
 
 
 # ---------------------------------------------------------------------------

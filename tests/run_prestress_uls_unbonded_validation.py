@@ -109,9 +109,9 @@ def test_design_cap():
 
 def test_delta_sigma_p_uls_default():
     print("[3] delta_sigma_p_uls: EC2=100 MPa, override, unknown NA raises")
-    assert approx(delta_sigma_p_uls(), 100.0)
+    assert approx(delta_sigma_p_uls("EC2"), 100.0)  # Phase 43: NA declared
     assert approx(delta_sigma_p_uls(NA="EC2"), 100.0)
-    assert approx(delta_sigma_p_uls(delta_override=137.0), 137.0)
+    assert approx(delta_sigma_p_uls("EC2", delta_override=137.0), 137.0)
     assert approx(delta_sigma_p_uls(NA="NTC18", delta_override=90.0), 90.0)
     raised = False
     try:

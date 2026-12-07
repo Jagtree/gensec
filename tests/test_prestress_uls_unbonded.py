@@ -141,12 +141,14 @@ class TestDeltaSigmaPUls(unittest.TestCase):
     r"""EN 1992-1-1 §5.10.8(3) recommended increment and its NA machinery."""
 
     def test_ec2_recommended_value(self):
-        self.assertEqual(delta_sigma_p_uls(), pytest.approx(100.0))
+        # Phase 43 (R-50): NA has no default.
+        self.assertEqual(delta_sigma_p_uls("EC2"), pytest.approx(100.0))
         self.assertEqual(delta_sigma_p_uls(NA="EC2"), pytest.approx(100.0))
 
     def test_override_bypasses_table(self):
         self.assertEqual(
-            delta_sigma_p_uls(delta_override=137.0), pytest.approx(137.0))
+            delta_sigma_p_uls("EC2", delta_override=137.0),
+            pytest.approx(137.0))
 
     def test_override_wins_over_unknown_annex(self):
         self.assertEqual(

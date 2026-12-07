@@ -1083,6 +1083,11 @@ def load_yaml(filepath):
                                          base=load_tolerance_file())
 
     return {
+        # Phase 43 (R-42): the model's declared code, so that the layers
+        # that need a code slot (the gamma_P keyword) read the document's
+        # declaration instead of a default.  ConstructionTimeline.
+        # from_document already asked for this key and always got None.
+        "code": model_code,
         "materials": materials,
         "section": section,
         "demands": demands,
