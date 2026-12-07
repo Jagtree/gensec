@@ -117,5 +117,5 @@ section:
 #  scheme that roughly balances the dead load, which is what deviated
 #  external post-tensioning is used for.
 demands:
-  - {name: G,  N_kN: -150.0, Mx_kNm: -200.0}
-  - {name: Q,  N_kN:    0.0, Mx_kNm: -120.0}
+  - {name: G,  N_kN: -150.0, Mx_kNm: -200.0, My_kNm: 0.0}
+  - {name: Q,  N_kN:    0.0, Mx_kNm: -120.0, My_kNm: 0.0}

@@ -462,8 +462,21 @@ Each rebar entry supports:
 |                     |         | reporting.                               |
 +---------------------+---------+------------------------------------------+
 
-Either ``As`` or ``diameter`` must be provided.  If only ``diameter``
-is given, ``n_bars`` defaults to 1.
+Either ``As`` or ``diameter`` must be provided, and a declared area or
+diameter must be positive: ``As: -5`` next to a ``diameter`` is refused,
+not replaced by the area of the diameter.  If only ``diameter`` is
+given, ``n_bars`` defaults to 1 (an integer >= 1).  ``embedded`` is a
+YAML boolean (``true`` / ``false``); a quoted ``'false'`` is refused.
+Any key outside this table is refused by name, a misspelling included
+(``embeded``).
+
+Tendons (``section.tendons``) follow the same rules, with ``Ap`` (or
+``area_strand`` × ``n_strands``) for the area.  ``eps_pe`` (effective
+prestrain, positive = tension) and ``bonded`` (``true`` / ``false``)
+are **required**: a tendon at zero prestrain is declared as
+``eps_pe: 0.0``.  Admitted keys: ``y``, ``x``, ``material``, ``Ap``,
+``n_strands``, ``area_strand``, ``eps_pe``, ``bonded``, ``embedded``,
+``parent``, ``name``.
 
 
 ``demands`` block
@@ -485,9 +498,11 @@ A list of individual load demands to verify against the resistance domain.
 
 Units: ``N_kN`` in kN, ``Mx_kNm`` and ``My_kNm`` in kN·m.
 
-Both ``Mx_kNm`` and ``My_kNm`` are required.  For uniaxial analysis,
-set ``My_kNm: 0``.  The legacy field ``M_kNm`` is accepted as an alias
-for ``Mx_kNm`` with ``My_kNm = 0``.
+``N_kN`` is required on every demand, ``N_kN: 0`` included: a demand
+without it is refused.  An omitted ``Mx_kNm`` or ``My_kNm`` is a zero
+moment; for uniaxial analysis ``My_kNm: 0`` may be written or left out.
+The legacy field ``M_kNm`` is accepted as an alias for ``Mx_kNm``
+(never both).  Inline envelope members follow the same rule.
 
 
 ``combinations`` block

@@ -138,7 +138,7 @@ section:
 #  unreachable at zero moment, which is exactly the distinction the
 #  refusal has to draw.
 demands:
-  - {name: G,      N_kN:    0.0, Mx_kNm: -40.0}
-  - {name: Q,      N_kN:    0.0, Mx_kNm: -25.0}
-  - {name: T_in,   N_kN:  250.0, Mx_kNm:   0.0}
-  - {name: T_out,  N_kN: 1000.0, Mx_kNm:   0.0}
+  - {name: G,      N_kN:    0.0, Mx_kNm: -40.0, My_kNm: 0.0}
+  - {name: Q,      N_kN:    0.0, Mx_kNm: -25.0, My_kNm: 0.0}
+  - {name: T_in,   N_kN:  250.0, Mx_kNm:   0.0, My_kNm: 0.0}
+  - {name: T_out,  N_kN: 1000.0, Mx_kNm:   0.0, My_kNm: 0.0}

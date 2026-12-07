@@ -1879,23 +1879,153 @@ def _parse_rebars(sec_spec, materials):
     list of RebarLayer
     """
     rebars = []
-    for rb_spec in sec_spec.get("rebars", []):
+    for i, rb_spec in enumerate(_entries(sec_spec, "rebars")):
+        where = (f"section.rebars[{i}]"
+                 + (f" ({rb_spec['name']!r})" if "name" in rb_spec else ""))
+        # R-8: until Phase 43 a misspelt key ('embeded', 'diamter') was
+        # dropped and the layer built with the default it replaced.
+        _refuse_unknown_keys(rb_spec, where=where, valid=VALID_REBAR_KEYS)
+        _require_keys(rb_spec, ("y", "material"), where)
         mat_name = rb_spec["material"]
         if mat_name not in materials:
             raise ValueError(
                 f"Rebar material '{mat_name}' not found in materials."
             )
+        _require_area(rb_spec, "As", ("diameter",), where)
         rebars.append(RebarLayer(
             y=float(rb_spec["y"]),
             As=float(rb_spec.get("As", 0)),
             material=materials[mat_name],
             x=float(rb_spec["x"]) if "x" in rb_spec else None,
-            embedded=bool(rb_spec.get("embedded", True)),
-            n_bars=int(rb_spec.get("n_bars", 1)),
+            embedded=_typed_bool(rb_spec, "embedded", where, absent=True),
+            n_bars=_positive_int(rb_spec, "n_bars", where),
             diameter=float(rb_spec.get("diameter", 0)),
             name=rb_spec.get("name"),
         ))
     return rebars
+
+
+#: Every key a ``section.rebars`` entry admits (R-8).
+VALID_REBAR_KEYS = ("y", "x", "As", "diameter", "n_bars", "material",
+                    "embedded", "name")
+
+#: Every key a ``section.tendons`` entry admits (R-8).  ``system`` is a
+#: retired key: kept in the set so that its own migration message, not
+#: the generic unknown-key one, answers it.
+VALID_TENDON_KEYS = ("y", "x", "material", "Ap", "n_strands",
+                     "area_strand", "eps_pe", "bonded", "embedded",
+                     "parent", "name", "system")
+
+
+def _entries(spec, key):
+    r"""
+    The list under *key* of *spec*, each entry a mapping, or refuse.
+
+    Parameters
+    ----------
+    spec : dict
+    key : str
+
+    Returns
+    -------
+    list of dict
+    """
+    entries = spec.get(key, [])
+    if entries is None:
+        entries = []
+    if not isinstance(entries, list):
+        raise ValueError(f"section.{key} must be a list, got "
+                         f"{type(entries).__name__} {entries!r:.60}.")
+    for i, e in enumerate(entries):
+        if not isinstance(e, dict):
+            raise ValueError(f"section.{key}[{i}] must be a mapping, got "
+                             f"{type(e).__name__} {e!r:.60}.")
+    return entries
+
+
+def _require_keys(spec, keys, where):
+    r"""Refuse *spec* if any of *keys* is absent, naming them all."""
+    missing = [k for k in keys if k not in spec]
+    if missing:
+        raise ValueError(f"{where}: missing required key(s) {missing}.")
+
+
+def _typed_bool(spec, key, where, *, absent=None):
+    r"""
+    Read a YAML boolean, refusing anything that is not one.
+
+    ``bool('false')`` is ``True``: until Phase 43 a quoted ``'false'``
+    was read as true (R-51).  With ``absent=None`` the key is required.
+
+    Parameters
+    ----------
+    spec : dict
+    key : str
+    where : str
+    absent : bool or None
+        The value an omitted key stands for, or ``None`` to refuse the
+        omission.
+
+    Returns
+    -------
+    bool
+    """
+    if key not in spec:
+        if absent is None:
+            raise ValueError(
+                f"{where}: '{key}' is required (true or false).")
+        return absent
+    value = spec[key]
+    if not isinstance(value, bool):
+        raise ValueError(
+            f"{where}: '{key}' must be a boolean (true or false), got "
+            f"{type(value).__name__} {value!r}.")
+    return value
+
+
+def _positive_int(spec, key, where):
+    r"""``spec[key]`` as an integer >= 1, or 1 when absent."""
+    if key not in spec:
+        return 1
+    value = spec[key]
+    if (isinstance(value, bool) or not isinstance(value, int)
+            or value < 1):
+        raise ValueError(f"{where}: '{key}' must be an integer >= 1, got "
+                         f"{value!r}.")
+    return value
+
+
+def _require_area(spec, area_key, alternatives, where):
+    r"""
+    Refuse an element whose area is neither declared nor derivable, or
+    is declared not positive.
+
+    ``RebarLayer`` / ``Tendon`` replace a non-positive area with the one
+    derived from a diameter or a strand area, so ``As: -5`` next to a
+    ``diameter`` was accepted in silence (R-8).
+
+    Parameters
+    ----------
+    spec : dict
+    area_key : str
+        ``'As'`` or ``'Ap'``.
+    alternatives : tuple of str
+        Keys from which the area is derived when *area_key* is absent.
+    where : str
+    """
+    for key in (area_key,) + alternatives:
+        if key in spec:
+            v = spec[key]
+            if isinstance(v, bool) or not isinstance(v, (int, float)):
+                raise ValueError(f"{where}: '{key}' must be a number, got "
+                                 f"{v!r}.")
+            if v <= 0:
+                raise ValueError(f"{where}: '{key}' = {v!r} must be "
+                                 f"positive.")
+    if area_key not in spec and not all(k in spec for k in alternatives):
+        raise ValueError(
+            f"{where}: no area: declare '{area_key}', or "
+            f"{list(alternatives)} from which it is derived.")
 
 
 def _refuse_unresolved_references(demands, combinations, envelopes):
@@ -2042,7 +2172,10 @@ def _parse_tendons(sec_spec, materials):
     list of Tendon
     """
     tendons = []
-    for t_spec in sec_spec.get("tendons", []):
+    for i, t_spec in enumerate(_entries(sec_spec, "tendons")):
+        where = (f"section.tendons[{i}]"
+                 + (f" ({t_spec['name']!r})" if "name" in t_spec else ""))
+        _refuse_unknown_keys(t_spec, where=where, valid=VALID_TENDON_KEYS)
         if "system" in t_spec:
             raise ValueError(
                 f"Tendon spec (y={t_spec.get('y')!r}, "
@@ -2052,21 +2185,27 @@ def _parse_tendons(sec_spec, materials):
                 f"events), never declared per tendon — remove the "
                 f"key."
             )
+        # R-8: a tendon without 'eps_pe' was built at zero prestrain and
+        # one without 'bonded' as bonded -- the two facts that make a
+        # tendon different from a bar.  A tendon at zero prestrain is
+        # legal, but only when stated ('eps_pe: 0.0').
+        _require_keys(t_spec, ("y", "material", "eps_pe"), where)
         mat_name = t_spec["material"]
         if mat_name not in materials:
             raise ValueError(
                 f"Tendon material '{mat_name}' not found in materials."
             )
+        _require_area(t_spec, "Ap", ("area_strand",), where)
         tendons.append(Tendon(
             y=float(t_spec["y"]),
             material=materials[mat_name],
             Ap=float(t_spec.get("Ap", 0)),
-            eps_pe=float(t_spec.get("eps_pe", 0.0)),
+            eps_pe=float(t_spec["eps_pe"]),
             x=float(t_spec["x"]) if "x" in t_spec else None,
             parent=t_spec.get("parent"),
-            bonded=bool(t_spec.get("bonded", True)),
-            embedded=bool(t_spec.get("embedded", True)),
-            n_strands=int(t_spec.get("n_strands", 1)),
+            bonded=_typed_bool(t_spec, "bonded", where),
+            embedded=_typed_bool(t_spec, "embedded", where, absent=True),
+            n_strands=_positive_int(t_spec, "n_strands", where),
             area_strand=float(t_spec.get("area_strand", 0)),
             name=t_spec.get("name"),
         ))
@@ -2122,6 +2261,15 @@ def _parse_demand(d_spec):
             f"demand {name!r}: no action component is declared.  "
             f"Components: {list(DEMAND_COMPONENT_KEYS)}.  A demand with "
             f"none of them states no action at all.")
+    # R-8 (Phase 43): the axial force is declared, a zero included.  It
+    # selects the domain level every metric is measured at, so its
+    # omission is not a harmless zero.  An absent moment remains a zero
+    # action (Phase 39): the review's own oracles write uniaxial demands
+    # without My_kNm, and they are not edited to follow the code.
+    if "N_kN" not in d_spec:
+        raise ValueError(
+            f"demand {name!r}: 'N_kN' is not declared.  The axial force "
+            f"is stated on every demand, 'N_kN: 0' included.")
 
     N = float(d_spec.get("N_kN", 0.0)) * 1e3
     Mx = float(d_spec["Mx_kNm"] if "Mx_kNm" in d_spec
@@ -3620,15 +3768,14 @@ def _parse_envelope(e_spec):
     _refuse_unknown_keys(e_spec, where=f"envelope {name!r}",
                          valid=VALID_ENVELOPE_KEYS)
     members = []
-    raw_members = e_spec.get("members")
-    # R-47 (Phase 42 S-1 left it unverified; refused here, I-6): an
-    # envelope with no member checks nothing, and "all members verified"
-    # is vacuously true of it.
-    if not isinstance(raw_members, list) or not raw_members:
+    raw_members = e_spec.get("members", [])
+    # An empty list loads and is reported *not verified* (Phase 42 S-1):
+    # that is R-47's falsification criterion, and its reproducer needs
+    # the run to reach the envelope summary.  A non-list is refused.
+    if not isinstance(raw_members, list):
         raise ValueError(
-            f"envelope {name!r}: 'members' must be a non-empty list, got "
-            f"{raw_members!r:.60}.  An envelope with no member checks "
-            f"nothing.")
+            f"envelope {name!r}: 'members' must be a list, got "
+            f"{type(raw_members).__name__} {raw_members!r:.60}.")
 
     for i, m_spec in enumerate(raw_members):
         where = f"envelope {name!r}, member [{i}]"
@@ -3655,6 +3802,11 @@ def _parse_envelope(e_spec):
                     f"{where}: neither 'ref' nor an inline component "
                     f"(N_kN, Mx_kNm, My_kNm) is declared, so the member "
                     f"states no action at all.")
+            if "N_kN" not in inline:
+                # R-8: as for a demand, the axial force is declared.
+                raise ValueError(
+                    f"{where}: inline member without 'N_kN'.  The "
+                    f"axial force is stated, 'N_kN: 0' included.")
             # Inline demand.  Keep raw kN/kNm for the engine
             # to convert.
             member["N_kN"] = float(m_spec.get("N_kN", 0))

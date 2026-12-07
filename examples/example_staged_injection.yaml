@@ -96,8 +96,8 @@ section:
     - {name: P3, y: 250, x: 200, Ap: 1500, material: strand, eps_pe: 0.0, bonded: true}
 
 demands:
-  - {name: G1, N_kN: -420, Mx_kNm: -640}    # girder on its bearings
-  - {name: Q,  Mx_kNm: -520}                # variable
+  - {name: G1, N_kN: -420, Mx_kNm: -640, My_kNm: 0.0}    # girder on its bearings
+  - {name: Q, N_kN: 0.0,  Mx_kNm: -520, My_kNm: 0.0}                # variable
 
 construction_history:
   - load:   {demand: G1}                          # girder self-weight

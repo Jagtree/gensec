@@ -22,8 +22,8 @@ section:
     - {x: 260, y: 460, As: 400, material: steel, name: B2}
 
 demands:
-  - {name: G, N_kN: -500, Mx_kNm: 20}
-  - {name: E, Mx_kNm: 70}
+  - {name: G, N_kN: -500, Mx_kNm: 20, My_kNm: 0.0}
+  - {name: E, N_kN: 0.0, Mx_kNm: 70, My_kNm: 0.0}
 
 combinations:
   - name: staged-build

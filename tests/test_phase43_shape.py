@@ -65,9 +65,13 @@ def test_non_finite_number_anywhere(tmp_path, spelling):
     assert "not a finite number" in msg
 
 
-def test_empty_envelope_is_refused(tmp_path):
-    text = BASE + "\nenvelopes:\n  - name: E\n    members: []\n"
-    assert "non-empty list" in _refusal(tmp_path, text)
+def test_envelope_members_must_be_a_list(tmp_path):
+    # An empty list loads (reported not verified, Phase 42 S-1, R-47's
+    # criterion); a non-list is refused.
+    text = BASE + "\nenvelopes:\n  - name: E\n    members: 5\n"
+    assert "'members' must be a list" in _refusal(tmp_path, text)
+    empty = BASE + "\nenvelopes:\n  - name: E\n    members: []\n"
+    assert _load(tmp_path, empty)["envelopes"][0]["members"] == []
 
 
 def test_envelope_member_that_is_not_a_mapping(tmp_path):
