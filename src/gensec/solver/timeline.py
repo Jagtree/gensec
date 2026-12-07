@@ -2458,6 +2458,10 @@ class ConstructionTimeline:
         if isinstance(anchors, str):
             anchors = [anchors]
 
+        if (gamma_P_provider is None and self.code is not None
+                and self.code.gamma_P_values is not None):
+            # Phase 43 (R-42): the timeline's own declared code.
+            gamma_P_provider = self.code.gamma_P_values.__getitem__
         gamma_P = _resolve_gamma_P(combo.get("gamma_P", 1.0),
                                    gamma_P_provider)
         hist_factors = combo.get("history_factors", {}) or {}
