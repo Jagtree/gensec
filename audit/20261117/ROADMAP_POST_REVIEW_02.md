@@ -273,6 +273,10 @@ output), poi T‑9…T‑16.
 - Copertura: eseguito + irraggiungibile dimostrato = 100 % (base:
   `baseline/closure/CLOSURE.md` della review); copertura dei rami misurata.
 - Sweep di mutazione: solo rifiuti nominati.
+- **A‑6 chiuso**: nessuna chiave fisica o normativa opzionale nel
+  contratto di input né default di libreria corrispondente; input della
+  review aggiornati a dichiarare tutto (adattamenti elencati); il gate
+  I‑13 senza voci DEBT.
 - Benchmark esterni della roadmap 01 Fase 5 (classi > C50, precompresso da
   letteratura, software indipendente su biassiale asimmetrica).
 - Poi una nuova review cieca con le stesse sonde (AUDIT_ENG_03).
@@ -380,6 +384,7 @@ possono anticipare nella Fase 42 se D6 e D1 sono ratificate subito.
 | A‑3 | Principio di generalità normativa (D8) da aggiungere ai principi vincolanti del prompt di ogni fase: "GenSec deve poter ospitare qualsiasi norma, attuale o futura, nota o sconosciuta; il kernel interroga slot, mai nomi di norma" | D8 | dal prompt della Fase 42 |
 | A‑4 | Vincolo sui push: solo 9:00–18:00, eseguiti dall'utente | D10 | sempre |
 | A‑5 | Nome della cartella: era `audit/20271117` (anno errato, la review è del 2026). **Fatto**: rinominata `audit/20261117` su decisione dell'utente (2026‑12‑06); riferimenti aggiornati nei file tracciati. I documenti di handoff non tracciati (es. `PROMPT_FASE_42.md`) restano col nome storico | — | fatto (Fase 42) |
+| A‑6 | **Debito a scadenza del contratto di input** (ratifica dell'utente, 2026‑12‑07: "non possiamo avere queste incoerenze"). Gli scostamenti della Fase 43 (ledger 43 §8) sono **debito, non convenzioni**: `Mx_kNm`/`My_kNm` (oggi assenti = zero), `embedded` di barre e cavi, `mesh_method`, `relaxation_class`, `n_steps` diventano **obbligatori**; i default di libreria registrati come DEBT nel gate I‑13 (`EC2RheologicalModel`, `fbpren`, `Tendon`, `GenericSection`, `EC2Code.rheological_model`) vengono tolti. Gli input della suite della review (`gs.rect_yaml`, sonde) si aggiornano **dichiarando esplicitamente il valore che oggi è implicito**: è un adattamento degli input, non delle attese, e va dichiarato riga per riga come gli adattamenti d'ambiente (principio 7). Restano invariati: inviluppo vuoto = non verificato (criterio di R‑47, D0‑4); riproduttore R‑10 (da rivedere: deve dichiarare `compression_pivot`, D0‑2); `gamma_P` per parola chiave sotto `ntc18` rifiutato finché NTC non è letto (D9, F44 L‑5) | ledger 43 §8 | **entro la Fase 49**, prima della nuova review cieca; anticipabile |
 
 ---
 
