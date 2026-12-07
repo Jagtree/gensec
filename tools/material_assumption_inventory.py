@@ -161,6 +161,21 @@ BRANCH_WORDS = frozenset({
     "cast", "casting", "pour", "poured", "wet", "curing",
 })
 
+#: Parameters whose **default value** is a material or normative choice
+#: made on the caller's behalf (Phase 43, I-13).  The fifth category,
+#: ``default``, counts a non-``None`` default on one of these names, in a
+#: function signature or a class-body (dataclass) field.  Unlike the
+#: other four it is **not covered by the baseline**: every such site
+#: needs a written reason, so a default cannot enter by being measured.
+DEFAULT_NAMES = SYMBOLS | frozenset({
+    "NA", "cement_class", "RH", "relaxation_class", "chi",
+    "relaxation_reduction", "k_r", "gamma_s", "gamma_P", "gamma_p",
+    "eps_ud_factor", "ls", "Es", "Ec", "E_c", "Ep", "E_p", "eps_su",
+    "eps_ud", "k_hardening", "fct", "n_parabola", "fp01k", "rho_1000",
+    "mesh_size", "mesh_method", "n_steps", "eps_pe", "bonded",
+    "embedded", "As", "Ap", "long_term_reduction_factor",
+})
+
 
 def _owns(path, doc):
     """Whether the module at *path* owns document *doc*."""
@@ -219,6 +234,37 @@ class _Walker(ast.NodeVisitor):
             self._add("symbol", node, node.arg)
         elif node.arg.lower() in BRANCH_WORDS:
             self._add("branch", node, node.arg)
+        self.generic_visit(node)
+
+    # -- defaults on material / normative parameters (Phase 43) -------
+    @staticmethod
+    def _is_none(node):
+        return isinstance(node, ast.Constant) and node.value is None
+
+    def _defaults_of(self, fn):
+        a = fn.args
+        pos = a.posonlyargs + a.args
+        pairs = list(zip(pos[len(pos) - len(a.defaults):], a.defaults))
+        pairs += [(k, d) for k, d in zip(a.kwonlyargs, a.kw_defaults)
+                  if d is not None]
+        for arg, default in pairs:
+            if arg.arg in DEFAULT_NAMES and not self._is_none(default):
+                self._add("default", arg, f"{fn.name}.{arg.arg}")
+
+    def visit_FunctionDef(self, node):
+        self._defaults_of(node)
+        self.generic_visit(node)
+
+    visit_AsyncFunctionDef = visit_FunctionDef
+
+    def visit_ClassDef(self, node):
+        for st in node.body:
+            if (isinstance(st, ast.AnnAssign)
+                    and isinstance(st.target, ast.Name)
+                    and st.value is not None
+                    and st.target.id in DEFAULT_NAMES
+                    and not self._is_none(st.value)):
+                self._add("default", st, f"{node.name}.{st.target.id}")
         self.generic_visit(node)
 
     # -- clauses named in code, not in prose --------------------------
@@ -335,7 +381,7 @@ def _report(sites, prose):
     print("=" * 70)
     print("MATERIAL-ASSUMPTION INVENTORY")
     print("=" * 70)
-    for cat in ("symbol", "clause", "concrete_type", "branch"):
+    for cat in ("symbol", "clause", "concrete_type", "branch", "default"):
         rows = by_cat.get(cat, [])
         print(f"\n{cat}: {len(rows)} site(s)")
         per_mod = {}
@@ -387,8 +433,10 @@ def main(argv=None):
         print("\ngate: no baseline.  Run --baseline once, deliberately.")
         return 1
     now = _counts(sites)
+    # Phase 43 (I-13): a 'default' site is never covered by the
+    # baseline -- every one needs a written reason.
     new = sorted(k for k in now
-                 if now[k] > base.get(k, 0))
+                 if now[k] > (0 if k[0] == "default" else base.get(k, 0)))
     gone = sorted(k for k in base if now.get(k, 0) < base[k])
     try:
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

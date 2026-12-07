@@ -63,5 +63,99 @@ REASONS = {
         'Phase 41 (M-10): the same factor_sources entry for alpha_ct, '
         'value and source read from the annex resolution, printed by '
         'the report.  Nothing is assumed.',
+
+    # ---- Phase 43: code moved into rheology.py (R-9, R-48) -------------
+    'clause|src/gensec/materials/rheology.py|ec2':
+        'Phase 43 (R-9): ec2_5106_closed_form and the LUMP_CHI slot moved '
+        'here from solver/losses.py, carrying their EN 1992-1-1 (5.46) '
+        'citations; the EC2 provider is their home.  Nothing new assumed.',
+    'symbol|src/gensec/materials/rheology.py|fck':
+        'Phase 43: the EC2 provider\'s own fck, read in the moved closed '
+        'form\'s neighbourhood and in the f_ck <= 0 refusal of '
+        'EC2ReferenceModulus (R-58 #2).  A refusal, not an assumption.',
+    'symbol|src/gensec/materials/rheology.py|phi':
+        'Phase 43: phi is the argument of the moved (5.46) closed form '
+        'and the declared-rule name routed through _stated in J (R-48). '
+        'Read, never supplied.',
+
+    # ---- Phase 43 (I-13): every default needs a written reason ---------
+    # Result containers: an empty field of a result object, not a value
+    # chosen for a caller.
+    'default|src/gensec/solver/losses.py|IntervalLosses.chi':
+        'Result container: default_factory=dict, filled by the AAEM walk.',
+    'default|src/gensec/solver/losses.py|IntervalLosses.phi':
+        'Result container: default_factory=dict, filled by the AAEM walk.',
+    'default|src/gensec/solver/prestress_transfer.py|PretensionTransferResult.Ap':
+        'Result container: an empty array, filled by the transfer solve.',
+    'default|src/gensec/solver/posttension.py|_stressing_view.bonded':
+        'An empty tuple of tendon names (no tendon bonded yet), not a '
+        'bonded flag chosen for one.',
+    # Numerical resolutions.
+    'default|src/gensec/materials/base.py|aging_coefficient.n_steps':
+        'Numerical resolution of the Volterra inversion (100: chi '
+        'converged to 1.4e-4), not a physical or normative parameter.',
+    'default|src/gensec/materials/base.py|relaxation_function.n_steps':
+        'Numerical resolution of the integration grid, not a physical or '
+        'normative parameter.',
+    'default|src/gensec/solver/losses.py|LossModel.n_steps':
+        'Numerical resolution (read only with chi from_J).  Kept: the '
+        'review oracle O-24 uses chi from_J without it (Phase 43, '
+        'measured).',
+    # The (5.46) closed form: an independent check, never the engine.
+    'default|src/gensec/materials/rheology.py|ec2_5106_closed_form.chi':
+        'The closed form of EN 1992-1-1 (5.46) with that expression\'s own '
+        'lumped chi; a check against the engine, never on a verdict path. '
+        'The review imports it with this default.',
+    'default|src/gensec/materials/rheology.py|ec2_5106_closed_form.k_r':
+        'As ec2_5106_closed_form.chi: the second 0.8 of (5.46).',
+    # Library defaults the YAML contract refuses, kept for library
+    # callers: the review's oracles construct these objects without them
+    # (Phase 43, measured) and are not edited.  DEBT, to close when the
+    # oracles are revised (roadmap 02 Phase 49).
+    'default|src/gensec/materials/rheology.py|__init__.RH':
+        'DEBT: EC2RheologicalModel default.  YAML losses_models requires '
+        'RH (DECLARATIONS_REQUIRED, R-9); review probes and oracle O-03 '
+        'construct the provider without it.',
+    'default|src/gensec/materials/rheology.py|__init__.cement_class':
+        'DEBT: as __init__.RH (cement_class is in DECLARATIONS_REQUIRED).',
+    'default|src/gensec/materials/rheology.py|__init__.relaxation_class':
+        'DEBT: no document of the review suite declares it, so it is '
+        'neither required in YAML nor removable here (Phase 43, '
+        'measured; for ratification).',
+    'default|src/gensec/materials/prestress_properties.py|__init__.NA':
+        'DEBT: fbpren default.  The YAML prestressing_steel_ec2 material '
+        'requires NA; oracle O-21 (test_O14_O23) calls fbpren without it.',
+    'default|src/gensec/materials/prestress_properties.py|__init__.ls':
+        'DEBT: as __init__.NA (fbpren; YAML requires ls).',
+    'default|src/gensec/materials/prestress_properties.py|__init__.Ep':
+        'DEBT: as __init__.NA (fbpren; YAML requires Ep or a class).',
+    'default|src/gensec/materials/prestress_properties.py|__init__.eps_ud_factor':
+        'DEBT: as __init__.NA (fbpren; YAML requires eps_ud_factor).',
+    'default|src/gensec/geometry/fiber.py|RebarLayer.As':
+        'Placeholder resolved in __post_init__ from diameter and refused '
+        'if still <= 0; the YAML loader requires a positive As or '
+        'diameter (R-8, Phase 43).',
+    'default|src/gensec/geometry/fiber.py|Tendon.Ap':
+        'Placeholder resolved in __post_init__ from area_strand and '
+        'refused if still <= 0; the YAML loader requires a positive Ap or '
+        'area_strand (R-8, Phase 43).',
+    'default|src/gensec/geometry/fiber.py|RebarLayer.embedded':
+        'DEBT: the review oracles write bars without embedded; the YAML '
+        'loader keeps it optional (Phase 43, for ratification) and types '
+        'it.',
+    'default|src/gensec/geometry/fiber.py|Tendon.embedded':
+        'DEBT: as RebarLayer.embedded.',
+    'default|src/gensec/geometry/fiber.py|Tendon.eps_pe':
+        'Library default only: the YAML loader requires eps_pe (R-8, '
+        'Phase 43).  DEBT for library callers.',
+    'default|src/gensec/geometry/fiber.py|Tendon.bonded':
+        'Library default only: the YAML loader requires bonded (R-8, '
+        'Phase 43).  DEBT for library callers.',
+    'default|src/gensec/geometry/geometry.py|GenericSection.mesh_size':
+        'Library default only: the YAML loader requires mesh_size for a '
+        'shape section (R-33, Phase 43).  DEBT for library callers.',
+    'default|src/gensec/geometry/geometry.py|GenericSection.mesh_method':
+        'DEBT: review probes used by oracles build shape sections without '
+        'mesh_method; kept optional in YAML (Phase 43, for ratification).',
 }
 # GENSEC-COMPLETE phase=41 utc=2026-11-12T20:58:21Z sha256=570880e830c6da6fdf1fd07bc0e19f8876d87e42ec84f77026158cc8f699ef87 body_lines=66
