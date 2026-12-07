@@ -217,7 +217,25 @@ class DomainChecker:
         if self.ndim == 3:
             pts_norm[:, 2] *= self._v_y
 
-        self.hull = ConvexHull(pts_norm)
+        from scipy.spatial import QhullError
+        try:
+            self.hull = ConvexHull(pts_norm)
+        except QhullError as exc:
+            # R-59: e.g. a one-fibre section whose bars are deactivated
+            # in a stage -- every point lies on the N axis.  A domain
+            # without interior cannot verify anything; say so instead
+            # of letting the Qhull traceback through.
+            raise ValueError(
+                f"resistance domain is degenerate: its {len(pts)} points "
+                f"span fewer than {self.ndim} dimensions (N range "
+                f"{self.N_range / 1e3:.6g} kN, Mx span "
+                f"{Mx_span / 1e6:.6g} kNm"
+                + (f", My span {My_span / 1e6:.6g} kNm"
+                   if self.ndim == 3 else "")
+                + ").  The section, or the stage's active part of it, "
+                f"has no capacity in at least one of the checked "
+                f"directions, so no demand can be verified on it."
+            ) from exc
         self._equations = self.hull.equations
         self._pts_norm = pts_norm
 

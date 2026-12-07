@@ -36,6 +36,17 @@ from dataclasses import dataclass
 from .base import (Material, NormativeChoiceNotDeclared,
                    ReferenceModulus)
 
+
+class ModulusNotDeclared(AttributeError):
+    r"""
+    A modulus was requested from a material that was not given one.
+
+    An :class:`AttributeError` subclass, so every caller that caught the
+    old error still does; a caller that can go on without the modulus
+    (``gensec.api.inspect``, R-59) catches this class and nothing else,
+    so a genuine attribute error is never mistaken for it.
+    """
+
 # ------------------------------------------------------------------
 #  Optional Numba acceleration
 # ------------------------------------------------------------------
@@ -420,7 +431,7 @@ class Concrete(Material):
         """
         if self.Ec > 0.0:
             return self.Ec
-        raise AttributeError(
+        raise ModulusNotDeclared(
             "Concrete.E requested but Ec was not set at "
             "construction.  Provide Ec explicitly, or — for SLS "
             "verification — pass the modulus through the "

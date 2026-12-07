@@ -61,6 +61,8 @@ from gensec import __version__  # noqa: F401  (Phase 42 H-3: one resolution, in 
 import yaml as _yaml
 from pydantic import BaseModel, Field
 
+from gensec.materials.concrete import ModulusNotDeclared
+
 # ---------------------------------------------------------------------------
 # Configuration
 # ---------------------------------------------------------------------------
@@ -643,6 +645,11 @@ def inspect(
         properties = _section_properties_payload(props)
     except NotImplementedError as exc:
         warnings.append(str(exc))
+    except ModulusNotDeclared as exc:
+        # R-59: homogenised properties need every modulus; a material
+        # without one leaves them undefined, which is a warning on the
+        # inspection, not an HTTP 500.
+        warnings.append(f"ideal properties not computed: {exc}")
 
     return InspectResult(
         materials=[_material_info(mid, m)

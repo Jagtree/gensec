@@ -86,6 +86,8 @@ The YAML parser detects which mode to use:
   rectangular (wrapped via :class:`RectSection`).
 """
 
+import math
+
 import yaml
 import numpy as np
 
@@ -774,8 +776,19 @@ def load_yaml(filepath):
         RectSection), ``'demands'``, ``'combinations'``,
         ``'output_options'``.
     """
-    with open(filepath, 'r') as f:
+    # W-3: YAML is UTF-8 by specification.  Without the encoding the
+    # file was read with the platform's (cp1252 on Windows), and a
+    # UTF-8 document carrying, e.g., a right double quote (byte 0x9d)
+    # ended in UnicodeDecodeError.
+    with open(filepath, 'r', encoding='utf-8') as f:
         data = yaml.safe_load(f)
+
+    # ---- R-59 / R-47 / R-31: the shape of the document ----------------
+    # Before any block is read: a document that is not a mapping, a
+    # block of the wrong kind, or a number that is not finite would
+    # otherwise reach a reader that assumes the opposite and end in an
+    # AttributeError, a TypeError or a NaN carried into the solve.
+    _check_document_shape(data, filepath)
 
     # ---- Z-7: the top-level gate --------------------------------------
     # First, before the schema gate and before anything is built.  A
@@ -1267,6 +1280,134 @@ def _check_unknown_top_level(data, filepath) -> None:
         hint="Check the spelling, or the block belongs one level "
              "deeper (per-zone rheology goes in 'zone_rheology', "
              "per-stage quantities go on a combination's stages).")
+
+
+#: The kind each top-level block must have: ``"map"`` (a mapping),
+#: ``"map_of_maps"`` (a mapping whose every value is a mapping),
+#: ``"list_of_maps"`` (a list whose every entry is a mapping) or
+#: ``"list"``.  Blocks absent from this table are scalars read by their
+#: own parser (``code``, ``rheology``, ``schema_version``).
+_BLOCK_KINDS = {
+    "materials": "map_of_maps",
+    "section": "map",
+    "demands": "list_of_maps",
+    "combinations": "list_of_maps",
+    "envelopes": "list_of_maps",
+    "output": "map",
+    "construction_history": "list_of_maps",
+    "losses_models": "map_of_maps",
+    "zone_rheology": "map_of_maps",
+    "tolerances": "map",
+}
+
+
+def _non_finite_paths(node, path="", out=None):
+    r"""
+    Every path in a parsed document that holds a non-finite number.
+
+    YAML spells them ``.nan``, ``.inf`` and ``-.inf``; ``safe_load``
+    returns them as floats, and every ``float(...)`` of a reader passes
+    them through unchanged.
+
+    Parameters
+    ----------
+    node : object
+        A parsed YAML node.
+    path : str
+        Its dotted path, for the message.
+    out : list or None
+
+    Returns
+    -------
+    list of (str, float)
+    """
+    if out is None:
+        out = []
+    if isinstance(node, dict):
+        for k, v in node.items():
+            _non_finite_paths(v, f"{path}.{k}" if path else str(k), out)
+    elif isinstance(node, list):
+        for i, v in enumerate(node):
+            _non_finite_paths(v, f"{path}[{i}]", out)
+    elif (isinstance(node, float) and not isinstance(node, bool)
+          and not math.isfinite(node)):
+        out.append((path, node))
+    elif (isinstance(node, str)
+          and node.strip().lower().lstrip("+-") in _NON_FINITE_WORDS):
+        # ``B: nan`` is a *string* to YAML, and every reader's
+        # ``float(...)`` turns it into NaN all the same.
+        out.append((path, node))
+    return out
+
+
+#: Spellings ``float()`` turns into a non-finite number.
+_NON_FINITE_WORDS = frozenset({"nan", "inf", "infinity"})
+
+
+def _check_document_shape(data, filepath) -> None:
+    r"""
+    Refuse a document whose shape no reader can consume.
+
+    Until Phase 43 the readers assumed the shape and found out it was
+    wrong half-way through: ``losses_models: 5`` ended in an
+    ``AttributeError``, ``materials: {steel: 5}`` likewise, a document
+    that is a bare list in a traceback (R-59, R-31), and a ``.nan``
+    anywhere was carried into the solve -- as a coordinate it ended in a
+    ``GEOSException``, as an action it was verified (R-47).  One check,
+    before anything is built, refuses all of them by path.
+
+    Parameters
+    ----------
+    data : object
+        The parsed document.
+    filepath : str or pathlib.Path
+        Named in the refusal.
+
+    Raises
+    ------
+    ValueError
+        Naming the path, the value or kind seen, and the kind expected.
+    """
+    if not isinstance(data, dict):
+        raise ValueError(
+            f"{filepath}: the document must be a mapping of blocks "
+            f"(materials, section, ...); got {type(data).__name__} "
+            f"{data!r:.80}.")
+    defects = []
+    for key, kind in _BLOCK_KINDS.items():
+        if key not in data:
+            continue
+        block = data[key]
+        if kind in ("map", "map_of_maps"):
+            if not isinstance(block, dict):
+                defects.append(
+                    f"'{key}' must be a mapping, got "
+                    f"{type(block).__name__} {block!r:.60}")
+                continue
+            if kind == "map_of_maps":
+                for name, spec in block.items():
+                    if not isinstance(spec, dict):
+                        defects.append(
+                            f"'{key}.{name}' must be a mapping, got "
+                            f"{type(spec).__name__} {spec!r:.60}")
+        else:
+            if not isinstance(block, list):
+                defects.append(
+                    f"'{key}' must be a list, got "
+                    f"{type(block).__name__} {block!r:.60}")
+                continue
+            for i, entry in enumerate(block):
+                if not isinstance(entry, dict):
+                    defects.append(
+                        f"'{key}[{i}]' must be a mapping, got "
+                        f"{type(entry).__name__} {entry!r:.60}")
+    if "section" not in data:
+        defects.append("'section' is missing: a document describes one "
+                       "cross-section")
+    for path, value in _non_finite_paths(data):
+        defects.append(f"'{path}' = {value!r}: not a finite number")
+    if defects:
+        raise ValueError(f"{filepath}:\n  " + "\n  ".join(defects))
 
 
 def _declared_block_present(data) -> bool:
@@ -3477,9 +3618,23 @@ def _parse_envelope(e_spec):
     _refuse_unknown_keys(e_spec, where=f"envelope {name!r}",
                          valid=VALID_ENVELOPE_KEYS)
     members = []
+    raw_members = e_spec.get("members")
+    # R-47 (Phase 42 S-1 left it unverified; refused here, I-6): an
+    # envelope with no member checks nothing, and "all members verified"
+    # is vacuously true of it.
+    if not isinstance(raw_members, list) or not raw_members:
+        raise ValueError(
+            f"envelope {name!r}: 'members' must be a non-empty list, got "
+            f"{raw_members!r:.60}.  An envelope with no member checks "
+            f"nothing.")
 
-    for i, m_spec in enumerate(e_spec.get("members", [])):
+    for i, m_spec in enumerate(raw_members):
         where = f"envelope {name!r}, member [{i}]"
+        if not isinstance(m_spec, dict):
+            raise ValueError(
+                f"{where}: must be a mapping ({{ref: ...}} or inline "
+                f"N_kN, Mx_kNm, My_kNm), got {type(m_spec).__name__} "
+                f"{m_spec!r:.60}.")
         _refuse_unknown_keys(m_spec, where=where,
                              valid=VALID_ENVELOPE_MEMBER_KEYS)
         inline = [k for k in ("N_kN", "Mx_kNm", "My_kNm") if k in m_spec]
