@@ -37,6 +37,7 @@ io_yaml.py:_refuse_undeclared_pivots B--                                      # 
 io_yaml.py:_construct_material B-T                                            # PARSER: builds one material from its declared block.
 io_yaml.py:_parse_zone_rheology B--                                           # PARSER: the zone_rheology block.
 io_yaml.py:_parse_rebars -R-                                                  # PARSER: the rebars block; _parse_tendons is its sibling.
+io_yaml.py:_refuse_embedded_elements_outside -RT                              # SUBJECT: refuses an embedded rebar or tendon outside the outline (Phase 43 I-4, REVIEW_02 R-31); bars and tendons are the elements with a position, bulk zones are the outline itself.
 io_yaml.py:_refuse_rebars_without_x BR-                                       # SUBJECT: refuses a rebar layer without x (Phase 39, AUD-C-3); a tendon's x is not in that finding.
 io_yaml.py:_parse_tendons --T                                                 # PARSER: the tendons block; _parse_rebars is its sibling.
 io_yaml.py:_parse_sls_moduli B--                                              # PARSER: the sls.moduli sub-block; the axis is the bulk zone, so no element class is named.
@@ -228,6 +229,8 @@ solver/timeline.py:_resolve_zone B--                                          # 
 solver/timeline.py:_tendon_name_index --T                                     # SUBJECT: the tendon name vocabulary.
 solver/timeline.py:_event_tendon_refs --T                                     # SUBJECT: reads the 'tendons'/'tendon' key of an event payload.
 solver/timeline.py:_tendon_info --T                                           # SUBJECT: geometry and material of one tendon by name.
+solver/timeline.py:_check_stress_sequence --T                                 # SUBJECT: refuses a stress event naming several tendons without a declared sequence (Phase 43 I-14, REVIEW_02 R-32); only tendons are jacked.
+solver/timeline.py:_check_jacking_stress --T                                  # SUBJECT: refuses a jacking stress outside the tendon's declared law (Phase 43 I-8, REVIEW_02 R-51); only tendons are jacked.
 solver/timeline.py:_tendon_parent_zone B-T                                    # SUBJECT: which bulk zone a tendon belongs to. Names both classes it relates and no third one exists in the relation.
 solver/timeline.py:_tendon_union_index -RT                                    # UNION: converts a tendon name into its union index, n_rebars + k. Naming rebar is the arithmetic that reaches the tendon.
 solver/timeline.py:_tendon_local_index --T                                    # SUBJECT: the local (per-class) index of a tendon.
@@ -235,7 +238,7 @@ solver/timeline.py:_posttension_union_indices --T                             # 
 solver/timeline.py:_classify_pre_post B-T                                     # SUBJECT: pre- versus post-tensioning is decided by whether a tendon's PARENT ZONE is cast when it is stressed. The two classes it names are the two the relation is between.
 solver/timeline.py:_n_zones B--                                               # SUBJECT: zone count of a staged manager.
 solver/timeline.py:_zone_elements B--                                         # UNION: returns the union indices belonging to a zone — it walks rebars and tendons together and returns one index set. The scanner reads 'zone'; the code reads both classes.
-solver/timeline_run.py:run_timeline B--                                       # ENTRY: the timeline entry point. It forwards to resolve and compile_combination and prints; it enumerates nothing itself.
+solver/timeline_run.py:run_timeline B-T                                       # ENTRY: the timeline entry point. It forwards to resolve and compile_combination and prints; since Phase 43 (I-14, D5a) it also prints the jacking order of a multi-tendon stress event, which names tendons only.
 solver/timeline_run.py:retrofit_handover_defects --T                          # SUBJECT: refuses a retrofit tendon declared at sigma_pe > 0 with eps_pe = 0 on its section entry (Phase 42 S-9, REVIEW_02 R-21); a retrofit declares tendons only.
 solver/timeline_run.py:_service_model B--                                     # REPORT: the largest concrete (bulk) tension of an SLS result (Phase 42 S-10, REVIEW_02 R-22); the statement is about the concrete's tension law only, bars and tendons have none in question.
 solver/timeline_run.py:run_sls B-T                                            # DRIVER: walks the combinations of a document to the SLS engine. It names 'tendon' only through a stage's prestress actions, which only tendons carry; it enumerates no element class itself.

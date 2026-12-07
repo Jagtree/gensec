@@ -452,7 +452,11 @@ _add({
    "scanner reads 'zone'; the code reads both classes.",
  "solver/timeline_run.py:run_timeline":
    "ENTRY: the timeline entry point.  It forwards to resolve and "
-   "compile_combination and prints; it enumerates nothing itself.",
+   "compile_combination and prints; since Phase 43 (I-14, D5a) it "
+   "also prints the jacking order of a multi-tendon stress event, "
+   "which names tendons only.",
+ "solver/timeline.py:_check_stress_sequence": "SUBJECT: refuses a stress event naming several tendons without a declared sequence (Phase 43 I-14, REVIEW_02 R-32); only tendons are jacked.",
+ "solver/timeline.py:_check_jacking_stress": "SUBJECT: refuses a jacking stress outside the tendon's declared law (Phase 43 I-8, REVIEW_02 R-51); only tendons are jacked.",
  "solver/timeline_run.py:_service_model": "REPORT: the largest concrete (bulk) tension of an SLS result (Phase 42 S-10, REVIEW_02 R-22); the statement is about the concrete's tension law only, bars and tendons have none in question.",
  "solver/timeline_run.py:retrofit_handover_defects": "SUBJECT: refuses a retrofit tendon declared at sigma_pe > 0 with eps_pe = 0 on its section entry (Phase 42 S-9, REVIEW_02 R-21); a retrofit declares tendons only.",
  "solver/timeline_run.py:run_sls":
@@ -598,6 +602,7 @@ _add({
  "io_yaml.py:_parse_tendons": "PARSER: the tendons block; _parse_rebars is its sibling.",
  "io_yaml.py:_refuse_rebars_without_x": "SUBJECT: refuses a rebar layer without x (Phase 39, AUD-C-3); a tendon's x is not in that finding.",
  "io_yaml.py:_refuse_prestress_counted_twice": 'SUBJECT: refuses a prestress action on a bonded prestrained tendon (Phase 40, AUD-F-1); it replays rebar+tendon union indices, bulk zones are not in that finding.',
+ "io_yaml.py:_refuse_embedded_elements_outside": "SUBJECT: refuses an embedded rebar or tendon outside the outline (Phase 43 I-4, REVIEW_02 R-31); bars and tendons are the elements with a position, bulk zones are the outline itself.",
  "io_yaml.py:_refuse_implicit_or_passive_release": 'SUBJECT: refuses an undeclared release, and release: true on a deactivated passive bar (Phase 42 S-8, REVIEW_02 R-39); it tells rebars from tendons by union index, bulk zones are not deactivated by this op.',
  "io_yaml.py:_refuse_undeclared_pivots": 'SUBJECT: asks each BULK material for its compression constraint (Phase 40, D0-2); pivot C is a statement on a bulk law only.',
  "io_yaml.py:_tendon_ref_index": 'PARSER: the index a prestress_actions ref names; only tendons are refs.',
@@ -817,4 +822,4 @@ def repaired_reason_for(key: str) -> Optional[str]:
     """
     val = REPAIRED.get(key)
     return None if val is None else " ".join(val.split())
-# GENSEC-COMPLETE phase=42 utc=2026-11-26T17:40:18Z sha256=6a34a3738c24231e0f26425679d57786fd28fede4fe89ae6a8a7f4c823a74d93 body_lines=819
+# GENSEC-COMPLETE phase=43 utc=2026-12-07T19:22:51Z sha256=4b97e3b7a4027ea666f1cd377d496ebb47f23971a0e4b1a87032ca7311906b50 body_lines=824
