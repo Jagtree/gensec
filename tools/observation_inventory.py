@@ -99,6 +99,13 @@ EXAMPLES = os.path.join(ROOT, "examples")
 #: Directories under ``src/gensec`` that hold no Python of ours.
 EXCLUDE_DIRS = ("_docs_assets", "__pycache__")
 
+#: Files under ``src/gensec`` that the build writes, not the project.
+#: ``_version.py`` is untracked since Phase 42 (H-3) and exists only
+#: after ``uv sync``: listing it made this inventory's verdict depend on
+#: whether the checkout had been synced (Phase 43, measured in the PRE
+#: suite).
+EXCLUDE_FILES = ("_version.py",)
+
 #: The three captures, in the order they are reported.
 CAPTURES = ("numeric", "datum", "domain")
 
@@ -147,7 +154,7 @@ def modules(src: str = SRC) -> List[str]:
     for base, dirs, files in os.walk(src):
         dirs[:] = [d for d in dirs if d not in EXCLUDE_DIRS]
         for name in sorted(files):
-            if name.endswith(".py"):
+            if name.endswith(".py") and name not in EXCLUDE_FILES:
                 rel = os.path.relpath(os.path.join(base, name), src)
                 out.append(rel.replace(os.sep, "/"))
     return sorted(out)

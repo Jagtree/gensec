@@ -13,8 +13,6 @@ __main__.py                           UNOBSERVED
     # REEXPORT: a four-line shim that calls gensec.cli.main. It has no behaviour of its own to observe; what it forwards to is DEBT below, and naming the shim would put the debt in the wrong place.
 _about.py                             UNOBSERVED
     # CONSTANTS: author, licence and project URLs. No number.
-_version.py                           UNOBSERVED
-    # GENERATED: written by setuptools_scm at build time. Its only content is a version string and a tuple; no arithmetic, and its value legitimately differs between two checkouts of the same commit, so pinning it would make the fingerprint depend on the build rather than on the physics.
 api.py                                UNOBSERVED
     # DEBT: the request and response schemas and the load/solve orchestration behind them. tests/test_api.py exercises it, and a test is not a fingerprint: it asserts what its author thought to assert, whereas a key moves whether or not anyone thought of it.
 cli.py                                numeric:cli
