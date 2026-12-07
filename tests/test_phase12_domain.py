@@ -401,6 +401,10 @@ losses_models:
   rheo:
     provider: ec2
     fck: 30.0
+    # Phase 43 I-2 (R-9): declared, the former defaults.
+    chi: lump
+    relaxation_reduction: 0.8
+    RH: 70.0
     cement_class: N
     declared:
       linearity_limit:
@@ -414,6 +418,11 @@ losses_models:
   rheo:
     provider: ec2
     fck: 30.0
+    # Phase 43 I-2 (R-9): declared, the former defaults.
+    chi: lump
+    relaxation_reduction: 0.8
+    RH: 70.0
+    cement_class: N
     declared:
       linearity_limit:
         value:  [[0.0, 0.2], [1.0, 0.6], [3.0, 1.4]]
@@ -426,6 +435,11 @@ losses_models:
   rheo:
     provider: ec2
     fck: 30.0
+    # Phase 43 I-2 (R-9): declared, the former defaults.
+    chi: lump
+    relaxation_reduction: 0.8
+    RH: 70.0
+    cement_class: N
     declared:
       linearity_limit:
         value:  1.0
