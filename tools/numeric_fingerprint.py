@@ -612,7 +612,9 @@ def _staged_moment_curvature(rec: Recorder, tag: str, data: dict) -> None:
         tl = ConstructionTimeline.from_block(
             block,
             losses_models=data.get("losses_models"),
-            zone_rheology=data.get("zone_rheology"))
+            zone_rheology=data.get("zone_rheology"),
+            # Phase 43 I-12 (R-42): the document's code supplies gamma_P.
+            code=data.get("code"))
         resolution = tl.resolve(section, ddb)
         views = []
         # N-5 (Phase 16): the Phase-15 probe took ``combos[0]`` and the
@@ -3929,6 +3931,8 @@ def _c5_section():
                          "relaxation_reduction": 0.8},
         "rheo_topping": {"provider": "ec2", "fck": _C5_FCK_TOPPING,
                          "cement_class": "N", "RH": 70.0, "chi": "lump",
+                         # Phase 43 I-2: declared, the former default.
+                         "relaxation_reduction": 0.8,
                          # EN 1992-1-1 3.1.2(5) states f_ck(t) only from
                          # three days; the floor below is the bench's
                          # own, declared with its provenance rather than
@@ -4588,10 +4592,14 @@ def _yaml_sls_doc(sls_block, *, second_combination=True):
             ],
         },
         "losses_models": {
+            # Phase 43 I-2: chi / relaxation_reduction declared, the
+            # former defaults.
             "rheo_precast": {"provider": "ec2", "fck": 45.0,
-                             "cement_class": "N", "RH": 70.0},
+                             "cement_class": "N", "RH": 70.0,
+                             "chi": "lump", "relaxation_reduction": 0.8},
             "rheo_topping": {"provider": "ec2", "fck": 30.0,
-                             "cement_class": "N", "RH": 70.0},
+                             "cement_class": "N", "RH": 70.0,
+                             "chi": "lump", "relaxation_reduction": 0.8},
         },
         "zone_rheology": {
             "base": {"model": "rheo_precast", "age": 28, "curing": 3},
@@ -4599,8 +4607,9 @@ def _yaml_sls_doc(sls_block, *, second_combination=True):
         },
         "demands": [
             {"name": "G1", "N_kN": -300, "Mx_kNm": -220},
-            {"name": "G2", "Mx_kNm": -180},
-            {"name": "Q", "Mx_kNm": -260},
+            # Phase 43 I-1: N_kN declared (was an implicit zero).
+            {"name": "G2", "N_kN": 0.0, "Mx_kNm": -180},
+            {"name": "Q", "N_kN": 0.0, "Mx_kNm": -260},
         ],
         "construction_history": [
             {"load": {"demand": "G1"}},
@@ -5092,7 +5101,8 @@ def _yaml_retrofit_doc(retrofit_payload, *, extra_events=()):
                  "bonded": True},
             ],
         },
-        "demands": [{"name": "Q", "Mx_kNm": -300.0}],
+        # Phase 43 I-1: N_kN declared (was an implicit zero).
+        "demands": [{"name": "Q", "N_kN": 0.0, "Mx_kNm": -300.0}],
         "construction_history": history,
         "combinations": [{"name": "SLS_char", "at": "service",
                           "components": [{"ref": "Q", "factor": 1.0}]}],
