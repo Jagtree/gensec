@@ -88,3 +88,44 @@ def test_inline_envelope_member_axial_force_is_required(tmp_path):
     text = RC + ("\nenvelopes:\n  - name: E\n    members:\n"
                  "      - {Mx_kNm: 10, My_kNm: 0}\n")
     assert "'N_kN'" in _refusal(tmp_path, text)
+
+
+# --- I-4 (R-31): impossible geometry and malformed documents ----------
+
+def test_bar_outside_the_outline_is_refused(tmp_path):
+    line = "    - {y: 40,  x: 40,  As: 314.17, material: steel_1}"
+    assert line in RC
+    out = "    - {y: 9000,  x: 40,  As: 314.17, material: steel_1}"
+    assert "outside the section outline" in _refusal(
+        tmp_path, RC.replace(line, out, 1))
+
+
+def test_bar_outside_declared_not_embedded_loads(tmp_path):
+    line = "    - {y: 40,  x: 40,  As: 314.17, material: steel_1}"
+    out = ("    - {y: 9000,  x: 40,  As: 314.17, material: steel_1, "
+           "embedded: false}")
+    p = tmp_path / "doc.yaml"
+    p.write_text(RC.replace(line, out, 1), encoding="utf-8")
+    assert load_yaml(str(p))["section"] is not None
+
+
+@pytest.mark.parametrize("old, new", [
+    ("  B: ", "  B: -"),
+    ("    hw: 450\n", "    hw: 0\n"),
+])
+def test_non_positive_dimension_is_refused(tmp_path, old, new):
+    doc = RC if old == "  B: " else open("examples/example_tee.yaml",
+                                         encoding="utf-8").read()
+    assert old in doc
+    assert "must be a positive number" in _refusal(
+        tmp_path, doc.replace(old, new, 1))
+
+
+def test_invalid_yaml_is_a_value_error(tmp_path):
+    assert "not valid YAML" in _refusal(tmp_path, "a: [1, 2\nb: }")
+
+
+def test_api_invalid_yaml_is_a_value_error():
+    import gensec.api as A
+    with pytest.raises(ValueError, match="not valid YAML"):
+        A.inspect(yaml_text="a: [1, 2\nb: }")

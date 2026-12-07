@@ -51,8 +51,6 @@ REPRODUCERS = {
     "test_R28_steel_zone_tension.py::test_steel_zone_bending_capacity": "R-28",
     "test_R30_R33_tables_and_inputs.py::test_R30_S235_between_16_and_40_mm": "R-30",
     "test_R30_R33_tables_and_inputs.py::test_R30_tensile_strength_at_3_mm": "R-30",
-    "test_R30_R33_tables_and_inputs.py::test_R31_bar_outside_the_section_is_refused": "R-31",
-    "test_R30_R33_tables_and_inputs.py::test_R31_negative_width_is_refused": "R-31",
     "test_R30_R33_tables_and_inputs.py::test_R33_generic_shape_without_mesh_size_is_refused": "R-33",
     "test_R37_R45_pass6.py::test_R37_banded_slice_is_not_outside_the_reference_contour": "R-37",
     "test_R37_R45_pass6.py::test_R38_analyze_applies_the_history_of_an_anchored_combination": "R-38",

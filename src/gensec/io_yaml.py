@@ -813,7 +813,19 @@ def _shape_polygon(shape, params, where):
                          f"{params!r:.60}.")
     _refuse_unknown_keys(params, where=f"{where}.params ({shape})",
                          valid=_SHAPE_PARAM_KEYS[shape])
+    if shape != "custom":
+        # R-31: 'B: -300' built a section.  Every dimension of a
+        # parametric shape is a length or a count, so it is positive.
+        for k, v in params.items():
+            _require_positive(v, f"{where}.params.{k}")
     return _SHAPE_FACTORIES[shape](params)
+
+
+def _require_positive(value, where):
+    r"""Refuse *value* unless it is a positive number (not a bool)."""
+    if (isinstance(value, bool) or not isinstance(value, (int, float))
+            or not value > 0):
+        raise ValueError(f"{where} = {value!r} must be a positive number.")
 
 
 # ---- Main loader ----
@@ -843,7 +855,11 @@ def load_yaml(filepath):
     # mojibake.  'utf-8-sig' also accepts the byte-order mark some
     # Windows editors write.
     with open(filepath, 'r', encoding='utf-8-sig') as f:
-        data = yaml.safe_load(f)
+        try:
+            data = yaml.safe_load(f)
+        except yaml.YAMLError as exc:
+            # R-31: a syntax error was a traceback (CLI) / HTTP 500.
+            raise ValueError(f"{filepath}: not valid YAML: {exc}") from exc
 
     # ---- R-59 / R-47 / R-31: the shape of the document ----------------
     # Before any block is read: a document that is not a mapping, a
@@ -959,6 +975,9 @@ def load_yaml(filepath):
         )
     else:
         # ---- Legacy rectangular mode ----
+        _require_keys(sec_spec, ("B", "H"), "section")
+        _require_positive(sec_spec["B"], "section.B")
+        _require_positive(sec_spec["H"], "section.H")
         section = RectSection(
             B=float(sec_spec["B"]),
             H=float(sec_spec["H"]),
@@ -971,6 +990,7 @@ def load_yaml(filepath):
         )
 
     _refuse_rebars_without_x(sec_spec, section)
+    _refuse_embedded_elements_outside(section)
 
     # ---- Bulk pre-strain (resistance-side imposed-strain offset) ----
     # Accept ``prestrain`` (canonical) or ``eps_init`` (alias).  Stored
@@ -2144,6 +2164,40 @@ def _refuse_unresolved_references(demands, combinations, envelopes):
                 defects.append(f"envelope {e['name']!r}, member [{i}]: "
                                f"ref {m['ref']!r} is neither a demand "
                                f"nor a combination")
+    if defects:
+        raise ValueError("\n".join(defects))
+
+
+def _refuse_embedded_elements_outside(section):
+    r"""
+    Refuse an embedded bar or tendon that lies outside the outline (R-31).
+
+    ``embedded: true`` says the element displaces bulk material it sits
+    in; outside the outline there is none, and a bar at y = 900 on a
+    500 mm deep section loaded and carried its force with a lever arm
+    the section does not have.  An element meant to lie outside (an
+    external tendon) says ``embedded: false``.  The boundary counts as
+    inside; an element without ``x`` is checked where the section places
+    it, at the outline's x-centroid.
+    """
+    from shapely.geometry import Point
+    poly = section.polygon
+    cx = poly.centroid.x
+    defects = []
+    for kind, items in (("rebars", section.rebars),
+                        ("tendons", section.tendons)):
+        for i, e in enumerate(items):
+            if not e.embedded:
+                continue
+            x = cx if e.x is None else e.x
+            if not poly.buffer(1e-6).covers(Point(x, e.y)):
+                defects.append(
+                    f"section.{kind}[{i}]"
+                    + (f" ({e.name!r})" if e.name else "")
+                    + f" at (x = {x!r}, y = {e.y!r}) lies outside the "
+                    f"section outline (bounds {tuple(round(b, 3) for b in poly.bounds)}).  "
+                    f"An element outside the outline declares "
+                    f"'embedded: false'.")
     if defects:
         raise ValueError("\n".join(defects))
 

@@ -320,7 +320,11 @@ def _load_yaml_text(
 
 def _normalise_yaml(text: str) -> str:
     """Canonicalise YAML so equivalent inputs hash identically."""
-    data = _yaml.safe_load(text) or {}
+    try:
+        data = _yaml.safe_load(text) or {}
+    except _yaml.YAMLError as exc:
+        # R-31: a rejected input (HTTP 400), not a server error.
+        raise ValueError(f"not valid YAML: {exc}") from exc
     return _yaml.safe_dump(data, sort_keys=True, default_flow_style=False)
 
 
