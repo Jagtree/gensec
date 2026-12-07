@@ -2077,11 +2077,15 @@ class NMDiagram:
             chi_max, span, _ = self._chi_max_for_direction(
                 cos_t, sin_t, self._all_lx, self._all_ly)
             if not np.isfinite(chi_max) or chi_max <= 0.0:
-                # Degenerate projection (zero span): fall back to a
-                # geometry-based estimate so the scan is never empty.
-                d_max = sec.H if direction == 'x' else sec.B
-                chi_max = (abs(self._emb) / (d_max * 0.3) * 1.5
-                           if d_max > 0 else 1e-4)
+                # R-58 #6 (Phase 43): a degenerate projection (zero span
+                # in this direction) has no ultimate curvature; the
+                # heuristic |eps_cu| / (0.3 d) * 1.5 that stood here
+                # scanned a window of no physical meaning.
+                raise ValueError(
+                    f"moment-curvature in direction {direction!r}: the "
+                    f"section has no extent across it (scan limit "
+                    f"{chi_max!r}), so no ultimate curvature exists.  "
+                    f"Pass chi_max explicitly to scan anyway.")
 
         # Cracking strain, resolved **per bulk zone** (F-M1).  See
         # :meth:`_cracking_strain_field` for the sourcing chain and for
@@ -2874,6 +2878,7 @@ class NMDiagram:
         # n_chi × n_fibers × 8 bytes (≈ 0.8 MB for 100 × 1000).
         chi_u = np.zeros(n_angles, dtype=np.float64)
         eps0_u = np.zeros(n_angles, dtype=np.float64)
+        limit_reached = np.zeros(n_angles, dtype=bool)
 
         for i in range(n_angles):
             s = i * n_chi
@@ -2910,8 +2915,11 @@ class NMDiagram:
                 k = int(np.argmax(ult_mask))
                 chi_u[i] = mags[k]
                 eps0_u[i] = e0[k]
+                limit_reached[i] = True
             else:
-                # No crossing found — use the last (largest) curvature
+                # No crossing found — the last (largest) scanned
+                # curvature, which is NOT an ultimate curvature: flagged
+                # in 'limit_reached' (R-58 #5) and stated by the plot.
                 chi_u[i] = mags[-1]
                 eps0_u[i] = e0[-1]
 
@@ -2920,6 +2928,7 @@ class NMDiagram:
             "chi_u": chi_u,
             "chi_u_km": chi_u * 1e6,
             "eps0_u": eps0_u,
+            "limit_reached": limit_reached,
             "N_fixed_kN": N_fixed / 1e3,
         }
 

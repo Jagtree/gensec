@@ -1110,9 +1110,15 @@ class TabulatedRheologicalModel(RheologicalModel):
 
     def eps_imposed(self, t, t_s):
         r"""Imposed strain [-] from the user's shrinkage callable or
-        table; **signed** — the user owns the sign."""
+        table; **signed** — the user owns the sign.  No table declared:
+        refused (R-58 #3), never a silent zero; a model with no
+        shrinkage declares a zero one."""
         if self._shrinkage is None:
-            return 0.0
+            raise NotImplementedError(
+                f"TabulatedRheologicalModel {self.name!r}: no shrinkage "
+                f"table was declared, and the imposed strain is not "
+                f"assumed to be zero.  Declare 'shrinkage' (a zero one if "
+                f"the material does not shrink).")
         if callable(self._shrinkage):
             return float(self._shrinkage(float(t), float(t_s)))
         grid, vals = self._shrinkage
@@ -1121,9 +1127,14 @@ class TabulatedRheologicalModel(RheologicalModel):
                                np.asarray(vals, dtype=float)))
 
     def relaxation(self, t, mu):
-        r"""Relaxation [MPa] from the user's callable; **signed**."""
+        r"""Relaxation [MPa] from the user's callable; **signed**.  No
+        callable declared: refused (R-58 #3), never a silent zero."""
         if self._relaxation is None:
-            return 0.0
+            raise NotImplementedError(
+                f"TabulatedRheologicalModel {self.name!r}: no relaxation "
+                f"was declared, and it is not assumed to be zero.  "
+                f"Declare 'relaxation' (a zero one if the tendon steel "
+                f"does not relax).")
         return float(self._relaxation(float(t), float(mu)))
 
 

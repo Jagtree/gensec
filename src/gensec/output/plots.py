@@ -1633,10 +1633,17 @@ def plot_polar_ductility_refactored(nm_gen, N_fixed, n_angles=72,
                 '\u03c7x\u2212 (Mx\u2212)',
                 '\u03c7y\u2212 (My\u2212)'])
 
+    # R-58 #5 (Phase 43): directions in which no strain limit was reached
+    # are drawn at the end of the scan, which is not an ultimate
+    # curvature; the figure says how many.
+    n_open = int(np.count_nonzero(~polar["limit_reached"]))
+    note = ("" if n_open == 0 else
+            f"\n{n_open} of {len(thetas)} directions: no limit reached, "
+            f"drawn at the scan end (not \u03c7_u)")
     ax.set_title(
-        title or
-        f"Ultimate curvature \u03c7_u [1/km] at "
-        f"N={N_fixed/1e3:.0f} kN",
+        (title or
+         f"Ultimate curvature \u03c7_u [1/km] at "
+         f"N={N_fixed/1e3:.0f} kN") + note,
         pad=20)
     ax.set_rlabel_position(45)
     fig.tight_layout()

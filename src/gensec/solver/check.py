@@ -1876,6 +1876,7 @@ class VerificationEngine:
             # at this stage (evaluated on the PRE-removal bundle at the
             # demand carried into the stage, so equilibrium of the
             # reduced section is preserved) ...
+            release_unconverged = False
             if not static:
                 d_idx, release = deact[k]
                 if d_idx and k > 0:
@@ -1883,6 +1884,11 @@ class VerificationEngine:
                             bundles[k - 1], d_idx,
                             (prev_N, prev_Mx, prev_My),
                             release=release):
+                        # R-58 #4 (Phase 43): a zero action standing for
+                        # a pre-removal state that did not converge was
+                        # summed like any other; the tag is consumed.
+                        if act.origin == "release_unconverged":
+                            release_unconverged = True
                         aN, aMx, aMy = act.triple()
                         dN += aN
                         dMx += aMx
@@ -1950,6 +1956,15 @@ class VerificationEngine:
                         (cum_N, cum_Mx, cum_My),
                         all_etas,
                     )
+
+            if release_unconverged:
+                # The released force is unknown, so this stage's demand
+                # is: not computable, hence not verified (D0-4).
+                sr["verified"] = False
+                sr["not_computable"] = (
+                    "the equilibrium before the deactivation did not "
+                    "converge, so the force released by the removed "
+                    "element(s) is unknown")
 
             stage_results.append(sr)
 

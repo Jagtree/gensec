@@ -163,7 +163,13 @@ class Steel_EN10025_2(Steel_plate):
         else:
             raise ValueError('Steel thickness not implemented yet.')
 
-        return properties.get(self.grade, (0, 0))
+        # R-58 #1 (Phase 43): an unknown grade (a typo such as 'S335')
+        # returned f_yk = f_uk = 0 instead of a refusal.
+        if self.grade not in properties:
+            raise ValueError(
+                f"Steel_EN10025_2: unknown grade {self.grade!r}.  "
+                f"Admissible: {sorted(properties)}.")
+        return properties[self.grade]
 
     def __repr__(self):
         """Return a string representation including yield and ultimate strengths."""
