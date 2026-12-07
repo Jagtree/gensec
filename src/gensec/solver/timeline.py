@@ -3735,4 +3735,4 @@ def _zone_elements(section, zone_index: int) -> List[int]:
     r"""Union indices of the elements contained in *zone_index*."""
     parents = _union_parents(section)
     return [i for i in range(parents.size) if int(parents[i]) == zone_index]
-# GENSEC-COMPLETE phase=42 utc=2026-11-26T17:39:55Z sha256=86125e42da96217c63cfef588cf8bac022b1d93d740bd1a93b2bdfddcb9244f8 body_lines=3628
+# GENSEC-COMPLETE phase=43 utc=2026-12-07T19:22:11Z sha256=0d2b142acc446694b55d3a6d9ff7e1f628bc4cff56e8aa5bcaa1c2e3d295bffa body_lines=3737

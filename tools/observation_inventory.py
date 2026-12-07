@@ -581,4 +581,4 @@ def main(argv=None) -> int:
 
 if __name__ == "__main__":                               # pragma: no cover
     raise SystemExit(main())
-# GENSEC-COMPLETE phase=36 utc=2026-09-10T11:27:49Z sha256=8abedcc16ada9a759f11ce0f4ebb7921a7031600daf19d508c098108c7e98128 body_lines=576
+# GENSEC-COMPLETE phase=43 utc=2026-12-07T19:22:11Z sha256=e30c4afa38d38b3bf9da0a16f3d5e9f741165522aec5f5c7a869815f3dbea0dc body_lines=583

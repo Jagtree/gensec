@@ -158,4 +158,4 @@ REASONS = {
         'DEBT: review probes used by oracles build shape sections without '
         'mesh_method; kept optional in YAML (Phase 43, for ratification).',
 }
-# GENSEC-COMPLETE phase=41 utc=2026-11-12T20:58:21Z sha256=570880e830c6da6fdf1fd07bc0e19f8876d87e42ec84f77026158cc8f699ef87 body_lines=66
+# GENSEC-COMPLETE phase=43 utc=2026-12-07T19:22:11Z sha256=897adf09e5c4edc2be4e9ad3ed35cb75eaa388c6775417a7ae50bbf292af7920 body_lines=160
