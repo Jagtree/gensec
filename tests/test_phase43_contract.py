@@ -142,3 +142,24 @@ def test_mesh_size(tmp_path, old, new, words):
     tee = open("examples/example_tee.yaml", encoding="utf-8").read()
     assert old in tee
     assert words in _refusal(tmp_path, tee.replace(old, new, 1))
+
+
+# --- I-9 (R-53): explicit axial levels ----------------------------------
+
+def test_explicit_levels_load(tmp_path):
+    p = tmp_path / "doc.yaml"
+    p.write_text(RC.replace("output:\n", "output:\n  n_levels_mode: explicit"
+                            "\n  n_levels_values: [-1500.0, -300.0]\n", 1),
+                 encoding="utf-8")
+    assert load_yaml(str(p))["output_options"]["n_levels_values"] == [
+        -1500.0, -300.0]
+
+
+@pytest.mark.parametrize("block, words", [
+    ("  n_levels_mode: explicit\n", "needs n_levels_values"),
+    ("  n_levels_values: [-100.0]\n", "would be ignored"),
+    ("  n_levels_mode: every\n", "Admissible"),
+])
+def test_level_refusals(tmp_path, block, words):
+    assert words in _refusal(tmp_path, RC.replace("output:\n",
+                                                  "output:\n" + block, 1))

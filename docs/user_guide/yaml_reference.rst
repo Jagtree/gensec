@@ -601,6 +601,7 @@ default to the values shown below.
      n_levels_mode: demands     # "demands", "auto", or "explicit" (default: "demands")
      # n_levels_count: 10       # for "auto" mode
      # n_levels_values: [-3000, -1500, 0]  # for "explicit" mode [kN]
+     # "explicit" without values, or values under another mode: refused
 
      # ── Section/state figure rendering ──
      show_rebar_labels: true    # per-rebar name/value annotations (default: true)

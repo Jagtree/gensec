@@ -59,7 +59,6 @@ REPRODUCERS = {
     "test_R37_R45_pass6.py::test_R43_ideal_area_includes_non_embedded_reinforcement": "R-43",
     "test_R37_R45_pass6.py::test_R45_n_my_file_is_labelled_My": "R-45",
     "test_pass10.py::test_R52_pure_axial_overload_is_not_zero_utilisation": "R-52",
-    "test_pass10.py::test_R53_documented_explicit_levels_load": "R-53",
     "test_pass11.py::test_R46_bar_declared_by_area_is_drawn_to_scale": "R-46",
     "test_pass12.py::test_R55_zero_demand_on_over_prestressed_section_is_not_verified": "R-55",
     "test_pass12.py::test_R54_thin_zone_keeps_its_area": "R-54",

@@ -4023,7 +4023,7 @@ _OUTPUT_VALID = (
     "generate_moment_curvature", "generate_polar_ductility",
     "generate_3d_moment_curvature",
     # consumed by the CLI, not by this function
-    "n_levels_mode", "n_levels_count",
+    "n_levels_mode", "n_levels_count", "n_levels_values",
     # rebar annotation density on section/state figures
     "show_rebar_labels",
 )
@@ -4096,6 +4096,7 @@ def _parse_output_flags(output_spec):
     # turns these labels into an unreadable smear; set to False to
     # keep the rebar markers but drop the text.
     flags.setdefault("show_rebar_labels", True)
+    _check_n_levels(output_spec)
     # R-51: 'generate_mx_my: "false"' was a non-empty string, i.e. true.
     for k, v in output_spec.items():
         if k in _OUTPUT_SWITCHES and not isinstance(v, bool):
@@ -4104,6 +4105,34 @@ def _parse_output_flags(output_spec):
                 f"{type(v).__name__} {v!r}.")
 
     return flags
+
+
+def _check_n_levels(spec):
+    r"""
+    Validate the axial levels of the contour / M-chi figures (R-53).
+
+    ``n_levels_values`` is documented and read by the CLI, and until
+    Phase 43 the loader refused it; ``explicit`` with no values fell back
+    to the demand levels without a word.  Values given under another
+    mode would be ignored, so they are refused too.
+    """
+    mode = spec.get("n_levels_mode", "demands")
+    if mode not in ("demands", "auto", "explicit"):
+        raise ValueError(f"output: n_levels_mode = {mode!r}.  Admissible: "
+                         f"['demands', 'auto', 'explicit'].")
+    values = spec.get("n_levels_values")
+    if mode == "explicit":
+        if (not isinstance(values, list) or not values or any(
+                isinstance(v, bool) or not isinstance(v, (int, float))
+                for v in values)):
+            raise ValueError(
+                f"output: n_levels_mode 'explicit' needs n_levels_values, "
+                f"a non-empty list of axial forces [kN]; got {values!r}.")
+    elif values is not None:
+        raise ValueError(
+            f"output: n_levels_values is given but n_levels_mode is "
+            f"{mode!r}, so the values would be ignored.  Declare "
+            f"n_levels_mode: explicit, or remove them.")
 
 
 #: The ``output`` switches: the keys whose default above is a bool.
