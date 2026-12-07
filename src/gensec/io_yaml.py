@@ -1838,7 +1838,12 @@ def _parse_losses_models(block):
                 f"not accept these keys ({sorted(pkwargs)}) -- {exc}."
             ) from exc
         if declared:
-            provider = provider.with_declared(**declared)
+            try:
+                provider = provider.with_declared(**declared)
+            except KeyError as exc:      # UnknownQuantity (R-48)
+                raise ValueError(
+                    f"losses_models['{name}'].declared: "
+                    f"{exc.args[0] if exc.args else exc}") from exc
         ckwargs = {k: spec[k] for k in _LOSS_CONTAINER_KEYS
                    if k in spec and k != "provider"}
         out[name] = LossModel(provider=provider, name=name, **ckwargs)

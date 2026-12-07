@@ -61,7 +61,5 @@ REPRODUCERS = {
     "test_pass7.py::test_R34_dump_shows_the_tendon_stress_after_an_interval": "R-34",
     "test_pass8.py::test_R46_polar_figure_draws_the_computed_curvatures": "R-46",
     "test_pass8.py::test_R46_missing_eta_is_not_a_zero_bar": "R-46",
-    "test_pass9.py::test_R48_declared_phi_changes_the_loss": "R-48",
-    "test_pass9.py::test_R48_unknown_declared_quantity_is_refused": "R-48",
     "test_pass9.py::test_R49_api_polar_plot_renders": "R-49",
 }

@@ -564,9 +564,10 @@ class EC2RheologicalModel(RheologicalModel):
     def E_c(self, t):
         r"""
         :math:`E_{cm}(t) = [\beta_{cc}(t)]^{0.3} E_{cm}(28)` [MPa]
-        (§3.1.3(3)) — :attr:`fben2.ecm`.
+        (§3.1.3(3)) — :attr:`fben2.ecm`.  A declared ``E_c`` rule wins
+        where it covers *t* (R-48: until Phase 43 it had no effect).
         """
-        return float(self._p(t).ecm)
+        return self._stated("E_c", t, lambda tt: float(self._p(tt).ecm))
 
     def service_law(self, t):
         r"""
@@ -766,7 +767,10 @@ class EC2RheologicalModel(RheologicalModel):
             raise ValueError(
                 f"EC2RheologicalModel.J: t ({t}) must be >= t' ({tp})."
             )
-        return 1.0 / self.E_c(tp) + self.phi_ec2(t, tp) / self.Ecm28
+        # R-48: a declared 'phi' rule wins where it covers t (evaluated
+        # at the age t; until Phase 43 it had no effect).
+        phi = self._stated("phi", t, lambda tt: self.phi_ec2(tt, tp))
+        return 1.0 / self.E_c(tp) + phi / self.Ecm28
 
     # -- shrinkage (§3.1.4(6) + Annex B.2) --------------------------
 

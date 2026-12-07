@@ -1369,6 +1369,9 @@ class RheologicalModel(ABC):
                     f"got {type(rule).__name__}.  The wrapper is what "
                     f"carries the mandatory source citation."
                 )
+            # R-48: a name outside the provider's vocabulary was stored
+            # and read by nobody.
+            self._check_quantity(name)
         out = copy.copy(self)
         merged = dict(self.declared)
         merged.update(rules)
