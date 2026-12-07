@@ -170,6 +170,7 @@ elencare.
 | I‑12 | R‑42 (parte input), R‑50 (default) | `gamma_P` per parola chiave solo con un provider della norma; `NA='EC2'` di `delta_sigma_p_uls`, `cement_class='N'` di `EC2Code.rheological_model`, fallback silenzioso di `EC2ReferenceModulus` eliminati | `grep` dei default; test di rifiuto |
 | I‑13 | (ex I‑2 roadmap 01) | `material_assumption_inventory` vede i default dei dataclass; un default in baseline non passa il gate | gate rosso su un default iniettato di prova |
 | I‑14 | R‑32 (dichiarazione) | Chiave `sequence` obbligatoria per eventi `stress` con più cavi (D5a); `listed` = comportamento attuale; `simultaneous` rifiutato finché la Fase 47 non lo implementa | sonda `t02` → rifiuto senza chiave |
+| I‑15 | W‑4 *(today-add 2026‑12‑07)* | `io_yaml.load_yaml` apre il file con `open(filepath, 'r')` senza `encoding` (`io_yaml.py:777`): su Windows (Python 3.13, cp1252) un file UTF‑8 con un commento `# Sezione — Á` → `UnicodeDecodeError` (byte 0x81, verificato 2026‑12‑07); nomi con è/η letti come mojibake. Fix: `encoding='utf-8-sig'` (accetta anche il BOM di Notepad). Solo la CLI: l'API legge già in UTF‑8 | file UTF‑8 con `—`, `Á`, `è`, `η` e file con BOM caricati, nomi intatti |
 
 Fingerprint: inerte sui numeri; cambiano gli esempi che si appoggiavano a
 default (R‑9: `example_composite_losses`, `rheo_topping` senza
@@ -218,6 +219,7 @@ riferimento, mai ri‑registrati dall'output (review §7.7).
 | E‑5 | R‑35 | `VerificationRow` espone gli η che il motore produce | sonda `u01`: η numerico |
 | E‑6 | R‑1, R‑17, R‑40 (fix definitivo) | Il verdetto unico di S‑1 consolidato, anche per CLI/API/server | `mitigated` → `fixed` |
 | E‑7 | (ex C‑2) | Risoluzione del dominio dichiarata (n_points, n_angles) e stampata; via `n_angles=36` fisso e il `n_points=400` dell'API (R‑49.4) | stessa risoluzione CLI/API |
+| E‑8 | W‑3 *(today-add 2026‑12‑07)* | API: `run_timeline(data, n_points=n_points, biaxial=False)` (`api.py:517`, dal commit `8f5de36`, prima della review): le combinazioni ancorate di una sezione biassiale sono verificate sul diagramma N‑Mx piatto, My ignorato; la CLI passa `biaxial=(nm_3d is not None)`. Misurato 2026‑12‑07 su `example_composite_timeline` (n_points 400): η `ULS_composite` 1.0004 (API) / 1.0001 (CLI), `SLS_char` 0.9884 / 0.9947 (API meno conservativa); esito uguale su questo esempio, ribaltamento non dimostrato. Fix: `biaxial=verify_biaxial`. Tocca un verdetto: anticipabile | test di parità: `api.analyze` e `run_timeline(biaxial=None)` sullo stesso file → stesso `verified` e stesso η per ogni combinazione ancorata |
 
 ### Fase 47 — Storia costruttiva e SLS (I6, I7, I8)
 
@@ -260,8 +262,9 @@ output), poi T‑9…T‑16.
 | O‑5 | R‑50 | Ogni routine senza chiamante: collegata o rimossa (dicendolo); `scheme='coupled'` inerte dove deve esserlo o tolto; `en2pr` su float; `assert_single_side()` senza `bonded_at` | lista vuota o motivata |
 | O‑6 | R‑57 | `gensec file.yaml` funzionante o doc corretta; **ogni comando di `docs/user_guide/*.rst` eseguito in CI** | `test_R57_*` |
 | O‑7 | R‑60 | Etichette `no_tension_in_range`/`below_threshold`, titolo "Homogenized", versione `X.X.X`, `n_fibers_x: 1` | sonde `c04`, `c18`, `c21` |
-| O‑8 | R‑13 | Doc contro codice: `include_pivot_a`, α_cc EN, README (Python, `triangle`, input minimo), `REPO_MAP.md`, default inesistenti in `yaml_reference.rst` | grep delle 5 frasi |
+| O‑8 | R‑13 | Doc contro codice: `include_pivot_a`, α_cc EN, README (Python, `triangle`, input minimo), `REPO_MAP.md`, default inesistenti in `yaml_reference.rst`. *(today-add 2026‑12‑07)* README: Python "≥ 3.10" (righe 56, 119) contro `requires-python = ">=3.13.13,<3.14"`; endpoint `/api/run` inesistente (riga 47): quelli reali sono `health`, `inspect`, `analyze`, `contour`, `verify-point`, `plot/{kind}` | grep delle 5 frasi + `/api/run` assente |
 | O‑9 | (J‑2, J‑3, K‑1) | Cavi nei grafici e nei CSV di fibra; immagini per stage; intestazione di tracciabilità (versione, HEAD, norma, leggi, risoluzione, convenzioni) | known item chiuso |
+| O‑10 | W‑5 *(today-add 2026‑12‑07)* | Pipeline duplicata: `cli._run` e `api._Session.build` (docstring: "Mirrors the pipeline in `gensec.cli._run`"). La deriva ha prodotto W‑3 e R‑49.2; i fermi S‑3, S‑8, S‑9 della Fase 42 sono stati scritti due volte. Passi comuni (caricamento, rifiuti, dominio, motore, timeline) in una funzione che restituisce un dict; la CLI aggiunge stampa e file, l'API la cache. Nota: il criterio di biassialità *del verdetto* coincide già (`verify_biaxial` = fibre in x e in y); l'`is_biaxial` dell'API (solo x) sceglie soltanto i grafici | CLI e API chiamano la stessa pipeline; test di parità di E‑8 verde |
 
 ### Fase 49 — Chiusura della campagna
 
@@ -314,6 +317,8 @@ output), poi T‑9…T‑16.
 
 Finding trovato in sessione, fuori dalla review: **W‑1** (S3, solo Windows,
 `gensec analyze` con stdout non UTF‑8) → F42 H‑4.
+
+*(today-add 2026‑12‑07)* Trovati da un rapporto esterno del 2026‑12‑07 e verificati in sessione, fuori dalla review: **W‑3** (S2, API: timeline biassiale sul dominio N‑Mx) → F46 E‑8; **W‑4** (S3, solo Windows, YAML letto in cp1252) → F43 I‑15; **W‑5** (S4, pipeline CLI/API duplicata) → F48 O‑10. Non registrato perché smentito dalla verifica: rimozione di `tools/make_phase*_patcher.py` (sono l'unica sorgente tracciata di `patchers/`, ignorata da git e usata da `test_phase17_tools`, `test_phase19_hull`, `test_phase31_task_zero` e `selfcheck_inventory`).
 
 S1 senza fermo in Fase 42 (restano aperti fino al fix): R‑7, R‑11, R‑12,
 R‑15, R‑16, R‑18, R‑37, R‑55. Motivo: non hanno un rifiuto economico che
