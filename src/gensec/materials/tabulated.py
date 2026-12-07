@@ -68,7 +68,10 @@ class TabulatedMaterial(Material):
             raise ValueError("strains must be strictly increasing")
         self._strains = strains
         self._stresses = stresses
-        self._name = name
+        # A plain attribute, as on every other material: the loader names
+        # each material after its YAML key, and a read-only property made
+        # 'type: tabulated' unloadable (R-10).
+        self.name = name
 
         # Pre-compute segment slopes for tangent evaluation
         ds = np.diff(stresses)
@@ -107,11 +110,6 @@ class TabulatedMaterial(Material):
     @property
     def eps_max(self):
         return float(self._strains[-1])
-
-    @property
-    def name(self):
-        """Material label."""
-        return self._name
 
     # ------------------------------------------------------------------
     #  Scalar interface

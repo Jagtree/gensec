@@ -163,3 +163,30 @@ def test_explicit_levels_load(tmp_path):
 def test_level_refusals(tmp_path, block, words):
     assert words in _refusal(tmp_path, RC.replace("output:\n",
                                                   "output:\n" + block, 1))
+
+
+# --- I-3 (R-10): type: tabulated loads from YAML -------------------------
+
+TABULATED = """
+code: custom
+materials:
+  m: {type: tabulated, strains: [-0.01, 0.01], stresses: [-300.0, 300.0],
+      compression_pivot: none}
+section:
+  B: 300
+  H: 500
+  bulk_material: m
+  n_fibers_y: 20
+demands:
+  - {name: D, N_kN: 0.0, Mx_kNm: -20.0, My_kNm: 0.0}
+"""
+
+
+def test_tabulated_material_loads_and_is_named(tmp_path):
+    # R-10: a read-only 'name' made the loader's naming fail.  The
+    # review's reproducer omits compression_pivot, which 'code: custom'
+    # requires of a bulk law (D0-2), so it stays xfail for that reason.
+    p = tmp_path / "doc.yaml"
+    p.write_text(TABULATED, encoding="utf-8")
+    d = load_yaml(str(p))
+    assert d["section"].bulk_material.name == "m"
