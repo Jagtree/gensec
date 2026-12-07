@@ -525,6 +525,41 @@ GenSec reports the utilization ratio :math:`\eta` for every triple, plus
 :math:`\eta_{\max}` per combination.
 
 
+``construction_history`` events: admitted keys
+----------------------------------------------
+
+Each event is a single-key mapping ``{kind: payload}``.  A mapping
+payload admits only the keys below; any other key is refused by name
+(until Phase 43 it was dropped in silence).  The theory of the timeline
+is in :ref:`construction_timeline`.
+
++--------------+-----------------------------------------------+
+| Event        | Admitted keys                                 |
++==============+===============================================+
+| ``cast``     | ``zone``, ``datum``                           |
++--------------+-----------------------------------------------+
+| ``stress``   | ``tendons`` (or ``tendon``), ``sigma_p0``     |
++--------------+-----------------------------------------------+
+| ``grout``    | ``tendons`` (or ``tendon``)                   |
++--------------+-----------------------------------------------+
+| ``load``     | ``demand``                                    |
++--------------+-----------------------------------------------+
+| ``interval`` | ``days``, ``losses``                          |
++--------------+-----------------------------------------------+
+| ``point``    | ``name`` (or the scalar form ``point: t0``)   |
++--------------+-----------------------------------------------+
+
+``sigma_p0`` must be a positive stress not above the highest stress the
+tendon's declared law returns (at its ``eps_max``); no normative jacking
+limit is applied.  A combination's ``history_factors`` may name only
+demands that a ``load`` event of the history applies: a misspelt name
+is refused, not ignored.
+
+Shape ``params`` admit only the keys of their shape (e.g. ``tee``:
+``bf``, ``hf``, ``bw``, ``hw``); an outline made of disjoint polygons is
+refused rather than cut to its largest part.
+
+
 ``output`` block
 ----------------
 

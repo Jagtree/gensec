@@ -223,10 +223,16 @@ class GenericSection:
                 f"— effectively zero."
             )
 
-        # Ensure single Polygon (not MultiPolygon)
+        # R-51: until Phase 43 the largest part was kept and the others
+        # dropped in silence (30000 of 90000 mm^2 in the review's case).
         if isinstance(self.polygon, MultiPolygon):
-            # Take the largest component
-            self.polygon = max(self.polygon.geoms, key=lambda g: g.area)
+            parts = sorted((g.area for g in self.polygon.geoms),
+                           reverse=True)
+            raise ValueError(
+                f"Section outline is {len(parts)} disjoint polygons "
+                f"(areas {[round(a, 3) for a in parts]} mm^2).  One "
+                f"section is one connected outline; keeping the largest "
+                f"part would drop the others in silence.")
 
         self.ideal_gross_area = self.polygon.area
 

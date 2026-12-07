@@ -106,6 +106,20 @@ EVENT_KINDS = frozenset(
     {"cast", "stress", "grout", "interval", "load", "point", "retrofit"}
 )
 
+#: The keys a mapping payload of each event kind admits (R-51): the
+#: keys the walk and the compiler read, measured by AST over
+#: ``ev.payload``.  Until Phase 43 anything else was dropped in silence
+#: (``load: {demand: G, factor: 3.0}`` ran with no factor).  ``retrofit``
+#: refuses its own keys (:data:`RETROFIT_KEYS`).
+EVENT_PAYLOAD_KEYS = {
+    "cast": ("zone", "datum"),
+    "stress": ("tendons", "tendon", "sigma_p0"),
+    "grout": ("tendons", "tendon"),
+    "load": ("demand",),
+    "interval": ("days", "losses"),
+    "point": ("name",),
+}
+
 #: The keys a ``retrofit`` event may carry, and the **only** home of
 #: that set: :func:`_parse_retrofit_event` refuses anything outside it
 #: by name and prints this tuple beside the refusal.  Every one of them
@@ -646,6 +660,13 @@ class ConstructionTimeline:
                     f"construction_history: unknown event kind '{kind}'. "
                     f"Known kinds: {sorted(EVENT_KINDS)}."
                 )
+            if isinstance(payload, dict) and kind in EVENT_PAYLOAD_KEYS:
+                unknown = sorted(set(payload) - set(EVENT_PAYLOAD_KEYS[kind]))
+                if unknown:
+                    raise ValueError(
+                        f"construction_history[{len(events)}]: '{kind}' "
+                        f"event with unknown key(s) {unknown}.  Admitted: "
+                        f"{list(EVENT_PAYLOAD_KEYS[kind])}.")
 
             if kind == "point":
                 name = payload if isinstance(payload, str) \
@@ -770,6 +791,8 @@ class ConstructionTimeline:
                             f"'{ev.kind}' references unknown tendon "
                             f"'{t}'. Known: {sorted(tendon_names)}."
                         )
+                if ev.kind == "stress" and "sigma_p0" in ev.payload:
+                    _check_jacking_stress(ev, refs, section)
 
         # -- F-C(1): grouting a PRE-tensioned tendon --------------------
         # Every tendon reference is known good by here, so the classifier
@@ -3237,6 +3260,43 @@ def _tendon_info(section, name) -> dict:
              for k, t in enumerate(tendons)]
     raise ValueError(
         f"unknown tendon '{name}'. Known: {known}.")
+
+
+def _check_jacking_stress(ev, refs, section) -> None:
+    r"""
+    Refuse a jacking stress the tendon's declared law cannot carry (R-51).
+
+    ``sigma_p0: -1300`` and ``sigma_p0: 2500`` on an 1860 MPa strand ran
+    to a verdict with no remark.  The bound is the law's own: a positive
+    stress not above :math:`\sigma(\varepsilon_{max})`, the highest
+    tensile stress the declared material returns.  No normative jacking
+    limit is applied here -- that is a code's slot, not physics.
+
+    Parameters
+    ----------
+    ev : TimelineEvent
+        A ``stress`` event carrying ``sigma_p0``.
+    refs : list of str
+        Its tendon names, already known to exist.
+    section : GenericSection
+    """
+    s = ev.payload["sigma_p0"]
+    where = f"construction_history[{ev.index}]: 'stress'"
+    if (isinstance(s, bool) or not isinstance(s, (int, float))
+            or not s > 0.0):
+        raise ValueError(f"{where}: 'sigma_p0' = {s!r} must be a positive "
+                         f"stress [MPa].")
+    for k, t in enumerate(section.tendons):
+        if (t.name or f"tendon_{k}") not in refs:
+            continue
+        cap = float(t.material.stress(t.material.eps_max))
+        if s > cap:
+            raise ValueError(
+                f"{where}: 'sigma_p0' = {s!r} MPa on tendon "
+                f"'{t.name or f'tendon_{k}'}' exceeds {cap:.6g} MPa, the "
+                f"highest stress its declared law returns (at eps_max = "
+                f"{t.material.eps_max:.6g}).  The law cannot represent "
+                f"that state.")
 
 
 def _tendon_parent_zone(section, name) -> int:

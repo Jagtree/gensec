@@ -63,3 +63,38 @@ def test_jacking_stress_outside_the_law(tmp_path, sigma):
     with pytest.raises(ValueError, match="sigma_p0"):
         _resolve(tmp_path, DOC.replace("sigma_p0: 1300.0",
                                        f"sigma_p0: {sigma}", 1))
+
+
+def test_unknown_shape_param_is_refused(tmp_path):
+    tee = open("examples/example_tee.yaml", encoding="utf-8").read()
+    assert "    hw: 450\n" in tee
+    p = tmp_path / "doc.yaml"
+    p.write_text(tee.replace("    hw: 450\n", "    hw: 450\n    parts: 2\n",
+                             1), encoding="utf-8")
+    with pytest.raises(ValueError, match="parts"):
+        load_yaml(str(p))
+
+
+def test_disjoint_outline_is_refused():
+    from shapely.geometry import MultiPolygon, box
+    from gensec.geometry.geometry import GenericSection
+    conc = load_yaml("examples/example_tee.yaml")["section"].bulk_material
+    with pytest.raises(ValueError, match="disjoint"):
+        GenericSection(polygon=MultiPolygon([box(0, 0, 300, 200),
+                                             box(0, 300, 300, 400)]),
+                       bulk_material=conc, rebars=[], mesh_size=10.0)
+
+
+@pytest.mark.parametrize("old, new, key", [
+    ("generate_mx_my: true", "generate_mx_my: 'true'", "generate_mx_my"),
+    ("works_in_compression: true", "works_in_compression: 'false'",
+     "works_in_compression"),
+])
+def test_quoted_boolean_is_refused(tmp_path, old, new, key):
+    rc = open("examples/example_input.yaml", encoding="utf-8").read()
+    if old not in rc:
+        raise AssertionError(f"{old!r} not in the example")
+    p = tmp_path / "doc.yaml"
+    p.write_text(rc.replace(old, new, 1), encoding="utf-8")
+    with pytest.raises(ValueError, match=f"{key}.*must be a boolean"):
+        load_yaml(str(p))

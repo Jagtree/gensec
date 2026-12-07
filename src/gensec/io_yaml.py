@@ -644,7 +644,28 @@ def _construct_material(name, spec, mat_type):
             f"{builder['why']}, and a number the input never stated "
             f"could only have come from a default in the container, "
             f"which no longer exists.{route}")
+    _refuse_untyped_bools(f"material {name!r}", cls, kwargs)
     return cls(**kwargs)
+
+
+def _refuse_untyped_bools(where, cls, kwargs):
+    r"""
+    Refuse a non-boolean value for a dataclass field annotated ``bool``.
+
+    ``works_in_compression: 'false'`` reached ``Steel`` as a non-empty
+    string, i.e. true (R-51).  Read off the annotations, so a boolean
+    field added later is covered without a list to keep in step.
+    """
+    import dataclasses
+    if not dataclasses.is_dataclass(cls):
+        return
+    for f in dataclasses.fields(cls):
+        if f.name in kwargs and f.type in (bool, "bool") \
+                and not isinstance(kwargs[f.name], bool):
+            raise ValueError(
+                f"{where}: {f.name!r} must be a boolean (true or false), "
+                f"got {type(kwargs[f.name]).__name__} "
+                f"{kwargs[f.name]!r}.")
 
 
 # ---- Shape factory dispatch ----
@@ -744,15 +765,54 @@ def _build_polygon(sec_spec):
     ValueError
         If the shape type is not recognized.
     """
-    shape = sec_spec["shape"].lower()
-    params = sec_spec.get("params", {})
+    return _shape_polygon(sec_spec["shape"], sec_spec.get("params", {}),
+                          "section")
 
+
+#: The ``params`` keys each shape admits (R-51): what its factory in
+#: :data:`_SHAPE_FACTORIES` reads.  Until Phase 43 an unknown key
+#: (``parts`` on a ``custom``) was dropped in silence.
+_SHAPE_PARAM_KEYS = {
+    "rect": ("B", "H"),
+    # 'resolution' is retired: kept so its own migration message answers.
+    "circle": ("D", "segments_per_quadrant", "resolution"),
+    "annulus": ("D_ext", "D_int", "segments_per_quadrant", "resolution"),
+    "tee": ("bf", "hf", "bw", "hw"),
+    "inv_tee": ("bf", "hf", "bw", "hw"),
+    "h": ("bf", "hf_top", "hf_bot", "bw", "hw"),
+    "box": ("B", "H", "tw", "tf_top", "tf_bot"),
+    "single_tee": ("b_top", "h_top", "bw", "hw"),
+    "double_tee": ("b_top", "h_top", "bw", "hw", "stem_spacing"),
+    "custom": ("exterior", "holes"),
+}
+
+
+def _shape_polygon(shape, params, where):
+    r"""
+    Build a shape's polygon, refusing an unknown shape or ``params`` key.
+
+    Parameters
+    ----------
+    shape : str
+    params : dict
+    where : str
+        ``"section"`` or ``"section.material_zones[i]"``, for the message.
+
+    Returns
+    -------
+    shapely.geometry.Polygon
+    """
+    shape = str(shape).lower()
     if shape not in _SHAPE_FACTORIES:
         raise ValueError(
             f"Unknown section shape '{shape}'. "
             f"Valid: {list(_SHAPE_FACTORIES.keys())}"
         )
-
+    if not isinstance(params, dict):
+        raise ValueError(f"{where}.params must be a mapping, got "
+                         f"{params!r:.60}.")
+    _refuse_unknown_keys(params, where=f"{where}.params ({shape})",
+                         valid=_SHAPE_PARAM_KEYS[shape])
     return _SHAPE_FACTORIES[shape](params)
 
 
@@ -872,8 +932,9 @@ def load_yaml(filepath):
                         f"section.material_zones[{iz}]: missing "
                         f"required key '{req}'."
                     )
-            zone_poly = _SHAPE_FACTORIES[
-                zone_spec["shape"].lower()](zone_spec.get("params", {}))
+            zone_poly = _shape_polygon(
+                zone_spec["shape"], zone_spec.get("params", {}),
+                f"section.material_zones[{iz}]")
             zone_mat_name = zone_spec["material"]
             if zone_mat_name not in materials:
                 raise ValueError(
@@ -964,6 +1025,7 @@ def load_yaml(filepath):
     # -> None and the whole timeline machinery is inert (the run is
     # byte-identical to the pre-Task-2 behaviour).
     construction_history = data.get("construction_history")
+    _refuse_history_factors_on_no_load(combinations, construction_history)
 
     # Phase-5 / C5: the rheological loss models an ``interval`` may
     # reference.  Absent -> {} and the whole machinery is inert.
@@ -2086,6 +2148,50 @@ def _refuse_unresolved_references(demands, combinations, envelopes):
         raise ValueError("\n".join(defects))
 
 
+def _refuse_history_factors_on_no_load(combinations, history):
+    r"""
+    Refuse a ``history_factors`` key that names no ``load`` of the history.
+
+    ``history_factors: {Gg: 8.0}`` with ``G`` misspelt acted on nothing:
+    ``G`` ran at 1.0 and the verdict was the unfactored one (R-51), while
+    the compiler's own docstring promised a refusal.  The names are
+    checked against every ``load`` of the whole history, not of one
+    anchor's prefix: a factor on a load that comes after an earlier
+    anchor is legal.
+
+    Parameters
+    ----------
+    combinations : list of dict
+        As parsed; only those carrying ``history_factors`` are read.
+    history : list or None
+        The raw ``construction_history`` block.
+    """
+    loads = set()
+    for item in history or []:
+        payload = item.get("load") if isinstance(item, dict) else None
+        if isinstance(payload, dict) and "demand" in payload:
+            loads.add(payload["demand"])
+    for c in combinations:
+        hf = c.get("history_factors")
+        if hf is None:
+            continue
+        if not isinstance(hf, dict):
+            raise ValueError(
+                f"combination {c['name']!r}: 'history_factors' must be a "
+                f"mapping {{load demand: factor}}, got {hf!r:.60}.")
+        unknown = sorted(set(hf) - loads)
+        if unknown:
+            raise ValueError(
+                f"combination {c['name']!r}: history_factors name(s) "
+                f"{unknown} that are no 'load' of the construction "
+                f"history.  Loads of the history: {sorted(loads)}.")
+        for k, v in hf.items():
+            if isinstance(v, bool) or not isinstance(v, (int, float)):
+                raise ValueError(
+                    f"combination {c['name']!r}: history_factors[{k!r}] "
+                    f"= {v!r} must be a number.")
+
+
 def _refuse_rebars_without_x(sec_spec, section):
     r"""
     Refuse a rebar layer without ``x`` where ``x`` enters a lever arm.
@@ -2526,7 +2632,9 @@ def _parse_stress_limits(combo_name, block, model_code):
         block["kind"],
         fyk=block.get("fyk"),
         fpk=block.get("fpk"),
-        decompression=bool(block.get("decompression", False)),
+        decompression=_typed_bool(
+            block, "decompression",
+            f"Combination '{combo_name}': sls.limits", absent=False),
         custom_zone_strengths=block.get("custom_zone_strengths"),
         **overrides,
     )
@@ -3922,6 +4030,21 @@ def _parse_output_flags(output_spec):
     # turns these labels into an unreadable smear; set to False to
     # keep the rebar markers but drop the text.
     flags.setdefault("show_rebar_labels", True)
+    # R-51: 'generate_mx_my: "false"' was a non-empty string, i.e. true.
+    for k, v in output_spec.items():
+        if k in _OUTPUT_SWITCHES and not isinstance(v, bool):
+            raise ValueError(
+                f"output: {k!r} must be a boolean (true or false), got "
+                f"{type(v).__name__} {v!r}.")
 
     return flags
+
+
+#: The ``output`` switches: the keys whose default above is a bool.
+_OUTPUT_SWITCHES = frozenset({
+    "eta_norm", "eta_norm_beta", "eta_norm_ray", "eta_2D",
+    "eta_path_norm_ray", "eta_path_norm_beta", "eta_path_2D",
+    "generate_mx_my", "generate_3d_surface", "generate_moment_curvature",
+    "generate_polar_ductility", "generate_3d_moment_curvature",
+    "show_rebar_labels"})
 # GENSEC-COMPLETE phase=42 utc=2026-11-26T21:23:13Z sha256=1f580309f2e3ab26aeaa111f215e7785d0644ba15a9a4bd862e71fe900d60aa3 body_lines=3617
