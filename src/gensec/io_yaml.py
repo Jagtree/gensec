@@ -776,11 +776,13 @@ def load_yaml(filepath):
         RectSection), ``'demands'``, ``'combinations'``,
         ``'output_options'``.
     """
-    # W-3: YAML is UTF-8 by specification.  Without the encoding the
-    # file was read with the platform's (cp1252 on Windows), and a
-    # UTF-8 document carrying, e.g., a right double quote (byte 0x9d)
-    # ended in UnicodeDecodeError.
-    with open(filepath, 'r', encoding='utf-8') as f:
+    # W-4 (I-15): YAML is UTF-8 by specification.  Without the encoding
+    # the file was read with the platform's (cp1252 on Windows): a UTF-8
+    # document carrying, e.g., a right double quote (byte 0x9d) or 'Á'
+    # (0x81) ended in UnicodeDecodeError, and accented names became
+    # mojibake.  'utf-8-sig' also accepts the byte-order mark some
+    # Windows editors write.
+    with open(filepath, 'r', encoding='utf-8-sig') as f:
         data = yaml.safe_load(f)
 
     # ---- R-59 / R-47 / R-31: the shape of the document ----------------

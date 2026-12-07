@@ -75,11 +75,19 @@ def test_envelope_member_that_is_not_a_mapping(tmp_path):
     assert "member [0]: must be a mapping" in _refusal(tmp_path, text)
 
 
-def test_utf8_document_with_non_ascii_text_loads(tmp_path):
-    # W-3: the platform encoding (cp1252 on Windows) cannot decode the
-    # byte 0x9d of a right double quote.
-    text = "# “quoted” comment, η and è\n" + BASE
-    assert _load(tmp_path, text)["section"] is not None
+@pytest.mark.parametrize("bom", [False, True])
+def test_utf8_document_with_non_ascii_text_loads(tmp_path, bom):
+    # W-4 (I-15): the platform encoding (cp1252 on Windows) cannot decode
+    # the byte 0x9d of a right double quote, nor 0x81 of 'Á'; names with
+    # è / η came back as mojibake.  A BOM (Notepad) is accepted.
+    text = ("# Sezione — Á, “quoted”\n"
+            + BASE.replace("demands:\n", "demands:\n"
+                           "  - {name: è_η, N_kN: 0.0, "
+                           "Mx_kNm: 0.0, My_kNm: 0.0}\n", 1))
+    p = tmp_path / "doc.yaml"
+    p.write_bytes((b"\xef\xbb\xbf" if bom else b"") + text.encode("utf-8"))
+    data = load_yaml(str(p))
+    assert "è_η" in [d["name"] for d in data["demands"]]
 
 
 def test_degenerate_domain_is_a_message_not_a_qhull_traceback():
