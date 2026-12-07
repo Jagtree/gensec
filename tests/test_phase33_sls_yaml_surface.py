@@ -146,9 +146,13 @@ def _doc(sls_block=None, *, second=True):
         },
         "losses_models": {
             "rheo_precast": {"provider": "ec2", "fck": 45.0,
-                             "cement_class": "N", "RH": 70.0},
+                             "cement_class": "N", "RH": 70.0,
+                             # Phase 43 I-2: declared, the former defaults.
+                             "chi": "lump", "relaxation_reduction": 0.8},
             "rheo_topping": {"provider": "ec2", "fck": 30.0,
-                             "cement_class": "N", "RH": 70.0},
+                             "cement_class": "N", "RH": 70.0,
+                             # Phase 43 I-2: declared, the former defaults.
+                             "chi": "lump", "relaxation_reduction": 0.8},
         },
         "zone_rheology": {
             "base": {"model": "rheo_precast", "age": 28, "curing": 3},

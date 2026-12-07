@@ -818,7 +818,9 @@ class TestReadFromLedger:
 
         timeline = ConstructionTimeline.from_block([
             {"load": {"demand": "G"}},
-            {"stress": {"tendons": sorted(canonical), "sigma_p0": 1250.0}},
+            {"stress": {"tendons": sorted(canonical), "sigma_p0": 1250.0,
+                        # Phase 43 I-14 (D5a): the order is declared.
+                        "sequence": "listed"}},
             {"grout": {"tendons": sorted(canonical)}},
             {"point": "transfer"},
         ], code="ec2")

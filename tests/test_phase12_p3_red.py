@@ -151,6 +151,7 @@ losses_models:
     cement_class: R
     RH: 70.0
     chi: lump
+    relaxation_reduction: 0.8   # Phase 43 I-2: declared, the former default
 
 # The zone's rheological identity, declared once and outside any
 # interval.  Without it the grout -- which happens *before* the first
@@ -239,6 +240,8 @@ losses_models:
     fck: 30.0
     cement_class: N
     chi: lump
+    RH: 70.0                    # Phase 43 I-2: declared, the former defaults
+    relaxation_reduction: 0.8
 
 construction_history:
   - load:   {demand: G1}

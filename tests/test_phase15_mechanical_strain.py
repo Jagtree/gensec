@@ -131,7 +131,9 @@ def _staged_view(path, ec2_materials=False):
     tl = ConstructionTimeline.from_block(
         data["construction_history"],
         losses_models=data.get("losses_models"),
-        zone_rheology=data.get("zone_rheology"))
+        zone_rheology=data.get("zone_rheology"),
+        # Phase 43 I-12 (R-42): the document's code supplies the gamma_P keyword.
+        code=data.get("code"))
     resolution = tl.resolve(section, ddb)
     combo = next(c for c in data["combinations"] if c.get("at") is not None)
     compiled = tl.compile_combination(combo, resolution, section, ddb)
