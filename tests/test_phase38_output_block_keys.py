@@ -127,7 +127,14 @@ def test_every_consumed_key_is_admissible():
     ``n_levels_mode`` would be a regression dressed as rigour: six
     shipped documents use it and ``cli.py`` reads it.
     """
-    flags = io_yaml._parse_output_flags({k: None for k in CONSUMED})
+    # Phase 43 (R-51, R-53): switches and the level mode are now typed,
+    # so the probe gives them a valid value; the point of the test is
+    # the key set, not the values.
+    spec = {k: None for k in CONSUMED}
+    spec.update({k: True for k in CONSUMED & io_yaml._OUTPUT_SWITCHES})
+    spec["n_levels_mode"] = "explicit"
+    spec["n_levels_values"] = [0.0]
+    flags = io_yaml._parse_output_flags(spec)
     assert set(flags) >= CONSUMED
 
 

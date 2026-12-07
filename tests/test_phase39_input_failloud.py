@@ -92,7 +92,9 @@ class TestA1DemandComponents:
 
     def test_legacy_m_knm_and_my_are_independent(self, tmp_path):
         doc = _read("A1_sign_right_rebar.yaml")
-        doc["demands"] = [{"name": "legacy", "M_kNm": 10.0, "My_kNm": 5.0}]
+        # Phase 43 I-1: N_kN is declared (was an implicit zero).
+        doc["demands"] = [{"name": "legacy", "N_kN": 0.0, "M_kNm": 10.0,
+                           "My_kNm": 5.0}]
         d = _load_doc(doc, tmp_path)["demands"][0]
         assert d["Mx"] == pytest.approx(10.0e6)
         assert d["My"] == pytest.approx(5.0e6)     # was forced to 0

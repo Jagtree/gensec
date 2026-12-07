@@ -156,8 +156,9 @@ def _doc(sls_block=None, *, second=True):
         },
         "demands": [
             {"name": "G1", "N_kN": -300, "Mx_kNm": -220},
-            {"name": "G2", "Mx_kNm": -180},
-            {"name": "Q", "Mx_kNm": -260},
+            # Phase 43 I-1: N_kN is declared (was an implicit zero).
+            {"name": "G2", "N_kN": 0.0, "Mx_kNm": -180},
+            {"name": "Q", "N_kN": 0.0, "Mx_kNm": -260},
         ],
         "construction_history": [
             {"load": {"demand": "G1"}},

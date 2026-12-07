@@ -395,7 +395,9 @@ section:
   bulk_material: conc
   n_fibers_y: 24
   tendons:
-    - {name: P1, x: 0.0, y: 120.0, Ap: 1200.0, material: strand}
+    # Phase 43 I-1: eps_pe and bonded declared (were the defaults); the
+    # timeline stresses and grouts P1.
+    - {name: P1, x: 0.0, y: 120.0, Ap: 1200.0, material: strand, eps_pe: 0.0, bonded: true}
 demands:
   - {name: G1, N_kN: -60, Mx_kNm: -40}
 construction_history:
