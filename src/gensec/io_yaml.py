@@ -964,11 +964,23 @@ def load_yaml(filepath):
                                    materials[zone_mat_name],
                                    zone_spec.get("name")))
 
+        # R-33 (D3): the mesh size selects the discretisation every
+        # number is computed on; a missing one became 10 mm in silence.
+        _require_keys(sec_spec, ("mesh_size",), "section")
+        _require_positive(sec_spec["mesh_size"], "section.mesh_size")
+        minx, miny, maxx, maxy = polygon.bounds
+        side = min(maxx - minx, maxy - miny)
+        if sec_spec["mesh_size"] >= side:
+            raise ValueError(
+                f"section.mesh_size = {sec_spec['mesh_size']!r} is not "
+                f"smaller than the outline's shorter bounding side "
+                f"({side:.6g} mm): the mesh would not resolve the "
+                f"section across it.")
         section = GenericSection(
             polygon=polygon,
             bulk_material=materials[bulk_name],
             rebars=rebars,
-            mesh_size=float(sec_spec.get("mesh_size", 10)),
+            mesh_size=float(sec_spec["mesh_size"]),
             mesh_method=sec_spec.get("mesh_method", "grid"),
             bulk_materials=bulk_materials,
             tendons=tendons,

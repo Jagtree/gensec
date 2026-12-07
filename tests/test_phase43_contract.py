@@ -129,3 +129,16 @@ def test_api_invalid_yaml_is_a_value_error():
     import gensec.api as A
     with pytest.raises(ValueError, match="not valid YAML"):
         A.inspect(yaml_text="a: [1, 2\nb: }")
+
+
+# --- I-5 (R-33): the mesh size is declared ------------------------------
+
+@pytest.mark.parametrize("old, new, words", [
+    ("  mesh_size: 15\n", "", "mesh_size"),
+    ("  mesh_size: 15\n", "  mesh_size: 0\n", "positive"),
+    ("  mesh_size: 15\n", "  mesh_size: 5000\n", "shorter bounding side"),
+])
+def test_mesh_size(tmp_path, old, new, words):
+    tee = open("examples/example_tee.yaml", encoding="utf-8").read()
+    assert old in tee
+    assert words in _refusal(tmp_path, tee.replace(old, new, 1))

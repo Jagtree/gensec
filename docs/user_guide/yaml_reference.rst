@@ -430,6 +430,11 @@ Meshing methods
   library.  Better suited for curved boundaries (circles, annuli).
   Requires ``triangle`` to be installed.
 
+``mesh_size`` is **required** for a ``shape:`` section (until Phase 43 a
+missing one became 10 mm).  It must be positive and smaller than the
+shorter side of the outline's bounding box.  ``mesh_method`` may be
+omitted (``grid``).
+
 
 Rebar fields
 ~~~~~~~~~~~~~
