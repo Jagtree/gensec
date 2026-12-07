@@ -150,6 +150,10 @@ from typing import Dict, List, Optional, Sequence, Tuple, Union
 import numpy as np
 
 from ..materials.base import RheologicalModel, aging_coefficient
+# Re-exported under the name this module has always published (the
+# review's suite imports it from here).  It lives in the EC2 module since
+# Phase 43: the kernel names no document's constant (R-9, principle 6).
+from ..materials.rheology import ec2_5106_closed_form  # noqa: F401
 from .integrator import FiberSolver
 from .section_state import QUANT_EPS, materialize_view
 from .sls import (DatumPolicy, covered_zone_slots, resolve_moduli,
@@ -157,8 +161,6 @@ from .sls import (DatumPolicy, covered_zone_slots, resolve_moduli,
                   _UNCAST_PLACEHOLDER_E as _SLS_UNCAST_PLACEHOLDER_E)
 
 __all__ = [
-    "EC2_LUMP_CHI",
-    "EC2_LUMP_RELAXATION_REDUCTION",
     "LossModel",
     "IntervalLosses",
     "compute_interval_losses",
@@ -166,15 +168,10 @@ __all__ = [
     "ec2_5106_closed_form",
 ]
 
-#: EN 1992-1-1 (5.46) writes 0.8 twice, and both are **container** knobs,
-#: not provider constants.  The denominator's is the AAEM ageing
-#: coefficient :math:`\chi` — which
-#: :func:`~gensec.materials.base.aging_coefficient` shows is what EC2's
-#: own compliance produces (0.76–0.86 over the usual range, centred on
-#: 0.80).  The numerator's is the reduction of the intrinsic relaxation
-#: caused by the tendon shortening with the concrete.
-EC2_LUMP_CHI: float = 0.8
-EC2_LUMP_RELAXATION_REDUCTION: float = 0.8
+# Phase 43 (R-9): the two lumped 0.8 of EN 1992-1-1 (5.46) lived here.
+# The ageing coefficient a document lumps is now a provider slot
+# (RheologicalModel.LUMP_CHI, served for chi: 'lump'); the relaxation
+# reduction is declared by the input, with no default.
 
 #: Placeholder modulus [MPa] handed to a concrete zone that does not
 #: exist at the instant being resolved.  **Defined in**
@@ -200,12 +197,13 @@ class LossModel:
         The normative provider, carrying **material** parameters only.
         Drying geometry is bound per *zone* and the prestressing steel
         per *tendon*, by the container.
-    chi : {'lump', 'from_J'} or float, optional
-        The AAEM ageing coefficient.
+    chi : {'lump', 'from_J'} or float
+        The AAEM ageing coefficient.  Required (Phase 43, R-9).
 
-        - ``'lump'`` (default) — :math:`\chi = 0.8`, the value
-          EN 1992-1-1 (5.46) assumes.  With the EC2 provider this
-          default is Eurocode-conforming.
+        - ``'lump'`` — the value the provider's own document lumps
+          (:attr:`RheologicalModel.LUMP_CHI`; 0.8 for the EN 1992-1-1
+          provider, expression (5.46)).  Refused for a provider whose
+          document states none.
         - ``'from_J'`` — computed per zone and per interval from the
           provider's own compliance
           (:func:`~gensec.materials.base.aging_coefficient`).  The
@@ -216,14 +214,12 @@ class LossModel:
         lump value is an excellent approximation *because it is what
         EC2's compliance produces*.  That agreement is the free
         consistency check of the architecture, not a coincidence.
-    relaxation_reduction : float, optional
+    relaxation_reduction : float
         Factor applied to the provider's **intrinsic**
         :math:`\Delta\sigma_{pr}`: a tendon that shortens with the
-        concrete relaxes less than one held at constant strain.  Default
-        :data:`EC2_LUMP_RELAXATION_REDUCTION` = 0.8 — EC2's own lump
-        value, held **here**, in the container, so the provider never
-        sees it and an ACI or AASHTO user sets their own.  ``1.0``
-        disables the reduction.
+        concrete relaxes less than one held at constant strain.
+        Required (Phase 43, R-9): until then it defaulted to EC2's lump
+        0.8 in this module.  ``1.0`` disables the reduction.
 
         .. note::
 
@@ -234,9 +230,11 @@ class LossModel:
             is the honest interim: a number the engineer sets, not a
             constant buried inside a formula.
     n_steps : int, optional
-        Log-grid resolution of the Volterra inversion when
+        Log-grid resolution of the Volterra inversion, read only with
         ``chi='from_J'``.  Default 100 (:math:`\chi` converged to
-        :math:`1.4\times 10^{-4}`).
+        :math:`1.4\times 10^{-4}`): a numerical resolution, not a
+        physical or normative parameter, and the review's oracle O-24
+        relies on it (Phase 43, measured).
     steps : sequence of float, optional
         Opt-in step-by-step integration: intermediate **ages** [days]
         subdividing the interval, each sub-step its own AAEM solve on
@@ -255,8 +253,8 @@ class LossModel:
     """
 
     provider: RheologicalModel
-    chi: Union[str, float] = "lump"
-    relaxation_reduction: float = EC2_LUMP_RELAXATION_REDUCTION
+    chi: Union[str, float]
+    relaxation_reduction: float
     n_steps: int = 100
     steps: Optional[Sequence[float]] = None
     name: str = ""
@@ -270,11 +268,17 @@ class LossModel:
         if isinstance(self.chi, str):
             if self.chi not in ("lump", "from_J"):
                 raise ValueError(
-                    f"LossModel '{self.name}': chi must be 'lump' (0.8, "
-                    f"EN 1992-1-1 (5.46)), 'from_J' (computed from the "
-                    f"provider's compliance), or an explicit float; got "
-                    f"{self.chi!r}."
+                    f"LossModel '{self.name}': chi must be 'lump' (the "
+                    f"provider's lumped value), 'from_J' (computed from "
+                    f"the provider's compliance), or an explicit float; "
+                    f"got {self.chi!r}."
                 )
+            if self.chi == "lump" and self.provider.LUMP_CHI is None:
+                raise ValueError(
+                    f"LossModel '{self.name}': chi 'lump' on provider "
+                    f"{type(self.provider).__name__}, whose document "
+                    f"states no lumped ageing coefficient.  Declare 'chi' "
+                    f"as a number or 'from_J'.")
         elif not 0.0 < float(self.chi) <= 1.5:
             raise ValueError(
                 f"LossModel '{self.name}': an explicit chi must lie in "
@@ -311,7 +315,7 @@ class LossModel:
         float
         """
         if self.chi == "lump":
-            return EC2_LUMP_CHI
+            return float(provider.LUMP_CHI)
         if self.chi == "from_J":
             return aging_coefficient(provider, t, t0, n_steps=self.n_steps)
         return float(self.chi)
@@ -1437,70 +1441,3 @@ def _apply_bulk_delta(state, delta):
 # ==================================================================
 #  The independent closed form — EN 1992-1-1 (5.46)
 # ==================================================================
-
-def ec2_5106_closed_form(*, Ep, Ec, Ap, Ac, Ic, z_cp, sigma_c0, eps_sh,
-                         d_sigma_pr, phi, chi=EC2_LUMP_CHI,
-                         k_r=EC2_LUMP_RELAXATION_REDUCTION):
-    r"""
-    EN 1992-1-1 expression (5.46), in GenSec's **signed** convention.
-
-    .. math::
-
-        \Delta\sigma_{p,c+s+r} =
-        \frac{E_p\,\varepsilon_{cs}
-              + \frac{E_p}{E_{cm}}\varphi(t,t_0)\,\sigma_{c,QP}
-              + k_r\,\Delta\sigma_{pr}}
-             {1 + \frac{E_p}{E_{cm}}\,\Omega\,\bigl(1 + \chi\,\varphi\bigr)}
-        ,
-        \qquad
-        \Omega = A_p\left(\frac{1}{A_c}
-                          + \frac{z_{cp}^{2}}{I_c}\right) .
-
-    EC2 writes the denominator's bracket as
-    :math:`\frac{A_p}{A_c}\bigl(1 + \frac{A_c z_{cp}^2}{I_c}\bigr)`,
-    which is algebraically :math:`\Omega`; and its two 0.8's are exactly
-    :math:`\chi` (the AAEM ageing coefficient) and :math:`k_r` (the
-    relaxation reduction).  Compression, shrinkage and relaxation all
-    enter **negative**, so the returned value is negative — a loss.
-
-    This function is **not** the engine: it is the independent
-    assembly against which the sectional AAEM
-    (:func:`compute_interval_losses`) is checked on a single-zone,
-    single-tendon section, where the two agree to 0.04 %.  It is
-    undefined on a composite section, which is why it cannot be the
-    engine.
-
-    Parameters
-    ----------
-    Ep, Ec : float
-        Tendon and concrete moduli [MPa].
-    Ap, Ac, Ic : float
-        Tendon area [mm²], concrete area [mm²], concrete second moment
-        [mm⁴].
-    z_cp : float
-        Tendon eccentricity from the concrete centroid [mm].
-    sigma_c0 : float
-        Concrete stress at the tendon level under the quasi-permanent
-        action [MPa, **negative** in compression].
-    eps_sh : float
-        Shrinkage over the interval [-, **negative**].
-    d_sigma_pr : float
-        **Intrinsic** relaxation [MPa, **negative**].
-    phi : float
-        Creep coefficient over the interval [-].
-    chi, k_r : float, optional
-        Ageing coefficient and relaxation reduction.  Default 0.8 each
-        — EC2's lump values.
-
-    Returns
-    -------
-    float
-        :math:`\Delta\sigma_p` [MPa], negative.
-    """
-    omega = float(Ap) * (1.0 / float(Ac) + float(z_cp) ** 2 / float(Ic))
-    num = (float(Ep) * float(eps_sh)
-           + (float(Ep) / float(Ec)) * float(phi) * float(sigma_c0)
-           + float(k_r) * float(d_sigma_pr))
-    den = 1.0 + (float(Ep) / float(Ec)) * omega * (1.0 + float(chi)
-                                                   * float(phi))
-    return num / den

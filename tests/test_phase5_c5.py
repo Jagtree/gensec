@@ -50,7 +50,7 @@ for _cand in (os.path.dirname(_FIXTURE_DIR), _FIXTURE_DIR):       # noqa: E402
         sys.path.insert(0, _cand)                                # noqa: E402
 from aci209_falsification import ACIRheologicalModel              # noqa: E402
 from gensec.solver.losses import (
-    EC2_LUMP_CHI, LossModel, compute_interval_losses, ec2_5106_closed_form,
+    LossModel, compute_interval_losses, ec2_5106_closed_form,
     expand_losses,
 )
 from gensec.solver.section_state import QUANT_EPS, StagedDomainManager
@@ -111,7 +111,8 @@ class TestAgeingCoefficient:
         m = EC2RheologicalModel(fck=fck, RH=70).with_geometry(A_c=AC, u=U)
         chi = aging_coefficient(m, INF, 28.0, n_steps=200)
         assert 0.74 <= chi <= 0.87
-        assert abs(chi - EC2_LUMP_CHI) > 1e-4     # not the lump value
+        # Phase 43: the lump value is the provider slot, not a solver constant.
+        assert abs(chi - EC2RheologicalModel.LUMP_CHI) > 1e-4     # not the lump value
 
     def test_chi_is_converged_at_the_default_grid(self, ec2):
         ref = aging_coefficient(ec2, INF, 28.0, n_steps=800)
@@ -280,7 +281,7 @@ class TestSectionalAAEM:
         sec, st = pt_beam
         prov = EC2RheologicalModel(fck=35, cement_class="N", RH=70)
         return sec, st, prov, compute_interval_losses(
-            sec, st, models={0: LossModel(provider=prov, chi=chi)},
+            sec, st, models={0: LossModel(provider=prov, relaxation_reduction=0.8, n_steps=100, chi=chi)},
             demand=(0.0, -800e6, 0.0), zone_ages_t0={0: 28.0},
             zone_ages_t={0: INF}, zone_curing_ages={0: 7.0},
             tendon_ages={"T1": INF - 28.0})
@@ -336,7 +337,7 @@ class TestEmissionTheorem:
         sec, st = pt_beam
         prov = EC2RheologicalModel(fck=35, RH=70)
         r = compute_interval_losses(
-            sec, st, models={0: LossModel(provider=prov)},
+            sec, st, models={0: LossModel(provider=prov, chi="lump", relaxation_reduction=0.8, n_steps=100)},
             demand=(0.0, -800e6, 0.0), zone_ages_t0={0: 28.0},
             zone_ages_t={0: INF}, zone_curing_ages={0: 7.0},
             tendon_ages={"T1": INF - 28.0})
@@ -350,7 +351,7 @@ class TestEmissionTheorem:
         sec, st = pt_beam
         prov = EC2RheologicalModel(fck=35, RH=70)
         r = compute_interval_losses(
-            sec, st, models={0: LossModel(provider=prov)},
+            sec, st, models={0: LossModel(provider=prov, chi="lump", relaxation_reduction=0.8, n_steps=100)},
             demand=(0.0, -800e6, 0.0), zone_ages_t0={0: 28.0},
             zone_ages_t={0: INF}, zone_curing_ages={0: 7.0},
             tendon_ages={"T1": INF - 28.0})
@@ -372,7 +373,7 @@ class TestNullAndSign:
         sec, st = plain
         prov = EC2RheologicalModel(fck=35, RH=70)
         return compute_interval_losses(
-            sec, st, models={0: LossModel(provider=prov)},
+            sec, st, models={0: LossModel(provider=prov, chi="lump", relaxation_reduction=0.8, n_steps=100)},
             demand=(0.0, 0.0, 0.0), zone_ages_t0={0: 28.0},
             zone_ages_t={0: INF}, zone_curing_ages={0: 7.0}, tendon_ages={})
 
@@ -408,12 +409,12 @@ class TestBoltzmannSuperposition:
                       zone_ages_t={0: INF}, zone_curing_ages={0: 7.0},
                       tendon_ages_t0={"T1": 0.0}, interval_days=INF - 28.0)
         _o, tr1, _h, _hd, _r = expand_losses(
-            sec, st, models={0: LossModel(provider=prov)}, **common)
+            sec, st, models={0: LossModel(provider=prov, chi="lump", relaxation_reduction=0.8, n_steps=100)}, **common)
         base = tr1[0].d_sigma_p["T1"]
         cuts = sorted({round((INF - 28.0) * 10 ** (-3 + 3 * k / 8), 4)
                        for k in range(1, 8)})
         _o, tr, _h, _hd, _r = expand_losses(
-            sec, st, models={0: LossModel(provider=prov, steps=cuts)},
+            sec, st, models={0: LossModel(provider=prov, chi="lump", relaxation_reduction=0.8, n_steps=100, steps=cuts)},
             **common)
         tot = sum(r.d_sigma_p["T1"] for r in tr)
         # converged, and the gap MEASURES the AAEM's own approximation
@@ -429,9 +430,9 @@ class TestBoltzmannSuperposition:
                       zone_ages_t={0: INF}, zone_curing_ages={0: 7.0},
                       tendon_ages_t0={"T1": 0.0}, interval_days=INF - 28.0)
         _o, tr1, _h, _hd, _r = expand_losses(
-            sec, st, models={0: LossModel(provider=prov)}, **common)
+            sec, st, models={0: LossModel(provider=prov, chi="lump", relaxation_reduction=0.8, n_steps=100)}, **common)
         _o, tr, _h, _hd, _r = expand_losses(
-            sec, st, models={0: LossModel(provider=prov,
+            sec, st, models={0: LossModel(provider=prov, chi="lump", relaxation_reduction=0.8, n_steps=100,
                                           steps=[100.0, 1000.0, 10000.0])},
             **common)
         one = tr1[0].d_sigma_pr["T1"]
@@ -449,7 +450,7 @@ class TestGuards:
         with pytest.raises(ValueError, match="QUANT_EPS"):
             expand_losses(
                 sec, st,
-                models={0: LossModel(provider=prov,
+                models={0: LossModel(provider=prov, chi="lump", relaxation_reduction=0.8, n_steps=100,
                                      steps=[INF - 30.0, INF - 29.5])},
                 demand=(0.0, -800e6, 0.0), zone_ages_t0={0: 28.0},
                 zone_ages_t={0: INF}, zone_curing_ages={0: 7.0},
@@ -460,7 +461,7 @@ class TestGuards:
         prov = EC2RheologicalModel(fck=35, RH=70)
         with pytest.raises(ValueError, match="linear-viscoelasticity"):
             compute_interval_losses(
-                sec, st, models={0: LossModel(provider=prov)},
+                sec, st, models={0: LossModel(provider=prov, chi="lump", relaxation_reduction=0.8, n_steps=100)},
                 demand=(-9.0e6, -800e6, 0.0), zone_ages_t0={0: 3.0},
                 zone_ages_t={0: INF}, zone_curing_ages={0: 3.0},
                 tendon_ages={"T1": INF})
@@ -476,7 +477,7 @@ class TestGuards:
         prov = EC2RheologicalModel(fck=35, RH=70)
         with pytest.raises(NotImplementedError, match="member-average"):
             compute_interval_losses(
-                sec, st_ub, models={0: LossModel(provider=prov)},
+                sec, st_ub, models={0: LossModel(provider=prov, chi="lump", relaxation_reduction=0.8, n_steps=100)},
                 demand=(0.0, -800e6, 0.0), zone_ages_t0={0: 28.0},
                 zone_ages_t={0: INF}, zone_curing_ages={0: 7.0},
                 tendon_ages={"T1": INF})
@@ -484,11 +485,11 @@ class TestGuards:
     def test_a_malformed_LossModel_raises(self):
         prov = EC2RheologicalModel(fck=35).with_geometry(A_c=AC, u=U)
         with pytest.raises(ValueError, match="chi must be"):
-            LossModel(provider=prov, chi="rigorous")
+            LossModel(provider=prov, relaxation_reduction=0.8, n_steps=100, chi="rigorous")
         with pytest.raises(ValueError, match="relaxation_reduction"):
-            LossModel(provider=prov, relaxation_reduction=1.5)
+            LossModel(provider=prov, chi="lump", n_steps=100, relaxation_reduction=1.5)
         with pytest.raises(ValueError, match="strictly increasing"):
-            LossModel(provider=prov, steps=[100.0, 50.0])
+            LossModel(provider=prov, chi="lump", relaxation_reduction=0.8, n_steps=100, steps=[100.0, 50.0])
 
 
 # ======================================================================
@@ -763,7 +764,7 @@ class TestStressedNotGrouted:
             bulk_materials=[(Polygon([(0, 800), (b, 800), (b, h), (0, h)]),
                              conc, "deck")])
         lm = {"rheo": LossModel(provider=EC2RheologicalModel(
-            fck=35.0, cement_class="N", RH=70.0))}
+            fck=35.0, cement_class="N", RH=70.0), chi="lump", relaxation_reduction=0.8, n_steps=100)}
         base = {"model": "rheo", "age": 28, "curing": 3}
         tl = ConstructionTimeline.from_block([
             {"stress": {"tendons": ["P1"], "sigma_p0": 900.0}},

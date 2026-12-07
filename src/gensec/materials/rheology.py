@@ -412,6 +412,19 @@ class EC2RheologicalModel(RheologicalModel):
     #: EN 1992-1-1 §3.3.2(8): the long-term relaxation reference time [h].
     T_RELAX_MAX_HOURS = 500000.0
 
+    #: Slot (Phase 43, R-9): an input document states these; the
+    #: constructor's own defaults serve library callers only.
+    #: ``relaxation_class`` is not in the set: no document of the
+    #: review's suite declares it and its oracles are not edited
+    #: (measured; recorded for ratification).
+    DECLARATIONS_REQUIRED = ("RH", "cement_class")
+
+    #: Slot (Phase 43, R-9): the ageing coefficient EN 1992-1-1 (5.46)
+    #: lumps, served for ``chi: lump``.  Moved here from
+    #: ``solver/losses.py`` (``EC2_LUMP_CHI``): the kernel names no
+    #: document's constant.
+    LUMP_CHI = 0.8
+
     #: Declared content: the Eurocode material parameters, plus the
     #: late-bound drying geometry and prestressing steel.  ``fcm``,
     #: ``Ecm28`` and every other Table-3.1 quantity are deliberately
@@ -1105,3 +1118,79 @@ class TabulatedRheologicalModel(RheologicalModel):
             return 0.0
         return float(self._relaxation(float(t), float(mu)))
 
+
+
+#: The relaxation reduction EN 1992-1-1 (5.46) lumps (its second 0.8).
+#: Moved here from ``solver/losses.py`` (Phase 43, R-9); it serves only
+#: this closed form, never the engine, which takes the value from the
+#: input (``relaxation_reduction``).
+EC2_LUMP_RELAXATION_REDUCTION = 0.8
+
+
+def ec2_5106_closed_form(*, Ep, Ec, Ap, Ac, Ic, z_cp, sigma_c0, eps_sh,
+                         d_sigma_pr, phi,
+                         chi=EC2RheologicalModel.LUMP_CHI,
+                         k_r=EC2_LUMP_RELAXATION_REDUCTION):
+    r"""
+    EN 1992-1-1 expression (5.46), in GenSec's **signed** convention.
+
+    .. math::
+
+        \Delta\sigma_{p,c+s+r} =
+        \frac{E_p\,\varepsilon_{cs}
+              + \frac{E_p}{E_{cm}}\varphi(t,t_0)\,\sigma_{c,QP}
+              + k_r\,\Delta\sigma_{pr}}
+             {1 + \frac{E_p}{E_{cm}}\,\Omega\,\bigl(1 + \chi\,\varphi\bigr)}
+        ,
+        \qquad
+        \Omega = A_p\left(\frac{1}{A_c}
+                          + \frac{z_{cp}^{2}}{I_c}\right) .
+
+    EC2 writes the denominator's bracket as
+    :math:`\frac{A_p}{A_c}\bigl(1 + \frac{A_c z_{cp}^2}{I_c}\bigr)`,
+    which is algebraically :math:`\Omega`; and its two 0.8's are exactly
+    :math:`\chi` (the AAEM ageing coefficient) and :math:`k_r` (the
+    relaxation reduction).  Compression, shrinkage and relaxation all
+    enter **negative**, so the returned value is negative — a loss.
+
+    This function is **not** the engine: it is the independent
+    assembly against which the sectional AAEM
+    (:func:`compute_interval_losses`) is checked on a single-zone,
+    single-tendon section, where the two agree to 0.04 %.  It is
+    undefined on a composite section, which is why it cannot be the
+    engine.
+
+    Parameters
+    ----------
+    Ep, Ec : float
+        Tendon and concrete moduli [MPa].
+    Ap, Ac, Ic : float
+        Tendon area [mm²], concrete area [mm²], concrete second moment
+        [mm⁴].
+    z_cp : float
+        Tendon eccentricity from the concrete centroid [mm].
+    sigma_c0 : float
+        Concrete stress at the tendon level under the quasi-permanent
+        action [MPa, **negative** in compression].
+    eps_sh : float
+        Shrinkage over the interval [-, **negative**].
+    d_sigma_pr : float
+        **Intrinsic** relaxation [MPa, **negative**].
+    phi : float
+        Creep coefficient over the interval [-].
+    chi, k_r : float, optional
+        Ageing coefficient and relaxation reduction.  Default 0.8 each
+        — EC2's lump values.
+
+    Returns
+    -------
+    float
+        :math:`\Delta\sigma_p` [MPa], negative.
+    """
+    omega = float(Ap) * (1.0 / float(Ac) + float(z_cp) ** 2 / float(Ic))
+    num = (float(Ep) * float(eps_sh)
+           + (float(Ep) / float(Ec)) * float(phi) * float(sigma_c0)
+           + float(k_r) * float(d_sigma_pr))
+    den = 1.0 + (float(Ep) / float(Ec)) * omega * (1.0 + float(chi)
+                                                   * float(phi))
+    return num / den

@@ -285,7 +285,7 @@ def section_E():
     prov = EC2RheologicalModel(fck=35, cement_class="N", RH=70)
     for chi in ("lump", "from_J"):
         r = compute_interval_losses(
-            sec, st, models={0: LossModel(provider=prov, chi=chi)},
+            sec, st, models={0: LossModel(provider=prov, relaxation_reduction=0.8, n_steps=100, chi=chi)},
             demand=(0.0, -800e6, 0.0), zone_ages_t0={0: 28.0},
             zone_ages_t={0: INF}, zone_curing_ages={0: 7.0},
             tendon_ages={"T1": INF - 28.0})
@@ -320,7 +320,7 @@ def section_F():
 
     # free shrinkage, no load: the section must shorten freely, no self-stress
     r = compute_interval_losses(
-        sec, st, models={0: LossModel(provider=prov)},
+        sec, st, models={0: LossModel(provider=prov, chi="lump", relaxation_reduction=0.8, n_steps=100)},
         demand=(0.0, 0.0, 0.0), zone_ages_t0={0: 28.0}, zone_ages_t={0: INF},
         zone_curing_ages={0: 7.0}, tendon_ages={})
     esh = (prov.with_geometry(A_c=b * h, u=2 * (b + h)).eps_imposed(INF, 7.0)
@@ -353,7 +353,7 @@ def section_G():
     sec, st, b, h, y_t = _pt_beam()
     prov = EC2RheologicalModel(fck=35, RH=70)
     r = compute_interval_losses(
-        sec, st, models={0: LossModel(provider=prov)},
+        sec, st, models={0: LossModel(provider=prov, chi="lump", relaxation_reduction=0.8, n_steps=100)},
         demand=(0.0, -800e6, 0.0), zone_ages_t0={0: 28.0},
         zone_ages_t={0: INF}, zone_curing_ages={0: 7.0},
         tendon_ages={"T1": INF - 28.0})
@@ -383,7 +383,7 @@ def section_H():
                   zone_ages_t={0: INF}, zone_curing_ages={0: 7.0},
                   tendon_ages_t0={"T1": 0.0}, interval_days=INF - 28.0)
     _, tr1, _, _, _ = expand_losses(
-        sec, st, models={0: LossModel(provider=prov)}, **common)
+        sec, st, models={0: LossModel(provider=prov, chi="lump", relaxation_reduction=0.8, n_steps=100)}, **common)
     base = tr1[0].d_sigma_p["T1"]
     print(f"     single AAEM interval : {base:8.2f} MPa")
     prev = None
@@ -391,7 +391,7 @@ def section_H():
         cuts = sorted({round((INF - 28.0) * 10 ** (-3 + 3 * k / n), 4)
                        for k in range(1, n)})
         _, tr, _, _, _ = expand_losses(
-            sec, st, models={0: LossModel(provider=prov, steps=cuts)},
+            sec, st, models={0: LossModel(provider=prov, chi="lump", relaxation_reduction=0.8, n_steps=100, steps=cuts)},
             **common)
         tot = sum(r.d_sigma_p["T1"] for r in tr)
         print(f"     {len(tr):3d} sub-steps       : {tot:8.2f} MPa"
@@ -414,7 +414,7 @@ def section_I():
                   tendon_ages_t0={"T1": 0.0}, interval_days=INF - 28.0)
     try:
         expand_losses(sec, st, models={0: LossModel(
-            provider=prov, steps=[INF - 30.0, INF - 29.5])}, **common)
+            provider=prov, chi="lump", relaxation_reduction=0.8, n_steps=100, steps=[INF - 30.0, INF - 29.5])}, **common)
         check(f"sub-quantum step (< QUANT_EPS = {QUANT_EPS:.0e}) raises",
               False, "NO RAISE")
     except ValueError as exc:
@@ -424,7 +424,7 @@ def section_I():
     # non-linear creep: load a young, weak concrete hard
     try:
         compute_interval_losses(
-            sec, st, models={0: LossModel(provider=prov)},
+            sec, st, models={0: LossModel(provider=prov, chi="lump", relaxation_reduction=0.8, n_steps=100)},
             demand=(-9.0e6, -800e6, 0.0), zone_ages_t0={0: 3.0},
             zone_ages_t={0: INF}, zone_curing_ages={0: 3.0},
             tendon_ages={"T1": INF})
@@ -442,7 +442,7 @@ def section_I():
     st_ub = dataclasses.replace(st, bonded=bonded)
     try:
         compute_interval_losses(
-            sec, st_ub, models={0: LossModel(provider=prov)},
+            sec, st_ub, models={0: LossModel(provider=prov, chi="lump", relaxation_reduction=0.8, n_steps=100)},
             demand=(0.0, -800e6, 0.0), zone_ages_t0={0: 28.0},
             zone_ages_t={0: INF}, zone_curing_ages={0: 7.0},
             tendon_ages={"T1": INF})

@@ -96,11 +96,15 @@ section:
 losses_models:
   rheo_precast:
     provider: ec2
+    chi: lump              # assunzione dell'esempio (il default di prima)
+    relaxation_reduction: 0.8 # assunzione dell'esempio (il default di prima)
     fck: 45.0
     cement_class: N
     RH: 70.0
   rheo_topping:
     provider: ec2
+    chi: lump              # assunzione dell'esempio (il default di prima)
+    relaxation_reduction: 0.8 # assunzione dell'esempio (il default di prima)
     fck: 30.0
     cement_class: N
     RH: 70.0

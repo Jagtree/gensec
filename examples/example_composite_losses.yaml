@@ -110,6 +110,7 @@ losses_models:
     relaxation_reduction: 0.8
   rheo_topping:
     provider: ec2
+    relaxation_reduction: 0.8 # assunzione dell'esempio (il default di prima)
     fck: 30.0
     cement_class: N
     RH: 70.0

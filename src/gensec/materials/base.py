@@ -1155,6 +1155,18 @@ class RheologicalModel(ABC):
     #: unless :meth:`with_declared` was used.
     declared: dict = _NO_DECLARATIONS
 
+    #: Slot (Phase 43, R-9): constructor arguments an **input document**
+    #: must state for this provider.  The loader refuses a
+    #: ``losses_models`` entry that omits one, naming it; it never reads
+    #: a provider's name to decide.  Empty: the provider needs none.
+    DECLARATIONS_REQUIRED: tuple = ()
+
+    #: Slot (Phase 43, R-9): the ageing coefficient the provider's own
+    #: document lumps, served when a loss model declares
+    #: ``chi: lump``.  ``None``: the provider's document states none, and
+    #: ``lump`` is refused for it.
+    LUMP_CHI = None
+
     # ------------------------------------------------------------------
     #  Declared validity domain
     # ------------------------------------------------------------------

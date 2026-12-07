@@ -1810,6 +1810,18 @@ def _parse_losses_models(block):
                 f"{spec.get('provider')!r}. Valid: "
                 f"{sorted(set(_RHEO_PROVIDERS))}."
             )
+        # R-9 (D3): the container's two knobs and whatever the provider
+        # names in its DECLARATIONS_REQUIRED slot are stated by the
+        # document; until Phase 43 they defaulted (RH 70 %, cement N,
+        # relaxation class 2, chi and the relaxation reduction 0.8).
+        missing = [k for k in ("chi", "relaxation_reduction")
+                   + tuple(_RHEO_PROVIDERS[pname].DECLARATIONS_REQUIRED)
+                   if k not in spec]
+        if missing:
+            raise ValueError(
+                f"losses_models['{name}']: {missing} not declared.  "
+                f"GenSec supplies no rheological parameter the document "
+                f"did not state.")
         pkwargs = {k: v for k, v in spec.items()
                    if k not in _LOSS_CONTAINER_KEYS}
         declared = _parse_declared_rules(name, pkwargs.pop("declared", None))

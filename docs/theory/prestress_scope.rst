@@ -327,23 +327,18 @@ Values taken when the input is silent
 
 .. warning::
 
-   The project rule is that no normative parameter has a default.  The
-   following are currently **not** compliant with it: if the input does
-   not declare them, a value is used and nothing is reported.
-   Declare them explicitly.
+   The project rule is that no normative parameter has a default.
 
-   Measured on a ``losses_models`` entry declaring only
-   ``provider: ec2`` and ``fck``, which is accepted:
+   Since Phase 43 a YAML ``losses_models`` entry must declare ``chi``,
+   ``relaxation_reduction`` and, for the EN 1992-1-1 provider, ``RH``
+   and ``cement_class``; an omission is refused by name.  ``chi: lump``
+   takes the value the provider's own document lumps (0.8 for
+   EN 1992-1-1) and is refused for a provider that states none.
 
-   ==========================  =========================================
-   Parameter                   Value used
-   ==========================  =========================================
-   ``cement_class``            ``N``
-   ``RH``                      70 %
-   ``relaxation_class``        2 (low relaxation), :math:`\rho_{1000}` = 2.5 %
-   ``chi``                     ``lump`` (0.8)
-   ``relaxation_reduction``    0.8
-   ==========================  =========================================
+   Still **not** compliant: ``relaxation_class`` is used as 2 (low
+   relaxation, :math:`\rho_{1000}` = 2.5 %) when omitted, and nothing is
+   reported.  It was left out of the refusal because the review suite's
+   own documents omit it.  Declare it explicitly.
 
    On the Python API, the same values are signature defaults of
    :class:`~gensec.materials.rheology.EC2RheologicalModel` and
