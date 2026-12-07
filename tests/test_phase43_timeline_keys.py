@@ -98,3 +98,32 @@ def test_quoted_boolean_is_refused(tmp_path, old, new, key):
     p.write_text(rc.replace(old, new, 1), encoding="utf-8")
     with pytest.raises(ValueError, match=f"{key}.*must be a boolean"):
         load_yaml(str(p))
+
+
+# --- I-14 (R-32): a multi-tendon stress event states its sequence ------
+
+def _two_tendon_block(extra=None):
+    return [{"stress": dict({"tendons": ["P1", "P2"], "sigma_p0": 1300.0},
+                            **(extra or {}))},
+            {"point": "t0"}]
+
+
+def test_multi_tendon_stress_without_sequence_is_refused():
+    with pytest.raises(ValueError, match="sequence"):
+        ConstructionTimeline.from_block(_two_tendon_block())
+
+
+def test_listed_sequence_is_accepted_and_simultaneous_is_out_of_scope():
+    ConstructionTimeline.from_block(_two_tendon_block({"sequence": "listed"}))
+    with pytest.raises(NotImplementedError, match="simultaneous"):
+        ConstructionTimeline.from_block(
+            _two_tendon_block({"sequence": "simultaneous"}))
+    with pytest.raises(ValueError, match="Admissible"):
+        ConstructionTimeline.from_block(
+            _two_tendon_block({"sequence": "random"}))
+
+
+def test_single_tendon_needs_no_sequence():
+    ConstructionTimeline.from_block(
+        [{"stress": {"tendons": ["P1"], "sigma_p0": 1300.0}},
+         {"point": "t0"}])

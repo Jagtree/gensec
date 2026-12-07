@@ -543,7 +543,8 @@ is in :ref:`construction_timeline`.
 +==============+===============================================+
 | ``cast``     | ``zone``, ``datum``                           |
 +--------------+-----------------------------------------------+
-| ``stress``   | ``tendons`` (or ``tendon``), ``sigma_p0``     |
+| ``stress``   | ``tendons`` (or ``tendon``), ``sigma_p0``,    |
+|              | ``sequence``                                  |
 +--------------+-----------------------------------------------+
 | ``grout``    | ``tendons`` (or ``tendon``)                   |
 +--------------+-----------------------------------------------+
@@ -553,6 +554,11 @@ is in :ref:`construction_timeline`.
 +--------------+-----------------------------------------------+
 | ``point``    | ``name`` (or the scalar form ``point: t0``)   |
 +--------------+-----------------------------------------------+
+
+A ``stress`` event naming more than one tendon must declare
+``sequence``: ``listed`` jacks them one after another in the listed
+order (the order is printed); ``simultaneous`` is refused until it is
+modelled.  A single tendon needs no key.
 
 ``sigma_p0`` must be a positive stress not above the highest stress the
 tendon's declared law returns (at its ``eps_max``); no normative jacking

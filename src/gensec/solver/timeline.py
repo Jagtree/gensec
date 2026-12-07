@@ -113,7 +113,7 @@ EVENT_KINDS = frozenset(
 #: refuses its own keys (:data:`RETROFIT_KEYS`).
 EVENT_PAYLOAD_KEYS = {
     "cast": ("zone", "datum"),
-    "stress": ("tendons", "tendon", "sigma_p0"),
+    "stress": ("tendons", "tendon", "sigma_p0", "sequence"),
     "grout": ("tendons", "tendon"),
     "load": ("demand",),
     "interval": ("days", "losses"),
@@ -667,6 +667,8 @@ class ConstructionTimeline:
                         f"construction_history[{len(events)}]: '{kind}' "
                         f"event with unknown key(s) {unknown}.  Admitted: "
                         f"{list(EVENT_PAYLOAD_KEYS[kind])}.")
+            if kind == "stress" and isinstance(payload, dict):
+                _check_stress_sequence(payload, len(events))
 
             if kind == "point":
                 name = payload if isinstance(payload, str) \
@@ -3263,6 +3265,46 @@ def _tendon_info(section, name) -> dict:
              for k, t in enumerate(tendons)]
     raise ValueError(
         f"unknown tendon '{name}'. Known: {known}.")
+
+
+def _check_stress_sequence(payload, index) -> None:
+    r"""
+    D5a (R-32): a ``stress`` event naming several tendons says in what
+    order they are jacked.
+
+    Until Phase 43 they were jacked one after another in list order and
+    nothing said so; whether that is the intended sequence or a
+    simultaneous jack changes the losses by elastic shortening.
+    ``sequence: listed`` keeps that behaviour (the order is printed by
+    :func:`gensec.solver.timeline_run.run_timeline`); ``simultaneous`` is
+    a scope boundary until Phase 47 (T-14).  One tendon needs no key.
+    """
+    names = payload.get("tendons", [payload.get("tendon")])
+    if not isinstance(names, list) or len(names) < 2:
+        if "sequence" in payload and payload["sequence"] != "listed":
+            raise ValueError(
+                f"construction_history[{index}]: 'stress' sequence = "
+                f"{payload['sequence']!r} on a single tendon.  "
+                f"Admissible: ['listed'].")
+        return
+    seq = payload.get("sequence")
+    if seq is None:
+        raise ValueError(
+            f"construction_history[{index}]: 'stress' names {len(names)} "
+            f"tendons {names} and no 'sequence'.  Declare 'sequence: "
+            f"listed' (jacked one after another in this order) or "
+            f"'sequence: simultaneous'.  Admissible: ['listed', "
+            f"'simultaneous'].")
+    if seq == "simultaneous":
+        raise NotImplementedError(
+            f"construction_history[{index}]: 'sequence: simultaneous' is "
+            f"not modelled in this build (roadmap 02, Phase 47 T-14): "
+            f"the tendons {names} would be jacked one after another.  "
+            f"Declare 'sequence: listed' if that is the intended order.")
+    if seq != "listed":
+        raise ValueError(
+            f"construction_history[{index}]: 'stress' sequence = {seq!r}. "
+            f"Admissible: ['listed', 'simultaneous'].")
 
 
 def _check_jacking_stress(ev, refs, section) -> None:

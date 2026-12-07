@@ -173,6 +173,13 @@ def run_timeline(data: dict, *, n_points: int = 40,
     engine = VerificationEngine(domain, solver_diagram, {}, n_points=n_points,
                                 staged_manager=mgr)
 
+    # D5a (R-32): the jacking order of a multi-tendon event is stated.
+    for ev in tl.events:
+        names = ev.payload.get("tendons") if ev.kind == "stress" else None
+        if isinstance(names, list) and len(names) > 1:
+            print(f"  construction_history[{ev.index}]: tendons {names} "
+                  f"jacked in the listed order (sequence: listed)")
+
     anchored: Dict[str, dict] = {}
     legacy: List[dict] = []
     for combo in combinations:
