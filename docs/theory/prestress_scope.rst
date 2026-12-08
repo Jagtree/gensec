@@ -331,28 +331,23 @@ Values taken when the input is silent
 
    Since Phase 43 a YAML ``losses_models`` entry must declare ``chi``,
    ``relaxation_reduction`` and, for the EN 1992-1-1 provider, ``RH``
-   and ``cement_class``; an omission is refused by name.  ``chi: lump``
-   takes the value the provider's own document lumps (0.8 for
-   EN 1992-1-1) and is refused for a provider that states none.
+   and ``cement_class``; since Phase 44 also ``relaxation_class`` (until
+   then 2 when omitted) and, with ``chi: from_J``, ``n_steps`` (until
+   then 100).  An omission is refused by name.  ``chi: lump`` takes the
+   value the provider's own document lumps (0.8 for EN 1992-1-1) and is
+   refused for a provider that states none.
 
-   Still **not** compliant: ``relaxation_class`` is used as 2 (low
-   relaxation, :math:`\rho_{1000}` = 2.5 %) when omitted, and nothing is
-   reported.  It was left out of the refusal because the review suite's
-   own documents omit it.  Declare it explicitly.
-
-   On the Python API, the same values are signature defaults of
-   :class:`~gensec.materials.rheology.EC2RheologicalModel` and
-   :class:`~gensec.solver.losses.LossModel`, and
-   :meth:`~gensec.materials.codes.EC2Code.rheological_model` fills
-   ``cement_class='N'`` when it is not passed;
+   On the Python API the same holds since Phase 44 (roadmap 02, A-6):
+   :class:`~gensec.materials.rheology.EC2RheologicalModel` requires
+   ``cement_class``, ``RH`` and ``relaxation_class``;
+   :class:`~gensec.solver.losses.LossModel` requires ``n_steps`` with
+   ``chi='from_J'``;
+   :meth:`~gensec.materials.codes.EC2Code.rheological_model` refuses a
+   call that does not state the provider's required declarations;
+   :class:`~gensec.materials.prestress_properties.fbpren` requires
+   ``Ep``, ``ls``, ``NA`` and ``eps_ud_factor``, and
    :func:`~gensec.materials.prestress_properties.delta_sigma_p_uls`
-   defaults to ``NA='EC2'``, and
-   :class:`~gensec.materials.prestress_properties.fbpren` to
-   ``NA='EC2'``, ``ls='F'``, ``Ep=195000`` and ``eps_ud_factor=0.9``.
-   The YAML ``prestressing_steel_ec2`` material does not reach those
-   defaults: it requires ``ls``, ``NA``, ``eps_ud_factor`` and
-   ``diagram``, and either a designation (``class``) or ``Ep`` with the
-   characteristic values.
+   requires ``NA``.
 
 
 Known defects

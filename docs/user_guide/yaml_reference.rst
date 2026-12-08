@@ -361,12 +361,13 @@ Generic section — parametric shapes
        <shape-specific parameters>
      bulk_material: concrete_1
      mesh_size: 15             # target fiber edge length [mm]
-     mesh_method: grid         # 'grid' (default) or 'triangle'
+     mesh_method: grid         # required: 'grid' or 'triangle'
      rebars:
        - y: 40
          x: 150               # x required for 2D shapes
          As: 314.16
          material: steel_1
+         embedded: true       # required
 
 Available shapes and their parameters:
 
@@ -432,8 +433,9 @@ Meshing methods
 
 ``mesh_size`` is **required** for a ``shape:`` section (until Phase 43 a
 missing one became 10 mm).  It must be positive and smaller than the
-shorter side of the outline's bounding box.  ``mesh_method`` may be
-omitted (``grid``).
+shorter side of the outline's bounding box.  ``mesh_method`` is
+**required** too, ``grid`` or ``triangle`` (until Phase 44 an omitted one
+was ``grid``).
 
 
 Rebar fields
@@ -459,8 +461,8 @@ Each rebar entry supports:
 +---------------------+---------+------------------------------------------+
 | ``x``               | centroid| Horizontal coordinate [mm]               |
 +---------------------+---------+------------------------------------------+
-| ``embedded``        | ``true``| Subtract displaced bulk? See             |
-|                     |         | :doc:`sign_conventions`.                 |
+| ``embedded``        | —       | Subtract displaced bulk? (required, see  |
+|                     |         | :doc:`sign_conventions`)                 |
 +---------------------+---------+------------------------------------------+
 | ``n_bars``          | ``1``   | Number of physical bars.  Used for       |
 |                     |         | automatic ``As`` computation and         |
@@ -470,15 +472,16 @@ Each rebar entry supports:
 Either ``As`` or ``diameter`` must be provided, and a declared area or
 diameter must be positive: ``As: -5`` next to a ``diameter`` is refused,
 not replaced by the area of the diameter.  If only ``diameter`` is
-given, ``n_bars`` defaults to 1 (an integer >= 1).  ``embedded`` is a
-YAML boolean (``true`` / ``false``); a quoted ``'false'`` is refused.
+given, ``n_bars`` defaults to 1 (an integer >= 1).  ``embedded`` is
+**required** (until Phase 44 an omitted one was ``true``) and is a YAML
+boolean (``true`` / ``false``); a quoted ``'false'`` is refused.
 Any key outside this table is refused by name, a misspelling included
 (``embeded``).
 
 Tendons (``section.tendons``) follow the same rules, with ``Ap`` (or
 ``area_strand`` × ``n_strands``) for the area.  ``eps_pe`` (effective
-prestrain, positive = tension) and ``bonded`` (``true`` / ``false``)
-are **required**: a tendon at zero prestrain is declared as
+prestrain, positive = tension), ``bonded`` and ``embedded`` (``true`` /
+``false``) are **required**: a tendon at zero prestrain is declared as
 ``eps_pe: 0.0``.  Admitted keys: ``y``, ``x``, ``material``, ``Ap``,
 ``n_strands``, ``area_strand``, ``eps_pe``, ``bonded``, ``embedded``,
 ``parent``, ``name``.
@@ -503,11 +506,12 @@ A list of individual load demands to verify against the resistance domain.
 
 Units: ``N_kN`` in kN, ``Mx_kNm`` and ``My_kNm`` in kN·m.
 
-``N_kN`` is required on every demand, ``N_kN: 0`` included: a demand
-without it is refused.  An omitted ``Mx_kNm`` or ``My_kNm`` is a zero
-moment; for uniaxial analysis ``My_kNm: 0`` may be written or left out.
-The legacy field ``M_kNm`` is accepted as an alias for ``Mx_kNm``
-(never both).  Inline envelope members follow the same rule.
+``N_kN``, ``Mx_kNm`` and ``My_kNm`` are required on every demand, a
+zero included: a demand without one of them is refused by name (until
+Phase 44 an omitted moment was a zero; for uniaxial analysis write
+``My_kNm: 0``).  The legacy field ``M_kNm`` is accepted as an alias for
+``Mx_kNm`` (never both).  Inline envelope members follow the same rule
+(``Mx_kNm`` only; no alias).
 
 
 ``combinations`` block
