@@ -344,7 +344,21 @@ class NMDiagram:
             emax_g = max(emax_g, float(_mat.eps_max) - e0_min)
         self._emg = emin_g        # eps_min_global
         self._exg = emax_g        # eps_max_global
-        self._emb = b.eps_min     # eps_min_bulk (crush)
+        # eps_min_bulk (crush) -- L-10 (Phase 44, ex R-6 of roadmap 01):
+        # the templates put the bulk's most compressed point at this
+        # strain without knowing which zone lies there, so it is the
+        # crushing strain EVERY zone that carries compression admits:
+        # the least compressive of their eps_min.  Until Phase 44 it was
+        # the primary law's alone; with a zone crushing at -0.0026 on a
+        # -0.0035 base, uniform compression was never generated
+        # (measured on section_trave_getto2: N_min -10 % against a
+        # brute-force sweep).  The per-zone crushing fan of
+        # _extra_planes (Phase 41) puts each zone's own edge at its own
+        # eps_min.
+        crush = [float(m.eps_min) for m, _i in solver._bulk_groups
+                 if float(m.eps_min) < 0.0
+                 and not getattr(m, "slack_in_compression", False)]
+        self._emb = max(crush) if crush else b.eps_min
         self._exb = b.eps_max     # eps_max_bulk
         self._fcd_bulk = getattr(b, 'fcd', None)  # design strength [N/mm²]
 
