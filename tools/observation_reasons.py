@@ -624,6 +624,14 @@ _unobs({
    "depends on the rules that changed, so no key watches this module.  "
    "The tests of Phase 42 assert it, and a test is not a fingerprint.",
 
+ "solver/capacity_format.py":
+   "DEBT: the capacity format of a code that reduces at the capacity "
+   "(Phase 44 L-3): factor per point and axial cut.  No distributed "
+   "example runs under such a code (the S-3 stop holds every verdict "
+   "path), so no key can watch it; tests/test_phase44_norm_interface.py "
+   "asserts it against a fictitious code, and a test is not a "
+   "fingerprint.",
+
  "solver/convexity.py":
    "DEBT: the concavity report (measure_concavity) and the thresholds "
    "of the D-2 verdict (FLAG_FRAC, ATTAINED_MARGIN_FRAC, BAND_FRAC), "

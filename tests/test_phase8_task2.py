@@ -420,7 +420,9 @@ class TestFactorsAndReduction(unittest.TestCase):
                          1.3)
         with self.assertRaises(ValueError):
             _resolve_gamma_P("unfavourable", None)
-        self.assertIsNone(resolve_code(model_code="ntc18").gamma_P_values)
+        # Phase 44 L-5: NTC 2018 2.6.1 read (PDF p. 52): gamma_P = 1,0.
+        self.assertEqual(resolve_code(model_code="ntc18").gamma_P_values,
+                         {"favourable": 1.0, "unfavourable": 1.0})
         self.assertEqual(_resolve_gamma_P(1.25, None), 1.25)
         self.assertEqual(
             _resolve_gamma_P("unfavourable", lambda k: 1.1), 1.1)

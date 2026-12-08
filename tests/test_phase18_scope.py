@@ -279,7 +279,9 @@ class TestLoadBetweenJacks:
         msg = str(err)
         assert "P1" in msg
         assert "G2" in msg
-        assert "5.10.3" in msg
+        # Phase 44 L-3 (D8): the kernel's message names no clause; it
+        # says what is unconservative instead.
+        assert "tendon stress check" in msg
         assert "construction_history[2]" in msg
 
     # -- regression guards: these pass on both trees, by construction --

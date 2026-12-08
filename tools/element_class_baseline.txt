@@ -21,7 +21,7 @@ geometry/geometry.py:GenericSection._normalize_bulk_zones B--                 # 
 geometry/geometry.py:GenericSection.n_zones B--                               # GEOMETRY: bulk zone count.
 geometry/geometry.py:GenericSection.zone_index B--                            # GEOMETRY: zone lookup by name.
 geometry/geometry.py:GenericSection._build_zone_regions B--                   # GEOMETRY: the polygon each bulk zone owns (its polygon minus the zones before it; the base: the outline minus every zone).
-geometry/geometry.py:GenericSection._split_by_zone B--                        # GEOMETRY: splits a mesh cell on those regions, one fibre per part.
+geometry/geometry.py:GenericSection._prepared_regions B--                     # GEOMETRY: the zone regions with prepared predicates, for one meshing pass (not stored: the section is pickled to worker processes).
 geometry/geometry.py:GenericSection._material_index B--                       # GEOMETRY: maps a fibre to its zone material.
 geometry/geometry.py:GenericSection.get_material_for_fiber B--                # GEOMETRY: the public form of _material_index.
 geometry/geometry.py:GenericSection.get_all_bulk_materials B--                # GEOMETRY: the bulk material list.

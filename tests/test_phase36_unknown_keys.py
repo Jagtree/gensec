@@ -354,8 +354,12 @@ def test_the_probe_debt_is_pinned_at_its_measured_value():
     # tool now excludes it from the walk (EXCLUDE_FILES); declaring it
     # made the gate red on any unsynced checkout.  Not debt: the
     # GENERATED reason it carried is unchanged.
-    assert len(R.OBSERVED) + len(R.UNOBSERVED) == 54
-    assert len(debt) == 13, debt
+    # 54 -> 55 and 13 -> 14 (Phase 44, L-3): solver/capacity_format.py,
+    # the capacity format of a code that reduces at the capacity, joins
+    # as DEBT -- no distributed example runs under such a code (the S-3
+    # stop holds every verdict path), so no key can watch it.
+    assert len(R.OBSERVED) + len(R.UNOBSERVED) == 55
+    assert len(debt) == 14, debt
     # Removed in Phase 38 rather than observed.  Asserted absent from
     # both tables, not merely off the debt list: a module that came back
     # into the declarations without coming back into the tree would be a

@@ -71,6 +71,10 @@ output/plots.py                       UNOBSERVED
     # DEBT: the N-M and moment-curvature figures. The curves plotted are observed at their source (numeric:examples records the hull and the scan); what this module does to them on the way to a PNG is not.
 output/report.py                      numeric:report
     # The printed verification and SLS tables. Z-12's first half -- a caller -- closed in Phase 33; the second half stayed open until this inventory measured it, and this entry is what changed: numeric:report holds what print_sls_results RENDERS, read back out of the lines it printed, not the dict behind it. A table that starts reporting the wrong column, or formats eta from the wrong field, moves report.eta[...] and nothing else, which is the point. Column widths and rule characters are deliberately not recorded: they are formatting, and a fingerprint that fought over them would be one nobody could move.
+output/sls_state_plots.py             UNOBSERVED
+    # DEBT: the same figures for every checked SLS stage (02aca33), from the stage's fiber_field. numeric:sls holds the stresses, not this repackaging of them; a stage drawn with the wrong arrays would move no key.
+output/state_plots.py                 UNOBSERVED
+    # DEBT: the per-demand fibre table and section/state figures of the run verb (02aca33). The state it draws is a solver state observed at its source; the selection, the fallback to the hull boundary along the ray and the files written are not held by any key.
 output/summary.py                     UNOBSERVED
     # DEBT: the verification summary and its statistics — counts, minima, governing combination. These are derived numbers, exactly the kind a fingerprint holds well, and none is held.
 output/timeline_dump.py               UNOBSERVED
@@ -85,8 +89,12 @@ solver/analysis.py                    numeric:analysis numeric:examples numeric:
     # Combination and demand resolution. numeric:analysis was added in Phase 34 for exactly this module: before it, zero keys named it, and the merge of its private duplicate resolver would have read INERT whatever it did (Z-14). It is the worked example of what this whole inventory is for.
 solver/capacity.py                    numeric:examples numeric:sls numeric:c5 numeric:yaml_sls numeric:yaml_retrofit datum:examples
     # The N-M domain and the moment-curvature machinery. The example walk records the hull, the scan and the ductility ratios; the chunking added in Phase 35 is watched through the same keys, because a wrong split changes the recorded hull.
+solver/capacity_format.py             UNOBSERVED
+    # DEBT: the capacity format of a code that reduces at the capacity (Phase 44 L-3): factor per point and axial cut. No distributed example runs under such a code (the S-3 stop holds every verdict path), so no key can watch it; tests/test_phase44_norm_interface.py asserts it against a fictitious code, and a test is not a fingerprint.
 solver/check.py                       numeric:examples numeric:analysis numeric:sls numeric:c5 numeric:yaml_sls numeric:yaml_retrofit
     # The verification engine. numeric:yaml_sls holds its verdicts produced from a document, including refusals, so a check that declines to answer is recorded as such rather than as a pass. numeric:checks is NOT named, and the name is misleading: measured, that bench exercises the zone checks and the silences through solver/sls.py and materials/verification_limits.py and never enters this module.
+solver/convexity.py                   UNOBSERVED
+    # DEBT: the concavity report (measure_concavity) and the thresholds of the D-2 verdict (FLAG_FRAC, ATTAINED_MARGIN_FRAC, BAND_FRAC), Phase 40. No distributed example has a demand in a filled zone (Phase 40: D-2 moved 0 numeric keys), so a change in these numbers moves no key; the tests of Phase 40/41 assert them, and a test is not a fingerprint.
 solver/integrator.py                  numeric:coord numeric:examples numeric:sls numeric:sls_nl numeric:d1c numeric:dec numeric:c5 numeric:entry numeric:checks datum:examples datum:d1c
     # The fibre integration kernel. Every resultant in the fingerprint passes through it, and numeric:d1c exercises its increment form on a law whose tangent varies, which no distributed example reaches.
 solver/losses.py                      numeric:c5 numeric:coord numeric:examples numeric:yaml_sls datum:examples
@@ -105,5 +113,7 @@ solver/timeline.py                    numeric:c5 numeric:coord numeric:examples 
     # The construction timeline compiler. The staged examples record one set of keys per compiled stage, so a stage compiled at the wrong age moves a recorded age and not only a downstream stress.
 solver/timeline_run.py                numeric:yaml_sls numeric:yaml_retrofit
     # The document-to-verdict driver. These two families are the whole of its observation, and they exist because it had none: before Phase 33 no key saw an SLS result produced from a YAML document, and before Phase 34 none saw a retrofit declaration.
+solver/verdict.py                     UNOBSERVED
+    # DEBT: the one verdict (Phase 42 S-1) and the capacity-format stop (S-3). Declared OBSERVED by numeric:examples / numeric:yaml_sls in 48e0b42 pending the POST diff; measured, the diff PRE -> POST moved no verdict key although S-1/S-2 changed verdicts (the staged_injection anchored combinations): no distributed example's recorded verdict depends on the rules that changed, so no key watches this module. The tests of Phase 42 assert it, and a test is not a fingerprint.
 tolerances.py                         numeric:c5 numeric:coord numeric:examples numeric:yaml_sls numeric:yaml_retrofit
     # Convergence and comparison tolerances. Every iterative family reads them, and a loosened tolerance shows up as a moved residual in numeric:c5 before it shows up as a wrong answer.

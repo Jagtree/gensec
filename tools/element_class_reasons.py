@@ -579,8 +579,9 @@ _add({
  "geometry/geometry.py:GenericSection._build_zone_regions":
    "GEOMETRY: the polygon each bulk zone owns (its polygon minus the "
    "zones before it; the base: the outline minus every zone).",
- "geometry/geometry.py:GenericSection._split_by_zone":
-   "GEOMETRY: splits a mesh cell on those regions, one fibre per part.",
+ "geometry/geometry.py:GenericSection._prepared_regions":
+   "GEOMETRY: the zone regions with prepared predicates, for one meshing "
+   "pass (not stored: the section is pickled to worker processes).",
  "geometry/geometry.py:GenericSection.get_material_for_fiber": "GEOMETRY: the public form of _material_index.",
  "geometry/geometry.py:GenericSection.get_all_bulk_materials": "GEOMETRY: the bulk material list.",
  "geometry/geometry.py:GenericSection._setup_rebars": "GEOMETRY: builds the rebar arrays; _setup_tendons is its sibling.",
@@ -738,6 +739,11 @@ def reason_for(key: str) -> Optional[str]:
 # ======================================================================
 
 REPAIRED: Dict[str, str] = {
+ "geometry/geometry.py:GenericSection._split_by_zone [B--, Phase 44 9cb9496]":
+   "Phase 44 (POST): the prepared zone regions are now passed in by the "
+   "mesher (_prepared_regions) instead of read off the section, so the "
+   "method no longer walks the bulk zones itself; its subject moved to "
+   "_prepared_regions.",
  "solver/sls.py:_affine_entering_set [B--, to Phase 27]":
    "Phase 28: RENAMED to _strain_entering_set when D27-1 moved the "
    "accumulation from stress to strain.  The subject is unchanged -- "
@@ -828,4 +834,4 @@ def repaired_reason_for(key: str) -> Optional[str]:
     """
     val = REPAIRED.get(key)
     return None if val is None else " ".join(val.split())
-# GENSEC-COMPLETE phase=44 utc=2026-12-08T18:38:46Z sha256=c19d3f1eaf89938e06a02f91cfa4a42cecd7042f9ab4c7f09d5ed63db70720eb body_lines=830
+# GENSEC-COMPLETE phase=44 utc=2026-12-08T21:32:52Z sha256=c0f49c7c8e2988f4658a71a4b99da7a6cbc55f9742fd2a8033dc2f0ecadc6dbe body_lines=836

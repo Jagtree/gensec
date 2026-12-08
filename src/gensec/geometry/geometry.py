@@ -320,6 +320,7 @@ class GenericSection:
         mat_list = []
 
         poly = self.polygon  # local reference for speed
+        regions = self._prepared_regions()
 
         for iy in range(self.n_fibers_y):
             y0 = miny + iy * dy
@@ -336,7 +337,7 @@ class GenericSection:
 
                 # R-54 (Phase 44 L-9): one fibre per zone the cell
                 # covers, with the area and centroid of its part.
-                for piece, mi in self._split_by_zone(clipped):
+                for piece, mi in self._split_by_zone(clipped, regions):
                     centroid = piece.centroid
                     xc_list.append(centroid.x)
                     yc_list.append(centroid.y)
@@ -404,6 +405,7 @@ class GenericSection:
         yc_list = []
         area_list = []
         mat_list = []
+        regions = self._prepared_regions()
 
         for elem in tri_elems:
             v = tri_verts[elem]            # (3, 2)
@@ -420,7 +422,7 @@ class GenericSection:
             # R-54 (Phase 44 L-9): a triangle that straddles a zone
             # boundary is split there; one wholly inside keeps its
             # vertex-mean centroid and its exact area.
-            pieces = self._split_by_zone(Polygon(v))
+            pieces = self._split_by_zone(Polygon(v), regions)
             if len(pieces) == 1:
                 xc_list.append(cx)
                 yc_list.append(cy)
@@ -647,7 +649,6 @@ class GenericSection:
         took the material of the zone containing its centroid: a thin
         zone moved by whole rows of fibres and vanished below half a row.
         """
-        from shapely.prepared import prep
         regions = []
         taken = None
         for i, (zone_poly, _mat) in enumerate(self.bulk_materials):
@@ -655,14 +656,24 @@ class GenericSection:
             taken = zone_poly if taken is None else unary_union([taken,
                                                                 zone_poly])
             if not own.is_empty:
-                regions.append((own, prep(own), i + 1))
+                regions.append((own, i + 1))
         if regions:
             base = self.polygon.difference(taken)
             if not base.is_empty:
-                regions.append((base, prep(base), 0))
+                regions.append((base, 0))
+        # Plain geometries: the section is pickled (worker processes),
+        # and shapely's prepared geometries cannot be.  The meshers
+        # prepare them locally (_prepared_regions).
         self._zone_regions = regions
 
-    def _split_by_zone(self, piece):
+    def _prepared_regions(self):
+        r"""The zone regions with a prepared geometry for fast
+        predicates: ``[(geometry, prepared, material index)]``, built for
+        one meshing pass and never stored on the section."""
+        from shapely.prepared import prep
+        return [(g, prep(g), mi) for g, mi in self._zone_regions]
+
+    def _split_by_zone(self, piece, regions):
         r"""
         *piece* (a cell or triangle already inside the outline) split
         by the zone regions: ``[(geometry, material index), ...]``.
@@ -671,7 +682,6 @@ class GenericSection:
         straddles a boundary is cut there, and parts below 1e-10 mm^2
         are dropped (the same floor the meshers apply to a cell).
         """
-        regions = self._zone_regions
         if not regions:
             return [(piece, 0)]
         for geom, prepared, mi in regions:
