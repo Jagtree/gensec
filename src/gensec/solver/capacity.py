@@ -310,6 +310,14 @@ class NMDiagram:
         sec = solver.sec
         b = sec.bulk_material
         emin_g, emax_g = b.eps_min, b.eps_max
+        # R-28 (Phase 44 L-6): every bulk group, the material zones
+        # included.  Until Phase 44 only the base bulk entered here, so a
+        # steel plate declared as a zone of a concrete section left the
+        # tensile half of the sweep at the concrete's limit (0): the
+        # domain stopped at N = 0 and the plate never carried tension.
+        for zmat, _zidx in solver._bulk_groups:
+            emin_g = min(emin_g, float(zmat.eps_min))
+            emax_g = max(emax_g, float(zmat.eps_max))
         for r in sec.rebars:
             emin_g = min(emin_g, r.material.eps_min)
             emax_g = max(emax_g, r.material.eps_max)

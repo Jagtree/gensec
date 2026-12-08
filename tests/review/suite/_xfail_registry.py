@@ -41,8 +41,6 @@ REPRODUCERS = {
     "test_R26_R29_mchi_analyze.py::test_R29_ultimate_moment_is_the_moment_at_the_strain_limit": "R-29",
     "test_R26_R29_mchi_analyze.py::test_R27_cracked_state_within_strain_limits_is_not_flagged": "R-27",
     "test_R26_R29_mchi_analyze.py::test_R27_on_demand_eta_of_an_interior_demand": "R-27",
-    "test_R28_steel_zone_tension.py::test_steel_zone_tension_capacity": "R-28",
-    "test_R28_steel_zone_tension.py::test_steel_zone_bending_capacity": "R-28",
     "test_R30_R33_tables_and_inputs.py::test_R30_S235_between_16_and_40_mm": "R-30",
     "test_R30_R33_tables_and_inputs.py::test_R30_tensile_strength_at_3_mm": "R-30",
     "test_R37_R45_pass6.py::test_R37_banded_slice_is_not_outside_the_reference_contour": "R-37",
