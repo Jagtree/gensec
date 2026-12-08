@@ -8,6 +8,7 @@ __pycache__/
 # archive_currency reports a modification nobody made.
 *.egg-info/
 .venv/
+results/
 
 # setuptools_scm writes it on every install (Phase 42 H-3)
 src/gensec/_version.py
