@@ -387,11 +387,15 @@ class _PSClass:
     kind: str
 
 
-#: Standard prestressing-steel designations (representative EN 10138
-#: values).  The proof stress is taken as :math:`f_{p0.1k}\approx 0.88
-#: f_{pk}` for strand/wire where a product value is not tabulated; these
-#: are convenience defaults and a project may override every number via
-#: explicit ``f_p01k``/``f_pk``/``eps_uk`` inputs.
+#: Standard prestressing-steel designations.  Source as it stands (Phase
+#: 44 L-8, REVIEW_02 R-36): "representative EN 10138 values", no edition
+#: of prEN 10138-3 read in any session (it is not in norms/).  The strand
+#: and wire proof stresses tabulated are :math:`f_{p0.1k} = 0.86\,f_{pk}`
+#: (1520/1770, 1600/1860, 1680/1960); until Phase 44 this comment said
+#: 0.88, which the numbers never were.  Producers' data sheets quoted by
+#: the review give 0.88 (0.89 for Y1960): R-36 stays open until the
+#: edition is read.  A project may override every number via explicit
+#: ``f_p01k``/``f_pk``/``eps_uk`` inputs.
 PrestressClassData: Dict[str, _PSClass] = {
     # 7-wire strands (Ep ~ 195 GPa)
     "Y1770S7": _PSClass(f_p01k=1520.0, f_pk=1770.0, eps_uk=0.035,
