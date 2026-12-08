@@ -33,6 +33,7 @@ not available the pure-NumPy path is used transparently.
 
 import numpy as np
 from dataclasses import dataclass
+from ..tolerances import limit_lower
 from .base import (Material, NormativeChoiceNotDeclared,
                    ReferenceModulus)
 
@@ -442,6 +443,14 @@ class Concrete(Material):
     #  Scalar interface
     # ------------------------------------------------------------------
 
+    @property
+    def _eps_cut(self):
+        r"""Most compressive strain still *at* :math:`arepsilon_{cu2}`:
+        the closed band of :func:`~gensec.tolerances.limit_lower`, the one
+        admissibility reads (R-55 / D6, Phase 44 L-1).  Within it the
+        plateau :math:`-f_{cd}` holds; beyond it the law returns zero."""
+        return limit_lower(self.eps_cu2)
+
     def stress(self, eps):
         r"""
         Evaluate stress for a single strain value.
@@ -462,7 +471,7 @@ class Concrete(Material):
                 return self.Ec * eps
             return 0.0
         # --- Compression ---
-        if eps < self.eps_cu2:
+        if eps < self._eps_cut:
             return 0.0
         if eps >= self.eps_c2:
             eta = eps / self.eps_c2
@@ -528,7 +537,7 @@ class Concrete(Material):
         if _HAS_NUMBA:
             flat = np.ascontiguousarray(eps.ravel(), dtype=np.float64)
             return _concrete_stress_kernel(
-                flat, self.fcd, self.eps_c2, self.eps_cu2,
+                flat, self.fcd, self.eps_c2, self._eps_cut,
                 self.n_parabola, self.tension_enabled,
                 self.fct, self.Ec, self.eps_ct,
             ).reshape(eps.shape)
@@ -547,7 +556,7 @@ class Concrete(Material):
         sigma[m1] = -self.fcd * (1.0 - (1.0 - eta) ** self.n_parabola)
 
         # --- Plateau branch ---
-        m2 = (eps < self.eps_c2) & (eps >= self.eps_cu2)
+        m2 = (eps < self.eps_c2) & (eps >= self._eps_cut)
         sigma[m2] = -self.fcd
 
         return sigma
@@ -581,7 +590,7 @@ class Concrete(Material):
         if _HAS_NUMBA:
             flat = np.ascontiguousarray(eps.ravel(), dtype=np.float64)
             return _concrete_tangent_kernel(
-                flat, self.fcd, self.eps_c2, self.eps_cu2,
+                flat, self.fcd, self.eps_c2, self._eps_cut,
                 self.n_parabola, self.tension_enabled,
                 self.Ec, self.eps_ct,
             ).reshape(eps.shape)

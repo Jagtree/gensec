@@ -28,6 +28,7 @@ transparently.
 import numpy as np
 from dataclasses import dataclass
 from .base import Material, ReferenceModulus
+from ..tolerances import limit_upper
 
 # ------------------------------------------------------------------
 #  Optional Numba acceleration
@@ -258,6 +259,23 @@ class Steel(Material):
                 f"before it yields")
         if defects:
             raise ValueError("\n".join(f"  - {d}" for d in defects))
+        self._publish_cut()
+
+    def _publish_cut(self):
+        r"""
+        The closed strain limit (R-55 / D6, Phase 44 L-1).
+
+        The law holds up to :func:`~gensec.tolerances.limit_upper` of
+        :math:`\varepsilon_{su}`, the band admissibility reads: a strain
+        *at* the limit carries the law's stress, never zero.  The top
+        branch is the straight line through :math:`(\varepsilon_{yd},
+        f_{yd})` with slope :attr:`E_hard`; :attr:`_f_cut` is its value
+        at the end of the band, so the compiled kernels (whose signature
+        is fixed) draw the same line.
+        """
+        self.E_hard = (self.ftd - self.fyd) / (self.eps_su - self.eps_yd)
+        self._eps_cut = limit_upper(self.eps_su)
+        self._f_cut = self.fyd + self.E_hard * (self._eps_cut - self.eps_yd)
 
     @property
     def slack_in_compression(self):
@@ -298,18 +316,16 @@ class Steel(Material):
         if eps >= 0:
             if eps <= self.eps_yd:
                 return self.Es * eps
-            elif eps <= self.eps_su:
-                return self.fyd + (self.ftd - self.fyd) * (
-                    (eps - self.eps_yd) / (self.eps_su - self.eps_yd))
+            elif eps <= self._eps_cut:
+                return self.fyd + self.E_hard * (eps - self.eps_yd)
             return 0.0
         if not self.works_in_compression:
             return 0.0
         ea = abs(eps)
         if ea <= self.eps_yd:
             return self.Es * eps
-        elif ea <= self.eps_su:
-            return -(self.fyd + (self.ftd - self.fyd) * (
-                (ea - self.eps_yd) / (self.eps_su - self.eps_yd)))
+        elif ea <= self._eps_cut:
+            return -(self.fyd + self.E_hard * (ea - self.eps_yd))
         return 0.0
 
     def tangent(self, eps):
@@ -324,9 +340,8 @@ class Steel(Material):
         if eps >= 0.0 or self.works_in_compression:
             if ea <= self.eps_yd:
                 return self.Es
-            if ea <= self.eps_su:
-                return ((self.ftd - self.fyd)
-                        / (self.eps_su - self.eps_yd))
+            if ea <= self._eps_cut:
+                return self.E_hard
         return 0.0
 
     # ------------------------------------------------------------------
@@ -350,26 +365,26 @@ class Steel(Material):
         """
         if _HAS_NUMBA:
             flat = np.ascontiguousarray(eps.ravel(), dtype=np.float64)
+            # (f_cut, eps_cut) in place of (f_td, eps_su): the same top
+            # line, carried to the end of the band (R-55, L-1).
             return _steel_stress_kernel(
-                flat, self.Es, self.fyd, self.ftd,
-                self.eps_yd, self.eps_su, self.works_in_compression,
+                flat, self.Es, self.fyd, self._f_cut,
+                self.eps_yd, self._eps_cut, self.works_in_compression,
             ).reshape(eps.shape)
 
         # Pure-NumPy fallback
         sigma = np.zeros_like(eps, dtype=np.float64)
         m_te = (eps >= 0) & (eps <= self.eps_yd)
         sigma[m_te] = self.Es * eps[m_te]
-        m_tp = (eps > self.eps_yd) & (eps <= self.eps_su)
-        sigma[m_tp] = self.fyd + (self.ftd - self.fyd) * (
-            (eps[m_tp] - self.eps_yd) / (self.eps_su - self.eps_yd))
+        m_tp = (eps > self.eps_yd) & (eps <= self._eps_cut)
+        sigma[m_tp] = self.fyd + self.E_hard * (eps[m_tp] - self.eps_yd)
         if self.works_in_compression:
             ea = np.abs(eps)
             m_ce = (eps < 0) & (ea <= self.eps_yd)
             sigma[m_ce] = self.Es * eps[m_ce]
-            m_cp = (eps < 0) & (ea > self.eps_yd) & (ea <= self.eps_su)
-            sigma[m_cp] = -(self.fyd + (self.ftd - self.fyd) * (
-                (ea[m_cp] - self.eps_yd)
-                / (self.eps_su - self.eps_yd)))
+            m_cp = (eps < 0) & (ea > self.eps_yd) & (ea <= self._eps_cut)
+            sigma[m_cp] = -(self.fyd
+                            + self.E_hard * (ea[m_cp] - self.eps_yd))
         return sigma
 
     def tangent_array(self, eps):
@@ -399,27 +414,24 @@ class Steel(Material):
         if _HAS_NUMBA:
             flat = np.ascontiguousarray(eps.ravel(), dtype=np.float64)
             return _steel_tangent_kernel(
-                flat, self.Es, self.fyd, self.ftd,
-                self.eps_yd, self.eps_su, self.works_in_compression,
+                flat, self.Es, self.fyd, self._f_cut,
+                self.eps_yd, self._eps_cut, self.works_in_compression,
             ).reshape(eps.shape)
 
         # Pure-NumPy fallback
         Et = np.zeros_like(eps, dtype=np.float64)
         ea = np.abs(eps)
-        E_hard = ((self.ftd - self.fyd)
-                  / (self.eps_su - self.eps_yd)
-                  if self.eps_su > self.eps_yd else 0.0)
 
         # Tension or symmetric compression
         if self.works_in_compression:
             m_e = ea <= self.eps_yd
-            m_p = (ea > self.eps_yd) & (ea <= self.eps_su)
+            m_p = (ea > self.eps_yd) & (ea <= self._eps_cut)
         else:
             m_e = (eps >= 0) & (ea <= self.eps_yd)
-            m_p = (eps >= 0) & (ea > self.eps_yd) & (ea <= self.eps_su)
+            m_p = (eps >= 0) & (ea > self.eps_yd) & (ea <= self._eps_cut)
 
         Et[m_e] = self.Es
-        Et[m_p] = E_hard
+        Et[m_p] = self.E_hard
         return Et
 
 
@@ -702,6 +714,9 @@ class PrestressingSteel(Material):
             raise ValueError("\n".join(f"  - {d}" for d in defects))
         self.E_hard = ((self.sigma_ud - self.f_p01d)
                        / (self.eps_ud - self.eps_el))
+        # R-55 / D6 (Phase 44 L-1): the law holds up to the end of the
+        # band admissibility reads; a strand at its limit is not ruptured.
+        self._eps_cut = limit_upper(self.eps_ud)
 
     @property
     def E(self):
@@ -751,7 +766,7 @@ class PrestressingSteel(Material):
         if eps >= 0.0:
             if eps <= self.eps_el:
                 return self.Ep * eps
-            if eps <= self.eps_ud:
+            if eps <= self._eps_cut:
                 return self.f_p01d + self.E_hard * (eps - self.eps_el)
             return 0.0
         if not self.works_in_compression:
@@ -759,7 +774,7 @@ class PrestressingSteel(Material):
         ea = -eps
         if ea <= self.eps_el:
             return self.Ep * eps
-        if ea <= self.eps_ud:
+        if ea <= self._eps_cut:
             return -(self.f_p01d + self.E_hard * (ea - self.eps_el))
         return 0.0
 
@@ -775,7 +790,7 @@ class PrestressingSteel(Material):
         if eps >= 0.0 or self.works_in_compression:
             if ea <= self.eps_el:
                 return self.Ep
-            if ea <= self.eps_ud:
+            if ea <= self._eps_cut:
                 return self.E_hard
         return 0.0
 
@@ -803,7 +818,7 @@ class PrestressingSteel(Material):
         if _HAS_NUMBA:
             flat = np.ascontiguousarray(eps.ravel(), dtype=np.float64)
             return _pssteel_stress_kernel(
-                flat, self.Ep, self.eps_el, self.f_p01d, self.eps_ud,
+                flat, self.Ep, self.eps_el, self.f_p01d, self._eps_cut,
                 self.E_hard, self.works_in_compression,
             ).reshape(eps.shape)
 
@@ -813,10 +828,10 @@ class PrestressingSteel(Material):
 
         if self.works_in_compression:
             m_e = ea <= self.eps_el
-            m_p = (ea > self.eps_el) & (ea <= self.eps_ud)
+            m_p = (ea > self.eps_el) & (ea <= self._eps_cut)
         else:
             m_e = (eps >= 0) & (ea <= self.eps_el)
-            m_p = (eps >= 0) & (ea > self.eps_el) & (ea <= self.eps_ud)
+            m_p = (eps >= 0) & (ea > self.eps_el) & (ea <= self._eps_cut)
 
         sigma[m_e] = self.Ep * eps[m_e]
         sigma[m_p] = sign[m_p] * (
@@ -839,7 +854,7 @@ class PrestressingSteel(Material):
         if _HAS_NUMBA:
             flat = np.ascontiguousarray(eps.ravel(), dtype=np.float64)
             return _pssteel_tangent_kernel(
-                flat, self.Ep, self.eps_el, self.eps_ud,
+                flat, self.Ep, self.eps_el, self._eps_cut,
                 self.E_hard, self.works_in_compression,
             ).reshape(eps.shape)
 
@@ -847,10 +862,10 @@ class PrestressingSteel(Material):
         ea = np.abs(eps)
         if self.works_in_compression:
             m_e = ea <= self.eps_el
-            m_p = (ea > self.eps_el) & (ea <= self.eps_ud)
+            m_p = (ea > self.eps_el) & (ea <= self._eps_cut)
         else:
             m_e = (eps >= 0) & (ea <= self.eps_el)
-            m_p = (eps >= 0) & (ea > self.eps_el) & (ea <= self.eps_ud)
+            m_p = (eps >= 0) & (ea > self.eps_el) & (ea <= self._eps_cut)
         Et[m_e] = self.Ep
         Et[m_p] = self.E_hard
         return Et

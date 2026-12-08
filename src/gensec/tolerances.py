@@ -69,7 +69,8 @@ import os
 from typing import Any, Dict, Mapping, Optional
 
 __all__ = ["Tolerances", "TOLERANCE_SCHEMA", "load_tolerance_file",
-           "ORIGIN_DOCUMENT", "ORIGIN_DEFAULT", "origin_config_file"]
+           "ORIGIN_DOCUMENT", "ORIGIN_DEFAULT", "origin_config_file",
+           "LIMIT_REL", "LIMIT_ABS", "limit_upper", "limit_lower"]
 
 
 #: Provenance label for a tolerance written by the input document.
@@ -77,6 +78,52 @@ ORIGIN_DOCUMENT: str = "input document"
 
 #: Provenance label for a tolerance nobody wrote.
 ORIGIN_DEFAULT: str = "shipped default"
+
+
+# ---------------------------------------------------------------------------
+#  Strain limits: one closed interval for the law and for admissibility
+# ---------------------------------------------------------------------------
+#
+# REVIEW_02 R-55, decision D6 (ratified 2026-11-26), Phase 44 L-1.  Until
+# Phase 44 the admissibility test accepted a strain up to
+# eps_max*(1 + 1e-9) + 1e-15 while the steel and strand laws returned
+# sigma = 0 for any strain above eps_max: a plane generated exactly at a
+# limit and rounded one ulp beyond it was kept and integrated with the
+# element ruptured.  Both tests now read the band below, and nothing else.
+
+#: Relative margin of a strain limit [-].  A strain within the band is AT
+#: the limit: admissible, and integrated with the law's value there.
+LIMIT_REL: float = 1e-9
+
+#: Absolute margin of a strain limit [-]: covers a limit equal to zero.
+LIMIT_ABS: float = 1e-15
+
+
+def limit_upper(lim: float) -> float:
+    r"""
+    Largest strain that is still *at* the upper limit *lim*.
+
+    .. math:: \varepsilon_{lim} + r\,|\varepsilon_{lim}| + a
+
+    with :data:`LIMIT_REL` :math:`r` and :data:`LIMIT_ABS` :math:`a`.
+    A strain above it is beyond the limit: inadmissible, and a law that
+    ruptures there returns zero.
+
+    >>> limit_upper(0.01) > 0.01
+    True
+    """
+    return lim + LIMIT_REL * abs(lim) + LIMIT_ABS
+
+
+def limit_lower(lim: float) -> float:
+    r"""
+    Smallest strain that is still *at* the lower limit *lim*
+    (mirror of :func:`limit_upper`).
+
+    >>> limit_lower(-0.0035) < -0.0035
+    True
+    """
+    return lim - LIMIT_REL * abs(lim) - LIMIT_ABS
 
 
 def origin_config_file(path) -> str:

@@ -25,6 +25,7 @@ slope of each linear segment.
 """
 
 import numpy as np
+from ..tolerances import limit_lower, limit_upper
 from .base import Material, _class_token, digest_bytes, encode_value
 
 
@@ -115,8 +116,19 @@ class TabulatedMaterial(Material):
     #  Scalar interface
     # ------------------------------------------------------------------
 
+    @property
+    def _lo(self):
+        r"""Band of the first tabulated strain (R-55 / D6, Phase 44 L-1):
+        a strain *at* the end of the table takes the end value."""
+        return limit_lower(float(self._strains[0]))
+
+    @property
+    def _hi(self):
+        r"""Band of the last tabulated strain (mirror of :attr:`_lo`)."""
+        return limit_upper(float(self._strains[-1]))
+
     def stress(self, eps):
-        if eps < self._strains[0] or eps > self._strains[-1]:
+        if eps < self._lo or eps > self._hi:
             return 0.0
         return float(np.interp(eps, self._strains, self._stresses))
 
@@ -135,7 +147,7 @@ class TabulatedMaterial(Material):
         -------
         float
         """
-        if eps < self._strains[0] or eps > self._strains[-1]:
+        if eps < self._lo or eps > self._hi:
             return 0.0
         idx = np.searchsorted(self._strains, eps, side='right') - 1
         idx = min(idx, len(self._slopes) - 1)
@@ -163,8 +175,8 @@ class TabulatedMaterial(Material):
         shape = eps.shape
         flat = eps.ravel()
         sigma = np.interp(flat, self._strains, self._stresses)
-        sigma[flat < self._strains[0]] = 0.0
-        sigma[flat > self._strains[-1]] = 0.0
+        sigma[flat < self._lo] = 0.0
+        sigma[flat > self._hi] = 0.0
         return sigma.reshape(shape)
 
     def tangent_array(self, eps):
@@ -191,6 +203,6 @@ class TabulatedMaterial(Material):
         idx = np.clip(idx, 0, len(self._slopes) - 1)
         Et = self._slopes[idx].copy()
         # Zero outside the admissible range
-        Et[flat < self._strains[0]] = 0.0
-        Et[flat > self._strains[-1]] = 0.0
+        Et[flat < self._lo] = 0.0
+        Et[flat > self._hi] = 0.0
         return Et.reshape(shape)

@@ -45,6 +45,8 @@ Performance features
 
 import numpy as np
 
+from ..tolerances import LIMIT_REL as _LIMIT_REL, limit_lower, limit_upper
+
 
 class AxialStateNotAttainable(ValueError):
     r"""
@@ -2612,16 +2614,18 @@ class FiberSolver:
         """
         eb, er = self.strain_field(eps0, chi_x, chi_y)
 
+        # R-55 / D6 (Phase 44 L-1): the closed band of gensec.tolerances,
+        # the same the laws and admissible_batch read.
+        def _out(e, mat):
+            return (np.any(e < limit_lower(float(mat.eps_min)))
+                    or np.any(e > limit_upper(float(mat.eps_max))))
+
         for mat, idx in self._bulk_groups:
-            e_group = eb[idx] + self._bulk_offset(idx)
-            if np.any(e_group < mat.eps_min) or \
-               np.any(e_group > mat.eps_max):
+            if _out(eb[idx] + self._bulk_offset(idx), mat):
                 return False
 
         for mat, _bulk_mat, idx in self._rebar_groups:
-            e_group = er[idx]
-            if np.any(e_group < mat.eps_min) or \
-               np.any(e_group > mat.eps_max):
+            if _out(er[idx], mat):
                 return False
 
         # Tendons: limits apply to the TOTAL strain (section strain +
@@ -2630,9 +2634,7 @@ class FiberSolver:
         if self._has_tendons:
             et_sec = self._tendon_section_strain(eps0, chi_x, chi_y)
             for mat, _bulk_mat, idx, eps_init in self._tendon_groups:
-                e_tot = et_sec[idx] + eps_init
-                if np.any(e_tot < mat.eps_min) or \
-                   np.any(e_tot > mat.eps_max):
+                if _out(et_sec[idx] + eps_init, mat):
                     return False
 
         return True
@@ -2642,8 +2644,10 @@ class FiberSolver:
     # ------------------------------------------------------------------
 
     #: Relative margin on a limit: a plane generated exactly at a limit
-    #: is admissible, one beyond it by more than this is not.
-    ADMISSIBILITY_REL = 1e-9
+    #: is admissible, one beyond it by more than this is not.  The same
+    #: band the laws use (gensec.tolerances, R-55 / D6, Phase 44 L-1):
+    #: read, never redefined here.
+    ADMISSIBILITY_REL = _LIMIT_REL
 
     def _bulk_extreme_points(self):
         r"""
@@ -2769,13 +2773,11 @@ class FiberSolver:
             np.atleast_1d(np.asarray(chi_x, dtype=float)),
             np.atleast_1d(np.asarray(chi_y, dtype=float)))
         ok = np.ones(e0.shape, dtype=bool)
-        r = self.ADMISSIBILITY_REL
-
         def _below(s, lim):
-            return s.min(axis=1) < lim - r * abs(lim) - 1e-15
+            return s.min(axis=1) < limit_lower(lim)
 
         def _above(s, lim):
-            return s.max(axis=1) > lim + r * abs(lim) + 1e-15
+            return s.max(axis=1) > limit_upper(lim)
 
         pivots = pivots or {}
         bulk_s = []
@@ -2802,7 +2804,7 @@ class FiberSolver:
                                   for pv in pivots.values()}:
                 f = 1.0 - eps_c / eps_cu
                 e_at_c = e_c + f * (e_t - e_c)
-                ok &= ~(e_at_c < eps_c - r * abs(eps_c) - 1e-15)
+                ok &= ~(e_at_c < limit_lower(eps_c))
 
         for mat, _bulk_mat, idx in self._rebar_groups:
             idx = np.asarray(idx, dtype=int)
