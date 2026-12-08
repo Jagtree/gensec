@@ -671,7 +671,7 @@ class GenericSection:
         straddles a boundary is cut there, and parts below 1e-10 mm^2
         are dropped (the same floor the meshers apply to a cell).
         """
-        regions = getattr(self, "_zone_regions", None)
+        regions = self._zone_regions
         if not regions:
             return [(piece, 0)]
         for geom, prepared, mi in regions:

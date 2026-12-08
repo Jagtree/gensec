@@ -575,6 +575,12 @@ _add({
  "geometry/geometry.py:GenericSection.n_zones": "GEOMETRY: bulk zone count.",
  "geometry/geometry.py:GenericSection.zone_index": "GEOMETRY: zone lookup by name.",
  "geometry/geometry.py:GenericSection._material_index": "GEOMETRY: maps a fibre to its zone material.",
+ # Phase 44 L-9 (R-54): fibres clipped on the zone polygons.
+ "geometry/geometry.py:GenericSection._build_zone_regions":
+   "GEOMETRY: the polygon each bulk zone owns (its polygon minus the "
+   "zones before it; the base: the outline minus every zone).",
+ "geometry/geometry.py:GenericSection._split_by_zone":
+   "GEOMETRY: splits a mesh cell on those regions, one fibre per part.",
  "geometry/geometry.py:GenericSection.get_material_for_fiber": "GEOMETRY: the public form of _material_index.",
  "geometry/geometry.py:GenericSection.get_all_bulk_materials": "GEOMETRY: the bulk material list.",
  "geometry/geometry.py:GenericSection._setup_rebars": "GEOMETRY: builds the rebar arrays; _setup_tendons is its sibling.",
@@ -822,4 +828,4 @@ def repaired_reason_for(key: str) -> Optional[str]:
     """
     val = REPAIRED.get(key)
     return None if val is None else " ".join(val.split())
-# GENSEC-COMPLETE phase=43 utc=2026-12-07T19:22:51Z sha256=4b97e3b7a4027ea666f1cd377d496ebb47f23971a0e4b1a87032ca7311906b50 body_lines=824
+# GENSEC-COMPLETE phase=44 utc=2026-12-08T18:38:46Z sha256=c19d3f1eaf89938e06a02f91cfa4a42cecd7042f9ab4c7f09d5ed63db70720eb body_lines=830
