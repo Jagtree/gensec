@@ -270,10 +270,11 @@ Reinforcing steel
 Every key is **required** (until Phase 39 all had defaults; ``eps_uk``
 since Phase 44).  The top branch is the line from
 :math:`(\varepsilon_{yd}, f_{yd})` to :math:`(\varepsilon_{uk},
-k\,f_{yk}/\gamma_s)`, cut at ``eps_su``: EN 1992-1-1 §3.2.7(2)a, Fig. 3.8.
-For class C bars under EN 1992-1-1 (:math:`k = 1.15`,
-:math:`\varepsilon_{uk} = 7.5\,\%`, :math:`\varepsilon_{ud} =
-0.9\,\varepsilon_{uk}`) write ``k_hardening: 1.15``, ``eps_uk: 0.075``,
+k\,f_{yk}/\gamma_s)`, cut at ``eps_su`` (EN 1992-1-1 §3.2.7(2)a,
+Fig. 3.8, as quoted by the project's review REVIEW_02 R-11; the EN text
+is not among the sources read for this build).  For class C bars in
+that reading (:math:`k = 1.15`, :math:`\varepsilon_{uk} = 7.5\,\%`,
+:math:`\varepsilon_{ud} = 0.9\,\varepsilon_{uk}`) write ``k_hardening: 1.15``, ``eps_uk: 0.075``,
 ``eps_su: 0.0675``: the stress at ``eps_su`` is then 443.97 MPa for
 B450C.  ``eps_uk: <eps_su>`` draws the line to :math:`k f_{yd}` at
 ``eps_su`` itself (the law of Phases 39-43).  ``eps_uk`` may not be

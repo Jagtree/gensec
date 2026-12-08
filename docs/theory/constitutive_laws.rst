@@ -190,7 +190,9 @@ where:
 - :math:`\varepsilon_{su}` (``eps_su``) is the design ultimate strain
   :math:`\varepsilon_{ud} \le \varepsilon_{uk}`, where the law is cut.
 
-This is EN 1992-1-1 §3.2.7(2)a, Fig. 3.8: the inclined branch runs to
+This is EN 1992-1-1 §3.2.7(2)a, Fig. 3.8, as quoted by REVIEW_02 R-11
+(the EN text is not among the sources read for this build): the
+inclined branch runs to
 :math:`(\varepsilon_{uk}, k f_{yk}/\gamma_s)` and is cut at
 :math:`\varepsilon_{ud}` (REVIEW_02 R-11, Phase 44 L-2; until then the
 line ended at :math:`(\varepsilon_{su}, k f_{yd})`, +1.4 % on the stress

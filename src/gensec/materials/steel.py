@@ -167,10 +167,10 @@ class Steel(Material):
 
     with :math:`f_{td} = k\,f_{yd}`.  The top branch is the line from
     :math:`(\varepsilon_{yd}, f_{yd})` to :math:`(\varepsilon_{uk},
-    k\,f_{yk}/\gamma_s)`, cut at :math:`\varepsilon_{su}`: EN 1992-1-1
-    §3.2.7(2)a, Fig. 3.8, where :math:`\varepsilon_{su}` is the design
-    ultimate strain :math:`\varepsilon_{ud}` (REVIEW_02 R-11, Phase 44
-    L-2).  Until Phase 44 the line ended at :math:`(\varepsilon_{su},
+    k\,f_{yk}/\gamma_s)`, cut at :math:`\varepsilon_{su}`, the design
+    ultimate strain :math:`\varepsilon_{ud}`: EN 1992-1-1 §3.2.7(2)a,
+    Fig. 3.8, as quoted by REVIEW_02 R-11 (Phase 44 L-2; the EN text is
+    not among the sources read for this build).  Until Phase 44 the line ended at :math:`(\varepsilon_{su},
     k f_{yd})`, which overstated the stress at :math:`\varepsilon_{ud}`
     whenever :math:`\varepsilon_{ud} < \varepsilon_{uk}` (+1.4 % for
     class C: 450.0 instead of 443.97 MPa).  The strain limits are the
@@ -189,7 +189,8 @@ class Steel(Material):
         :math:`\varepsilon_{uk}` (1.0 is perfectly plastic).
     eps_su : float
         Design ultimate strain :math:`\varepsilon_{ud}`, where the law is
-        cut (EN 1992-1-1 recommends :math:`0.9\,\varepsilon_{uk}`).
+        cut (:math:`0.9\,\varepsilon_{uk}` in the review's reading of
+        EN 1992-1-1; declared, never derived here).
     works_in_compression : bool
         If False, compressive stress is zero.
     eps_uk : float

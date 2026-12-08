@@ -105,8 +105,8 @@ materials:
     gamma_s: 1.15          # partial safety factor          (default 1.15)
     Es: 200000             # Young's modulus [MPa]          (default 200000)
     k_hardening: 1.0       # ft/fy ratio; 1.0 = elastic-perfectly-plastic
-    eps_su: 0.075          # ultimate strain                (default 0.01)
-    eps_uk: 0.075
+    eps_su: 0.0675         # design ultimate strain eps_ud = 0.9 eps_uk (required)
+    eps_uk: 0.075          # strain at maximum load (class C)  (required)
     works_in_compression: true   # false for FRP / tension-only materials
 
   # ----------------------------------------------------------------
@@ -525,4 +525,4 @@ output:
   # -- API-session knobs (consumed by the api/server layer) --
   # n_points: 400              # uniaxial N-M resolution of the session
   # n_angles_3d_surface: 72    # lazy 3-D surface resolution
-# GENSEC-COMPLETE phase=44 utc=2026-12-08T17:09:14Z sha256=e6c25181cde003f46be23f02c7db21ed20f6c556734fbf472ddbc6c89b47c70c body_lines=527
+# GENSEC-COMPLETE phase=44 utc=2026-12-08T17:23:30Z sha256=52690121f5c0a9d37aeb0aae1066fed20d16bb560db658dc272263af591ee4ae body_lines=527

@@ -4,7 +4,8 @@
 # ---------------------------------------------------------------------------
 """Phase 44, L-2 (REVIEW_02 R-11): the hardening line ends at eps_uk.
 
-EN 1992-1-1 §3.2.7(2)a, Fig. 3.8: the inclined branch runs from
+EN 1992-1-1 §3.2.7(2)a, Fig. 3.8 (as quoted by the finding; the EN text
+is not in norms/): the inclined branch runs from
 (f_yd/E_s, f_yd) to (eps_uk, k f_yk/gamma_s) and is cut at eps_ud.  Until
 Phase 44 GenSec drew it to (eps_su, k f_yd): +1.4 % at eps_ud for class C.
 
