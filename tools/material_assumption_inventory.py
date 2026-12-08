@@ -174,6 +174,8 @@ DEFAULT_NAMES = SYMBOLS | frozenset({
     "eps_ud", "k_hardening", "fct", "n_parabola", "fp01k", "rho_1000",
     "mesh_size", "mesh_method", "n_steps", "eps_pe", "bonded",
     "embedded", "As", "Ap", "long_term_reduction_factor",
+    # Phase 44 L-7 (R-30): a modulus is a material choice too.
+    "young", "E", "Es_young",
 })
 
 

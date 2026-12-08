@@ -11,12 +11,12 @@ REF = {"S235": [235, 225, 215, 215, 215, 195], "S275": [275, 265, 255, 245, 235,
 T = [10, 20, 50, 70, 90, 120]
 bad = 0
 for g, ref in REF.items():
-    got = [Steel_EN10025_2(g, t).f_yk for t in T]
+    got = [Steel_EN10025_2(g, t, young=200000.0).f_yk for t in T]
     flag = ["" if a == b else "  <-- differs" for a, b in zip(got, ref)]
     bad += sum(a != b for a, b in zip(got, ref))
     print(g, "f_yk at t =", T, ":", got, "| EN 10025-2:", ref, "".join(flag))
 for t in (2.9, 3.0, 3.1):
-    print(f"t = {t}: f_uk S235/S275/S355 =", [Steel_EN10025_2(g, t).f_uk for g in REF], "| EN 10025-2: t < 3 -> 360/430/510 ; t >= 3 -> 360/410/470")
+    print(f"t = {t}: f_uk S235/S275/S355 =", [Steel_EN10025_2(g, t, young=200000.0).f_uk for g in REF], "| EN 10025-2: t < 3 -> 360/430/510 ; t >= 3 -> 360/410/470")
 print("default arguments of Steel_EN10025_2: t = 0, young = 200000 (EN 1993-1-1 3.2.6: E = 210000 MPa)")
 for kind in ("transfer", "characteristic", "quasi_permanent"):
     try:

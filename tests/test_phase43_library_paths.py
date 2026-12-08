@@ -23,9 +23,9 @@ from gensec.io_yaml import load_yaml
 
 def test_unknown_steel_grade_is_refused():
     from gensec.materials.en10025_properties import Steel_EN10025_2
-    assert Steel_EN10025_2("S355", t=20).f_yk == 345
+    assert Steel_EN10025_2("S355", t=20, young=200000.0).f_yk == 345
     with pytest.raises(ValueError, match="unknown grade 'S335'"):
-        Steel_EN10025_2("S335", t=20)
+        Steel_EN10025_2("S335", t=20, young=200000.0)
 
 
 # --- #3 -------------------------------------------------------------------

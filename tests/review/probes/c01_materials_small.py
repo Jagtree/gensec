@@ -45,10 +45,10 @@ case(P, "Concrete tension branch array: sigma = Ec*eps up to fct", lambda: ct.st
 case(P, "Concrete tension tangent array", lambda: ct.tangent_array(np.array([3e-5, -1e-3])), lambda r: abs(r[0] - 30000.0) < 1e-9)
 case(P, "Concrete.reference_modulus with no code: EN Table 3.1 E_cm(C30) = 32837", lambda: c.reference_modulus(), "raises", note="no code declared on the material: refusal, not a default")
 # ---- EN 10025-2
-case(P, "Steel_EN10025_2 repr", lambda: repr(EN.Steel_EN10025_2("S355", t=20)), "runs")
-case(P, "Steel_EN10025_2 t = 120 (Table 7: 295 MPa)", lambda: EN.Steel_EN10025_2("S355", t=120).f_yk, ("eq", 295.0, 0.0))
-case(P, "Steel_EN10025_2 t = 200 refused", lambda: EN.Steel_EN10025_2("S355", t=200), "raises")
-case(P, "DEFECT R-58 #1: Steel_EN10025_2 unknown grade S335 (typo) gives f_yk = 0 instead of a refusal", lambda: EN.Steel_EN10025_2("S335", t=20).f_yk, ("eq", 0.0, 0.0), note="properties.get(grade, (0, 0))")
+case(P, "Steel_EN10025_2 repr", lambda: repr(EN.Steel_EN10025_2("S355", t=20, young=200000.0)), "runs")
+case(P, "Steel_EN10025_2 t = 120 (Table 7: 295 MPa)", lambda: EN.Steel_EN10025_2("S355", t=120, young=200000.0).f_yk, ("eq", 295.0, 0.0))
+case(P, "Steel_EN10025_2 t = 200 refused", lambda: EN.Steel_EN10025_2("S355", t=200, young=200000.0), "raises")
+case(P, "DEFECT R-58 #1: Steel_EN10025_2 unknown grade S335 (typo) gives f_yk = 0 instead of a refusal", lambda: EN.Steel_EN10025_2("S335", t=20, young=200000.0).f_yk, ("eq", 0.0, 0.0), note="properties.get(grade, (0, 0))")
 # ---- prestress properties
 case(P, "gamma_s override 1.2", lambda: PP.gamma_s_prestress("F", "EC2", gamma_s_override=1.2), ("eq", 1.2, 0.0))
 case(P, "gamma_s unknown NA refused", lambda: PP.gamma_s_prestress("F", "Atlantis"), "raises")

@@ -48,18 +48,20 @@ class Steel_plate:
 
     """
 
-    def __init__(self, grade, t=0, young=200000):
+    def __init__(self, grade, t, young):
         """Initialise the base steel object.
 
         Parameters
         ----------
         grade : str
             The steel grade designation (e.g. ``'S355'``).
-        t : float, optional
-            Thickness of the steel element [mm].  Default is 0
-            (thickness-independent context).
-        young : float, optional
-            Young's modulus [MPa].  Default is 200 000 MPa.
+        t : float
+            Thickness of the steel element [mm].  Required (Phase 44
+            L-7: until then 0 by default).
+        young : float
+            Young's modulus [MPa].  Required (Phase 44 L-7, REVIEW_02
+            R-30: until then 200 000 MPa by default; EN 1993-1-1 gives
+            another value, and a modulus is the caller's to state).
 
         """
         self.grade = grade
@@ -84,8 +86,8 @@ class Steel_EN10025_2(Steel_plate):
     def __init__(
         self,
         grade,
-        t=0,
-        young=200000
+        t,
+        young,
     ):
         """Initialise a carbon steel object as per NF EN 10025-2.
 
@@ -97,10 +99,10 @@ class Steel_EN10025_2(Steel_plate):
         ----------
         grade : str
             The steel grade (``'S235'``, ``'S275'``, or ``'S355'``).
-        t : float, optional
-            Thickness of the element [mm].  Default is 0.
-        young : float, optional
-            Young's modulus [MPa].  Default is 200 000 MPa.
+        t : float
+            Thickness of the element [mm].  Required (Phase 44 L-7).
+        young : float
+            Young's modulus [MPa].  Required (Phase 44 L-7, R-30).
 
         Raises
         ------

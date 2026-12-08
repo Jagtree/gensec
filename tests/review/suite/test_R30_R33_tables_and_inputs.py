@@ -10,8 +10,8 @@ from gensec.materials.en10025_properties import Steel_EN10025_2
 
 def test_O21_en10025_S275_S355_yield_by_thickness():
     T = [10, 20, 50, 70, 90, 120]
-    assert [Steel_EN10025_2("S275", t).f_yk for t in T] == [275, 265, 255, 245, 235, 225]
-    assert [Steel_EN10025_2("S355", t).f_yk for t in T] == [355, 345, 335, 325, 315, 295]
+    assert [Steel_EN10025_2("S275", t, young=200000.0).f_yk for t in T] == [275, 265, 255, 245, 235, 225]
+    assert [Steel_EN10025_2("S355", t, young=200000.0).f_yk for t in T] == [355, 345, 335, 325, 315, 295]
 
 
 def test_O21_sls_limits_k1_k2_k3_k5():
@@ -22,11 +22,11 @@ def test_O21_sls_limits_k1_k2_k3_k5():
 
 
 def test_R30_S235_between_16_and_40_mm():
-    assert Steel_EN10025_2("S235", 20).f_yk == 225
+    assert Steel_EN10025_2("S235", 20, young=200000.0).f_yk == 225
 
 
 def test_R30_tensile_strength_at_3_mm():
-    assert Steel_EN10025_2("S355", 3.0).f_uk == 470
+    assert Steel_EN10025_2("S355", 3.0, young=200000.0).f_uk == 470
 
 
 def test_R31_bar_outside_the_section_is_refused():

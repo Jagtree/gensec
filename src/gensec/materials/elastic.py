@@ -96,7 +96,7 @@ class LinearElastic(Material):
     33000.0
     """
 
-    E: float = 0.0
+    E: float          # required (Phase 44 L-7: the 0.0 placeholder was refused anyway)
     eps_lim: float = 0.05
     name: str = ""
 
@@ -214,4 +214,4 @@ class LinearElastic(Material):
         """
         eps = np.asarray(eps, dtype=float)
         return np.full_like(eps, self.E)
-# GENSEC-COMPLETE phase=41 utc=2026-11-07T14:22:41Z sha256=9d3d35f0d41a3f747276cfe0d877ff65771d1f63992eaf4497d32fc3cd2159db body_lines=216
+# GENSEC-COMPLETE phase=44 utc=2026-12-08T18:40:57Z sha256=42e98aa9643cbbbca0a2346fc972fc0b5960bdf3946a7553386ece694d3f0e8e body_lines=216
