@@ -1,0 +1,353 @@
+Benchmark Example No. 20
+Design of a Steel I-section for Bending, Shear
+and Axial Force
+SOFiSTiK| 2026
+VERiFiCATiON
+DCE-EN20 Design of a Steel I-section for Bending, Shear and Axial Force
+VERiFiCATiON Manual, Service Pack 2026-6 Build 29
+Copyright © 2026 by SOFiSTiK AG, Nuremberg, Germany.
+SOFiSTiK AG
+HQ Nuremberg Office Garching
+Flataustraße 14 Parkring 2
+90411 N¨urnberg 85748 Garching bei M ¨unchen
+Germany Germany
+T +49 (0)911 39901-0 T +49 (0)89 315878-0
+F +49(0)911 397904 F +49 (0)89 315878-23
+info@sofistik.com
+www.sofistik.com
+This manual is protected by copyright laws. No part of it may be translated, copied or reproduced, in any form or by
+any means, without written permission from SOFiSTiK AG. SOFiSTiK reserves the right to modify or to release
+new editions of this manual.
+The manual and the program have been thoroughly checked for errors. However, SOFiSTiK does not claim that
+either one is completely error free. Errors and omissions are corrected as soon as they are detected.
+The user of the program is solely responsible for the applications. We strongly encourage the user to test the
+correctness of all calculations at least by random sampling.
+Front Cover
+© Autobahn GmbH des Bundes| Photo: Christoph Seelbach
+Design of a Steel I-section for Bending, Shear and Axial Force
+Overview
+Design Code Family(s): EN
+Design Code(s): EN 1993-1-1
+Module(s): AQB
+Input file(s): usage interact.dat
+1 Problem Description
+The problem consists of a steel I section, as shown in Fig. 1. The cross-section is loaded with bending,
+shear and axial force. The required result is the utilization of the ultimate bearing capacity. The formulas
+provided in the Eurocode for that purpose are not generally applicable for all types of sections and do
+not allow a direct evaluation of this value, so it is common, that software implementations will deviate in
+some parts from the suggested procedure.
+First it will be shown that a loading below the ultimate capacity will be covered by selected software even
+if deviations in the applied formulas will affect the expected results slightly. Then it will be demonstrated
+that an advanced analysis using additional features within the provisions of the design code allows a
+better approach to the ultimate capacity.
+y
+z
+b
+h My
+Vz
+tr
+tƒ
+Figure 1: Problem Description
+Table 1: Model Properties
+Material Properties Geometric Properties Loading
+S 235 HEM 500 Vz = 1400kN
+γM0 = 1.00 b = 306mm M y = 450 kNm
+h = 524mm N =−5000 kN
+tƒ = 40mm,t = 21mm
+r = 27mm
+A = 344.298cm2 Sectional Class 1
+SOFiSTiK 2026| Benchmark No. 20 3
+Design of a Steel I-section for Bending, Shear and Axial Force
+2 Reference Solution
+As significant shear and axial forces are present allowance should be made for the effect of both shear
+force and axial force on the resistance moment. The content of this problem is covered by the following
+parts of EN 1993-1-1:2005 [1]:
+• Structural steel (Section 3.2 )
+• Resistance of cross-sections (Section 6.2)
+3 Model and Results
+The section, a HEM 500, with properties as defined in Table 1, is to be designed for an ultimate moment
+My, a shear forceVz and an axial forceN, with respect to EN 1993-1-1:2005 [1]. The utilisation level of
+allowable plastic forces are calculated and compared to software results. The results are given in Table
+2.
+Table 2: Results
+Result SOF . Ref.
+Util. levelN 0.618 0 .618
+Util. levelNEd/NV,Rd 0.712 0 .712
+Util. levelVz 0.797 0 .797
+Util. levelMy 0.270 0 .270
+Total util. levelMy,red (EN 1993-1-1) 0.952 0 .846
+4 Benchmark No. 20| SOFiSTiK 2026
+Design of a Steel I-section for Bending, Shear and Axial Force
+4 Design Process 1
+The calculation steps of the reference solution are presented below.
+Neither the axial force (see EN 1993-1-1, 6.2.9.1 (4)) nor the shear
+force (see EN 1993-1-1, 6.2.10) can be neglected.
+Material:
+Structural Steel S 235
+ƒy = 235 N/mm 2
+Cross-sectional properties:
+Wp,y = 7094.2cm2 Plastic section modulus of HEM 500
+w.r.t. y-
+AV,z =A− 2·b·tƒ + (t + 2·r)·tƒ but not less thanη·h·t 6.2.6 (3)a: The shear area AV,z may be
+taken as follows for rolled I-sections with
+load parallel to the web
+η may be conservatively taken equal to
+1.0
+h =h− 2·tƒ = 44.4cm
+AV,z = 129.498 cm2> 1· 44.4· 2.1 = 93.24 Partial factorγM0 = 1.0
+V,z =
+AV,z
+A
+=
+129.5
+344.3
+= 0.376
+A =A− 2·b·tƒ = 99.498 cm2
+ =
+AV
+A
+=
+99.5
+344.3
+= 0.289 6.2.9.1 (5):  =
+A− 2·b·tƒ
+A
+Vp,Rd,z =
+129.498· 235/
+p
+3
+1.00
+= 1757 kN 6.2.6 (3)a: The shear area AVz may be
+taken as follows for rolled I - sections
+with load parallel to the web
+Mc,Rd =
+Wp,y·ƒy
+γM0
+= 1667 kNm 6.2.5 (2), Eq. 6.13: The design resis-
+tance for bending, for Class 1 cross-
+section
+Where the shear and axial force are present allowance should be made
+for the effect of both shear force and axial force on resistance moment. 6.2.10 (1): Bending, shear and axial
+force
+Provided that the design value of the shear force VEd does not exceed
+the 50% of the design plastic shear resistance Vp,Rd no reduction of
+the resistances for bending and axial force need to be made.
+VEd≤ 0.5·Vp,Rd 6.2.10 (2)
+VEd
+Vp,Rd,z
+= 0.797> 0.5
+→ shear resistance limit exceeded 6.2.10 (3): Bending shear and axial
+force
+Provided that the design value of the shear forceVEd exceeds the 50%
+of the design plastic shear resistance Vp,Rd,z , the design resistance
+of the cross-section to combinations of moment and axial force should
+be calculated using a reduced yield strength (1−ρ)·ƒy for the shear
+area. Therefore all following formulas will be modified for the shear force
+allowance.
+1The sections mentioned in the margins refer to EN 1993-1-1:2005 [1] unless other-
+wise specified.
+SOFiSTiK 2026| Benchmark No. 20 5
+Design of a Steel I-section for Bending, Shear and Axial Force
+ρ =
+ 2·VEd
+Vp,Rd,z
+− 1
+2
+= 0.3526.2.10 (3) the design resistance should
+be calculated using a reduced yield
+strength (1−ρ)·ƒy for the shear area
+My,V,Rd =
+
+Wp,y−
+ρ·A2
+4·t
+
+·ƒy
+γM0
+= 1581 kNm6.2.8 (5): Eq. 6.30: The reduced de-
+sign plastic resistance moment allowing
+for shear force may alternatively be ob-
+tained for I-sections with equal flanges
+and bending about major axis
+My
+My,V,Rd
+= 0.277
+My
+Mc,Rd
+= 0.270 with no reduction
+Np,Rd =
+A·ƒy
+γM0
+= 8091 kN6.2.4 (2), Eq. 6.10: The design resis-
+tance for compression
+NV,Rd =Np,Rd· (1−V,z·ρ)
+NV,Rd = 7018.6kN
+n =
+NEd
+NV,Rd
+= 0.712
+NEd
+Np,Rd
+= 0.618 with no reduction
+Where an axial force is present, allowance should be made for its effect
+on the plastic moment resistance.6.2.9.1 (1): Bending and axial force -
+Class 1 and 2 cross-sections
+NEd >mn
+
+
+
+0.25·NV,Rd
+0.5·h·t·ƒy· (1−ρ)
+γM0
+6.2.9.1 (4): For doubly symmetrical
+I-sections, allowance need not to be
+made for the effect of the axial force on
+the plastic resistance moment about the
+y-y axis when the criteria are satisfied.
+NEd = 5000 >mn
+(
+1754.7kN
+709.5kN
+→ consideration of axial force in interaction
+MN,y,Rd =MV,y,Rd·
+1−n
+1− 0.5·α∗6.2.9.1 (5): Eq. 6.36-6.38: reduced de-sign plastic resistance moment allow-
+ing for I-sections with equal flanges and
+bending about major axis. andMN,y,Rd≤MV,y,Rd
+n =
+NEd
+NV,Rd
+= 0.712
+∗ =mn
+
+
+
+A− 2·b·tƒ
+A
+=
+344.4− 2· 30.6· 4
+344.4
+= 0.289
+0.5
+∗ = 0.289
+MN,y,Rd = 1581·
+1− 0.712
+1− 0.5· 0.289
+= 531 kNm
+My,Ed
+MNV,y,Rd
+=
+450
+531
+= 0.846
+6 Benchmark No. 20| SOFiSTiK 2026
+Design of a Steel I-section for Bending, Shear and Axial Force
+Alternative solution (see evaluation below):
+My,V,Rd =
+
+7094−
+0.352· 129.52
+4· 2.1
+
+·ƒy Using A = A = AVz insead of
+three different values: 93.2̸= 99.5̸=
+129.5
+Hit: The reduction by the plastic bend-
+ing resistance of the web may be ob-
+tained with a better precision.
+My,V,Rd = 1501.8kNm
+MN,y,Rd =
+1− 0.712
+1− 0.5· 0.376
+· 1501 = 532 kNm
+MEd
+MNV,y,Rd
+=
+450
+532
+= 0.846
+SOFiSTiK 2026| Benchmark No. 20 7
+Design of a Steel I-section for Bending, Shear and Axial Force
+5 Conclusion
+Interaction formulas are not expected to be true for all cases [2]. Thus deviations are unavoidable.
+The first reason of the deviation is that the interaction formulas are not linear. Thus an utilisation factor
+of 0.5 does not mean that the ultimate load is twice the current loading. If the utilisation factor of the
+normal force or the shear force become 1.0 or larger then the formulas are not applicable any more. So
+the utilisation formula should be rewritten from the original form of:
+M
+My,V,Rd
+·
+1− 0.5·
+
+1−
+N
+NV,Rd
+≤ 1.00 (1)
+to the completely equivalent form:
+M
+My,V,Rd
+· (1− 0.5·Vz ) +
+N
+NV,rd
+≤ 1.00 (2)
+These are two different curves intersecting for the critical value of 1.0, but the singularity for the utilisation
+N/NV,Rd = 1 is avoided. The second formula yields a value of 0.956 with the EN reference data.
+The simplified interaction according to equation 6.2 of EN 1993-1-1 yields an utilisation value of 1.04.
+Program RUBSTAHL QST -I [2] yields an utilisation of 1.00.
+The second reason for the deviations is that the software follows a more general principle and uses only
+a single value for the shear capacity as indicated in the last row of table 2. Thus the software has to
+select either the web only or the dog-bone-shape including parts of the flanges, as can be visualized in
+Fig. 2.
+AVzAV
+Figure 2: Different shear areas for steel section
+These deviations become larger, if we try to find the true capacity of the section. It has to be noted,
+that most interaction formulas for shear and normal stress are working with partial areas and are not
+accounting for the true interaction of stresses. There are different possibilities in the literature and there
+are some numerical procedures by Katz [3] or Osterrieder [4] allowing for more detailed evaluations.
+The solution with the optimization process from Osterrieder [4] yields a true utilisation factor of 0.93 for
+the given forces. Thus the true ultimate plastic force combination is: N = 5380 kN, Vz = 1505 kN,
+My = 483.9 kNm. The software provides for these forces with the modified interaction formulas an
+utilisation of 1.08. If one follows strictly the design code, much higher values of about 2.7 are obtained,
+showing the strong non proportionality of those formulas.
+8 Benchmark No. 20| SOFiSTiK 2026
+Design of a Steel I-section for Bending, Shear and Axial Force
+The solution according to Katz [3] uses a non-linear analysis, thus we have finite strains and the hard-
+ening effect of the steel strain law is used, as indicated in EN 1993-1-5:2006 Appendix C.6 [5]. Then it
+is no problem to obtain even higher ultimate forces: N = 5800 kN,Vz = 1624 kN,My = 522 kNm,
+giving a utilisation factor of 0.86 for the given loading. The normal and shear stress distribution in Figure
+3 is obtained with a maximum compressive strain of−1.61%◦.
+-225.70 -191.31
+-94.01
+-53.53
+Non linear Shear Stress, f = 1.080
+94.24
+52.89
+61.98
+120.21
+133.88
+141.53
+146.41
+132.45
+Non linear von Mises stress, f = 1.080
+226.67 197.35
+233.96168.56
+170.36
+214.98
+235.54
+247.30
+254.66
+Non linear Axial Stress, f = 1.080
+AV
+Figure 3: Non-linear normal and shear stress distribution
+6 Literature
+[1] EN 1993-1-1: Eurocode 3: Design of steel structures, Part 1-1: General rules and rules for buildings .
+CEN. 2005.
+[2] R. Kindmann and U. Kr ¨uger. Stahlbau, T eil 1: Grundlagen. Ernst & Sohn, 2015.
+[3] C. Katz. “Fließzonentheorie mit Interaktion aller Stabschnittgr ¨oßen bei Stahltragwerken”. In:
+Stahlbau (1997).
+[4] P . Osterrieder. “Plastic Bending and Torsion of Open Thin-Walled Steel Members”. In: Proceedings
+of EUROSTEEL 2005, 4th European Conference on Steel and Composite Structures (Maastricht,
+2005).
+[5] DIN EN 1993-1-5: Eurocode 3: Design of steel structures, Part 1-5: Plated structural elements -
+German version EN 1993-1-1:2006 + AC:2009 . CEN. 2010.
+SOFiSTiK 2026| Benchmark No. 20 9

@@ -1,0 +1,2843 @@
+<!doctype html>
+<html class="no-js" lang="en" data-content_root="">
+  <head><meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width,initial-scale=1"/>
+    <meta name="color-scheme" content="light dark"><meta name="generator" content="Docutils 0.19: https://docutils.sourceforge.io/" />
+<link rel="search" title="Search" href="search.html" />
+
+    <!-- Generated with Sphinx 6.2.1 and Furo 2023.09.10 -->
+        <title>SOFiSTiK VERiFiCATiON Benchmarks 2026</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css" />
+    <link rel="stylesheet" type="text/css" href="_static/styles/furo.css?digest=369552022d0b975c8e74270ce6eabe0fb7978f24" />
+    <link rel="stylesheet" type="text/css" href="_static/graphviz.css" />
+    <link rel="stylesheet" type="text/css" href="_static/copybutton.css" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.4cbf315f70debaebd550c87a6162cf0f.min.css" />
+    <link rel="stylesheet" type="text/css" href="_static/styles/furo-extensions.css?digest=30d1aed668e5c3a91c3e3bf6a60b675221979f0e" />
+    <link rel="stylesheet" type="text/css" href="_static/sofistik_furo.css" />
+    <link rel="stylesheet" type="text/css" href="_static/fa/css/fontawesome.min.css" />
+    <link rel="stylesheet" type="text/css" href="_static/fa/css/regular.min.css" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f8f8f8;
+  --color-code-foreground: black;
+  --color-brand-primary: #00AAF5;
+  --color-brand-content: #00AAF5;
+  --color-sidebar-link-text: #00AAF5;
+  --color-foreground-primary: #3b3b3b;
+  --font-stack: Roboto, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif, Apple Color Emoji, Segoe UI Emoji;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+      }
+    }
+  }
+</style>
+
+    
+    <style type="text/css" id="CookieConsentStateDisplayStyles">
+        .cookieconsent-optin,
+        .cookieconsent-optin-preferences,
+        .cookieconsent-optin-statistics,
+        .cookieconsent-optin-marketing {
+            display: none;
+        }
+
+        .cookieconsent-optout-preferences,
+        .cookieconsent-optout-statistics,
+        .cookieconsent-optout-marketing,
+        .cookieconsent-optout {
+            display: block;
+            display: initial;
+            }
+    </style></head>
+  <body>
+    <script async id="Cookiebot" src="https://consent.cookiebot.com/uc.js" data-cbid="5b7be9d0-91df-405b-8897-7047594afd88" data-blockingmode="auto" type="text/javascript"></script>
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-half" viewBox="0 0 24 24">
+    <title>Auto light/dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-shadow">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M13 12h5" />
+      <path d="M13 15h4" />
+      <path d="M13 18h1" />
+      <path d="M13 9h4" />
+      <path d="M13 6h1" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc">
+<label class="overlay sidebar-overlay" for="__navigation">
+  <div class="visually-hidden">Hide navigation sidebar</div>
+</label>
+<label class="overlay toc-overlay" for="__toc">
+  <div class="visually-hidden">Hide table of contents sidebar</div>
+</label>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <div class="visually-hidden">Toggle site navigation sidebar</div>
+        <i class="icon"><svg><use href="#svg-menu"></use></svg></i>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="#"><div class="brand">SOFiSTiK VERiFiCATiON Benchmarks 2026</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle">
+          <div class="visually-hidden">Toggle Light / Dark / Auto color theme</div>
+          <svg class="theme-icon-when-auto"><use href="#svg-sun-half"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+        <div class="visually-hidden">Toggle table of contents sidebar</div>
+        <i class="icon"><svg><use href="#svg-toc"></use></svg></i>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><a class="sidebar-brand" href="#">
+  
+  <div class="sidebar-logo-container">
+    <img class="sidebar-logo" src="_static/sofistik-no-text.svg" alt="Logo"/>
+  </div>
+  
+  <span class="sidebar-brand-text">SOFiSTiK VERiFiCATiON Benchmarks 2026</span>
+  
+</a><form class="sidebar-search-container" method="get" action="search.html" role="search">
+  <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
+  
+</div>
+</div><div class="version-selector-container">
+    <div class="version-selector">
+        Versions
+    </div>
+    <script src="_static/sofistik-version-selector.js" type="application/javascript" data-cookieconsent="ignore" ></script>
+    <script type="application/javascript" data-cookieconsent="ignore" >
+        window.addEventListener("load", function () { setup_version_selector("verification", "2026", "en", "index") });
+    </script>
+</div>
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          
+<div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle">
+              <div class="visually-hidden">Toggle Light / Dark / Auto color theme</div>
+              <svg class="theme-icon-when-auto"><use href="#svg-sun-half"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+            <div class="visually-hidden">Toggle table of contents sidebar</div>
+            <i class="icon"><svg><use href="#svg-toc"></use></svg></i>
+          </label>
+        </div>
+        <article role="main">
+          <section id="list-of-verification-benchmarks">
+<h1>List of VERiFiCATiON Benchmarks<a class="headerlink" href="#list-of-verification-benchmarks" title="Permalink to this heading">#</a></h1>
+<section id="about-sofistik">
+<h2>About SOFiSTiK<a class="headerlink" href="#about-sofistik" title="Permalink to this heading">#</a></h2>
+<p>SOFiSTiK is Europe’s leading manufacturer of construction software for analysis, design, and detailing.
+Over 2,000 customers worldwide use the company’s solutions to build large and complex infrastructure and buildings
+or implement special projects. These include the Bosporus Bridge in Istanbul and the new Leverkusen Bridge spanning the Rhine.
+Visit <a class="reference external" href="https://www.sofistik.com/en/company/about-us" rel="noopener noreferrer" target="_blank">our
+Website</a> to know more about us.</p>
+</section>
+<section id="design-code-benchmarks">
+<h2>Design Code Benchmarks<a class="headerlink" href="#design-code-benchmarks" title="Permalink to this heading">#</a></h2>
+<aside class="sidebar">
+<p class="sidebar-title"><strong>Filter options</strong></p>
+<table style="width: 100%">
+   <tr class="header">
+      <th>
+         <form action="javascript:myFunctionDesign()">
+            <input list="dcb_b0"
+                   name="name_dcb0"
+                   id="input_dcb0"
+                   onclick="Reset()"
+                   placeholder="ID.."
+                   title="Type in a name"
+                   autocomplete="off">
+            <datalist id="dcb_b0">
+               <option value="">
+            </datalist>
+         </form>
+      </th>
+   </tr>
+   <tr>
+      <th>
+         <form action="javascript:myFunctionDesign()">
+            <input list="dcb_b1"
+                   name="name_dcb1"
+                   id="input_dcb1"
+                   onclick="Reset()"
+                   placeholder="Benchmark title.."
+                   title="Type in a name"
+                   autocomplete="off">
+            <datalist id="dcb_b1">
+               <option value="">
+            </datalist>
+         </form>
+      </th>
+   </tr>
+   <tr>
+      <th>
+         <form action="javascript:myFunctionDesign()">
+            <select id="input_dcb2"
+                    name="name_dcb2"
+                    onchange="this.id=this.options[this.selectedIndex].id">
+               <option disabled selected value> -- design code family -- </option>
+            <option id="input_dcb2" value="DIN">DIN</option>
+
+            <option id="input_dcb2" value="EN">EN</option>
+
+            <option id="input_dcb2" value="MC">MC</option>
+
+            <option id="input_dcb2" value="SIA">SIA</option>
+
+            </select>
+         </form>
+      </th>
+   </tr>
+   <tr>
+      <th>
+         <form action="javascript:myFunctionDesign()">
+            <select id="input_dcb3"
+                    name="name_dcb3"
+                    onchange="this.id=this.options[this.selectedIndex].id">
+               <option disabled selected value> -- design code -- </option>
+            <option id="input_dcb3" value="DIN EN 1992-1-1">DIN EN 1992-1-1</option>
+
+            <option id="input_dcb3" value="DIN EN 1992-2">DIN EN 1992-2</option>
+
+            <option id="input_dcb3" value="DIN EN 1993-1-1">DIN EN 1993-1-1</option>
+
+            <option id="input_dcb3" value="EN 1992-1-1">EN 1992-1-1</option>
+
+            <option id="input_dcb3" value="EN 1993-1-1">EN 1993-1-1</option>
+
+            <option id="input_dcb3" value="MC 1990">MC 1990</option>
+
+            <option id="input_dcb3" value="MC 2010">MC 2010</option>
+
+            <option id="input_dcb3" value="SIA 262">SIA 262</option>
+
+            </select>
+         </form>
+      </th>
+   </tr>
+   <tr>
+      <th>
+         <form action="javascript:myFunctionDesign()">
+            <select id="input_dcb4"
+                    name="name_dcb4"
+                    onchange="this.id=this.options[this.selectedIndex].id">
+               <option disabled selected value> -- topic -- </option>
+            <option id="input_dcb4" value="Concrete Structure">Concrete Structure</option>
+
+            <option id="input_dcb4" value="Steel Structures">Steel Structures</option>
+
+            </select>
+         </form>
+      </th>
+   </tr>
+   <tr>
+      <th>
+         <form action="javascript:myFunctionDesign()">
+            <select id="input_dcb5"
+                    name="name_dcb5"
+                    onchange="this.id=this.options[this.selectedIndex].id">
+               <option disabled selected value> -- module -- </option>
+            <option id="input_dcb5" value="AQB">AQB</option>
+
+            <option id="input_dcb5" value="AQUA">AQUA</option>
+
+            <option id="input_dcb5" value="ASE">ASE</option>
+
+            <option id="input_dcb5" value="BDK">BDK</option>
+
+            <option id="input_dcb5" value="BEAM">BEAM</option>
+
+            <option id="input_dcb5" value="BEMESS">BEMESS</option>
+
+            <option id="input_dcb5" value="COLUMN">COLUMN</option>
+
+            <option id="input_dcb5" value="CSM">CSM</option>
+
+            <option id="input_dcb5" value="DECREATOR">DECREATOR</option>
+
+            <option id="input_dcb5" value="TENDON">TENDON</option>
+
+            </select>
+         </form>
+      </th>
+   </tr>
+   <tr>
+      <th>
+         <button onclick="myFunctionDesign()"
+                 style="border: none;
+                        height: 30px;
+                        font-family: Roboto, Arial, Verdana;
+                        background-color: #ffc600;">
+            Filter
+         </button>
+         <button onclick="clearFilterDesign()"
+                 style="border: none;
+                        height: 30px;
+                        font-family: Roboto, Arial, Verdana;
+                        background-color: #ffc600;">
+            Clear filter
+         </button>
+      </th>
+   </tr>
+</table></aside>
+<p>In the PDF document of the respective benchmark an overview table is provided with all
+corresponding categories, as well as the name of the corresponding input file (attached
+in the table below as a ZIP file). The following categories can be filtered:</p>
+<ul class="simple">
+<li><p>Benchmark ID,</p></li>
+<li><p>Benchmark Title,</p></li>
+<li><p>Design Code Family,</p></li>
+<li><p>Design Code,</p></li>
+<li><p>Topic and</p></li>
+<li><p>Modules.</p></li>
+</ul>
+<p>You may also download the full PDF <a target="_blank" href="_static/verification/pdf/verification_dcb.pdf" title="verification_dcb.pdf">
+   <span class="icon icon--20 icon_pdf_file"></span>
+</a> and ZIP <a target="_blank" href="_static/verification/zip/dcbenchmarks.zip" title="dcbenchmarks.zip">
+   <span class="icon icon--20 icon_zip_file"></span>
+</a> file with all
+examples.</p>
+<style>
+  .icon {
+    display: inline-block;
+    vertical-align: baseline;
+    background-repeat: no-repeat;
+    background-position: center center;
+    background-size: contain;
+  }
+
+  .icon--20 {
+    width: 20px;
+    height: 20px;
+  }
+
+/* Always declare the PNG before the SVG. */
+  .icon_zip_file {
+    background-image: url("_static/icons/i_zip_file.svg"), none; /* Modern */
+  }
+
+  .icon_pdf_file {
+    background-image: url("_static/icons/i_pdf_file.svg"), none; /* Modern */
+  }
+</style>
+
+<table id="myTableDesign">
+   <tr class="header">
+      <th style="width:80px;">ID</th>
+      <th style="width:auto;">Benchmark Title</th>
+      <th style="width:auto;">Design Code<br />Family</th>
+      <th style="width:auto;">Design Code</th>
+      <th style="width:auto;">Topic</th>
+      <th style="width:auto;">Module</th>
+      <th style="width:120px;"></th>
+   </tr>
+
+   <tr>
+      <td>DCE-EN1</td>
+      <td>
+         Design of Slab for Bending
+      </td>
+      <td>DIN</td>
+      <td>DIN EN 1992-1-1</td>
+      <td>Concrete Structure</td>
+      <td>AQB</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/dce-en1.zip" title="dce-en1.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/dce-en1.pdf" title="dce-en1.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>DCE-EN10</td>
+      <td>
+         Shear between web and flanges of T-sections
+      </td>
+      <td>DIN</td>
+      <td>DIN EN 1992-1-1</td>
+      <td>Concrete Structure</td>
+      <td>AQB</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/dce-en10.zip" title="dce-en10.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/dce-en10.pdf" title="dce-en10.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>DCE-EN11</td>
+      <td>
+         Shear at the interface between concrete cast
+      </td>
+      <td>DIN</td>
+      <td>DIN EN 1992-1-1</td>
+      <td>Concrete Structure</td>
+      <td>AQB</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/dce-en11.zip" title="dce-en11.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/dce-en11.pdf" title="dce-en11.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>DCE-EN12</td>
+      <td>
+         Crack width calculation of reinforced beam acc. DIN EN 1992-1-1
+      </td>
+      <td>DIN</td>
+      <td>DIN EN 1992-1-1</td>
+      <td>Concrete Structure</td>
+      <td>AQB</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/dce-en12.zip" title="dce-en12.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/dce-en12.pdf" title="dce-en12.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>DCE-EN13</td>
+      <td>
+         Design of a Steel I-section for Bending and Shear
+      </td>
+      <td>EN</td>
+      <td>EN 1993-1-1</td>
+      <td>Steel Structures</td>
+      <td>AQB,AQUA</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/dce-en13.zip" title="dce-en13.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/dce-en13.pdf" title="dce-en13.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>DCE-EN14</td>
+      <td>
+         Classification of Steel Cross-sections
+      </td>
+      <td>EN</td>
+      <td>EN 1993-1-1</td>
+      <td>Steel Structures</td>
+      <td>AQB</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/dce-en14.zip" title="dce-en14.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/dce-en14.pdf" title="dce-en14.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>DCE-EN15</td>
+      <td>
+         Buckling Resistance of Steel Members
+      </td>
+      <td>EN</td>
+      <td>EN 1993-1-1</td>
+      <td>Steel Structures</td>
+      <td>BDK</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/dce-en15.zip" title="dce-en15.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/dce-en15.pdf" title="dce-en15.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>DCE-EN17</td>
+      <td>
+         Stress Calculation at a Rectangular Prestressed Concrete CS
+      </td>
+      <td>DIN</td>
+      <td>DIN EN 1992-1-1</td>
+      <td>Concrete Structure</td>
+      <td>AQB,TENDON</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/dce-en17.zip" title="dce-en17.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/dce-en17.pdf" title="dce-en17.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>DCE-EN18</td>
+      <td>
+         Creep and Shrinkage Calculation of a Rectangular Prestressed Concrete CS
+      </td>
+      <td>DIN</td>
+      <td>DIN EN 1992-1-1</td>
+      <td>Concrete Structure</td>
+      <td>AQB,CSM</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/dce-en18.zip" title="dce-en18.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/dce-en18.pdf" title="dce-en18.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>DCE-EN19</td>
+      <td>
+         Fatigue of a Rectangular Reinforced Concrete CS
+      </td>
+      <td>DIN</td>
+      <td>DIN EN 1992-1-1</td>
+      <td>Concrete Structure</td>
+      <td>AQB</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/dce-en19.zip" title="dce-en19.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/dce-en19.pdf" title="dce-en19.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>DCE-EN2</td>
+      <td>
+         Design of a Rectangular CS for Bending
+      </td>
+      <td>DIN</td>
+      <td>DIN EN 1992-1-1</td>
+      <td>Concrete Structure</td>
+      <td>AQB</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/dce-en2.zip" title="dce-en2.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/dce-en2.pdf" title="dce-en2.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>DCE-EN20</td>
+      <td>
+         Design of a Steel I-section for Bending, Shear and Axial Force
+      </td>
+      <td>EN</td>
+      <td>EN 1993-1-1</td>
+      <td>Steel Structures</td>
+      <td>AQB</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/dce-en20.zip" title="dce-en20.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/dce-en20.pdf" title="dce-en20.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>DCE-EN21</td>
+      <td>
+         Real Creep and Shrinkage Calculation of a T-Beam Prestressed CS
+      </td>
+      <td>EN</td>
+      <td>EN 1992-1-1</td>
+      <td>Concrete Structure</td>
+      <td>CSM</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/dce-en21.zip" title="dce-en21.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/dce-en21.pdf" title="dce-en21.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>DCE-EN22</td>
+      <td>
+         Stress Relaxation of Prestressing Steel - EN 1992-1-1
+      </td>
+      <td>EN</td>
+      <td>EN 1992-1-1</td>
+      <td>Concrete Structure</td>
+      <td>AQB, AQUA</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/dce-en22.zip" title="dce-en22.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/dce-en22.pdf" title="dce-en22.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>DCE-EN23</td>
+      <td>
+         Stress Relaxation of Prestressing Steel - DIN EN 1992-1-1
+      </td>
+      <td>DIN</td>
+      <td>DIN EN 1992-1-1</td>
+      <td>Concrete Structure</td>
+      <td>AQB, AQUA</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/dce-en23.zip" title="dce-en23.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/dce-en23.pdf" title="dce-en23.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>DCE-EN24</td>
+      <td>
+         Lateral Torsional Buckling
+      </td>
+      <td>EN</td>
+      <td>EN 1993-1-1</td>
+      <td>Steel Structures</td>
+      <td>BDK</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/dce-en24.zip" title="dce-en24.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/dce-en24.pdf" title="dce-en24.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>DCE-EN25</td>
+      <td>
+         Shear between web and flanges of Hollow CS acc. DIN EN 1992-2
+      </td>
+      <td>DIN</td>
+      <td>DIN EN 1992-1-1,DIN EN 1992-2</td>
+      <td>Concrete Structure</td>
+      <td>AQB</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/dce-en25.zip" title="dce-en25.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/dce-en25.pdf" title="dce-en25.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>DCE-EN27</td>
+      <td>
+         Design of Quad Elements - Layer Design and Baumann Method
+      </td>
+      <td>EN</td>
+      <td>EN 1992-1-1</td>
+      <td>Concrete Structure</td>
+      <td>BEMESS</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/dce-en27.zip" title="dce-en27.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/dce-en27.pdf" title="dce-en27.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>DCE-EN28</td>
+      <td>
+         Design of a T-section for bending and shear using Design Elements
+      </td>
+      <td>DIN</td>
+      <td>DIN EN 1992-1-1</td>
+      <td>Concrete Structure</td>
+      <td> DECREATOR, AQB</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/dce-en28.zip" title="dce-en28.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/dce-en28.pdf" title="dce-en28.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>DCE-EN29</td>
+      <td>
+         Design of restrained steel column
+      </td>
+      <td>DIN</td>
+      <td>DIN EN 1993-1-1</td>
+      <td>Steel Structures</td>
+      <td>BDK</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/dce-en29.zip" title="dce-en29.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/dce-en29.pdf" title="dce-en29.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>DCE-EN3</td>
+      <td>
+         Design of a T-section for Bending
+      </td>
+      <td>DIN</td>
+      <td>DIN EN 1992-1-1</td>
+      <td>Concrete Structure</td>
+      <td>AQB</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/dce-en3.zip" title="dce-en3.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/dce-en3.pdf" title="dce-en3.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>DCE-EN30</td>
+      <td>
+         Steel column with a class 4 cross-section
+      </td>
+      <td>EN</td>
+      <td>EN 1993-1-1</td>
+      <td>Steel Structures</td>
+      <td>BDK,AQB,AQUA</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/dce-en30.zip" title="dce-en30.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/dce-en30.pdf" title="dce-en30.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>DCE-EN31</td>
+      <td>
+         Punching of flat slab acc. DIN EN 1992-1-1
+      </td>
+      <td>DIN</td>
+      <td>DIN EN 1992-1-1</td>
+      <td>Concrete Structure</td>
+      <td>BEMESS</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/dce-en31.zip" title="dce-en31.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/dce-en31.pdf" title="dce-en31.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>DCE-EN32</td>
+      <td>
+         Crack width calculation of reinforced slab acc. DIN EN 1992-1-1
+      </td>
+      <td>DIN</td>
+      <td>DIN EN 1992-1-1</td>
+      <td>Concrete Structure</td>
+      <td>BEMESS</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/dce-en32.zip" title="dce-en32.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/dce-en32.pdf" title="dce-en32.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>DCE-EN33</td>
+      <td>
+         Designing a Reinforced Concrete Column acc. DIN EN 1992-1-1
+      </td>
+      <td>DIN</td>
+      <td>DIN EN 1992-1-1</td>
+      <td>Concrete Structure</td>
+      <td>COLUMN</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/dce-en33.zip" title="dce-en33.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/dce-en33.pdf" title="dce-en33.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>DCE-EN34</td>
+      <td>
+         Elastic Critical Plate Buckling Stress
+      </td>
+      <td>EN</td>
+      <td>EN 1993-1-1</td>
+      <td>Steel Structures</td>
+      <td>ASE</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/dce-en34.zip" title="dce-en34.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/dce-en34.pdf" title="dce-en34.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>DCE-EN38</td>
+      <td>
+         Deflection of Reinforced Concrete Beam
+      </td>
+      <td>DIN</td>
+      <td>DIN EN 1992-1-1</td>
+      <td>Concrete Structure</td>
+      <td>BEAM</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/dce-en38.zip" title="dce-en38.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/dce-en38.pdf" title="dce-en38.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>DCE-EN39</td>
+      <td>
+         Deflection of Reinforced Concrete Beam with Creep and Shrinkage
+      </td>
+      <td>DIN</td>
+      <td>DIN EN 1992-1-1</td>
+      <td>Concrete Structure</td>
+      <td>BEAM</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/dce-en39.zip" title="dce-en39.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/dce-en39.pdf" title="dce-en39.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>DCE-EN4</td>
+      <td>
+         Design of a Rectangular CS for Bending and Axial Force
+      </td>
+      <td>DIN</td>
+      <td>DIN EN 1992-1-1</td>
+      <td>Concrete Structure</td>
+      <td>AQB</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/dce-en4.zip" title="dce-en4.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/dce-en4.pdf" title="dce-en4.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>DCE-EN5</td>
+      <td>
+         Design of a Rectangular CS for Double Bending and Axial Force
+      </td>
+      <td>DIN</td>
+      <td>DIN EN 1992-1-1</td>
+      <td>Concrete Structure</td>
+      <td>AQB</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/dce-en5.zip" title="dce-en5.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/dce-en5.pdf" title="dce-en5.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>DCE-EN6</td>
+      <td>
+         Design of a Rectangular CS for Shear Force
+      </td>
+      <td>EN,DIN</td>
+      <td>DIN EN 1992-1-1,EN 1992-1-1</td>
+      <td>Concrete Structure</td>
+      <td>AQB</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/dce-en6.zip" title="dce-en6.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/dce-en6.pdf" title="dce-en6.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>DCE-EN7</td>
+      <td>
+         Design of a T-section for Shear
+      </td>
+      <td>EN</td>
+      <td>EN 1992-1-1</td>
+      <td>Concrete Structure</td>
+      <td>AQB</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/dce-en7.zip" title="dce-en7.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/dce-en7.pdf" title="dce-en7.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>DCE-EN8</td>
+      <td>
+         Design of a Rectangular CS for Shear and Axial Force
+      </td>
+      <td>DIN</td>
+      <td>DIN EN 1992-1-1</td>
+      <td>Concrete Structure</td>
+      <td>AQB</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/dce-en8.zip" title="dce-en8.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/dce-en8.pdf" title="dce-en8.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>DCE-EN9</td>
+      <td>
+         Design of a Rectangular CS for Shear and Torsion
+      </td>
+      <td>DIN</td>
+      <td>DIN EN 1992-1-1</td>
+      <td>Concrete Structure</td>
+      <td>AQB</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/dce-en9.zip" title="dce-en9.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/dce-en9.pdf" title="dce-en9.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>DCE-MC1</td>
+      <td>
+         Creep and Shrinkage Calculation using the Model Code 2010
+      </td>
+      <td>MC</td>
+      <td>MC 2010</td>
+      <td>Concrete Structure</td>
+      <td>AQB,CSM</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/dce-mc1.zip" title="dce-mc1.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/dce-mc1.pdf" title="dce-mc1.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>DCE-MC2</td>
+      <td>
+         Creep and Shrinkage Calculation using the Model Code 1990
+      </td>
+      <td>MC</td>
+      <td>MC 1990</td>
+      <td>Concrete Structure</td>
+      <td>AQB,CSM</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/dce-mc2.zip" title="dce-mc2.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/dce-mc2.pdf" title="dce-mc2.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>DCE-SIA1</td>
+      <td>
+         Punching of flat slabs acc. SIA 262
+      </td>
+      <td>SIA</td>
+      <td>SIA 262</td>
+      <td>Concrete Structure</td>
+      <td>BEMESS</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/dce-sia1.zip" title="dce-sia1.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/dce-sia1.pdf" title="dce-sia1.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+</table>
+
+<p style="color:red;" id="filtermsg_dcb"></p>
+<script>
+      function clearFilterDesign() {
+         document.getElementById("input_dcb0").value = "";
+         document.getElementById("input_dcb1").value = "";
+         document.getElementById("input_dcb2").selectedIndex  = 0;
+         document.getElementById("input_dcb3").selectedIndex  = 0;
+         document.getElementById("input_dcb4").selectedIndex  = 0;
+         document.getElementById("input_dcb5").selectedIndex  = 0;
+         myFunctionDesign();
+         document.getElementById("filtermsg_dcb").innerHTML = "";
+      }
+
+      function myFunctionDesign() {
+         var input0, input1, input2, input3, input4, input5;
+         var filter0, filter1, filter2, filter3, filter4, filter5;
+         var table, tr, tdA, tdB, i;
+         var numOfVisibleRows = false;
+         input0 = document.getElementById("input_dcb0");
+         input1 = document.getElementById("input_dcb1");
+         input2 = document.getElementById("input_dcb2");
+         input3 = document.getElementById("input_dcb3");
+         input4 = document.getElementById("input_dcb4");
+         input5 = document.getElementById("input_dcb5");
+         filter0 = input0.value.toUpperCase();
+         filter1 = input1.value.toUpperCase();
+         filter2 = input2.value.toUpperCase();
+         filter3 = input3.value.toUpperCase();
+         filter4 = input4.value.toUpperCase();
+         filter5 = input5.value.toUpperCase();
+         table = document.getElementById("myTableDesign");
+         tr = table.getElementsByTagName("tr");
+         for (i = 0; i < tr.length; i++) {
+            td0 = tr[i].getElementsByTagName("td")[0];
+            td1 = tr[i].getElementsByTagName("td")[1];
+            td2 = tr[i].getElementsByTagName("td")[2];
+            td3 = tr[i].getElementsByTagName("td")[3];
+            td4 = tr[i].getElementsByTagName("td")[4];
+            td5 = tr[i].getElementsByTagName("td")[5];
+            if (td0 || td1 || td2) {
+               if ((td0.innerHTML.toUpperCase().indexOf(filter0) > -1) &&
+                  (td1.innerHTML.toUpperCase().indexOf(filter1) > -1) &&
+                  (td2.innerHTML.toUpperCase().indexOf(filter2) > -1) &&
+                  (td3.innerHTML.toUpperCase().indexOf(filter3) > -1) &&
+                  (td4.innerHTML.toUpperCase().indexOf(filter4) > -1) &&
+                  (td5.innerHTML.toUpperCase().indexOf(filter5) > -1)) {
+                  tr[i].style.display = "";
+                  numOfVisibleRows = true;
+               } else {
+                  tr[i].style.display = "none";
+               }
+            }
+         }
+         if (numOfVisibleRows != true) {
+           document.getElementById("filtermsg_dcb").innerHTML = "No results found!";
+         } else {
+           document.getElementById("filtermsg_dcb").innerHTML = "";
+         }
+      }
+</script></section>
+<section id="mechanical-benchmarks">
+<h2>Mechanical Benchmarks<a class="headerlink" href="#mechanical-benchmarks" title="Permalink to this heading">#</a></h2>
+<aside class="sidebar">
+<p class="sidebar-title"><strong>Filter options</strong></p>
+<table style="width: 100%">
+   <tr class="header">
+      <th>
+         <form action="javascript:myFunctionMechanical()">
+            <input list="mb_b0"
+                   name="name_mb0"
+                   id="input_mb0"
+                   onclick="Reset()"
+                   placeholder="ID.."
+                   title="Type in a name"
+                   autocomplete="off">
+            <datalist id="mb_b0">
+               <option value="">
+            </datalist>
+         </form>
+      </th>
+   </tr>
+   <tr>
+      <th>
+         <form action="javascript:myFunctionMechanical()">
+            <input list="mb_b1"
+                   name="name_mb1"
+                   id="input_mb1"
+                   onclick="Reset()"
+                   placeholder="Benchmark title.."
+                   title="Type in a name"
+                   autocomplete="off">
+            <datalist id="mb_b1">
+               <option value="">
+            </datalist>
+         </form>
+      </th>
+   </tr>
+   <tr>
+      <th>
+         <form action="javascript:myFunctionMechanical()">
+            <select id="input_mb2"
+                    name="name_mb2"
+                    onchange="this.id=this.options[this.selectedIndex].id">
+               <option disabled selected value> -- element type -- </option>
+            <option id="input_mb2" value="Continuum 2D">Continuum 2D</option>
+
+            <option id="input_mb2" value="Continuum 3D">Continuum 3D</option>
+
+            <option id="input_mb2" value="Continuum axisymmetric">Continuum axisymmetric</option>
+
+            <option id="input_mb2" value="Couplings">Couplings</option>
+
+            <option id="input_mb2" value="Damper element">Damper element</option>
+
+            <option id="input_mb2" value="FEA Beam 3D">FEA Beam 3D</option>
+
+            <option id="input_mb2" value="Fiber beam 3D">Fiber beam 3D</option>
+
+            <option id="input_mb2" value="Shell">Shell</option>
+
+            <option id="input_mb2" value="Spring element">Spring element</option>
+
+            <option id="input_mb2" value="Truss element">Truss element</option>
+
+            <option id="input_mb2" value="\NoneInput">\NoneInput</option>
+
+            </select>
+         </form>
+      </th>
+   </tr>
+   <tr>
+      <th>
+         <form action="javascript:myFunctionMechanical()">
+            <select id="input_mb3"
+                    name="name_mb3"
+                    onchange="this.id=this.options[this.selectedIndex].id">
+               <option disabled selected value> -- analysis type -- </option>
+            <option id="input_mb3" value="Dynamic">Dynamic</option>
+
+            <option id="input_mb3" value="Geometrically nonlinear">Geometrically nonlinear</option>
+
+            <option id="input_mb3" value="Linear">Linear</option>
+
+            <option id="input_mb3" value="Physically nonlinear">Physically nonlinear</option>
+
+            <option id="input_mb3" value="Static">Static</option>
+
+            <option id="input_mb3" value="\NoneInput">\NoneInput</option>
+
+            </select>
+         </form>
+      </th>
+   </tr>
+   <tr>
+      <th>
+         <form action="javascript:myFunctionMechanical()">
+            <select id="input_mb4"
+                    name="name_mb4"
+                    onchange="this.id=this.options[this.selectedIndex].id">
+               <option disabled selected value> -- procedure -- </option>
+            <option id="input_mb4" value="Buckling Analysis">Buckling Analysis</option>
+
+            <option id="input_mb4" value="Eigenvalue / Modal Analysis">Eigenvalue / Modal Analysis</option>
+
+            <option id="input_mb4" value="Load stepping">Load stepping</option>
+
+            <option id="input_mb4" value="MNL">MNL</option>
+
+            <option id="input_mb4" value="Phi-C reduction">Phi-C reduction</option>
+
+            <option id="input_mb4" value="Time stepping">Time stepping</option>
+
+            <option id="input_mb4" value="\NoneInput">\NoneInput</option>
+
+            </select>
+         </form>
+      </th>
+   </tr>
+   <tr>
+      <th>
+         <form action="javascript:myFunctionMechanical()">
+            <select id="input_mb5"
+                    name="name_mb5"
+                    onchange="this.id=this.options[this.selectedIndex].id">
+               <option disabled selected value> -- topic -- </option>
+            <option id="input_mb5" value=""></option>
+
+            <option id="input_mb5" value="Design Elements">Design Elements</option>
+
+            <option id="input_mb5" value="Fire and temperature">Fire and temperature</option>
+
+            <option id="input_mb5" value="Interface Element">Interface Element</option>
+
+            <option id="input_mb5" value="Seismic">Seismic</option>
+
+            <option id="input_mb5" value="Soil">Soil</option>
+
+            <option id="input_mb5" value="Wave">Wave</option>
+
+            <option id="input_mb5" value="\NoneInput">\NoneInput</option>
+
+            </select>
+         </form>
+      </th>
+   </tr>
+   <tr>
+      <th>
+         <form action="javascript:myFunctionMechanical()">
+            <select id="input_mb6"
+                    name="name_mb6"
+                    onchange="this.id=this.options[this.selectedIndex].id">
+               <option disabled selected value> -- module -- </option>
+            <option id="input_mb6" value="AQB">AQB</option>
+
+            <option id="input_mb6" value="AQUA">AQUA</option>
+
+            <option id="input_mb6" value="ASE">ASE</option>
+
+            <option id="input_mb6" value="BDK">BDK</option>
+
+            <option id="input_mb6" value="DECREATOR">DECREATOR</option>
+
+            <option id="input_mb6" value="DYNA">DYNA</option>
+
+            <option id="input_mb6" value="FEABENCH">FEABENCH</option>
+
+            <option id="input_mb6" value="SOFIMSHC">SOFIMSHC</option>
+
+            <option id="input_mb6" value="SOFiLOAD">SOFiLOAD</option>
+
+            <option id="input_mb6" value="SOFiMSHC">SOFiMSHC</option>
+
+            <option id="input_mb6" value="STAR2">STAR2</option>
+
+            <option id="input_mb6" value="TALPA">TALPA</option>
+
+            </select>
+         </form>
+      </th>
+   </tr>
+   <tr>
+      <th>
+         <button onclick="myFunctionMechanical()"
+                 style="border: none;
+                        height: 30px;
+                        font-family: Roboto, Arial, Verdana;
+                        background-color: #ffc600;">
+            Filter
+         </button>
+         <button onclick="clearFilterMechanical()"
+                 style="border: none;
+                        height: 30px;
+                        font-family: Roboto, Arial, Verdana;
+                        background-color: #ffc600;">
+            Clear filter
+         </button>
+      </th>
+   </tr>
+</table></aside>
+<p>In the PDF document of the respective benchmark an overview table is provided with all
+corresponding categories, as well as the name of the corresponding input file (attached
+in the table below as a ZIP file). The following categories can be filtered:</p>
+<ul class="simple">
+<li><p>Benchmark ID,</p></li>
+<li><p>Benchmark Title,</p></li>
+<li><p>Element Type,</p></li>
+<li><p>Analysis Type,</p></li>
+<li><p>Procedure,</p></li>
+<li><p>Topic and</p></li>
+<li><p>Modules.</p></li>
+</ul>
+<p>You may also download the full PDF <a target="_blank" href="_static/verification/pdf/verification_mb.pdf" title="verification_mb.pdf">
+   <span class="icon icon--20 icon_pdf_file"></span>
+</a> and ZIP <a target="_blank" href="_static/verification/zip/benchmarks.zip" title="benchmarks.zip">
+   <span class="icon icon--20 icon_zip_file"></span>
+</a> file with all examples.</p>
+<script>
+   function clearFilterMechanical() {
+      document.getElementById("input_mb0").value = "";
+      document.getElementById("input_mb1").value = "";
+      document.getElementById("input_mb2").selectedIndex  = 0;
+      document.getElementById("input_mb3").selectedIndex  = 0;
+      document.getElementById("input_mb4").selectedIndex  = 0;
+      document.getElementById("input_mb5").selectedIndex  = 0;
+      document.getElementById("input_mb6").selectedIndex  = 0;
+      myFunctionMechanical();
+      document.getElementById("filtermsg_mb").innerHTML = "";
+   }
+</script>
+<style>
+  .icon {
+    display: inline-block;
+    vertical-align: baseline;
+    background-repeat: no-repeat;
+    background-position: center center;
+    background-size: contain;
+  }
+
+  .icon--20 {
+    width: 20px;
+    height: 20px;
+  }
+
+/* Always declare the PNG before the SVG. */
+  .icon_zip_file {
+    background-image: url("_static/icons/i_zip_file.svg"), none; /* Modern */
+  }
+
+  .icon_pdf_file {
+    background-image: url("_static/icons/i_pdf_file.svg"), none; /* Modern */
+  }
+</style>
+
+<table id="myTableMechanical">
+   <tr class="header">
+      <th style="width:80px;">ID</th>
+      <th style="width:auto;">Benchmark Title</th>
+      <th style="width:auto;">Element type<br />Family</th>
+      <th style="width:auto;">Analysis Type</th>
+      <th style="width:auto;">Procedure</th>
+      <th style="width:auto;">Topic</th>
+      <th style="width:auto;">Modules</th>
+      <th style="width:120px;"></th>
+   </tr>
+
+   <tr>
+      <td>BE1</td>
+      <td>
+         Joint Deflection of Plane Truss
+      </td>
+      <td>Truss element</td>
+      <td>Static</td>
+      <td>\NoneInput</td>
+      <td>\NoneInput</td>
+      <td>FEABENCH, ASE</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/be1.zip" title="be1.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/be1.pdf" title="be1.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>BE10</td>
+      <td>
+         Verification of Beam and Section Types II
+      </td>
+      <td>FEA Beam 3D</td>
+      <td>Static</td>
+      <td>\NoneInput</td>
+      <td>\NoneInput</td>
+      <td>ASE</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/be10.zip" title="be10.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/be10.pdf" title="be10.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>BE11</td>
+      <td>
+         Plastification of a Rectangular Beam
+      </td>
+      <td>FEA Beam 3D,Fiber beam 3D,Shell</td>
+      <td>Static,Physically nonlinear</td>
+      <td>Load stepping</td>
+      <td>\NoneInput</td>
+      <td>ASE,STAR2,TALPA</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/be11.zip" title="be11.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/be11.pdf" title="be11.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>BE12</td>
+      <td>
+         Cantilever in Torsion
+      </td>
+      <td>FEA Beam 3D</td>
+      <td>Static,Geometrically nonlinear</td>
+      <td>\NoneInput</td>
+      <td>\NoneInput</td>
+      <td>ASE</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/be12.zip" title="be12.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/be12.pdf" title="be12.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>BE13</td>
+      <td>
+         Buckling of a Bar with Hinged Ends I
+      </td>
+      <td>FEA Beam 3D</td>
+      <td>Static,Geometrically nonlinear</td>
+      <td>Buckling Analysis</td>
+      <td>\NoneInput</td>
+      <td>ASE</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/be13.zip" title="be13.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/be13.pdf" title="be13.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>BE14</td>
+      <td>
+         Buckling of a Bar with Hinged Ends II
+      </td>
+      <td>Shell</td>
+      <td>Static,Geometrically nonlinear</td>
+      <td>Buckling Analysis</td>
+      <td>\NoneInput</td>
+      <td>ASE</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/be14.zip" title="be14.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/be14.pdf" title="be14.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>BE15</td>
+      <td>
+         Flexural and Torsional Buckling
+      </td>
+      <td>FEA Beam 3D</td>
+      <td>Static,Geometrically nonlinear</td>
+      <td>Buckling Analysis</td>
+      <td>\NoneInput</td>
+      <td>ASE</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/be15.zip" title="be15.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/be15.pdf" title="be15.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>BE16</td>
+      <td>
+         Torsion due to Biaxial Bending
+      </td>
+      <td>FEA Beam 3D</td>
+      <td>Static,Geometrically nonlinear</td>
+      <td>\NoneInput</td>
+      <td>\NoneInput</td>
+      <td>ASE</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/be16.zip" title="be16.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/be16.pdf" title="be16.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>BE17</td>
+      <td>
+         Lateral Torsional Buckling
+      </td>
+      <td>FEA Beam 3D</td>
+      <td>Static,Geometrically nonlinear</td>
+      <td>\NoneInput</td>
+      <td>\NoneInput</td>
+      <td>ASE</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/be17.zip" title="be17.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/be17.pdf" title="be17.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>BE18</td>
+      <td>
+         Three-storey Column under Large Compressive Force and Torsional Moment
+      </td>
+      <td>FEA Beam 3D</td>
+      <td>Static,Geometrically nonlinear</td>
+      <td>\NoneInput</td>
+      <td>\NoneInput</td>
+      <td>ASE,DYNA</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/be18.zip" title="be18.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/be18.pdf" title="be18.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>BE19</td>
+      <td>
+         Two-span Beam with Warping Torsion and Compressive Force
+      </td>
+      <td>FEA Beam 3D</td>
+      <td>Static,Geometrically nonlinear</td>
+      <td>\NoneInput</td>
+      <td>\NoneInput</td>
+      <td>ASE,DYNA</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/be19.zip" title="be19.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/be19.pdf" title="be19.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>BE2</td>
+      <td>
+         Kinematic Coupling Conditions
+      </td>
+      <td>Couplings</td>
+      <td>Static</td>
+      <td>\NoneInput</td>
+      <td>\NoneInput</td>
+      <td>SOFiMSHC, FEABENCH, ASE</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/be2.zip" title="be2.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/be2.pdf" title="be2.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>BE20</td>
+      <td>
+         Passive Earth Pressure I
+      </td>
+      <td>Continuum 2D</td>
+      <td>Static,Physically nonlinear</td>
+      <td>Load stepping</td>
+      <td>Soil</td>
+      <td>TALPA</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/be20.zip" title="be20.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/be20.pdf" title="be20.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>BE21</td>
+      <td>
+         Passive Earth Pressure II
+      </td>
+      <td>Continuum 2D</td>
+      <td>Static,Physically nonlinear</td>
+      <td>Load stepping</td>
+      <td>Soil</td>
+      <td>TALPA</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/be21.zip" title="be21.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/be21.pdf" title="be21.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>BE22</td>
+      <td>
+         Tunneling - Ground Reaction Line
+      </td>
+      <td>Continuum 2D</td>
+      <td>Static,Physically nonlinear</td>
+      <td>Load stepping</td>
+      <td>Soil</td>
+      <td>TALPA</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/be22.zip" title="be22.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/be22.pdf" title="be22.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>BE23</td>
+      <td>
+         Undamped Free Vibration of a SDOF System
+      </td>
+      <td>Spring element</td>
+      <td>Dynamic</td>
+      <td>Time stepping</td>
+      <td>\NoneInput</td>
+      <td>FEABENCH, DYNA</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/be23.zip" title="be23.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/be23.pdf" title="be23.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>BE24</td>
+      <td>
+         Free Vibration of a Under-critically Damped SDOF System
+      </td>
+      <td>Spring element,Damper element</td>
+      <td>Dynamic</td>
+      <td>Time stepping</td>
+      <td>\NoneInput</td>
+      <td>FEABENCH, DYNA</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/be24.zip" title="be24.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/be24.pdf" title="be24.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>BE25</td>
+      <td>
+         Eigenvalue Analysis of Beam Structures Under Various Boundary Conditions
+      </td>
+      <td>FEA Beam 3D</td>
+      <td>Dynamic</td>
+      <td>Eigenvalue / Modal Analysis</td>
+      <td>\NoneInput</td>
+      <td>FEABENCH, DYNA</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/be25.zip" title="be25.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/be25.pdf" title="be25.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>BE26</td>
+      <td>
+         Response of a SDOF System to Harmonic Excitation
+      </td>
+      <td>Spring element,Damper element</td>
+      <td>Dynamic</td>
+      <td>Time stepping</td>
+      <td>\NoneInput</td>
+      <td>FEABENCH, DYNA</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/be26.zip" title="be26.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/be26.pdf" title="be26.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>BE27</td>
+      <td>
+         Response of a SDOF System to Impulsive Loading
+      </td>
+      <td>Spring element</td>
+      <td>Dynamic</td>
+      <td>Time stepping</td>
+      <td>\NoneInput</td>
+      <td>FEABENCH, DYNA</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/be27.zip" title="be27.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/be27.pdf" title="be27.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>BE28</td>
+      <td>
+         Cylindrical Hole in an Infinite Elastic Medium
+      </td>
+      <td>Continuum 2D</td>
+      <td>Static</td>
+      <td>\NoneInput</td>
+      <td>Soil</td>
+      <td>TALPA</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/be28.zip" title="be28.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/be28.pdf" title="be28.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>BE29</td>
+      <td>
+         Cylindrical Hole in an Infinite Mohr-Coulomb Medium
+      </td>
+      <td>Continuum 2D</td>
+      <td>Static,Physically nonlinear</td>
+      <td>Load stepping</td>
+      <td>Soil</td>
+      <td>TALPA</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/be29.zip" title="be29.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/be29.pdf" title="be29.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>BE3</td>
+      <td>
+         Beam Stresses and Deflections
+      </td>
+      <td>FEA Beam 3D</td>
+      <td>Static</td>
+      <td>\NoneInput</td>
+      <td>\NoneInput</td>
+      <td> FEABENCH, ASE</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/be3.zip" title="be3.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/be3.pdf" title="be3.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>BE30</td>
+      <td>
+         Strip Loading on an Elastic Semi-Infinite Mass
+      </td>
+      <td>Continuum 2D</td>
+      <td>Static</td>
+      <td>\NoneInput</td>
+      <td>Soil</td>
+      <td>TALPA</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/be30.zip" title="be30.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/be30.pdf" title="be30.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>BE31</td>
+      <td>
+         Snap-Through Behaviour of a Truss
+      </td>
+      <td>Truss element</td>
+      <td>Static,Geometrically nonlinear</td>
+      <td>Load stepping</td>
+      <td>\NoneInput</td>
+      <td>ASE</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/be31.zip" title="be31.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/be31.pdf" title="be31.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>BE32</td>
+      <td>
+         Thermal Extension of Structural Steel in case of Fire
+      </td>
+      <td>Fiber beam 3D,Shell</td>
+      <td>Static,Physically nonlinear</td>
+      <td>Load stepping</td>
+      <td>Fire and temperature</td>
+      <td>TALPA,ASE</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/be32.zip" title="be32.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/be32.pdf" title="be32.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>BE33</td>
+      <td>
+         Work Laws in case of Fire for Concrete and Structural Steel
+      </td>
+      <td>Fiber beam 3D,Shell</td>
+      <td>Static,Physically nonlinear</td>
+      <td>Load stepping</td>
+      <td>Fire and temperature</td>
+      <td>TALPA,ASE</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/be33.zip" title="be33.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/be33.pdf" title="be33.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>BE34</td>
+      <td>
+         Ultimate Bearing Capacity of Concrete and Steel under Fire
+      </td>
+      <td>Fiber beam 3D,Shell</td>
+      <td>Static,Physically nonlinear</td>
+      <td>Load stepping</td>
+      <td>Fire and temperature</td>
+      <td>TALPA,ASE</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/be34.zip" title="be34.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/be34.pdf" title="be34.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>BE35</td>
+      <td>
+         Calculation of Restraining Forces in Steel Members in case of Fire
+      </td>
+      <td>Fiber beam 3D,Shell</td>
+      <td>Static,Physically nonlinear</td>
+      <td>Load stepping</td>
+      <td>Fire and temperature</td>
+      <td>TALPA,ASE</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/be35.zip" title="be35.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/be35.pdf" title="be35.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>BE36</td>
+      <td>
+             Pushover Analysis: Performance Point Calculation by ATC-40 Procedure
+      </td>
+      <td> SPRI</td>
+      <td> MNL</td>
+      <td> LSTP</td>
+      <td>Seismic</td>
+      <td>SOFiLOAD, FEABENCH</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/be36.zip" title="be36.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/be36.pdf" title="be36.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>BE37</td>
+      <td>
+         Beam Calculation of Varying Cross-Section according to Second Order Theory
+      </td>
+      <td>FEA Beam 3D</td>
+      <td>Static,Geometrically nonlinear</td>
+      <td>Buckling Analysis</td>
+      <td>\NoneInput</td>
+      <td>ASE,STAR2,DYNA</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/be37.zip" title="be37.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/be37.pdf" title="be37.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>BE38</td>
+      <td>
+         Calculation of Slope Stability by Phi-C Reduction
+      </td>
+      <td>Continuum 2D</td>
+      <td>Static,Physically nonlinear</td>
+      <td>Load stepping,Phi-C reduction</td>
+      <td>Soil</td>
+      <td>TALPA</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/be38.zip" title="be38.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/be38.pdf" title="be38.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>BE39</td>
+      <td>
+         Natural Frequencies of a Rectangular Plate
+      </td>
+      <td>Shell</td>
+      <td>Dynamic</td>
+      <td>Eigenvalue / Modal Analysis</td>
+      <td>\NoneInput</td>
+      <td>FEABENCH, DYNA</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/be39.zip" title="be39.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/be39.pdf" title="be39.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>BE4</td>
+      <td>
+         Tie Rod with Lateral Loading
+      </td>
+      <td>FEA Beam 3D</td>
+      <td>Static,Geometrically nonlinear</td>
+      <td>\NoneInput</td>
+      <td>\NoneInput</td>
+      <td>ASE</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/be4.zip" title="be4.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/be4.pdf" title="be4.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>BE40</td>
+      <td>
+         Portal Frame
+      </td>
+      <td>FEA Beam 3D</td>
+      <td>Static,Geometrically nonlinear</td>
+      <td>\NoneInput</td>
+      <td>\NoneInput</td>
+      <td>ASE</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/be40.zip" title="be40.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/be40.pdf" title="be40.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>BE41</td>
+      <td>
+         Linear Pinched Cylinder
+      </td>
+      <td>Continuum 3D</td>
+      <td>STAT  </td>
+      <td>\NoneInput</td>
+      <td>\NoneInput</td>
+      <td>ASE, FEABENCH</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/be41.zip" title="be41.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/be41.pdf" title="be41.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>BE42</td>
+      <td>
+         Thick Circular Plate
+      </td>
+      <td>Continuum 3D</td>
+      <td>Static</td>
+      <td>\NoneInput</td>
+      <td>\NoneInput</td>
+      <td>ASE, FEABENCH</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/be42.zip" title="be42.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/be42.pdf" title="be42.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>BE43</td>
+      <td>
+         Panel with Circular Hole
+      </td>
+      <td>Continuum 3D</td>
+      <td>Static</td>
+      <td>\NoneInput</td>
+      <td>\NoneInput</td>
+      <td>ASE, FEABENCH</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/be43.zip" title="be43.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/be43.pdf" title="be43.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>BE44</td>
+      <td>
+         Undrained Elastic Soil Layer Subjected to Strip Loading
+      </td>
+      <td>Continuum 2D</td>
+      <td>Static</td>
+      <td>\NoneInput</td>
+      <td>Soil</td>
+      <td>TALPA</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/be44.zip" title="be44.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/be44.pdf" title="be44.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>BE45</td>
+      <td>
+         One-Dimensional Soil Consolidation
+      </td>
+      <td>Continuum 2D</td>
+      <td>Static</td>
+      <td>\NoneInput</td>
+      <td>Soil</td>
+      <td>TALPA</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/be45.zip" title="be45.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/be45.pdf" title="be45.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>BE46</td>
+      <td>
+         Material Nonlinear Analysis of Reinforced Concrete Beam
+      </td>
+      <td>FEA Beam 3D,Shell</td>
+      <td>Static,Physically nonlinear</td>
+      <td>\NoneInput</td>
+      <td>\NoneInput</td>
+      <td>STAR2,ASE</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/be46.zip" title="be46.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/be46.pdf" title="be46.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>BE47</td>
+      <td>
+         Pushover Analysis: SAC LA9 Building
+      </td>
+      <td>FEA Beam 3D</td>
+      <td>Physically nonlinear</td>
+      <td>Eigenvalue / Modal Analysis</td>
+      <td>Seismic</td>
+      <td>FEABENCH,ASE,SOFiLOAD</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/be47.zip" title="be47.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/be47.pdf" title="be47.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>BE48</td>
+      <td>
+         Triaxial Consolidated Undrained (CU) Test
+      </td>
+      <td>Continuum axisymmetric</td>
+      <td>Physically nonlinear</td>
+      <td>Load stepping</td>
+      <td>Soil</td>
+      <td>TALPA</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/be48.zip" title="be48.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/be48.pdf" title="be48.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>BE49</td>
+      <td>
+         Triaxial Drained Test
+      </td>
+      <td>Continuum axisymmetric</td>
+      <td>Physically nonlinear</td>
+      <td>Load stepping</td>
+      <td>Soil</td>
+      <td>TALPA</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/be49.zip" title="be49.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/be49.pdf" title="be49.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>BE5</td>
+      <td>
+         Bending of a T-beam
+      </td>
+      <td>FEA Beam 3D</td>
+      <td>Static</td>
+      <td>\NoneInput</td>
+      <td>\NoneInput</td>
+      <td>AQB, FEABENCH, ASE</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/be5.zip" title="be5.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/be5.pdf" title="be5.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>BE50</td>
+      <td>
+         A Circular Cavity Embedded in a Full-Plane Under Impulse Pressure
+      </td>
+      <td>Continuum 2D</td>
+      <td>Dynamic</td>
+      <td>\NoneInput</td>
+      <td>Soil</td>
+      <td>DYNA</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/be50.zip" title="be50.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/be50.pdf" title="be50.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>BE51</td>
+      <td>
+         Pushover Analysis: Performance Point Calculation by EC8 Procedure
+      </td>
+      <td>\NoneInput</td>
+      <td>\NoneInput</td>
+      <td>\NoneInput</td>
+      <td>Seismic</td>
+      <td>SOFiLOAD</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/be51.zip" title="be51.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/be51.pdf" title="be51.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>BE52</td>
+      <td>
+         Verification of Wave Kinematics
+      </td>
+      <td>\NoneInput</td>
+      <td>\NoneInput</td>
+      <td>\NoneInput</td>
+      <td>Wave</td>
+      <td>SOFiLOAD</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/be52.zip" title="be52.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/be52.pdf" title="be52.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>BE53</td>
+      <td>
+         Verification of Wave Loading
+      </td>
+      <td>\NoneInput</td>
+      <td>\NoneInput</td>
+      <td>\NoneInput</td>
+      <td>Wave</td>
+      <td>SOFiLOAD</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/be53.zip" title="be53.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/be53.pdf" title="be53.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>BE54</td>
+      <td>
+         Equivalent Linear Temperature Load
+      </td>
+      <td>\NoneInput</td>
+      <td>\NoneInput</td>
+      <td>\NoneInput</td>
+      <td>Fire and temperature</td>
+      <td>SOFiLOAD</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/be54.zip" title="be54.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/be54.pdf" title="be54.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>BE55</td>
+      <td>
+         Design elements and SOFiSTiK T-beam Philosophy
+      </td>
+      <td>FEA Beam 3D,Shell</td>
+      <td>Linear</td>
+      <td>\NoneInput</td>
+      <td>Design Elements</td>
+      <td>ASE,DECREATOR</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/be55.zip" title="be55.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/be55.pdf" title="be55.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>BE56</td>
+      <td>
+         Interface element
+      </td>
+      <td>Continuum 2D</td>
+      <td>Physically nonlinear</td>
+      <td>\NoneInput</td>
+      <td>Interface Element</td>
+      <td>SOFIMSHC,TALPA</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/be56.zip" title="be56.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/be56.pdf" title="be56.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>BE57</td>
+      <td>
+         Response Spectrum Analysis of a Simply Supported Beam
+      </td>
+      <td>\NoneInput</td>
+      <td>\NoneInput</td>
+      <td>\NoneInput</td>
+      <td>Seismic</td>
+      <td>FEABENCH</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/be57.zip" title="be57.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/be57.pdf" title="be57.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>BE58</td>
+      <td>
+         Automatic computation of spring constant values in BDK
+      </td>
+      <td>FEA Beam 3D</td>
+      <td>\NoneInput</td>
+      <td>\NoneInput</td>
+      <td></td>
+      <td>BDK</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/be58.zip" title="be58.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/be58.pdf" title="be58.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>BE59</td>
+      <td>
+         SDOF System with Elasto-plastic Worklaw and Sine Pulse Excitaiton
+      </td>
+      <td>Spring element,Damper element</td>
+      <td>Dynamic</td>
+      <td>Time stepping, MNL</td>
+      <td>\NoneInput</td>
+      <td>FEABENCH</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/be59.zip" title="be59.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/be59.pdf" title="be59.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>BE6</td>
+      <td>
+         Warping Torsion Bar
+      </td>
+      <td>FEA Beam 3D</td>
+      <td>Static</td>
+      <td>\NoneInput</td>
+      <td>\NoneInput</td>
+      <td>ASE</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/be6.zip" title="be6.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/be6.pdf" title="be6.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>BE60</td>
+      <td>
+         Takeda Implicit Hinge with Cyclic Loading
+      </td>
+      <td>FEA Beam 3D</td>
+      <td>Dynamic</td>
+      <td>MNL,Time stepping</td>
+      <td>\NoneInput</td>
+      <td>FEABENCH</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/be60.zip" title="be60.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/be60.pdf" title="be60.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>BE61</td>
+      <td>
+         Twisted Beam
+      </td>
+      <td>Continuum 3D</td>
+      <td>STAT  </td>
+      <td>\NoneInput</td>
+      <td>\NoneInput</td>
+      <td>FEABENCH</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/be61.zip" title="be61.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/be61.pdf" title="be61.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>BE7</td>
+      <td>
+         Large Deflection of Cantilever Beams I
+      </td>
+      <td>FEA Beam 3D,Shell</td>
+      <td>Static,Geometrically nonlinear</td>
+      <td>Load stepping</td>
+      <td>\NoneInput</td>
+      <td>ASE</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/be7.zip" title="be7.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/be7.pdf" title="be7.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>BE8</td>
+      <td>
+         Large Deflection of Cantilever Beams II
+      </td>
+      <td>FEA Beam 3D,Shell</td>
+      <td>Static,Geometrically nonlinear</td>
+      <td>Load stepping</td>
+      <td>\NoneInput</td>
+      <td>ASE</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/be8.zip" title="be8.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/be8.pdf" title="be8.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+   <tr>
+      <td>BE9</td>
+      <td>
+         Verification of Beam and Section Types I
+      </td>
+      <td>FEA Beam 3D</td>
+      <td>Static</td>
+      <td>\NoneInput</td>
+      <td>\NoneInput</td>
+      <td>AQUA</td>
+      <td align="right" style="text-align: right;">
+         ZIP <a target="_blank" href="_static/verification/zip/be9.zip" title="be9.zip">
+            <span class="icon icon--20 icon_zip_file"></span>
+         </a>
+         PDF <a target="_blank" href="_static/verification/pdf/be9.pdf" title="be9.pdf">
+            <span class="icon icon--20 icon_pdf_file"></span>
+         </a>
+      </td>
+   </tr>
+
+</table>
+
+<p style="color:red;" id="filtermsg_mb"></p>
+<script>
+
+      function myFunctionMechanical() {
+         var input0, input1, input2, input3, input4, input5, input6;
+         var filter0, filter1, filter2, filter3, filter4, filter5, filter6;
+         var table, tr, tdA, tdB, i;
+         var numOfVisibleRows = false;
+         input0 = document.getElementById("input_mb0");
+         input1 = document.getElementById("input_mb1");
+         input2 = document.getElementById("input_mb2");
+         input3 = document.getElementById("input_mb3");
+         input4 = document.getElementById("input_mb4");
+         input5 = document.getElementById("input_mb5");
+         input6 = document.getElementById("input_mb6");
+         filter0 = input0.value.toUpperCase();
+         filter1 = input1.value.toUpperCase();
+         filter2 = input2.value.toUpperCase();
+         filter3 = input3.value.toUpperCase();
+         filter4 = input4.value.toUpperCase();
+         filter5 = input5.value.toUpperCase();
+         filter6 = input6.value.toUpperCase();
+         table = document.getElementById("myTableMechanical");
+         tr = table.getElementsByTagName("tr");
+         for (i = 0; i < tr.length; i++) {
+            td0 = tr[i].getElementsByTagName("td")[0];
+            td1 = tr[i].getElementsByTagName("td")[1];
+            td2 = tr[i].getElementsByTagName("td")[2];
+            td3 = tr[i].getElementsByTagName("td")[3];
+            td4 = tr[i].getElementsByTagName("td")[4];
+            td5 = tr[i].getElementsByTagName("td")[5];
+            td6 = tr[i].getElementsByTagName("td")[6];
+            if (td0 || td1 || td2) {
+               if ((td0.innerHTML.toUpperCase().indexOf(filter0) > -1) &&
+                  (td1.innerHTML.toUpperCase().indexOf(filter1) > -1) &&
+                  (td2.innerHTML.toUpperCase().indexOf(filter2) > -1) &&
+                  (td3.innerHTML.toUpperCase().indexOf(filter3) > -1) &&
+                  (td4.innerHTML.toUpperCase().indexOf(filter4) > -1) &&
+                  (td5.innerHTML.toUpperCase().indexOf(filter5) > -1) &&
+                  (td6.innerHTML.toUpperCase().indexOf(filter6) > -1)) {
+                  tr[i].style.display = "";
+                  numOfVisibleRows = true;
+               } else {
+                  tr[i].style.display = "none";
+               }
+            }
+         }
+         if (numOfVisibleRows != true) {
+           document.getElementById("filtermsg_mb").innerHTML = "No results found!";
+         } else {
+           document.getElementById("filtermsg_mb").innerHTML = "";
+         }
+      }
+</script></section>
+</section>
+<section id="about-this-manual">
+<h1>About this Manual<a class="headerlink" href="#about-this-manual" title="Permalink to this heading">#</a></h1>
+<p>The primary objective of the SOFiSTiK VERiFiCATiON Benchmarks is to verify the
+capabilities of SOFiSTiK by means of nontrivial problems which are bound to reference
+solutions. To this end, this manual contains a compilation of a number of selected
+benchmarks from various different reference solutions, each benchmark focusing on a
+specific topic. The obtained results from the SOFiSTiK analysis are contrasted with
+corresponding reference solutions. In the right sidebar you may filter the listed
+categories. The categories are updated automatically if a new benchmark is available.
+For all benchmarks we provide the input file ZIP and the PDF file, where you will find
+all necessary information regarding:</p>
+<ul class="simple">
+<li><p>Problem description</p></li>
+<li><p>Reference Solution</p></li>
+<li><p>Model and Results</p></li>
+<li><p>Analysis / Design Process</p></li>
+<li><p>Conclusion</p></li>
+</ul>
+<p>The tasks covered by SOFiSTiK, address a broad scope of engineering applications and it
+is therefore not possible to validate all specific features with known reference
+solutions in terms of this Verification Manual. An attempt has been made though, to
+include most significant features of the software with respect to common problems of
+general static and dynamic analysis of structures.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p></p>
+<p>The benchmarks list is updated automatically. Please refer to the <a class="reference external" href="https://docs.sofistik.com/2026/en/fea/release_notes/index.html" rel="noopener noreferrer" target="_blank">SOFiSTiK
+Changelogs 2026</a> to
+track all changes and updates (new benchmarks, result updates… etc.).</p>
+</div>
+</section>
+
+        </article>
+      </div>
+      <footer>
+        
+<div class="related-pages">
+  
+  
+</div>
+<div class="bottom-of-page">
+  <div class="left-details">
+    <div class="copyright">
+        Copyright &#169; 2026 SOFiSTiK AG
+      | <a href="https://www.sofistik.com/disclaimer">Disclaimer</a> | <a href="https://www.sofistik.com/data-protection-declaration">Data protection declaration</a>
+    </div>
+    Made with 
+    <a href="https://github.com/pradyunsg/furo">Furo</a>
+    
+  </div>
+  <div class="right-details">
+    <div class="icons">
+      
+    </div>
+  </div>
+</div>
+
+      </footer>
+    </div>
+    <aside class="toc-drawer">
+      
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">List of VERiFiCATiON Benchmarks</a><ul>
+<li><a class="reference internal" href="#about-sofistik">About SOFiSTiK</a></li>
+<li><a class="reference internal" href="#design-code-benchmarks">Design Code Benchmarks</a></li>
+<li><a class="reference internal" href="#mechanical-benchmarks">Mechanical Benchmarks</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#about-this-manual">About this Manual</a></li>
+</ul>
+
+          </div>
+        </div>
+      </div>
+      
+      
+    </aside>
+  </div>
+</div><script data-url_root="./" id="documentation_options" src="_static/documentation_options.js"></script>
+    <script src="_static/doctools.js"></script>
+    <script src="_static/sphinx_highlight.js"></script>
+    <script src="_static/scripts/furo.js"></script>
+    <script src="_static/clipboard.min.js"></script>
+    <script src="_static/copybutton.js"></script>
+    <script src="_static/design-tabs.js"></script>
+    <script src="_static/sofistik_autoresize_figures.js"></script>
+    </body>
+</html>

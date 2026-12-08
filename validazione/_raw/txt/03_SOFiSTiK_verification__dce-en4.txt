@@ -1,0 +1,171 @@
+Benchmark Example No. 4
+Design of a Rectangular CS for Bending and Ax-
+ial Force
+SOFiSTiK| 2026
+VERiFiCATiON
+DCE-EN4 Design of a Rectangular CS for Bending and Axial Force
+VERiFiCATiON Manual, Service Pack 2026-6 Build 29
+Copyright © 2026 by SOFiSTiK AG, Nuremberg, Germany.
+SOFiSTiK AG
+HQ Nuremberg Office Garching
+Flataustraße 14 Parkring 2
+90411 N¨urnberg 85748 Garching bei M ¨unchen
+Germany Germany
+T +49 (0)911 39901-0 T +49 (0)89 315878-0
+F +49(0)911 397904 F +49 (0)89 315878-23
+info@sofistik.com
+www.sofistik.com
+This manual is protected by copyright laws. No part of it may be translated, copied or reproduced, in any form or by
+any means, without written permission from SOFiSTiK AG. SOFiSTiK reserves the right to modify or to release
+new editions of this manual.
+The manual and the program have been thoroughly checked for errors. However, SOFiSTiK does not claim that
+either one is completely error free. Errors and omissions are corrected as soon as they are detected.
+The user of the program is solely responsible for the applications. We strongly encourage the user to test the
+correctness of all calculations at least by random sampling.
+Front Cover
+© Autobahn GmbH des Bundes| Photo: Christoph Seelbach
+Design of a Rectangular CS for Bending and Axial Force
+Overview
+Design Code Family(s): DIN
+Design Code(s): DIN EN 1992-1-1
+Module(s): AQB
+Input file(s): rectangular bending axial.dat
+1 Problem Description
+The problem consists of a rectangular section, as shown in Fig. 1. The cross-section is designed for an
+ultimate momentMEd and a compressive forceNEd and the required reinforcement is determined.
+MEd
+NEd
+As,tot/ 2
+As,tot/ 2
+b
+d d 2
+d1 =d2
+h
+Figure 1: Problem Description
+2 Reference Solution
+This example is concerned with the design of sections for ULS, subject to bending with axial force. The
+content of this problem is covered by the following parts of DIN EN 1992-1-1:2004 [1]:
+• Design stress-strain curves for concrete and reinforcement (Section 3.1.7, 3.2.7)
+• Basic assumptions for section design (Section 6.1)
+• Reinforcement (Section 9.3.1.1, 9.2.1.1)
+εc
+εs1
+εs2
+σs1d
+σs2d
+σcd
+z
+Fc
+Fs2d
+Fs1d
+
+zs2
+d2
+zs1
+d1
+d
+As1
+As2
+Figure 2: Stress and Strain Distributions in the Design of Doubly Reinforced Cross-sections
+In doubly reinforced rectangular beams, the conditions in the cross-section at the ultimate limit state, are
+assumed to be as shown in Fig. 2. The design stress-strain diagram for reinforcing steel considered
+in this example, consists of an horizontal top branch, as presented in Fig. 3 and as defined in DIN EN
+1992-1-1:2004 [1] (Section 3.2.7).
+SOFiSTiK 2026| Benchmark No. 4 3
+Design of a Rectangular CS for Bending and Axial Force
+A
+B
+ A
+B
+Idealised
+Design
+ƒyk
+ƒtk,c
+ε
+ƒyd =ƒyk/γs
+σ
+Figure 3: Idealised and Design Stress-Strain Diagram for Reinforcing Steel
+3 Model and Results
+The rectangular cross- section, with properties as defined in Table 1, is to be designed, with respect to
+DIN EN 1992-1-1:2004 (German National Annex) [1], [2], to carry an ultimate moment of382kNm with
+an axial compressive force of 1785 kN. The calculation steps with a commonly used design method
+[3] [4] are presented below and the results are given in Table 2. Here, it has to be mentioned that
+the standard methods employed in order to calculate the reinforcement are approximate, and therefore
+deviations often occur.
+Table 1: Model Properties
+Material Properties Geometric Properties Loading
+C 30/ 37 h = 50.0cm M Ed = 382kNm
+B 500A d = 45.0cm N Ed =−1785kN
+d1 =d2 = 5.0cm
+b = 30cm
+Table 2: Results
+SOF . Interaction Diagram [3]
+As,tot [cm2/m] 35.03 35 .19
+4 Benchmark No. 4| SOFiSTiK 2026
+Design of a Rectangular CS for Bending and Axial Force
+4 Design Process 1
+Design with respect to DIN EN 1992-1-1:2004 (NA) [1] [2]:2
+Material:
+Concrete: γc = 1.50 (NDP) 2.4.2.4: (1), Tab. 2.1DE: Partial
+factors for materialsSteel: γs = 1.15
+ƒck = 30 MP Tab. 3.1: Strength for concrete
+ƒcd =cc·ƒck/γc = 0.85· 30/ 1.5 = 17.0MP 3.1.6: (1)P , Eq. (3.15):cc = 0.85 con-
+sidering long term effects
+ƒyk = 500 MP 3.2.2: (3)P: yield strength ƒyk = 500
+MPƒyd =ƒyk/γs = 500/ 1.15 = 434.78 MP 3.2.7: (2), Fig. 3.8
+Design Load:
+NEd =−1785 kN
+MEd = 382 kNm
+ed
+h
+=
+ MEdNEd·h  =  382−1785· 0.50  = 0.428< 3.5
+→ Axial force dominant → Design with respect to μ− ν interaction
+diagram is suggested
+Design with respect to Interaction diagram for Bending with axial
+force for rectangular cross-sections:
+μEd =
+MEd
+b·h2·ƒcd =
+382· 10−3
+0.30· 0.502· 17.0 = 0.30 Tab. 9.6 [3]: μ−ν Interaction diagramfor concreteC12/ 15−C50/ 60 - Rect-
+angular cross-section with double sym-
+metric reinforcement.
+νEd =
+NEd
+b·h2·ƒcd =
+−1785· 10−3
+0.30· 0.50· 17.0
+=−0.70
+from design chart ford1/h = 0.05/ 0.5 = 0.10:
+ωtot = 0.60
+As,tot =ωtot·
+b·h
+ƒyd/ƒcd
+= 35.19 cm2
+As1 =As2 =
+As,tot
+2
+= 17.6cm2
+1The tools used in the design process are based on steel stress-strain diagrams, as
+defined in [1] 3.2.7:(2), Fig. 3.8, which can be seen in Fig. 3.
+2The sections mentioned in the margins refer to DIN EN 1992-1-1:2004 (German Na-
+tional Annex) [1], [2], unless otherwise specified.
+SOFiSTiK 2026| Benchmark No. 4 5
+Design of a Rectangular CS for Bending and Axial Force
+5 Conclusion
+This example shows the calculation of the required reinforcement for a rectangular beam cross-section
+under bending with axial force. It has been shown that the results are reproduced with excellent accu-
+racy.
+6 Literature
+[1] DIN EN 1992-1-1/NA: Eurocode 2: Design of concrete structures, Part 1-1/NA: General rules and
+rules for buildings - German version EN 1992-1-1:2005 (D), Nationaler Anhang Deutschland - Stand
+Februar 2010. CEN. 2010.
+[2] F . Fingerloos, J. Hegger, and K. Zilch. DIN EN 1992-1-1 Bemessung und Konstruktion von
+Stahlbeton- und Spannbetontragwerken - T eil 1-1: Allgemeine Bemessungsregeln und Regeln f ¨ur
+den Hochbau. BVPI, DBV, ISB, VBI. Ernst & Sohn, Beuth, 2012.
+[3] K. Holschemacher, T. M ¨uller, and F . Lobisch. Bemessungshilfsmittel f ¨ur Betonbauteile nach Eu-
+rocode 2 Bauingenieure . 3rd. Ernst & Sohn, 2012.
+[4] Beispiele zur Bemessung nach Eurocode 2 - Band 1: Hochbau . Ernst & Sohn. Deutschen Beton-
+und Bautechnik-Verein E.V. 2011.
+6 Benchmark No. 4| SOFiSTiK 2026

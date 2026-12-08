@@ -1,0 +1,71 @@
+# SP08 - parete a C in flessione deviata (ACI 318-19)
+# Fonte: casi/validanti/StructurePoint/SP08_biassiale_parete_C.md; geometria dalla Fig. 1 del PDF
+# (96 x 248 in, spessore 8 in, anima a destra), barre dalla Tabella 1 (36 #5 a meta' spessore:
+# 8 per ala con passo 88/7 in, 20 in anima con passo 240/21 in). Verificato: area compressa del
+# blocco = 636.9 in2 (PDF 637.12); d29 = 5.40 e d1 = 201.6 in (PDF 5.40 e 201.56).
+# f'c = 4000 psi (beta1 0.85), fy 60 ksi. Piano: c = 36.12 in, compressione verso l'angolo in alto a destra,
+# normale (cos30, sin30). phi = 0.90 (eps_t = 0.01374).
+
+code: custom
+materials:
+  c:
+    type: tabulated
+    name: whitney_b1_0.85
+    strains: [-0.003, -0.00045, -0.0004499, 0.0, 1.0]
+    stresses: [-23.4422, -23.4422, 0.0, 0.0, 0.0]
+    compression_pivot: none
+  s: {type: steel, fyk: 413.6856, gamma_s: 1.0, Es: 199948.0, k_hardening: 1.0, eps_su: 0.2, works_in_compression: true}
+section:
+  shape: custom
+  params:
+    exterior:
+    - [0.0, 0.0]
+    - [2438.4, 0.0]
+    - [2438.4, 6299.2]
+    - [0.0, 6299.2]
+    - [0.0, 6096.0]
+    - [2235.2, 6096.0]
+    - [2235.2, 203.2]
+    - [0.0, 203.2]
+  bulk_material: c
+  mesh_size: 12.7
+  rebars:
+  - {x: 101.6, y: 101.6, As: 200.0, material: s}
+  - {x: 420.914, y: 101.6, As: 200.0, material: s}
+  - {x: 740.229, y: 101.6, As: 200.0, material: s}
+  - {x: 1059.543, y: 101.6, As: 200.0, material: s}
+  - {x: 1378.857, y: 101.6, As: 200.0, material: s}
+  - {x: 1698.171, y: 101.6, As: 200.0, material: s}
+  - {x: 2017.486, y: 101.6, As: 200.0, material: s}
+  - {x: 2336.8, y: 101.6, As: 200.0, material: s}
+  - {x: 2336.8, y: 391.886, As: 200.0, material: s}
+  - {x: 2336.8, y: 682.171, As: 200.0, material: s}
+  - {x: 2336.8, y: 972.457, As: 200.0, material: s}
+  - {x: 2336.8, y: 1262.743, As: 200.0, material: s}
+  - {x: 2336.8, y: 1553.029, As: 200.0, material: s}
+  - {x: 2336.8, y: 1843.314, As: 200.0, material: s}
+  - {x: 2336.8, y: 2133.6, As: 200.0, material: s}
+  - {x: 2336.8, y: 2423.886, As: 200.0, material: s}
+  - {x: 2336.8, y: 2714.171, As: 200.0, material: s}
+  - {x: 2336.8, y: 3004.457, As: 200.0, material: s}
+  - {x: 2336.8, y: 3294.743, As: 200.0, material: s}
+  - {x: 2336.8, y: 3585.029, As: 200.0, material: s}
+  - {x: 2336.8, y: 3875.314, As: 200.0, material: s}
+  - {x: 2336.8, y: 4165.6, As: 200.0, material: s}
+  - {x: 2336.8, y: 4455.886, As: 200.0, material: s}
+  - {x: 2336.8, y: 4746.171, As: 200.0, material: s}
+  - {x: 2336.8, y: 5036.457, As: 200.0, material: s}
+  - {x: 2336.8, y: 5326.743, As: 200.0, material: s}
+  - {x: 2336.8, y: 5617.029, As: 200.0, material: s}
+  - {x: 2336.8, y: 5907.314, As: 200.0, material: s}
+  - {x: 2336.8, y: 6197.6, As: 200.0, material: s}
+  - {x: 2017.486, y: 6197.6, As: 200.0, material: s}
+  - {x: 1698.171, y: 6197.6, As: 200.0, material: s}
+  - {x: 1378.857, y: 6197.6, As: 200.0, material: s}
+  - {x: 1059.543, y: 6197.6, As: 200.0, material: s}
+  - {x: 740.229, y: 6197.6, As: 200.0, material: s}
+  - {x: 420.914, y: 6197.6, As: 200.0, material: s}
+  - {x: 101.6, y: 6197.6, As: 200.0, material: s}
+demands:
+- {name: D0, N_kN: 0.0, Mx_kNm: 0.0, My_kNm: 0.0}
+output: {generate_moment_curvature: false, generate_polar_ductility: false, generate_3d_moment_curvature: false}

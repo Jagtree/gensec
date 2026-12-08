@@ -1,0 +1,32 @@
+# SP07 - pilastro circolare con spirale in flessione deviata (ACI 318-19)
+# Fonte: casi/validanti/StructurePoint/SP07_biassiale_circolare_spirale.md; coordinate dalla Tabella del PDF
+# (R = 5.25 in = 8 - 2.0 copriferro - 0.375 spirale - 0.375 meta' #6). 6 #6. f'c = 5000 psi (beta1 0.80), fy 60 ksi.
+# ATTENZIONE: nella Tabella 1 del PDF i bracci x e y delle barre sono scambiati. Coordinate qui usate
+# (x, y) = (0, 5.25), (-4.55, 2.63), ... : sono le uniche che riproducono le somme del PDF
+# (Mny = 110.87, Mnx = 93.51 kip-ft) e le d delle barre con la normale (sin 50, cos 50), la stessa
+# convenzione di SP05 e SP06. Piano imposto: c = 10.05 in. Riferimento con phi = 0.75.
+
+code: custom
+materials:
+  c:
+    type: tabulated
+    name: whitney_b1_0.80
+    strains: [-0.003, -0.0006, -0.0005999, 0.0, 1.0]
+    stresses: [-29.3027, -29.3027, 0.0, 0.0, 0.0]
+    compression_pivot: none
+  s: {type: steel, fyk: 413.6856, gamma_s: 1.0, Es: 199948.0, k_hardening: 1.0, eps_su: 0.2, works_in_compression: true}
+section:
+  shape: circle
+  params: {D: 406.4, segments_per_quadrant: 64}
+  bulk_material: c
+  mesh_size: 4.0
+  rebars:
+  - {x: 203.2, y: 336.55, As: 283.87, material: s, name: B1}
+  - {x: 87.63, y: 270.002, As: 283.87, material: s, name: B2}
+  - {x: 87.63, y: 136.398, As: 283.87, material: s, name: B3}
+  - {x: 203.2, y: 69.85, As: 283.87, material: s, name: B4}
+  - {x: 318.77, y: 136.398, As: 283.87, material: s, name: B5}
+  - {x: 318.77, y: 270.002, As: 283.87, material: s, name: B6}
+demands:
+- {name: D0, N_kN: 0.0, Mx_kNm: 0.0, My_kNm: 0.0}
+output: {generate_moment_curvature: false, generate_polar_ductility: false, generate_3d_moment_curvature: false}

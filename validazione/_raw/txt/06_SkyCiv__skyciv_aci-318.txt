@@ -1,0 +1,162 @@
+ACI 318 Verification
+Verification of ACI 318-14 Reinforced Concrete
+Design Modules (Beam and Columns)
+Information presented on this page is intended to demonstrate the section design convergence for the
+ACI 318 14 design module from the SkyCiv Reinforced Concrete Design Software. All examples are taken
+from the following Reinforced Concrete Design Manuals:
+Book 1. Abi O. Aghayere, George F. Limbrunner. Reinforced Concrete Design (Eighth Edition), 2014.
+Book 2. Kenneth M. Leet, Dionisio Bernal. Reinforced Concrete Design (Third Edition), 1997
+Book 3. James K. Wight, James G. MacGregor. Reinforced Concrete. Mechanics and Design (Fifth
+Edition), 2009.
+ON THIS PAGE
+Book 1. Example 2.3: Rectangular beam analysis for
+moment (tension reinforcement only)
+Book 1. Example 3.6: Doubly reinforces beam analysis for
+moment
+Book 1. Example 3.1: T-Beam analysis for moment
+Book 1. Example 4.1: Shear analysis without stirrups
+Book 1. Example 4.2: Shear analysis with stirrups
+Book 1. Example 7.2: Immediate and long-term deflection
+analysis
+Book 3. Example 11.1: Columns subjected to axial load at
+large eccentricity
+Book 2. Example 7.20: Column slenderness analysis
+
+Login
+Sign Up
+Book 1. Example 2.3: Rectangular beam analysis for moment (tension reinforcement
+only)
+Design Case Manual SkyCiv Result SkyCiv Report
+Design moment strength φMn (kip-ft) 215 215.81 View
+Book 1. Example 3.6: Doubly reinforces beam analysis for moment
+Design Case Manual SkyCiv Result SkyCiv Report
+Design moment strength φMn (kip-ft) 423 422.59 View
+Book 1. Example 3.1: T-Beam analysis for moment
+Design Case Manual SkyCiv Result SkyCiv Report
+Design moment strength φMn (kip-ft) 147 146.82 View
+Book 1. Example 4.1: Shear analysis without stirrups
+Design Case Manual SkyCiv Result SkyCiv Report
+Design shear strength Vu (Ib) 8750 8751.6 View
+Book 1. Example 4.2: Shear analysis with stirrups
+
+Login
+Sign Up
+Design Case Manual SkyCiv Result SkyCiv Report
+Design shear strength Vu (kip) 83.6 86.17 View
+Book 1. Example 7.2: Immediate and long-term deflection analysis
+Design Case Manual SkyCivResult SkyCivReport
+Immediate deflection ΔLL / long-term deflection ΔLL +
+ΔLT (in)
+0.35 /
+1.63
+0.35 / 1.63 View
+Book 3. Example 11.1: Columns subjected to axial load at large eccentricity
+Design Case SkyCiv Report
+Pn-Mn / φPn-φMn curve View
+
+Login
+Sign Up
+Design Case SkyCiv Report
+Book 2. Example 7.20: Column slenderness analysis
+Design Case Manual SkyCiv Result SkyCiv Report
+Modified moment Mcz / Mcy (kip-ft) 60.6 / 46.8 60.48 / 46.69 View
+
+Login
+Sign Up
+Learn more about this SkyCiv Reinforced Concrete Design software by visiting the specific
+design code page for ACI 318 14
+All in one
+structural
+engineering
+software.
+  
+
+Sitemap
+Home
+Products
+Solutions
+Resources
+Pricing
+Login
+Sign Up
+Software
+SkyCiv Beam
+SkyCiv Structural
+3D
+SkyCiv Section
+Builder
+SkyCiv CloudCAD
+SkyCiv Quick
+Design
+SkyCiv Load
+Generator
+SkyCiv RC Design
+SkyCiv
+Connection
+Design
+SkyCiv
+Foundation
+Design
+SkyCiv Base Plate
+Design
+SkyCiv API
+Industries
+Mechanical
+Engineering
+Marine
+Engineering
+Offshore Oil &
+Gas
+Event Rigging
+Scaffolding
+Residential
+Steel Design
+Concrete
+Design
+Timber Design
+Cold Formed
+Steel
+Shed Design
+Free Tools
+Beam
+Calculator
+Truss
+Calculator
+Frame
+Calculator
+Shaft
+Calculator
+MoI Calculator
+Wind Load
+Calculator
+Foundation
+Calculator
+Base Plate
+Calculator
+Retaining Wall
+Calculator
+Connection
+Design
+Calculator
+I Beam Load
+Capacity
+Calculator
+About
+About Us
+Contact Us
+Our Team
+Quality
+Assurance
+Documentation
+F.A.Q
+Careers
+
+Login
+Sign Up
+© SKYCIV ENGINEERING 2026 | ABN: 73 605
+703 071
+COOKIE SETTINGS
+LANGUAGE English
+
+Login
+Sign Up

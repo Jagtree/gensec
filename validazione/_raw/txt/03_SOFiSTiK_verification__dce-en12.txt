@@ -1,0 +1,409 @@
+Benchmark Example No. 12
+Crack width calculation of reinforced beam acc.DIN EN 1992-1-1
+SOFiSTiK| 2026
+VERiFiCATiON
+DCE-EN12 Crack width calculation of reinforced beam acc. DIN EN 1992-1-1
+VERiFiCATiON Manual, Service Pack 2026-6 Build 29
+Copyright © 2026 by SOFiSTiK AG, Nuremberg, Germany.
+SOFiSTiK AG
+HQ Nuremberg Office Garching
+Flataustraße 14 Parkring 2
+90411 N¨urnberg 85748 Garching bei M ¨unchen
+Germany Germany
+T +49 (0)911 39901-0 T +49 (0)89 315878-0
+F +49(0)911 397904 F +49 (0)89 315878-23
+info@sofistik.com
+www.sofistik.com
+This manual is protected by copyright laws. No part of it may be translated, copied or reproduced, in any form or by
+any means, without written permission from SOFiSTiK AG. SOFiSTiK reserves the right to modify or to release
+new editions of this manual.
+The manual and the program have been thoroughly checked for errors. However, SOFiSTiK does not claim that
+either one is completely error free. Errors and omissions are corrected as soon as they are detected.
+The user of the program is solely responsible for the applications. We strongly encourage the user to test the
+correctness of all calculations at least by random sampling.
+Front Cover
+© Autobahn GmbH des Bundes| Photo: Christoph Seelbach
+Crack width calculation of reinforced beam acc. DIN EN 1992-1-1
+Overview
+Design Code Family(s): DIN
+Design Code(s): DIN EN 1992-1-1
+Module(s): AQB
+Input file(s): crack widths.dat
+1 Problem Description
+The problem consists of a rectangular section, asymmetrically reinforced, as shown in Fig. 1. Different
+loading conditions are examined, always consisting of a bending moment MEd, and in addition with or
+without a compressive or tensile axial forceNEd. The crack width is determined.
+NEd
+MEdz d h
+b
+As
+As′
+Figure 1: Problem Description
+2 Reference Solution
+This example is concerned with the control of crack widths. The content of this problem is covered by
+the following parts of DIN EN 1992-1-1:2004 [1]:
+• Design stress-strain curves for concrete and reinforcement (Section 3.1.7,3.2.7)
+• Basic assumptions for calculation of crack widths (Section 7.3.2,7.3.3,7.3.4)
+A
+B
+5(c +ϕ/2)
+h−
+DE
+C
+ϕ
+c
+hc,eƒ
+d h
+A
+ε1
+ε2 =0
+B
+Figure 2: Stress and Strain Distributions in the Design of Cross-sections
+The design stress-strain diagram for reinforcing steel considered in this example, consists of an inclined
+top branch, as defined in DIN EN 1992-1-1:2004 [1] (Section3.2.7).
+SOFiSTiK 2026| Benchmark No. 12 3
+Crack width calculation of reinforced beam acc. DIN EN 1992-1-1
+3 Model and Results
+The rectangular cross-section, with properties as defined in Table 1, is to be designed for crack width,
+with respect to DIN EN 1992-1-1:2004 (German National Annex) [1] [2]. The calculation steps with dif-
+ferent loading conditions and calculated with different sections of DIN EN 1992-1-1:2004 are presented
+below and the results are given in Table 2.
+Table 1: Model Properties
+Material Properties Geometric Properties Loading
+C25/30 h =100.0cm N Ed =0 or±300kN
+B500A d =96.0cm M Ed =562.5kNm
+b =30.0cm
+ϕs =25.0mm,As =24.50cm2
+ϕs′ =12.0mm,As′ =2.26cm2
+k =0.3mm
+Table 2: Results
+Case Load As given [cm2] Result SOF . Ref.
+ M Ed,NEd =0 24 .50 As,req [cm2] 6.93 6 .93
+σs [MP] 207.85 207 .85
+ M Ed,NEd =300 24 .50 As,req [cm2] 10.39 10 .39
+ M Ed,NEd =−300 24 .50 As,req [cm2] 4.04 4 .04
+V M Ed,NEd =0 24 .50 As [cm2] passed with
+given reinforcement
+σs [MP] 440.57 440 .53
+V M Ed,NEd =0 12 .0 As [cm2] not passed with
+given reinforcement
+→ new:14.54 σs [MP] 436.30 436 .28
+V M Ed,NEd =0 24 .50 k [mm] 0.13 0 .13
+4 Benchmark No. 12| SOFiSTiK 2026
+Crack width calculation of reinforced beam acc. DIN EN 1992-1-1
+4 Design Process 1
+Design with respect to DIN EN 1992-1-1:2004 (NA) [1] [2]:2
+Material:
+Concrete: γc =1.50 (NDP) 2.4.2.4: (1), Tab. 2.1DE: Partial
+factors for materialsSteel: γs =1.15
+ƒck =25 MP Tab. 3.1 : Strength for concrete
+ƒcd =cc·ƒck/γc =0.85·25/1.5 =14.17 MP 3.1.6: (1)P , Eq. (3.15):cc =0.85 con-
+sidering long term effects
+ƒyk =500 MP 3.2.2: (3)P: yield strength ƒyk = 500
+MP
+ƒyd =ƒyk/γs =500/1.15 =434.78 MP 3.2.7: (2), Fig. 3.8
+Design Load:
+MEd =562.5kNm
+NEd =0.0 or ±300 kN
+Minimum reinforcement areas 7.3.2: If crack control is required, a min-
+imum amount of bonded reinforcement
+is required to control cracking in areas
+where tension is expected
+• Case : MEd,NEd =0.0
+As,mn·σs =kc·k·ƒct,eƒƒ ·Act 7.3.2 (2): Eq. 7.1: As,mn minimum area
+of reinforcing steel within tensile zone
+ƒct,eƒƒ =ƒctm≥3.0MP (NDP) 7.3.2 (2): ƒct,eƒƒ mean value of
+concrete tensile strength
+When the cracking time can’t be placed
+with certainty in the first 28 days then
+ƒct,eƒƒ ≥3.0MP for normal concrete
+ƒct,eƒƒ =2.6<3.0MP →ƒct,eƒƒ =3.0MP
+Tab. 3.1:ƒctm =2.6MP for C25
+7.3.2 (2): Act is the area of concrete
+within tensile zone, for pure bending of
+a rectangular section its height ish/2
+Act =b·heƒƒ =0.3·0.5 =0.15 m2
+fct,eff
+heƒƒ =h/2
+7.3.2 (2): Eq. 7.2: kc for bending of
+rectangular sections
+kc =0.4·
+
+1−
+σc
+k1· (h/h∗)·ƒct,eƒƒ
+
+≤1
+7.3.2 (2): Eq. 7.4: σc mean stress of
+the concrete
+σc =NEd/ (b·h) =0.0→ kc =0.4
+7.3.2 (2): h is the lesser value ofb,h
+h = min{300,1000} =300 mmk =0.8 forh≤300
+7.3.2 (NA.5): Eq. NA.7.5.2: For deter-
+mination of the reinforcement stress the
+maximum bar diameter has to be modi-
+fied
+ϕs =ϕ∗s ·ƒct,eƒƒ / 2.9N/mm2
+ϕ∗s =25·2.9/ 3.0 =24.16667
+1The tools used in the design process are based on steel stress-strain diagrams, as
+defined in [1] 3.2.7:(2), Fig. 3.8.
+2The sections mentioned in the margins refer to DIN EN 1992-1-1:2004 (German Na-
+tional Annex) [1], [2], unless otherwise specified.
+SOFiSTiK 2026| Benchmark No. 12 5
+Crack width calculation of reinforced beam acc. DIN EN 1992-1-1
+σs =
+˙
+k·3.48·106 / ϕ∗s =207.846 MP(NDP) 7.3.3 Tab. 7.2DE (a)where k = 0.3 m the prescribed
+maximum crack width As,req =0.4·0.8·3.0·0.15·104/207.846 =6.928cm2
+• Case : NEd =300 kN
+As,mn·σs =kc·k·ƒct,eƒƒ ·Act7.3.2 (2): Eq. 7.1: As,mn minimum area
+of reinforcing steel within tensile zone
+ƒct,eƒƒ =ƒctm≥3.0MP
+ƒct,eƒƒ =2.6<3.0MP →ƒct,eƒƒ =3.0MPTab. 3.1:ƒctm =2.6MP for C25
+Act =b·heƒƒ =0.15 m27.3.2 (2): Act is the area of concrete
+within tensile zone
+σc =
+NEd
+b·h
+=
+300·103
+300·1000
+=1.0MP7.3.2 (2): Eq. 7.4: σc mean stress of
+the concrete, tensile stressσc <0
+k =0.8 forh≤3007.3.2 (2): h is the lesser value ofb,h
+h = min{300,1000} =300 mm
+(NDP) 7.3.2 (NA.5): Eq. NA.7.5.2:
+For determination of the reinforcement
+stress the maximum bar diameter has
+to be modified
+ϕs =ϕ∗s ·ƒct,eƒƒ / 2.9N/mm2
+ϕ∗s =25·2.9/ 3.0 =24.16667
+σs =
+˙
+k·3.48·106 / ϕ∗s =207.846 MP(NDP) 7.3.3 Tab. 7.2DE (a)where k = 0.3 m the prescribed
+maximum crack width
+kc =0.4·
+
+1−
+σc
+k1· (h/h∗)·ƒct,eƒƒ
+
+≤17.3.2 (2): Eq. 7.2: kc for bending with
+axial force of rectangular sections
+k1 =2·h∗ / (3·h) =2/3h∗ =1.0m forh≥1.0m
+k1 =2·h∗ / (3·h) ifNEd tensile force
+kc =0.4·
+
+1 +
+1.0
+(2/3)·1·3.0
+
+=0.6≤17.3.2 (2): Eq. 7.1: Tensile stressσc <0
+As,req =0.6·0.8·3.0·0.15·104/207.846 =10.39cm2
+• Case  : NEd =−300 kN
+As,mn·σs =kc·k·ƒct,eƒƒ ·Act7.3.2 (2): Eq. 7.1: As,mn minimum area
+of reinforcing steel within tensile zone
+ƒct,eƒƒ =ƒctm≥3.0MP
+ƒct,eƒƒ =2.6<3.0MP →ƒct,eƒƒ =3.0MPTab. 3.1:ƒctm =2.6MP for C25
+Act =b·heƒƒ7.3.2 (2): Act is the area of concrete
+within tensile zone
+The height of the tensile zone is determined through the stresses:
+σc =
+NEd
+b·h
+=
+300·103
+300·1000
+=1.0MP7.3.2 (2): Eq. 7.4: σc mean stress of the
+concrete, compressive stressσc >0
+σ =ƒct,eƒƒ =3.0MP
+⇒ heƒƒ =
+3.0·50
+3.0 +1.0
+=37.5cm
+Act =0.3·0.375 =0.1125 m2
+k =0.8 forh≤3007.3.2 (2): h is the lesser value ofb,h
+h = min{300,1000} =300 mm
+(NDP) 7.3.2 (NA.5): Eq. NA.7.5.2:
+For determination of the reinforcement
+stress the maximum bar diameter has
+to be modified6 Benchmark No. 12| SOFiSTiK 2026
+Crack width calculation of reinforced beam acc. DIN EN 1992-1-1
+ϕs =ϕ∗s ·ƒct,eƒƒ / 2.9N/mm2
+ϕ∗s =25·2.9/ 3.0 =24.16667
+σs =
+˙
+k·3.48·106 / ϕ∗s =207.846 MP (NDP) 7.3.3 Tab. 7.2DE (a)where k = 0.3 m the prescribed
+maximum crack width
+kc =0.4·
+
+1−
+σc
+k1· (h/h∗)·ƒct,eƒƒ
+
+≤1 7.3.2 (2): Eq. 7.2: kc for bending with
+axial force of rectangular sections
+k1 =1.5 h∗ =1.0m forh≥1.0m
+k1 =1.5 ifNEd compressive force
+kc =0.4·
+
+1−
+1.0
+1.5·1·3.0
+
+=0.3111≤1
+As,req =0.3111·0.8·3.0·0.1125·104/207.846 =4.04 cm2
+Control of cracking without direct calculation 7.3.3: Control of cracking without direct
+calculation
+Examples calculated in this section are
+w.r.t. Table 7.2DE, here Table 7.3N is
+not relevant
+• Case V : NEd =0.0
+ƒct,eƒƒ =ƒctm≥3.0MP (NDP) 7.3.2 (2): ƒct,eƒƒ mean value of
+concrete tensile strength
+ƒct,eƒƒ =2.6<3.0MP →ƒct,eƒƒ =3.0MP Tab. 3.1:ƒctm =2.6MP for C25
+(NDP) 7.3.3: Eq. 7.7.1DE: The maxi-
+mum bar diameters should be modified
+for load actionϕs =ϕ∗s · σs·As4(h−d)·b·2.9≥ϕ∗s · ƒct,eƒƒ2.9
+As = 24.5 cm2 prescribed reinforce-
+ment
+ϕs =25 mm =ϕ∗s · 264.06·24.504(100−96)·30·2.9 =ϕ∗s ·4.6476
+→ ϕ∗s =5.3791 mm
+σs =
+˙
+k·3.48·106 / ϕ∗s =440.53 MP (NDP) 7.3.3 Tab. 7.2DE (a)where k = 0.3 m the prescribed
+maximum crack widthσs =264.06<440.53 MP
+which corresponds to the value calculated in SOFiSTiK [ssr]
+→ crack width control is passed with given reinforcement.
+In case the usage factor becomes 1.0 then the stresses σs are equal,
+as it can be seen in CaseV below.
+andϕs =25 mm>ϕ ∗s · ƒct,eƒƒ2.9 =5.3791·3.02.9 =5.5646
+also control the steel stress with respect to the calculated strains
+εs =0.440 +1.913· (0.50−0.04) =1.31998
+→ σs =0.00131998·200000 =264.0MP
+or
+from Tab. 7.2DE and forσs =264.04≈260.0MP (NDP) 7.3.3 Tab. 7.2DE (a)
+→ ϕ∗s =15 mm →ϕs =ϕ∗s · σs·As4(h−d)·b·2.9≥ϕ∗s · ƒct,eƒƒ2.9 (NDP) 7.3.3: Eq. 7.7.1DE: The maxi-mum bar diameters should be modified
+for load action
+SOFiSTiK 2026| Benchmark No. 12 7
+Crack width calculation of reinforced beam acc. DIN EN 1992-1-1
+ϕs =15·
+264.06·24.50
+4(100−96)·30·2.9
+=69.69 mm> 25 mm
+→ crack width control is passed with given reinforcement.
+• Case V: NEd =0.0,As =12.0cm2
+In this case, the prescribed reinforcement is decreased from As =
+24.5 cm2 to As = 12.0 cm2 in order to examine a case where the
+the crack width control is not passed with the given reinforcement.
+ƒct,eƒƒ =ƒctm≥3.0MP(NDP) 7.3.2 (2): ƒct,eƒƒ mean value of
+concrete tensile strength
+ƒct,eƒƒ =2.6<3.0MP →ƒct,eƒƒ =3.0MPTab. 3.1:ƒctm =2.6MP for C25
+from Tab. 7.2DE and forσs =509.15≈510.0MP(NDP) 7.3.3 Tab. 7.2DE (a)
+→ ϕ∗s ≈3.9mm →ϕs =ϕ∗s · σs·As4(h−d)·b·2.9(NDP) 7.3.3: Eq. 7.7.1DE: The maxi-mum bar diameters should be modified
+for load action
+ϕs =3.9·
+509.15·12.0
+4(100−96)·30·2.9
+=17.12 mm< 25 mm
+→ crack width control is not passed with given reinforcement.
+→ start increasing reinforcement in order to be in the limits of admissible
+steel stresses
+from Tab. 7.2DE and forσs =436.43 MP(NDP) 7.3.3 Tab. 7.2DE (a)
+→ ϕ∗s ≈5.6mm →ϕs =ϕ∗s · σs·As4(h−d)·b·2.97.3.3: Eq. 7.7.1DE: The maximum bardiameters should be modified for load
+action
+ϕs =5.6·
+436.43·14.54
+4(100−96)·30·2.9
+=25.45 mm≥25 mm
+→ crack width control passed with additional reinforcement.
+If we now input as prescribed reinforcement the reinforcement that is
+calculated in order to pass crack control, i.e. As =14.54 cm2 we get
+a steel stress ofσs =436.36 MP which gives
+ϕs =25 mm =ϕ∗s · 436.36·14.544(100−96)·30·2.9
+→ ϕ∗s =5.4849 mm
+σs =
+˙
+k·3.48·106 / ϕ∗s(NDP) 7.3.3 Tab. 7.2DE (a)where k = 0.3 m the prescribed
+maximum crack width
+σs =
+p
+0.3·3.48·106 / 5.4849 =436.28 MP
+Here we can notice that the stresses are equal leading to a usage
+factor of1.0
+Control of cracking with direct
+calculation7.3.4: Control of cracking with direct cal-
+culation
+8 Benchmark No. 12| SOFiSTiK 2026
+Crack width calculation of reinforced beam acc. DIN EN 1992-1-1
+• Case V : NEd =0.0
+αe =Es / Ecm =200000 / 31476 =6.354 7.3.4 (1): αe is the ratioEs / Ecm
+ρp,eƒƒ = (As +ξ21·A′p)/ Ac,eƒƒ 7.3.4 (1): Eq. 7.10: where A′p andAc,eƒƒ are defined in 7.3.2 (3)
+Ac,eƒƒ =hc,eƒ·b 7.3.2 (3): hc,eƒ see Fig. 7.1DE (d)
+h/ d1 =100/4 =25.00 → hc,eƒ / d1 =3.25
+Ac,eƒƒ = (3.25·4)·30 =13·30 =390 cm2
+A′p =0.0cm2 7.3.2 (3): where A′p is the area of pre orpost-tensioned tendons withinAc,eƒƒ
+ρp,eƒƒ =24.50 / 390 =0.06282
+εsm−εcm =
+σs−kt·
+ƒct,eƒƒ
+ρp,eƒƒ
+· (1 +αe·ρp,eƒƒ )
+Es
+≥0.6·
+σs
+Es
+7.3.4 (1): Eq. 7.9: the difference of the
+mean strain in the reinforcement and in
+the concrete
+ƒct,eƒƒ =ƒctm =0.30·ƒ 2/3ck =2.565≈2.6MP (NDP) 7.3.2 (2): ƒct,eƒƒ mean value of
+concrete tensile strength, here no mini-
+mum value ofƒct,eƒƒ ≥3.0MP is setƒct,eƒƒ =2.6<3.0MP →ƒct,eƒƒ =3.0MP
+Tab. 3.1:ƒctm =2.6MP for C25 or
+ƒctm =0.30·ƒ 2/3ck =2.565 MP
+εsm−εcm =
+264.06−0.4·
+2.565
+0.06282
+· (1 +6.354·0.06282 )
+200000
+kt: factor dependent on the duration of
+the load,kt =0.4 for long term loading
+εsm−εcm =1.2060·10−3>0.6· 264.06200000 =0.79218·10−3
+sr,m =
+ϕ
+3.6·ρp,eƒƒ
+≤
+σs·ϕ
+3.6·ƒct,eƒƒ
+(NDP) 7.3.4 (3): Eq. 7.11: sr,m is the
+maximum crack spacing
+sr,m =
+25
+3.6·0.06282
+=110.545 mm
+sr,m≤
+σs·ϕ
+3.6·ƒct,eƒƒ
+=611.25 mm
+k =sr,m· (εsm−εcm) =110.545·1.2060·10−3 7.3.4 (1): Eq. 7.8: k the crack width
+k =0.133 <0.3 mm → Check for crack width passed with given
+reinforcements
+Stress limitation
+σm,t =k3·ƒyk 7.2 (5)
+σm,t =0.80·500 MP
+σm,t =400 MP
+SOFiSTiK 2026| Benchmark No. 12 9
+Crack width calculation of reinforced beam acc. DIN EN 1992-1-1
+5 Conclusion
+This example shows the calculation of crack widths. Various ways of reference calculations are demon-
+strated, in order to compare the SOFiSTiK results to. It has been shown that the results are reproduced
+with excellent accuracy.
+6 Literature
+[1] DIN EN 1992-1-1/NA: Eurocode 2: Design of concrete structures, Part 1-1/NA: General rules and
+rules for buildings - German version EN 1992-1-1:2005 (D), Nationaler Anhang Deutschland - Stand
+Februar 2010. CEN. 2010.
+[2] F . Fingerloos, J. Hegger, and K. Zilch. DIN EN 1992-1-1 Bemessung und Konstruktion von
+Stahlbeton- und Spannbetontragwerken - T eil 1-1: Allgemeine Bemessungsregeln und Regeln f ¨ur
+den Hochbau. BVPI, DBV, ISB, VBI. Ernst & Sohn, Beuth, 2012.
+10 Benchmark No. 12| SOFiSTiK 2026

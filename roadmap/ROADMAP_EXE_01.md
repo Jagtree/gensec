@@ -215,7 +215,7 @@ presenti in `_internal/`.
 2. Prova su una macchina Windows pulita (o Windows Sandbox) senza Python.
 3. Controllo antivirus: **lo decide l'utente** (caricare l'exe su un
    servizio esterno lo pubblica).
-4. Release: lo fa l'utente, nell'orario 9–18; Claude prepara solo zip,
+4. Release: lo fa l'utente, solo fuori dall'orario 9–18 (D10); Claude prepara solo zip,
    SHA256 e note.
 5. Facoltativo: esperimento Nuitka sullo stesso spec logico, confronto di
    dimensione e avvio nel ledger; si adotta solo se migliora entrambi.

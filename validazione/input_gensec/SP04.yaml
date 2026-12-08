@@ -1,0 +1,133 @@
+# SP04 - setto a T con elemento di bordo (barbell), P-M (ACI 318-19)
+# Fonte: casi/validanti/StructurePoint/SP04_PM_setto_barbell_asimmetrico.md, PDF Tab. 1-2 e Fig. 1.
+# Ala 140 x 14 in in alto, anima 14 x 360 in, pilastro 24 x 24 in in basso; ala, anima e pilastro
+# centrati sullo stesso asse (Fig. 1). Armatura INIZIALE usata dal calcolo del PDF (Ast = 43.88 in2):
+# 24 #8 ala + 60 #5 anima + 8 #8 pilastro; quella "final" della figura NON e' quella del calcolo.
+# Posizione trasversale delle barre: ipotesi (ininfluente per la flessione attorno a x).
+# Momenti riferiti al baricentro geometrico (PDF: x = 160.22 in dal lembo dell'ala) = riferimento GenSec.
+# "-Y" del PDF = ala compressa = Mx < 0 in GenSec; "+Y" = pilastro compresso = Mx > 0.
+# f'c = 4000 psi (beta1 0.85), fy = 60 ksi.
+
+code: custom
+materials:
+  c:
+    type: tabulated
+    name: whitney_b1_0.85
+    strains: [-0.003, -0.00045, -0.0004499, 0.0, 1.0]
+    stresses: [-23.4422, -23.4422, 0.0, 0.0, 0.0]
+    compression_pivot: none
+  s: {type: steel, fyk: 413.6856, gamma_s: 1.0, Es: 199948.0, k_hardening: 1.0, eps_su: 0.2, works_in_compression: true}
+section:
+  shape: custom
+  params:
+    exterior:
+    - [1473.2, 0.0]
+    - [2082.8, 0.0]
+    - [2082.8, 609.6]
+    - [1955.8, 609.6]
+    - [1955.8, 9753.6]
+    - [3556.0, 9753.6]
+    - [3556.0, 10109.2]
+    - [0.0, 10109.2]
+    - [0.0, 9753.6]
+    - [1600.2, 9753.6]
+    - [1600.2, 609.6]
+    - [1473.2, 609.6]
+  bulk_material: c
+  mesh_size: 12.7
+  rebars:
+  - {x: 101.6, y: 10045.7, As: 509.676, material: s}
+  - {x: 406.4, y: 10045.7, As: 509.676, material: s}
+  - {x: 711.2, y: 10045.7, As: 509.676, material: s}
+  - {x: 1016.0, y: 10045.7, As: 509.676, material: s}
+  - {x: 1320.8, y: 10045.7, As: 509.676, material: s}
+  - {x: 1625.6, y: 10045.7, As: 509.676, material: s}
+  - {x: 1930.4, y: 10045.7, As: 509.676, material: s}
+  - {x: 2235.2, y: 10045.7, As: 509.676, material: s}
+  - {x: 2540.0, y: 10045.7, As: 509.676, material: s}
+  - {x: 2844.8, y: 10045.7, As: 509.676, material: s}
+  - {x: 3149.6, y: 10045.7, As: 509.676, material: s}
+  - {x: 3454.4, y: 10045.7, As: 509.676, material: s}
+  - {x: 101.6, y: 9817.1, As: 509.676, material: s}
+  - {x: 406.4, y: 9817.1, As: 509.676, material: s}
+  - {x: 711.2, y: 9817.1, As: 509.676, material: s}
+  - {x: 1016.0, y: 9817.1, As: 509.676, material: s}
+  - {x: 1320.8, y: 9817.1, As: 509.676, material: s}
+  - {x: 1625.6, y: 9817.1, As: 509.676, material: s}
+  - {x: 1930.4, y: 9817.1, As: 509.676, material: s}
+  - {x: 2235.2, y: 9817.1, As: 509.676, material: s}
+  - {x: 2540.0, y: 9817.1, As: 509.676, material: s}
+  - {x: 2844.8, y: 9817.1, As: 509.676, material: s}
+  - {x: 3149.6, y: 9817.1, As: 509.676, material: s}
+  - {x: 3454.4, y: 9817.1, As: 509.676, material: s}
+  - {x: 1658.874, y: 9601.2, As: 200.0, material: s}
+  - {x: 1897.126, y: 9601.2, As: 200.0, material: s}
+  - {x: 1658.874, y: 9296.4, As: 200.0, material: s}
+  - {x: 1897.126, y: 9296.4, As: 200.0, material: s}
+  - {x: 1658.874, y: 8991.6, As: 200.0, material: s}
+  - {x: 1897.126, y: 8991.6, As: 200.0, material: s}
+  - {x: 1658.874, y: 8686.8, As: 200.0, material: s}
+  - {x: 1897.126, y: 8686.8, As: 200.0, material: s}
+  - {x: 1658.874, y: 8382.0, As: 200.0, material: s}
+  - {x: 1897.126, y: 8382.0, As: 200.0, material: s}
+  - {x: 1658.874, y: 8077.2, As: 200.0, material: s}
+  - {x: 1897.126, y: 8077.2, As: 200.0, material: s}
+  - {x: 1658.874, y: 7772.4, As: 200.0, material: s}
+  - {x: 1897.126, y: 7772.4, As: 200.0, material: s}
+  - {x: 1658.874, y: 7467.6, As: 200.0, material: s}
+  - {x: 1897.126, y: 7467.6, As: 200.0, material: s}
+  - {x: 1658.874, y: 7162.8, As: 200.0, material: s}
+  - {x: 1897.126, y: 7162.8, As: 200.0, material: s}
+  - {x: 1658.874, y: 6858.0, As: 200.0, material: s}
+  - {x: 1897.126, y: 6858.0, As: 200.0, material: s}
+  - {x: 1658.874, y: 6553.2, As: 200.0, material: s}
+  - {x: 1897.126, y: 6553.2, As: 200.0, material: s}
+  - {x: 1658.874, y: 6248.4, As: 200.0, material: s}
+  - {x: 1897.126, y: 6248.4, As: 200.0, material: s}
+  - {x: 1658.874, y: 5943.6, As: 200.0, material: s}
+  - {x: 1897.126, y: 5943.6, As: 200.0, material: s}
+  - {x: 1658.874, y: 5638.8, As: 200.0, material: s}
+  - {x: 1897.126, y: 5638.8, As: 200.0, material: s}
+  - {x: 1658.874, y: 5334.0, As: 200.0, material: s}
+  - {x: 1897.126, y: 5334.0, As: 200.0, material: s}
+  - {x: 1658.874, y: 5029.2, As: 200.0, material: s}
+  - {x: 1897.126, y: 5029.2, As: 200.0, material: s}
+  - {x: 1658.874, y: 4724.4, As: 200.0, material: s}
+  - {x: 1897.126, y: 4724.4, As: 200.0, material: s}
+  - {x: 1658.874, y: 4419.6, As: 200.0, material: s}
+  - {x: 1897.126, y: 4419.6, As: 200.0, material: s}
+  - {x: 1658.874, y: 4114.8, As: 200.0, material: s}
+  - {x: 1897.126, y: 4114.8, As: 200.0, material: s}
+  - {x: 1658.874, y: 3810.0, As: 200.0, material: s}
+  - {x: 1897.126, y: 3810.0, As: 200.0, material: s}
+  - {x: 1658.874, y: 3505.2, As: 200.0, material: s}
+  - {x: 1897.126, y: 3505.2, As: 200.0, material: s}
+  - {x: 1658.874, y: 3200.4, As: 200.0, material: s}
+  - {x: 1897.126, y: 3200.4, As: 200.0, material: s}
+  - {x: 1658.874, y: 2895.6, As: 200.0, material: s}
+  - {x: 1897.126, y: 2895.6, As: 200.0, material: s}
+  - {x: 1658.874, y: 2590.8, As: 200.0, material: s}
+  - {x: 1897.126, y: 2590.8, As: 200.0, material: s}
+  - {x: 1658.874, y: 2286.0, As: 200.0, material: s}
+  - {x: 1897.126, y: 2286.0, As: 200.0, material: s}
+  - {x: 1658.874, y: 1981.2, As: 200.0, material: s}
+  - {x: 1897.126, y: 1981.2, As: 200.0, material: s}
+  - {x: 1658.874, y: 1676.4, As: 200.0, material: s}
+  - {x: 1897.126, y: 1676.4, As: 200.0, material: s}
+  - {x: 1658.874, y: 1371.6, As: 200.0, material: s}
+  - {x: 1897.126, y: 1371.6, As: 200.0, material: s}
+  - {x: 1658.874, y: 1066.8, As: 200.0, material: s}
+  - {x: 1897.126, y: 1066.8, As: 200.0, material: s}
+  - {x: 1658.874, y: 762.0, As: 200.0, material: s}
+  - {x: 1897.126, y: 762.0, As: 200.0, material: s}
+  - {x: 1536.7, y: 546.1, As: 509.676, material: s}
+  - {x: 1778.0, y: 546.1, As: 509.676, material: s}
+  - {x: 2019.3, y: 546.1, As: 509.676, material: s}
+  - {x: 1536.7, y: 304.8, As: 509.676, material: s}
+  - {x: 2019.3, y: 304.8, As: 509.676, material: s}
+  - {x: 1536.7, y: 63.5, As: 509.676, material: s}
+  - {x: 1778.0, y: 63.5, As: 509.676, material: s}
+  - {x: 2019.3, y: 63.5, As: 509.676, material: s}
+demands:
+- {name: D0, N_kN: 0.0, Mx_kNm: 0.0, My_kNm: 0.0}
+output: {generate_moment_curvature: false, generate_polar_ductility: false, generate_3d_moment_curvature: false}

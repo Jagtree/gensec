@@ -1,0 +1,23 @@
+# EC2 Mosley Ex. 4.5 — Sezione a T, stress block nella flangia — SkyCiv RC Design
+
+**Classificazione:** comparativo — pagina del fornitore: output SkyCiv contro i soli valori finali di libri di testo (Mosley et al., testi ACI), senza derivazione; input letti dai report grafici.
+
+Fonte: `fonti/comparativi/06_SkyCiv/report_EC2/Example.4.5.pdf` (report SkyCiv) e pagina riassuntiva `fonti/comparativi/06_SkyCiv/skyciv_eurocode-2.pdf`.
+Riferimento: Mosley, Bungey, Hulse, *Reinforced Concrete Design to Eurocode 2*, 6th ed. Ex. 4.5
+
+## Norma
+EN 1992-1-1 (il report indica ENV 1992-1-1:1991 come intestazione): γc = 1.50, γs = 1.15, αcc = 0.85, stress block λ = 0.80, η = 1.00, εcu = 0.0035; Es = 200 GPa.
+
+## Materiali
+fck = 25 MPa (fcd = 14.17 MPa); fyk = 500 MPa (fyd = 434.78 MPa)
+
+## Geometria / input
+T: h = 470 mm, bf = 800 mm, hf = 150 mm, bw = 400 mm; As = 3 Ø25 (1472.6 mm²) a d = 420 mm
+
+## Ipotesi
+—
+
+## Risultati
+| Grandezza | Manuale | SkyCiv RC Design | SkyCiv GSD (fibre) |
+|---|---|---|---|
+| M_Rd (kNm) | 249 | 250.82 | 249.25 |

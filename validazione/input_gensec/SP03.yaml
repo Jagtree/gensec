@@ -1,0 +1,33 @@
+# SP03 - pilastro circolare con spirale, P-M (ACI 318-19)
+# Fonte: casi/validanti/StructurePoint/SP03_PM_pilastro_circolare_spirale.md
+# D = 20 in, 8 #10 su R = 7.36 in (dedotto da d1 = 2.64 in; verifica: d2 = 10 - 7.36 cos45 = 4.80 in, rif. 4.79),
+# una barra in sommita' (angolo 90 gradi) e passo 45 gradi. f'c = 5000 psi (beta1 0.80), fy = 60 ksi.
+# Cerchio poligonale a 256 lati: area 0.01 % sotto pi D^2/4 (trascurabile).
+# Spirale: phi = 0.75 nei punti in compressione (lo script lo applica).
+
+code: custom
+materials:
+  c:
+    type: tabulated
+    name: whitney_b1_0.80
+    strains: [-0.003, -0.0006, -0.0005999, 0.0, 1.0]
+    stresses: [-29.3027, -29.3027, 0.0, 0.0, 0.0]
+    compression_pivot: none
+  s: {type: steel, fyk: 413.6856, gamma_s: 1.0, Es: 199948.0, k_hardening: 1.0, eps_su: 0.2, works_in_compression: true}
+section:
+  shape: circle
+  params: {D: 508.0, segments_per_quadrant: 64}
+  bulk_material: c
+  mesh_size: 4.0
+  rebars:
+  - {x: 254.0, y: 440.944, As: 819.353, material: s}
+  - {x: 121.811, y: 386.189, As: 819.353, material: s}
+  - {x: 67.056, y: 254.0, As: 819.353, material: s}
+  - {x: 121.811, y: 121.811, As: 819.353, material: s}
+  - {x: 254.0, y: 67.056, As: 819.353, material: s}
+  - {x: 386.189, y: 121.811, As: 819.353, material: s}
+  - {x: 440.944, y: 254.0, As: 819.353, material: s}
+  - {x: 386.189, y: 386.189, As: 819.353, material: s}
+demands:
+- {name: D0, N_kN: 0.0, Mx_kNm: 0.0, My_kNm: 0.0}
+output: {generate_moment_curvature: false, generate_polar_ductility: false, generate_3d_moment_curvature: false}

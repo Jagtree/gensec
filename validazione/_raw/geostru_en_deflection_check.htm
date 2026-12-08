@@ -1,0 +1,196 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+   <title>Examples &gt; Deflection check</title>
+   <meta name="viewport" content="width=device-width, initial-scale=1">
+   <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />   
+   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+   <meta name="generator" content="Help &amp; Manual" />
+   <meta name="keywords" content="" />
+   <meta name="description" content="The above beam refers to Example 7.6 in /4/ that concerns the evaluation of the vertical displacement in the mid-span of the beam with the constant transversal section depict" />
+   <link type="text/css" href="default.css" rel="stylesheet" />
+   <link type="text/css" href="custom.css" rel="stylesheet" />
+
+   <style TYPE="text/css" media="screen"> 
+      html, body { margin:0; 
+        padding:0; 
+        background: #ffffff; 
+      } 
+      div#printheader { display: none; }
+      #idheader { 
+        width:100%; 
+        height:auto; 
+        padding: 0; 
+        margin: 0;
+        position: fixed;
+        top: 0;
+        z-index: 2;
+      } 
+      /* The "min-height" for "#idheader table" ensures that the (blue) header of the topic
+         has at least the same height as the header of the navigation panel left of it */
+      #idheader table { background: #F0F0F0; min-height: 59px }             
+      #idheader h1 span { color: #000000 }     
+      #idnav {
+        text-align: right;
+        width: 126px;
+        vertical-align: middle;        
+      } 
+      #idnav a { text-decoration: none }
+      #idnav span {
+        display: inline-block;
+        width: 24px;
+        height: 24px;
+        margin-left: 4px;
+        background:url('hm_webhelp_buttons_grey.png') top left no-repeat;
+      } 
+      #idnav a span {
+        background-image:url('hm_webhelp_buttons_black.png');
+      } 
+      #idnav a span:hover {
+        background-image:url('hm_webhelp_buttons_brightblue.png');
+      } 
+      #idnav span.hmbtnprev { background-position: 0 -32px }
+      #idnav span.hmbtnnext { background-position: -24px -32px }
+      #idnav span.hmbtntop  { background-position: -48px -32px }
+      #idnav span.hmbtntoggle  { width: 20px; background-position: -70px -32px }
+      #idnav span.hmbtnprint  { background-position: -88px -32px }
+
+      #callout-table, #overview-table {display:block; position:relative; top:0; left:0;}
+      #callout-icon {display:block; position:absolute; top:-11px; left:-11px;}
+      #callout-icon-flag {display:block; position:absolute; top:-11px; left:-8px;}
+      #callout-table a {text-decoration: none; color: blue;}
+      #callout-table a:visited {text-decoration: none; color: blue;}
+      #overview-table a {text-decoration: none; color: black;}
+      #overview-table a:visited {text-decoration: none; color: black;}
+      #callout-table a:hover, #overview-table a:hover {text-decoration: underline;}       
+      p.help-url { margin: 20px 0 5px 0; text-align: center; font-size: 80%; text-decoration: none }      
+      #switchtoggles { text-align: right; padding: 0 2px 0 0; font-size: 90%; } 
+      .sync-toc { color: #000000; font-size: 8pt; font-weight: normal; display: none; }
+      .sync-toc a { color: #000000; text-decoration: none; font-weight: normal;}
+      .sync-toc a:visited { color: #000000; }
+      .sync-toc a:hover { text-decoration: underline; }
+      a.hmanchor { display: inline-block; margin-top: -4em; padding-top: 4em }	  
+   </style>
+   <style TYPE="text/css" media="print">
+      div#idheader, img.dropdown-toggle-icon, p.help-url { display:none } 
+   </style>
+   <script type="text/javascript" src="jquery.js"></script>
+   <script type="text/javascript" src="helpman_settings.js"></script>
+   <script type="text/javascript" src="helpman_topicinit.js"></script>
+
+   <script type="text/javascript">
+     HMSyncTOC("index.html", "deflection_check.htm");
+   </script>
+   <script type="text/javascript" src="highlight.js"></script>
+   <script type="text/javascript">
+     $(document).ready(function(){highlight();});
+   </script>
+</head>
+<body>
+
+
+<div id="printheader"><h1 class="p_Heading1"><span class="f_Heading1">Deflection check</span></h1>
+</div>
+<div id="idheader">
+<div id="idheaderbg">
+<table style="width:100%;border:none;margin:0px;" cellspacing="0" cellpadding="0"> 
+  <tr>
+    <td class="topichead" style="text-align:left; vertical-align:bottom">
+      <p class="sync-toc">&lt;&lt; <a rel="nofollow" href="index.html?deflection_check.htm" target="_top">Click to Display Table of Contents</a> &gt;&gt;</p>
+      <p class="crumbs"><b>Navigation:</b>&nbsp;
+      
+      <a href="esempi_di_calcolo.htm">Examples</a>&nbsp;&gt;</p>
+   
+      <h1 class="p_Heading1"><span class="f_Heading1">Deflection check</span></h1>
+
+    </td>
+    <td class="topichead" id="idnav">
+      
+      <a href="crack_width_check.htm" title="Previous Topic"><span class="hmbtnprev"></span></a>
+      <a href="esempi_di_calcolo.htm" title="Parent Chapter"><span class="hmbtntop"></span></a>
+      <a href="example_instability.htm" title="Next Topic"><span class="hmbtnnext"></span></a>
+      
+    </td>
+  </tr>  
+</table>
+</div>
+</div>  
+
+<div id="idcontent"><div id="innerdiv">
+<!-- Ask Internet Explorer 6.users to update their obsolete and dangerous browser --> 
+<!--[if lt IE 7]><div style=' clear: both; height: 59px; padding:0 0 0 15px; position: relative;'><a href="http://windows.microsoft.com/en-US/internet-explorer/products/ie/home?ocid=ie6_countdown_bannercode"><img src="http://storage.ie6countdown.com/assets/100/images/banners/warning_bar_0000_us.jpg" border="0" height="42" width="820" alt="You are using an outdated browser. For a faster, safer browsing experience, upgrade for free today." /></a></div><![endif]-->
+
+<!--ZOOMRESTART-->
+<p class="p_Normal"><img alt="Example7_Section" width="894" height="223" style="margin:0;width:894px;height:223px;border:none" src="example7_section.png"/></p>
+<p class="p_Normal">&nbsp;</p>
+<p class="p_Normal">&nbsp;</p>
+<p class="p_Normal">The above beam refers to Example 7.6 in /<a href="references.htm" class="topiclink">4</a>/ that concerns the evaluation of the vertical displacement in the mid-span of the beam with the constant transversal section depicted in the same figure. This problem is resolved firstly in a cumulative way stating <span style="font-family: 'Lucida Sans Unicode','Lucida Grande','Lucida Sans','Arial';">&alpha;</span><span style="font-size: 7pt; vertical-align: sub;">e</span> = E<span style="font-size: 7pt; vertical-align: sub;">s</span>/E<span style="font-size: 7pt; vertical-align: sub;">c</span> = 15.  &nbsp; &nbsp; &nbsp; &nbsp;C30/37 is the concrete class and S450C is the steel grade. </p>
+<p class="p_Normal">&nbsp;</p>
+<p class="p_Normal">The use of the <span style="font-family: 'Lucida Sans Unicode','Lucida Grande','Lucida Sans','Arial';">&alpha;</span><span style="font-size: 7pt; vertical-align: sub;">e</span> parameter is equivalent to use the following effective creep coefficient [see eq.(7.20) EC2]:</p>
+<p class="p_Normal">&nbsp;</p>
+<p class="p_Normal"><span style="width:29px;display:inline-block">&nbsp;</span>E<span style="font-size: 7pt; vertical-align: sub;">c,eff</span> = E<span style="font-size: 7pt; vertical-align: sub;">cm</span>/(1+<span style="font-family: 'Lucida Sans Unicode','Lucida Grande','Lucida Sans','Arial';">&phi;</span>(<span style="font-family: 'Lucida Sans Unicode','Lucida Grande','Lucida Sans','Arial';">&prop;</span><span style="font-family: 'Times New Roman',Times,Georgia,serif;">,</span>t<span style="font-size: 7pt; vertical-align: sub;">0</span><span style="font-family: 'Times New Roman',Times,Georgia,serif;">) = 15 / E</span><span style="font-size: 7pt; font-family: 'Times New Roman',Times,Georgia,serif; vertical-align: sub;">s</span><span style="font-family: 'Times New Roman',Times,Georgia,serif;"> = 15/2000000= 1/133333</span></p>
+<p class="p_Normal">&nbsp;</p>
+<p class="p_Normal">from which for the assigned concrete &nbsp;E<span style="font-size: 7pt; vertical-align: sub;">cm</span> = 328370 &nbsp;then the equivalent creep coefficient <span style="font-family: 'Lucida Sans Unicode','Lucida Grande','Lucida Sans','Arial';">&phi;</span> to use in the program is:</p>
+<p class="p_Normal"><span style="width:29px;display:inline-block">&nbsp;</span><span style="font-family: 'Lucida Sans Unicode','Lucida Grande','Lucida Sans','Arial';">&phi;</span><span style="font-family: 'Times New Roman',Times,Georgia,serif;"> = </span><span style="font-family: 'Lucida Sans Unicode','Lucida Grande','Lucida Sans','Arial';">&phi;</span>(<span style="font-family: 'Lucida Sans Unicode','Lucida Grande','Lucida Sans','Arial';">&prop;</span><span style="font-family: 'Times New Roman',Times,Georgia,serif;">,</span>t<span style="font-size: 7pt; vertical-align: sub;">0</span><span style="font-family: 'Times New Roman',Times,Georgia,serif;">) = </span>E<span style="font-size: 7pt; vertical-align: sub;">cm</span>/133333) - 1 <span style="font-family: 'Times New Roman',Times,Georgia,serif;">= </span>1.463 </p>
+<p class="p_Normal">&nbsp;</p>
+<p class="p_Normal">Before to calculate the beam deflection we have to generate the constant predefined transversal section which file that we named &quot;Transversal_1.secEC&quot;. In this section we have select the above materials and set in the C30/37 concrete row of <a href="archivio_materiali.htm" class="topiclink">Materials Library</a>: creep coefficient <span style="font-family: 'Lucida Sans Unicode','Lucida Grande','Lucida Sans','Arial';">&phi;</span> = 1.463 , aging coefficient <span style="font-family: 'Lucida Sans Unicode','Lucida Grande','Lucida Sans','Arial';">&chi;</span>=1 (EM method) and shrinkage coefficient = .000000001 i.e. null value:</p>
+<p class="p_Normal">&nbsp;</p>
+<p class="p_Normal"><img alt="Example7_Materials" width="793" height="177" style="margin:0;width:793px;height:177px;border:none" src="example7_materials.png"/></p>
+<p class="p_Normal">&nbsp;</p>
+<p class="p_Normal"> The input windows of the section &quot;Transversal_1.secEC&quot; are:</p>
+<p class="p_Normal">&nbsp;</p>
+<p class="p_Normal"> <img alt="Example7_SectionData" width="240" height="445" style="margin:0;width:240px;height:445px;border:none" src="example7_sectiondata_zoom69.png"/><span class="f_ImageCaption">  <img alt="Example7_Forces" width="283" height="449" style="margin:0;width:283px;height:449px;border:none" src="example7_forces_zoom80.png"/> &nbsp; &nbsp; &nbsp; &nbsp;</span></p>
+<p class="p_Normal">&nbsp;</p>
+<p class="p_Normal">&nbsp;</p>
+<p class="p_Normal">Assigned <span style="text-decoration: underline;">Stirrups data and Forces are not used in the deflection calculation</span> but their definition have the sole purpose to complete input and so save the file section. &nbsp;</p>
+<p class="p_Normal">At this point, in a new and separate calculation, we made the following input of the &quot;Single beam deflections&quot; typology:</p>
+<p class="p_Normal">&nbsp;</p>
+<p class="p_Normal"><span style="width:29px;display:inline-block">&nbsp;</span><img alt="Example7_BeamData" width="252" height="471" style="margin:0;width:252px;height:471px;border:none" src="example7_beamdata_zoom71.png"/></p>
+<p class="p_Normal">&nbsp;</p>
+<p class="p_Normal">Firstly we selected the directory were saved the transversal section named &quot;Transversal_1.secEC&quot;. Then the type of span (Beam on two supports&quot; and the following numerical data:</p>
+<p class="p_Normal">- N. sub-elements of beam = 1 (in this case we have a constant section over the entire span of the beam)</p>
+<p class="p_Normal">- Mean length of discretization of the beam = 20 cm </p>
+<p class="p_Normal">- Moments at the end supports (both zero in this case)</p>
+<p class="p_Normal">In the Data of sub-Elements of beam (there is only one sub-element) we have to select (in the drop-down list) the name of the above section, the length of the sub-element (in this case coincides with the length of span = 1000 cm), the assigned distributed load Py= 40 kN/m. There is no concentrated load over the span.</p>
+<p class="p_Normal">Immediate following results are furnished by the program:</p>
+<p class="p_Normal">&nbsp;</p>
+<p class="p_Normal"><img alt="Example7_Results" width="766" height="419" style="margin:0;width:766px;height:419px;border:none" src="example7_results_zoom55.png"/></p>
+<p class="p_Normal">&nbsp;</p>
+<p class="p_Normal">In the check window we can see the max positive deflection for short time effects (2.703 cm &gt; 2.164 cm of the original example) and for long time effects (3.657 cm &gt; 3.571 cm of the original example). The slight difference is due to the simplified method performed in &nbsp;in /<a href="references.htm" class="topiclink">4</a>/.</p>
+<p class="p_Normal">Note the warning relating the max stress check calculated with the AAEM method. Maximum value of concrete compressive stress is 13.62 Mpa &gt; 13.50 Mpa critical concrete compressive stress. Performing the stress with n simplified method (<span style="font-family: 'Lucida Sans Unicode','Lucida Grande','Lucida Sans','Arial';">&alpha;</span><span style="font-size: 7pt; vertical-align: sub;">e</span> = 15) max stress results, instead, equal to 12.94 Mpa &lt; 13.50. </p>
+<p style="line-height: 1.20; margin: 0 0 0 0;"><span style="font-size: 10pt; font-family: Arial,Helvetica,sans-serif; color: #000000;">&nbsp;</span></p>
+
+<!--ZOOMSTOP-->
+</div></div>
+<script type="text/javascript">
+
+
+  $(document).ready(function(){
+    $(window).bind('resize', function() {
+      var y = $('#idheader').height(); 
+      $('#idcontent').css('margin-top', y);
+      var par = window.parent;
+      if ($( par ).width() <= $( window ).width()+20) {
+        $('#idheader').css('position', 'relative');
+        $('#idcontent').css('margin-top', 0);
+        $('#idbacktotop').css('display', 'block');
+        $('.hmanchor').css('margin-top', -20);
+	$('.hmanchor').css('padding-top', 20);
+      }
+      else {
+        $('#idheader').css('position', 'fixed');
+        $('#idcontent').css('margin-top', $('#idheader').height());
+        $('#idbacktotop').css('display', 'none');
+        $('.hmanchor').css('margin-top', -y-20);
+	$('.hmanchor').css('padding-top', y+20);
+      }
+    });
+    
+    $(window).resize(); //trigger event for initially small displays
+  });
+
+if ((!parent.hmNavigationFrame) && (parent.location) && (parent.location.href)) { $('.sync-toc').show();$('p.crumbs').hide();}
+
+</script>
+</body>
+</html>

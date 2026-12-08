@@ -1,0 +1,12 @@
+References
+/1/        EN 1992-1-1 2005 EUROCODE 2: Design of concrete structures.                                
+/2/         EN 1998-1 EUROCODE 8                                
+/3/        A. Ghali, R. Favre:  Concrete  structures:   Stresses  and deformations. Chapman and Hall, 1986
+/4/        EUROCODE 2 - WORKED EXAMPLES: European Concrete Platform ASBL, May 2008.  
+/5/        Progettazione di strutture in calcestruzzo armato - Vol. I - AICAP
+/6/        A.W.BEEBY and R.S.NARAYANAN:  Designer' Guide to Eurocode 2:  Concrete structures. Thomas Telford Limited
+2005
+/7/        AICAP: GUIDA ALL'USO dell'EUROCODICE- Vol I , Edizione Publicemento
+/8/        EUROCODE 2 - COMMENTARY: European Concrete Platform ASBL, June 2008.  
+/9/        R. Tritto:  Un procedimento numerico per la verifica a taglio obliquo nei pilastri in c.a. Rivista "Ingegneria
+Sismica"n.2/2009,Patron Editore Bologna

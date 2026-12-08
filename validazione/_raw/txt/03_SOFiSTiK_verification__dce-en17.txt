@@ -1,0 +1,434 @@
+Benchmark Example No. 17
+Stress Calculation at a Rectangular Prestressed
+Concrete CS
+SOFiSTiK| 2026
+VERiFiCATiON
+DCE-EN17 Stress Calculation at a Rectangular Prestressed Concrete CS
+VERiFiCATiON Manual, Service Pack 2026-6 Build 29
+Copyright © 2026 by SOFiSTiK AG, Nuremberg, Germany.
+SOFiSTiK AG
+HQ Nuremberg Office Garching
+Flataustraße 14 Parkring 2
+90411 N¨urnberg 85748 Garching bei M ¨unchen
+Germany Germany
+T +49 (0)911 39901-0 T +49 (0)89 315878-0
+F +49(0)911 397904 F +49 (0)89 315878-23
+info@sofistik.com
+www.sofistik.com
+This manual is protected by copyright laws. No part of it may be translated, copied or reproduced, in any form or by
+any means, without written permission from SOFiSTiK AG. SOFiSTiK reserves the right to modify or to release
+new editions of this manual.
+The manual and the program have been thoroughly checked for errors. However, SOFiSTiK does not claim that
+either one is completely error free. Errors and omissions are corrected as soon as they are detected.
+The user of the program is solely responsible for the applications. We strongly encourage the user to test the
+correctness of all calculations at least by random sampling.
+Front Cover
+© Autobahn GmbH des Bundes| Photo: Christoph Seelbach
+Stress Calculation at a Rectangular Prestressed Concrete CS
+Overview
+Design Code Family(s): DIN
+Design Code(s): DIN EN 1992-1-1
+Module(s): AQB, TENDON
+Input file(s): stress prestress.dat
+1 Problem Description
+The problem consists of a rectangular cross-section of prestressed concrete, as shown in Fig. 1. The
+stresses developed at the section due to prestress and bending are verified.
+My
+Np
+Ap
+h d
+zp
+Figure 1: Problem Description
+2 Reference Solution
+This example is concerned with the design of prestressed concrete cs, subject to bending and prestress
+force. The content of this problem is covered by the following parts of DIN EN 1992-1-1:2004 [1]:
+• Stress-strain curves for concrete and prestressing steel (Section 3.1.7,3.3.6)
+• Verification by the partial factor method - Design values (Section 2.4.2)
+• Prestressing force (Section 5.10.2,5.10.3)
+M/W2NP/A N P·zp/W2
++ + =
+Ap
+zp
+M/W1NP/A N P·zp/W1
+Figure 2: Stress Distribution in Prestress Concrete Cross-section
+In rectangular cs, which are prestressed and loaded, stress conditions are developed, as shown in Fig.
+2, where the different contributions of the loadings can be seen. The design stress-strain diagrams for
+prestressing steel is presented in Fig. 3, as defined in DIN EN 1992-1-1:2004 [1] (Section3.3.6).
+SOFiSTiK 2026| Benchmark No. 17 3
+Stress Calculation at a Rectangular Prestressed Concrete CS
+A
+B
+ A
+B
+Idealised
+Design
+ƒp0,1k
+ƒpk
+εp
+ƒpd =ƒp0,1k/γs
+σp
+Figure 3: Idealised and Design Stress-Strain Diagram for Prestressing Steel
+3 Model and Results
+The simply supported beam of Fig. 4, consists of a rectangular cross-section with properties as defined
+in Table 1 and is prestressed and loaded with its own weight. A verification of the stresses is performed
+in the middle of the span with respect to DIN EN 1992-1-1:2004 (German National Annex) [1], [2]. The
+geometry of the tendon can be visualised in Fig. 5. The calculation steps [3] are presented below and
+the results are given in Table 2.
+Table 1: Model Properties
+Material Properties Geometric Properties Loading (at  =10 m)
+C35/45 h =100.0cm M g =1250kNm
+Y1770 b =100.0cm N p =−3651.1kN
+d =95.0cm
+L =20.0m
+Ap =28.5cm2
+L
+Figure 4: Simply Supported Beam
+4 Benchmark No. 17| SOFiSTiK 2026
+Stress Calculation at a Rectangular Prestressed Concrete CS
+1 100010.00
+1001 100021.00
+1002 100032.00
+1003 100043.00
+1004 100054.00
+1005 100065.00
+1006 100076.00
+1007 100087.00
+1008 100098.00
+1009 100109.00
+2 1001 110.00
+1010 100121 1.00
+101 11001312.00
+1012 1001413.00
+1013 1001514.00
+1014 1001615.00
+1015 1001716.00
+1016 1001817.00
+1017 1001918.00
+1018 1002019.00
+3
+20.00
+0.000
+0.057
+0.057
+0.057
+0.1 14
+0.057
+0.171
+0.055
+0.223
+0.050
+0.271
+0.045
+0.313
+0.038
+0.347
+0.031
+0.374
+0.022
+0.390
+0.01 1
+0.396
+0.000
+0.390
+-0.01 1
+0.374
+-0.022
+0.347
+-0.031
+0.313
+-0.038
+0.271
+-0.045
+0.223
+-0.050
+0.171
+-0.055
+0.1 15
+-0.057
+0.057
+-0.057
+0.000
+-0.057
+Figure 5: Tendon Geometry
+0.916
+0.932
+0.916
+3572.3
+0.917
+3574.2
+0.917
+3576.1
+0.918
+3578.1
+0.918
+3580.2
+0.919
+3582.6
+0.920
+3585.6
+0.920
+3588.9
+0.921
+3592.4
+0.922
+3596.1
+0.923
+3600.0
+0.924
+3604.2
+0.926
+3608.5
+0.927
+3613.1
+0.928
+3618.0
+0.929
+3623.0
+0.931
+3628.3
+0.932
+3633.8
+0.933
+3639.5
+0.935
+3645.4
+0.937
+3651.6
+0.938
+3657.8
+0.940
+3663.8
+0.941
+3669.6
+0.943
+3675.1
+0.944
+3680.5
+0.944
+3678.8
+0.942
+3673.9
+0.941
+3669.2
+0.940
+3664.8
+0.939
+3660.6
+0.938
+3656.6
+0.937
+3652.8
+0.936
+3649.2
+0.935
+3645.9
+0.934
+3642.9
+0.934
+3640.4
+0.933
+3638.2
+0.933
+3636.3
+0.932
+3634.3
+0.944
+3682.2
+0.973
+1.000 = 1368 N/mm2
+0.944
+Figure 6: Prestress Forces and Stresses
+Table 2: Results
+Case CS Result SOF . Ref.
+ 0 σc,b [MP] −12.47 −12.47
+My [kNm] −1435.88 −1435.91
+ 0 −4.82 −4.82
+My [kNm] −185.88 −185.91
+ 1 −11.76 −11.76
+My [kNm] −1406.08 −1406.11
+V 1 −4.51 −4.51
+My [kNm] −156.08 −156.11
+SOFiSTiK 2026| Benchmark No. 17 5
+Stress Calculation at a Rectangular Prestressed Concrete CS
+4 Design Process 1
+Design with respect to DIN EN 1992-1-1:2004 (NA) [1] [2]:2
+Material:
+Concrete: C35/453.1: Concrete
+Ecm =34000 N/mm23.1.2: Tab. 3.1: Ecm forC35/45
+Prestressing Steel: Y17703.3: Prestressing Steel
+Ep =195000 N/mm23.3.6 (3): Ep for wires
+ƒpk =1770 N/mm23.3.2, 3.3.3: ƒpk Characteristic tensile
+strength of prestressing steel
+ƒp0,1k =1520 N/mm2
+3.3.2, 3.3.3: ƒp0,1k 0.1% proof-stress of
+prestressing steel, yield strength
+Prestressing system: BBV L19150 mm2
+19 wires with area of150mm2 each, giving a total ofAp =28.5cm2
+Cross-section:
+Ac =1.0·1.0 =1m2
+Diameter of ductϕdct =97 mm
+RatioαE,p =Ep / Ecm =195000 / 34000 =5.74
+Ac,netto =Ac−π· (ϕdct/2)2 =0.9926 m2
+Ade =Ac +Ap·αE,p =1.013 m2
+The force applied to a tendon, i.e. the force at the active end during
+tensioning, should not exceed the following value5.10.2.1 (1)P: Prestressing force during
+tensioning - Maximum stressing force
+Pm =Ap·σp,m5.10.2.1 (1)P: Eq. 5.41:Pm maximum
+stressing force
+whereσp,m =min
+
+0.80ƒpk;0.90ƒp0,1k
+	
+(NDP) 5.10.2.1 (1)P: σp,m maximum
+stress applied to the tendon
+Pm =Ap·0.80·ƒpk =28.5·10−4·0.80·1770 =4035.6kN
+Pm =Ap·0.90·ƒp0,1k =28.5·10−4·0.90·1520 =3898.8kN
+→Pm =3898.8kN andσp,m =1368 N/mm2
+The value of the initial prestress force at time t = t0 applied to the
+concrete immediately after tensioning and anchoring should not exceed
+the following value5.10.3 (2): Prestress force
+Pm0() = Ap·σp,m0()5.10.3 (2): Eq. 5.43: Pm0 initial pre-
+stress force at timet =t0
+1The tools used in the design process are based on steel stress-strain diagrams, as
+defined in [1] 3.3.6: Fig. 3.10, which can be seen in Fig 3.
+2The sections mentioned in the margins refer to DIN EN 1992-1-1:2004 (German Na-
+tional Annex) [1], [2], unless otherwise specified.
+6 Benchmark No. 17| SOFiSTiK 2026
+Stress Calculation at a Rectangular Prestressed Concrete CS
+whereσp,m0() =min
+
+0.75ƒpk;0.85ƒp0,1k
+	
+(NDP) 5.10.3 (2):σp,m0() stress in the
+tendon immediately after tensioning or
+transferPm0 =Ap·0.75·ƒpk =28.5·10−4·0.75·1770 =3783.4kN
+Pm0 =Ap·0.85·ƒp0,1k =28.5·10−4·0.85·1520 =3682.2kN
+→Pm0 =3682.2kN andσp,m0 =1292 N/mm2
+Further calculations for the distribution of prestress forces and stresses
+along the beam are not in the scope of this Benchmark and will not be
+described here. The complete diagram can be seen in Fig. 5, after the
+consideration of losses at anchorage and due to friction, as calculated
+by SOFiSTiK. There the values ofσp,m =1368 N/mm2 andPm0 =
+3682.2kN can be visualised.
+Load Actions:
+Self weight per length: γ =25 kN/m
+→g1 =γ·A =25·1 =25 kNm
+Safety factors at ultimate limit state DIN EN 1990/NA [4]: (NDP) A.1.3.1 (4):
+Tab. NA.A.1.2 (B): Partial factors for ac-
+tions
+(NDP) 2.4.2.2 (1): Partial factors for pre-
+stress
+Actions (unfavourable) Safety factor at final state
+• permanent γG =1.35
+• prestress γP =1.00
+Combination coefficients at serviceability limit state
+g1 = 25 kNm: for rare, frequent and quasi-permanent combination
+(for stresses)
+At =10.0m middle of the span:
+Mg =g1·L2 / 8 =1250 kNm
+Np =Pm0( =10.0m) =−3653.0kN (from SOFiSTiK)
+Calculation of stressesσc,b at =10.0m middle of the span: The concrete stresses may be deter-
+mined for each construction stage un-
+der the total quasi-permanent combina-
+tionσc {G +Pm0 +ψ2·Q}
+In this Benchmark no variable loadQ is
+examined
+Position of the tendon:z =0,3901 m
+• Case : Prestress at construction stage section 0 (P cs0)
+Mp
+zp
+Np
+Pm0,=10
+−σc
++σc
+Np =−3653.0kN
+SOFiSTiK 2026| Benchmark No. 17 7
+Stress Calculation at a Rectangular Prestressed Concrete CS
+Mp1 =NP·z =−3653.0·0.3901 =−1425.04 kNm
+zs the new position of the center of the
+cross-section for cs0
+zp =z +zs
+Mp2 =NP·zs =−3653.0·0.002978 =−10.879 kNm
+Mp =−1425.04−10.879 =−1435.91 kNm =MyMp bending moment caused by pre-
+stressing
+σc,b =
+Np
+Ac,netto
++
+My
+W1,cs0
+W1,cs0 cross-section moduli for con-
+truction stage 0 at the bottom left and
+right point
+σc,b stress at the concrete at the bottom
+of the cross section σc,b =
+−3653.0
+0.9926
++
+−1435.91
+0.1633
+=−12.47 MP
+• Case : Prestress and self-weight at con. stage sect. 0 (P+G cs0)
+Mg +Mp
+zp
+Np
+Pm0,=10
+−σc
++σc
+Np =−3653.0kN andMg =1250 kNm
+As computed above:Mp =−1435.91 kNm
+My =1250−1435.91 =−185.91 kNm
+σc,b =
+−3653.0
+0.9926
++
+−185.91
+0.1633
+=−4.82 MP
+• Case  : Prestress at con. stage sect. 1 (P cs1)
+Np =−3653.0kN andMp1 =−1425.04 kNm (as above)
+Mp2 =NP·zs =−3653.0· (−0.00518 ) =18.92 kNm
+Mp =−1425.04 +18.92 =−1406.11 kNm =My
+σc,b =
+Np
+Ade
++
+My
+W1,cs1
+W1,cs1 cross-section moduli for con-
+truction stage1
+σc,b =
+−3653.0
+1.013
++
+−1406.11
+0.172
+=−11.76 MP
+• Case V : Prestress and self-weight at con. stage sect. 1 (P+G cs1)
+Np =−3653.0kN andMg =1250 kNm
+As computed above:Mp =−1406.11 kNm
+My =1250−1406.11 =−156.11 kNm
+σc,b =
+−3653.0
+1.013
++
+−156.11
+0.172
+=−4.51 MP
+8 Benchmark No. 17| SOFiSTiK 2026
+Stress Calculation at a Rectangular Prestressed Concrete CS
+5 Conclusion
+This example shows the calculation of the stresses, developed in the concrete cross-section due to
+prestress and bending. It has been shown that the results are reproduced with excellent accuracy.
+6 Literature
+[1] DIN EN 1992-1-1/NA: Eurocode 2: Design of concrete structures, Part 1-1/NA: General rules and
+rules for buildings - German version EN 1992-1-1:2005 (D), Nationaler Anhang Deutschland - Stand
+Februar 2010. CEN. 2010.
+[2] F . Fingerloos, J. Hegger, and K. Zilch. DIN EN 1992-1-1 Bemessung und Konstruktion von
+Stahlbeton- und Spannbetontragwerken - T eil 1-1: Allgemeine Bemessungsregeln und Regeln f ¨ur
+den Hochbau. BVPI, DBV, ISB, VBI. Ernst & Sohn, Beuth, 2012.
+[3] Beispiele zur Bemessung nach Eurocode 2 - Band 1: Hochbau . Ernst & Sohn. Deutschen Beton-
+und Bautechnik-Verein E.V. 2011.
+[4] DIN EN 1990/NA: Eurocode: Basis of structural design, Nationaler Anhang Deutschland DIN EN
+1990/NA:2010-12. CEN. 2010.
+SOFiSTiK 2026| Benchmark No. 17 9

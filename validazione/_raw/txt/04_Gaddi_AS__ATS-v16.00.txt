@@ -1,0 +1,1796 @@
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ ANALISI TERMICA DELLA SEZIONE 
+  
+ Programma 
+  
+  
+ ATS 
+  
+  
+ per personal computer 
+  
+  
+ Manuale introduttivo 
+ (Gennaio 2025) 
+ 
+ 
+ 
+Sono vietate le riproduzioni non autorizzate 
+ 
+Le eventuali riproduzioni di tutto o parte del presente documento 
+dovranno riportarne ben evidenziato l’autore qui sotto riportato. 
+ 
+ 
+1 
+ 
+ 
+PRESENTAZIONE 
+ 
+Il programma esegue l'analisi termica della sezione e calcola i domini di inte-
+razione N-Mx, N-My, N-Mx-My allo stato limite ultimo, per sezioni generi-
+che composte da materiali diversi: calcestruzzo, acciaio, materiale generico 
+resistente, materiale generico non resistente, aria. 
+Il programma esegue inoltre la verifica a taglio di sezioni in c.a. 
+ 
+La mappatura termica e fatta in regime variabile conformemente all e curve 
+nominali di esposizione al fuoco. 
+ 
+Il dominio di interazione allo stato limite è calcolato tenendo conto della di-
+versa resistenza dei materiali in funzione della temperatura. 
+ 
+ 
+L'AUTORE DEL PROGRAMMA ATS 
+ing. Tiziano Gaddi 
+ 
+ 
+ 
+GADDI software 
+via Di Era 15 
+23826 Mandello del Lario (LC) 
+ITALIA 
+ 
+e-mail gaddisoftware@tin.it 
+web: www.gaddisoftware.it 
+ 
+2 
+ 
+ 
+CARATTERISTICHE DEL PROGRAMMA 
+E AVVERTIMENTI PER L'USO 
+ 
+ 
+Il programma non è garantito dagli autori né loro rappresentanti. 
+Gli autori non garantiscono che le funzioni contenute nel pro-
+gramma soddisfino le esigenze dell'utente o funzionino in tutte 
+le loro combinazioni. L'utente dovrà inoltre controllare il pro-
+gramma ed ovviare a proprie spese ad eventuali errori o malfun-
+zionamenti. 
+Il programma può funzionare solo con l'ausilio del supporto su 
+cui viene fornito.  
+La perdita o l'alterazione del programma o di parte di esso, o del 
+supporto, non dà diritto alla loro sostituzione. L'utente è respon-
+sabile della buona conservazione del programma e del supporto. 
+3 
+ 
+ 
+ 
+ SIMBOLOGIA 
+ 
+ 
+ Co  = conducibilità termica 
+ Ca  = calore specifico 
+ dm  = densità di massa 
+ dx  = dimensione in x degli elementi di suddivisione (mesh) 
+ dy  = dimensione in y degli elementi di suddivisione (mesh) 
+ t  = tempo 
+ T  = temperatura 
+ To  = temperatura iniziale 
+ Tfc = temperatura fronte caldo 
+ Tff = temperatura fronte freddo 
+ θ  = temperatura 
+ θo  = temperatura iniziale 
+ θfc = temperatura fronte caldo 
+ θff = temperatura fronte freddo 
+ xG  = ascissa baricentro 
+ yG  = ordinata baricentro 
+   = rapporto tra la temperatura reale e quella nominale 
+ h  = coefficiente di convezione 
+ es = coefficiente di irraggiamento 
+ 
+ Moduli elastici 
+ 
+ Ec = modulo elastico calcestruzzo 
+ Ea = modulo elastico acciaio da carpenteria 
+ Es = modulo elastico acciaio per armature 
+ Ep = modulo elastico cavi di precompressione 
+ 
+ Resistenze caratteristiche 
+ 
+ Rck  = resistenza caratteristica (cubica) calcestruzzo 
+ fck  = resistenza caratteristica calcestruzzo 
+ fak  = resistenza caratteristica acciaio da carpenteria 
+ fsk  = resistenza caratteristica acciaio in barre 
+ fpk  = resistenza caratteristica cavi di precompressione 
+ 
+ Resistenze di progetto 
+ 
+Fd = resistenza di progetto 
+fcd  = resistenza di progetto calcestruzzo 
+fad  = resistenza di progetto acciaio da carpenteria 
+fsd  = resistenza di progetto acciaio in barre 
+fpd  = resistenza di progetto cavi di precompressione 
+ 
+ 
+ 
+4 
+ 
+ Coefficienti di sicurezza materiali 
+ 
+ c = coefficiente di sicurezza materiale calcestruzzo 
+ a = coefficiente di sicurezza materiale acciaio da carpenteria 
+ s = coefficiente di sicurezza materiale acciaio in barre 
+ p = coefficiente di sicurezza materiale cavi di precompressione 
+ 
+ Deformazioni 
+ 
+   = deformazione assiale 
+ c  = curvatura 
+ z  = deformazione assiale in direzione z 
+ cx  = curvatura attorno all'asse y 
+ cy  = curvatura attorno all'asse x 
+ 
+ 
+ Sollecitazioni 
+ 
+ N  = azione assiale 
+ Nz  = azione assiale parallela a z 
+ Mx  = momento flettente che ruota da x a z 
+ My  = momento flettente che ruota da y a z 
+ 
+  
+5 
+ 
+ 
+Capitolo 1 
+ 
+ 
+ 
+INTRODUZIONE ALLA VERSIONE 16.00 
+ 
+ 
+ 
+1.1) Premessa 
+ 
+Questo manuale introduce all'uso di ATS. 
+ 
+ 
+1.2) Aggiornamenti 
+ 
+1.2.1) Aggiornamento alla versione 6.51 
+ 
+Con la versione 6.51 sono state apportate le seguenti modifiche, aggiunte e miglioramenti. 
+• E’ stato riprogrammato il software per la generazione della mesh. ATS fornisce ora una mesh 
+automatica più precisa e veloce. Sono ovviamente mantenute tutte le caratteristiche delle versioni 
+precedenti. 
+• Il menu è stato completamente rivisto, adottando una filosofia diversa da quella delle versioni 
+precedenti, si è abbandonata quasi completamente la tecnica di introduzione dati in “cascata”. 
+Con questa nuova versione l’introduzione dati resta più libera e più indipendente, ovviamente si 
+richiede da parte dell’utente più attenzione soprattutto nella modifica di sezioni già assegnate. Ad 
+esempio, se si modifica il tipo di materiale bisogna ricordarsi di modificare pure i dati relativi 
+alle sue grandezze per l ’analisi termica e statica. Un’altra situazione da fare attenzione si ha 
+quando si usa un documento (dati di un esempio) per impostare un altro documento, ATS man-
+tiene tutti i dati del vecchio documento, compreso quelli disabilitati. È bene in questi casi che 
+l’utente rivisiti tutti i dati con accesso a tutti i menu dell’input (menu INSERISCI). 
+• Questa nuova versione è stata pure “aggiornata” alla normativa UNI edizione maggio 2001. Per 
+i nuovi documenti i parametri termici e le curve di degrado dei materiali sono preassegnati se-
+condo tale normativa (con riferimento al solo materiale calcestruzzo per i parametri termici). Le 
+curve di degrado fk(T)/fk(T 20) per l’ARMATURA 1 sono quelle dell’acciaio tipo 1 della UNI 
+mentre le curve di degrado per l’ARMATURA 2 sono quelle dell’acciaio tipo 2 della UNI. Per 
+le armature di precompressione sono preassegnate le curve di degrado dell’acciaio armonico (fili, 
+trecce e trefoli) indicate nella UNI. Le curve di degrado del modulo elastico E(T)/E(T 20) sono 
+assunte uguali a quelle della resistenza fk(T)/fk(T 20). Per i documenti creati con le versioni pre-
+cedenti il file dati è convertito alla nuova versione con nessuna modifica, l’aggiornamento dei 
+parametri termici avviene solo dietro comando dell’utente: INSERISCI \ AGGIORNA PARA-
+METRI successivo all’apertura di ogni documento. Ovviamente le eventuali modifiche apportate 
+ai valori dei parametri e delle curve precedenti sono mantenute (salvo nuovo comando di aggior-
+namento). 
+ 
+1.2.2) Aggiornamento alla versione 7.00 
+ 
+Con la versione 7.00 sono state apportate le seguenti modifiche, aggiunte e miglioramenti. 
+• Gli stili, per la visualizzazione grafica, possono essere salvati su di un file e richiamati dal file in 
+qualunque momento durante l’elaborazione. I comandi permettono all’utente di crearsi uno o più 
+6 
+ 
+file di stile ed applicarlo al documento in elaborazione a secondo dell’esigenza. I comandi di 
+menu sono alle voci Unità\Stili\Carica_stili… e Unità\Stili\Salva stili…. 
+• La mappa delle temperature nella modalità a colori si può fare con i colori degli stili dell’utente 
+o con i colori prefissati da ATS. I comandi di menu sono alle voci Inserisci\Opzioni\Modo colori 
+temperature …. 
+• È possibile assegnare una serie di sollecitazioni che vengono inserite graficamente nei domini 
+per la verifica numerica e grafica. I comandi di menu sono alle voci Inserisci\Sollecitazioni di 
+verifica. 
+• Con questa nuova versione è disponibile: 
+− il calcolo del dominio N−Mx, dominio retto in direzione trasversale; 
+− il calcolo del dominio N−Mx−My, dominio in flessione deviata a N costante; 
+− il calcolo del dominio N−Mx−My 3D, dominio in flessione deviata spaziale nelle tre 
+   dimensioni a N, Mx, My; 
+oltre ad un miglioramento nel calcolo dei domini. 
+• Con questa nuova versione è disponibile la verifica allo stato limite a taglio della sezione in c.a. 
+ 
+1.2.3) Aggiornamento alla versione 8.00 
+ 
+Con la versione 8.00 sono state apportate le seguenti modifiche, aggiunte e miglioramenti. 
+• Il menu è stato rivisto e migliorato; 
+• Sono disponibili i file di AutoLoad per l’inserimento automatico di: 
+- sezioni geometriche; 
+- armature ordinarie delle sezioni; 
+- armature di precompressione delle sezioni; 
+- caratteristiche materiale calcestruzzo; 
+- caratteristiche materiale acciaio; 
+- caratteristiche materiale armature di precompressione; 
+• Sono disponibili più curve di resistenza dei materiali per il calcolo dei domini resistenti; 
+• Vrd3 può essere calcolato con l’opzione “almeno il 50% alle staffe”; 
+• Le staffe, nella verifica a taglio, possono essere inclinate nel piano della sezione. 
+ 
+1.2.4) Aggiornamento alla versione 8.80 
+ 
+Con la versione 8.80 è stato aggiunto il calcolo di scambio termico per irraggiamento per le pareti 
+dei vuoti interni (dichiarati aria) in aggiunta allo scambio termico convettivo_irradiante dell’aria 
+stessa del vuoto interno e le pareti che la circondano. 
+Per il generico vuoto interno dichiarato aria si considera l’irraggiamento delle pareti, cioè si assegna 
+un coefficiente di emissione/assorbimento (delle pareti) Ce non nullo , la poligonale di contorno del 
+“materiale aria” deve essere obbligatoriamente concava. 
+ 
+1.2.5) Aggiornamento alla versione 9.00 
+ 
+Con la nuova versione ATS può leggere i dati di input da un file di testo, il comando di menu è lo 
+stesso utilizzato per caricare i dati da un normale file dati che si trova alla voce File\Apri. ATS può 
+pure restituire i dati di input su un file di testo, il comando di menu è alla voce File\Esporta il file di 
+scambio. Questo tipo di file è denominato File di scambio e ha come estensione preimpostata .FdS 
+che è bene mantenere per un più facile riconoscimento di questi tipi di file. Il file di scambio non 
+contiene né il file delle unità di misura né il file degli stili, quando si caricano i dati da un file di 
+scambio sono mantenuti gli stili e le unità di misura correnti; se necessario bisogna ricaricarli appo-
+sitamente. Le specifiche per l’uso del file di scambio sono riportate nel manuale ATS_FileDiScam-
+bio.DOC. 
+7 
+ 
+ 
+1.2.6) Aggiornamento alla versione 10.00 
+ 
+Con la versione 10.00 il programma ATS è aggiornato con riferimento al D.M. 14GEN2008 e all’Eu-
+rocodice 2004, in particolare: 
+• il calcolo della mappatura termica può essere impostato con i parametri termici dell’Eurocodice;  
+• il calcolo della resistenza può essere impostato con i parametri statici dell’Eurocodice, e condotto 
+sia nell’impostazione classica ( vedi versioni precedenti) che nella nuova impostazione “estesa” 
+che può tenere conto anche dell’allungamento dei materiali per effetto della temperatura; 
+• la verifica a taglio è fatta con riferimento al modello a traliccio per elementi che richiedono ar-
+matura a taglio; 
+• sono disponibili le curve di resistenza dei materiali, proposte dalle nuove norme, per il calcolo 
+dei domini resistenti. 
+Sono inoltre apportate le seguenti modifiche, aggiunte e miglioramenti: 
+• sono eliminati i file di AutoLoad per: 
+- caratteristiche materiale calcestruzzo; 
+- caratteristiche materiale acciaio; 
+- caratteristiche materiale armature di precompressione; 
+mentre restano i file di AutoLoad per: 
+- sezioni geometriche; 
+- armature ordinarie delle sezioni; 
+- armature di precompressione delle sezioni; 
+• sono potenziati i comandi di AutoSet per l’assegnazione dei dati. 
+ 
+1.2.7) Aggiornamento alla versione 10.30 
+ 
+Con la versione 10.30 (compatibile con Windows 7): 
+• nella verifica a taglio l’utente può assegnare il valore della Cotg(θ); 
+• è possibile creare un file grafico *.GIF , per le varie finestre di ATS,  leggibile dal CadNostrum 
+(proprietario) ed attraverso lo stesso CadNostrum gestire il disegno oppure creare un file DXF. 
+ 
+1.2.8) Aggiornamento alla versione 11.00 
+ 
+Con la versione 11.00 sono disponibili le curve di esposizione al fuoco: 
+• curva di incendio nominale standard (vedi precedenti versioni); 
+• curva di incendio nominale degli idrocarburi; 
+• curva di incendio nominale esterna. 
+ 
+Con la nuova versione è inoltre disponibile l’opzione per la stampa in lingua inglese. Con il menù 
+File\Lingua\... si può predisporre per la stampa dei dati e dei risultati in italiano o in inglese. 
+ 
+1.2.9) Aggiornamento alla versione 12.00 
+ 
+Con la versione 12.00 ATS può leggere i dati di input da un file di scambio .FdS in modo parziale 
+mantenendo inalterati i dati non coinvolti. Questo permette e facilita lo scambio automatico di dati 
+dal programma CAP3 di analisi delle travi precompresse. Comando Inserisci\Importa file FdS. 
+ 
+1.2.10) Aggiornamento alla versione 13.00 
+ 
+Il programma è stato rivisto sulla base del Decreto Ministeriale 17 gennaio 2018. 
+ 
+8 
+ 
+1.2.11) Aggiornamento alla versione 14.00 
+ 
+• Con la versione 14 è possibile la verifica a taglio per elementi senza armature trasversali resistenti 
+a taglio. 
+• Con questa versione la parte grafica è gestita dall’applicazione CadNostrum separata da ATS. 
+Con CadNostrum è possibile intervenire sui grafici, stamparli e/o salvarli in formato DXF. Vedi 
+manuale introduttivo del programma grafico CadNostrum. 
+• E’ stato eliminato il file degli stili. 
+ 
+1.2.12) Aggiornamento alla versione 14.20 
+ 
+• Con la versione 14.20 è possibile la verifica a taglio per elementi aventi l’asse dell’anima incli-
+nata rispetto alla verticale 
+ 
+1.2.13) Aggiornamento alla versione 15.00 
+ 
+• Sono state aggiunte le curve di incendio: 
+- curva “EUREKA” RABT ZTV (train); 
+- curva “EUREKA” RABT ZTV (car); 
+- curva RWS (Rijkswaterstaat); 
+- curva idrocarburi modificata (HCM). 
+• Sono aggiunti i grafici delle curve di incendio. 
+• Sono state apportate modifiche e miglioramenti alle finestre di dialogo. 
+ 
+1.2.14) Aggiornamento alla versione 16.00 
+ 
+• Nella versione 16 le curve di resistenza dei materiali disponibili in ATS sono quelle dell’Euroco-
+dice EN 1992-1-2:2023(E) e EN 1993-1-2:2024(E). Sono state definitivamente abbandonate, in 
+ATS, le curve di resistenza a freddo  quali parabola-rettangolo, ecc., non più a norma nelle veri-
+fiche di resistenza al fuoco.  
+ 
+FARE ATTENZIONE 
+Caricando un file dati di versioni precedenti, a lcuni dati (e/o impostazioni e/o delle opzioni) sono 
+assegnati al valore di defau lt mentre altri sono assegnati a zero o non assegnati. È importante che 
+caricando un file dati di versioni precedenti l’utente riassegni e riverifichi, comunque, tutti i dati di 
+input. 
+ 
+ 
+1.3) Introduzione all’uso  
+ 
+1.3.1) Criteri d’uso del programma 
+ 
+Il programma ATS è un programma estremamente potente e versatile che permette il calcolo di ve-
+rifica al fuoco di generiche sezioni. Un adeguato uso di ATS porterà ad un risparmio di calcolo non 
+indifferente se si avrà la costanza di costruirsi, pian piano nel tempo, un corposo data base tipologico.  
+Fondamentale è lo sfruttamento della tecnologia usata in ATS, che permette di codificare la maggior 
+parte delle grandezze che descrivono la sezione nonché i materiali. 
+Maggiori dettagli sono forniti più avanti. 
+ 
+ 
+ 
+9 
+ 
+ 
+1.3.2) Preparazione all’uso di ATS 
+ 
+Per un razionale e veloce uso di ATS è opportuno preparare i file dati di AutoLoad che permettono 
+di assegnare rapidamente i dati richiesti dal programma. Questi file non sono necessari ma molto utili 
+per l’uso di ATS. 
+ 
+I file di AutoLoad da mettere a disposizione di ATS sono: 
+• AutoLoad-ATS.SEZ  per le sezioni; 
+• AutoLoad-ATS.ARM per le armature ordinarie delle sezioni; 
+• AutoLoad-ATS.CAV  per le armature di precompressione delle sezioni; 
+• AutoLoad-ATS.UDM per le unità di misura. 
+ 
+Brevi esempi sono presenti nei file installati. Per le spiegazioni vedere più avanti.  
+ 
+Il file AutoLoad delle unità di misura, se presente nella opportuna directory, viene caricato all’aper-
+tura di ogni documento. 
+ 
+  
+1.4) L'uso dei menu 
+ 
+L'introduzione dei dati è agevolata dai menu e dalle finestre di dialogo. Questi permettono di eseguire 
+le varie operazioni senza un ordine rigido. Basta mantenere una sequenza logica relativa ai dati strut-
+turali. 
+Per la maggior parte delle finestre di dialogo è possibile avvalersi di ulteriori aiuti tramite i menu 
+contesto attivabili con il tasto destro del mouse. 
+Per le finestre grafiche è possibile avvalersi di aiuti tramite i menu contesto attivabili con il tasto 
+destro del mouse, generalmente l’operazione così selezionata è da completare con l’uso del mouse. 
+Nel menu Disegno sono presenti, tra l’altro, i comandi di modifica degli stili, necessari per una 
+migliore visualizzazione grafica degli oggetti. In ATS sono usati più moduli grafici (o finestre), per 
+ognuno di questi moduli gli stili sono indipendenti.  
+ 
+1.5) Come comporre una relazione 
+ 
+I dati e/o risultati dell’analisi possono essere “stampati” su carta oppure in formato PDF.  
+Possono anche visualizzarsi con il comando di menu Analisi\VisualizzaDatiERisultati (o analoghi 
+per soli dati o  i soli risultati), poi selezionare il testo con il mouse (o analogo) tenendo premuto il 
+tasto di sinistra e trascinando e copiare il testo selezionato nella clip con i tasti Ctrl+C (Copia) quindi 
+incollare in un “programma” di testi quale ad esempio Word con il comando Ctrl+V (Incolla). 
+Per i grafici vedi manuale introduttivo del programma grafico CadNostrum.  È comunque possibile 
+usare uno strumento di cattura quale ad esempio Snipping Tool per selezionare il grafico e incollarlo 
+nel “programma” di testi con il comando Ctrl+V o analogo (Incolla). 
+ 
+ 
+10 
+ 
+Capitolo 2 
+ 
+ 
+ 
+IL PROGRAMMA ATS 
+ 
+ 
+2.0) Premessa 
+ 
+ 
+Il programma ATS può leggere i dati di input da un file di scambio .FdS in modo parziale mante-
+nendo inalterati i dati non coinvolti. Questo permette e facilita lo scambio automatico di dati , come 
+ad esempio dal programma CAP3 di analisi delle travi precompresse. Il comando è Inserisci\Im-
+porta file FdS. 
+ 
+I parametri necessari per il calcolo possono assegnarsi direttamente dall’utente e/o con il comando 
+di AutoSet e AutoSetDati. Il comando AutoSet e AutoSetDati di ATS assegna ai parametri dei valori 
+generalmente in linea con la normativa, resta comunque sempre a carico dell’utente il controllo di 
+questi dati. Occorre quindi verificare da parte dell’utente che i dati assegnati da ATS soddisfino le 
+proprie esigenze anche in funzione del caso trattato. 
+ 
+ 
+2.1) Introduzione 
+ 
+Il programma ATS esegue l'analisi termica di sezioni composte da uno o più materiali poste nell'am-
+biente (aria). Sono previsti due tipi di fronti con scambio di calore con l'ambiente: quello caldo dove 
+l'aria mantiene la temperatura dell'incendio di proget to secondo la curva assegnata, quello freddo 
+dove l'aria mantiene la temperatura iniziale. Lo scambio termico con l'ambiente è considerato del 
+tipo convettivo e irradiante. La propagazione del calore all'interno dei materiali solidi è considerat a 
+conduttiva. Per i vuoti interni (aria) lo scambio di calore tra l'aria e la superficie di contatto è consi-
+derato del tipo convettivo e irradiante, con l'ipotesi che l'aria mantenga una temperatura pari alla 
+media delle temperature della superficie di contatto. Di seguito all'analisi termica, il programma ese-
+gue l'analisi statica con il calcolo del dominio di interazione  bidimensionale N-Mx, N-My e tridi-
+mensionabile N-Mx-My. 
+Sono previste, inoltre, le armature ordinarie e le armature di precompressione. Le armature ordinarie 
+e di precompressione sono considerate puntiformi e senza massa, esse non intervengono nel calcolo 
+delle temperature. 
+ 
+Le curve di incendio nominal i assegnano la temperatura di esposizione al fuoco  nel tempo, quelle 
+considerate in ATS sono: 
+ 
+• T(t)= T(0)+  345 log10(8 t+1)    curva standard (ISO-834) 
+• T(t)= T(0)+1080 (1 -0.325 e-0.167 t -0.675 e-2.5 t)  curva degli idrocarburi (HC) 
+• T(t)= T(0)+  660 (1- 0.687 e-0.320 t -0.313 e-3.8 t)  curva nominale esterna 
+• Vedi UNI 11076                                                              curva di incendio UNI 11076 
+• T(0)=15, T(5)=1200; T(60)=1200; T(170)=T(0) curva EUREKA RABT ZTV (train) 
+• T(0)=15, T(5)=1200; T(30)=1200; T(140)=T(0) curva EUREKA RABT ZTV (car) 
+• T(t)= T(0)+1280 (1 -0.325 e-0.167 t -0.675 e-2.5 t)  curva idrocarburi modificata (HCM) 
+• (0)20, (3)890, (5)1140, (10)1200, (30)1300,   curva RWS (Rijkswaterstaat) 
+(60)1350, (90)1300, (120)1200, (180)1200. 
+ 
+11 
+ 
+essendo 
+ t, il tempo di esposizione al fuoco, in minuti; 
+ T(t), la temperatura del forno al tempo t; 
+ T(0), la temperatura del forno al tempo t=0, generalmente pari a 20°C. 
+ 
+Con il comando Inserisci\Opzioni\Curve temperatura di incendio è possibile selezionare la curva 
+di incendio e visualizzare il grafico di tutte le curve di incendio. 
+ 
+Convenzioni 
+ 
+La sezione è riferita ad un sistema destroso di assi x,y,z ortogonali, gli assi x,y  posti nel piano della 
+sezione con y verticale diretto verso il basso (nel disegno grafico), l’asse z normale e uscente dalla 
+sezione.  
+                  
+L’azione assiale è positiva di trazione.  
+I momenti nel piano xz hanno verso positivo quando tendono le fibre a x positivo. 
+I momenti nel piano yz hanno verso positivo quando tendono le fibre a y positivo. 
+ 
+                  
+con: 
+Tx, azione in direzione x (verso +x) ; 
+Ty, azione in direzione y (verso +y) ; 
+Nz, azione assiale in direzione z, positiva se diretta come z (trazione); 
+Mxz, momento flettente nel piano xz, positivo se ruota da +x a +z; 
+Myz, momento flettente nel piano yz, positivo se ruota da +y a +z. 
+ 
+I momenti sono indicati anche con Mx e My, con la seguente uguaglianza: 
+Mx=Mxz 
+My=Myz 
+
+12 
+ 
+ 
+Le tensioni sono positive di trazione e negative di compressione. 
+ 
+Le deformazioni seguono le stesse convenzioni: 
+   = deformazione assiale, positiva di trazione 
+ c  = curvatura 
+ z  = deformazione assiale in direzione z, positiva se diretta come z; 
+ cx  = curvatura attorno all'asse y, positiva con il verso da +x a +z;  
+ cy  = curvatura attorno all'asse x, positiva con il verso da +y a +z. 
+ 
+Le azioni e le sollecita zioni (N,Mx,My) nonché le deformazioni (z,cx,cy) possono essere riferite 
+(vedi Opzioni): 
+- all'origine degli assi xyz della sezione; 
+- al sistema di assi XYZ con origine nel baricentro geometrico e parallelo agli assi xyz della sezione.  
+ 
+ 
+2.2) Materiali componenti la sezione 
+ 
+I materiali componenti la sezione, per un massimo di dieci posizioni, hanno i seguenti codici e signi-
+ficati:  
+ 
+ 1 = Calcestruzzo 
+ 2 = Acciaio (carpenteria) 
+ 3 = Generico resistente 
+ 4 = Generico non resistente 
+ 5 = Aria 
+ 
+Il materiale posto nella prima posizione (numero d'ordine 1) è definito "MATERIALE BASE" ed in 
+questa posizione non è ammesso il tipo Aria (codice 5). 
+Il dominio (o sezione) del materiale base deve contenere al suo interno i domini di tutti gli altri 
+materiali. Il dominio di un materiale in posizione successiva alla prima deve essere contenuto nel 
+dominio del materiale base e non può contenere altri domi ni al suo interno o con essi interferire. Le 
+frontiere (contorno) dei domini non possono intersecarsi tra loro e devono mantenere una distanza 
+minima; tale distanza dipende dalle dimensioni (dx,dy) dell'elemento di suddivisione di mesh. 
+I materiali Calcestruzzo, Acciaio, Generico resistente e Generico non resistente (codice 1,2,3,4) sono 
+materiali solidi, il passaggio del calore al proprio interno avviene per conduzione secondo opportuni 
+parametri assegnati nell'input dati, separatamente per ogni posizione (si possono avere più tipi dello 
+stesso materiale con parametri termici e/o statici differenti). 
+Il materiale Aria (codice 5) è un materiale gassoso e lo scambio di calore con le pareti che lo circon-
+dano avviene per convezione ed irraggiamento (si possono avere più tipi di materiale Aria con para-
+metri termici differenti). Inoltre, le pareti del materiale aria tra loro si scambiano calore per irraggia-
+mento (vedi il coefficiente di emissione). 
+I materiali Calcestruzzo, Acciaio e Generico resistente (codice 1,2,3) sono materiali con resistenza 
+meccanica, essi intervengono nel calcolo del dominio resistente (analisi statica); questi tipi di mate-
+riali sono differenti tra loro in quanto, oltre i parametri che li definiscono, è diverso il legame sforzo-
+deformazione -. I materiali Generico non resistente e Aria sono considerati senza resistenza mec-
+canica ed intervengono solo nel calcolo delle temperature (analisi termica). 
+ 
+Accanto ai codici che identificano i tipi di materiale si può assegnare un nome descrittivo, serve per 
+meglio identificare le varie parti componenti la sezione nel caso di più materiali. 
+ 
+13 
+ 
+ 
+2.3) Geometria sezione 
+ 
+In questa sessione si assegnano i dati dei domini dei materiali. La descrizione del dominio avviene 
+attraverso l'assegnazione delle coordinate dei vertici della poligonale di frontiera (contorno) o con 
+procedure semplificate. Il dominio del materiale base è descritto indipendentemente dagli altri mate-
+riali. Si assegnano inoltre le condizioni al contorno termiche per la sezione (dominio) base. 
+ 
+a) Descrizione geometria materiali sezione 
+ 
+La sezione (nel suo complesso) è riferita ad una terna destrosa di assi xyz, di cui gli assi xy nel piano 
+della sezione stessa e l'asse z normale uscente dalla sezione. A questo unico sistema di assi si devono 
+quindi riferire i domini (contorni) dei vari materiali nelle diverse posizioni. 
+ 
+La frontiera (contorno) di ogni singolo dominio deve essere discretizzata e descritta da un'unica po-
+ligonale chiusa, e per questo sono da assegnare le coordinate dei vertici della poligonale o le dimen-
+sioni per le sezioni predefinite. 
+Per facilitare l'immissione dei dati relativi alla geometria dei domini ATS prevede i seguenti tipi di 
+sezioni (domini): 
+ 
+ - sezione generica; 
+ - sez. rettangolare simmetrica rispetto all'asse y; 
+ - sez. rettangolare simmetrica rispetto agli assi xy; 
+ - sezione a T; 
+ - sezione a T rovescio; 
+ - sezione a L; 
+ - sezione a L rovescio; 
+ - sezione a I; 
+ - poligonale inscritta; 
+ 
+salvo la generica, le altre sezioni elencate sono del tipo predefinito  e la corrispondente poligonale 
+descrittiva è generata da ATS. 
+ 
+Le sezioni di tipo generico devono avere il contorno (frontiera) schematizzabile con un'unica poligo-
+nale chiusa (domini semplicemente connessi), il dominio avente una frontiera formata da più linee 
+chiuse (dominio molteplicemente connesso) non è ammesso. L a numerazione dei vertici, da 1 a N, 
+deve rispettare la convenzione che un  osservatore il quale percorre la poligonale in direzione cre-
+scente della numerazione vede il dominio (area della sezione) alla sua sinistra (tale numerazione si 
+definisce positiva). Si devono assegnare le coordinate di tutti i vertici. Il menù contesto mette a di-
+sposizione alcuni comandi che agevolano l’assegnazione dei dati, tra i quali la simmetria. Per le 
+sezioni simmetriche generate con il comando di simmetria la numerazione deve rispettare quanto: 
+- per la sezione generica simmetrica rispetto all'asse x si devono assegnare i vertici del I e II qua-
+drante, la numerazione inizia nel I quadrante; 
+- per la sezione generica simmetrica rispetto all'asse y si devono assegnare i vertici del IV e I qua-
+drante, la numerazione inizia nel IV quadrante; 
+- per la sezione generica simmetrica rispetto agli assi xy si devono assegnare i vertici del I qua-
+drante, la numerazione inizia nel I quadrante. 
+Non si possono descrivere come simmetriche quelle sezioni geometricamente simmetriche con un 
+vertice sull'asse di simmetria (vedere Definizione Mesh). 
+Per le sezioni predefinite bisogna semplicemente assegnare le relative dimensioni come richiesto 
+nell'input dati, ad esempio per la poligonale inscritta il diametro del cerchio relativo. 
+14 
+ 
+Per le sezioni definite come poligonali inscritte, l'uso di un numero eccessivo di vertici riduce la 
+lunghezza degli spigoli; ciò comporta una riduzione delle dimensioni dell'elemento di suddivisione 
+con conseguente aumento del numero degli elementi (vedere Definizione Mesh). 
+ 
+b) Condizioni al contorno 
+ 
+Per il materiale base restano da assegnare le condizioni al contorno. Per ogni spigolo (segmento di 
+retta) della poligonale che descrive la frontiera, si deve assegnare un codice scelto dall'elenco ripor-
+tato di seguito: 
+ 
+ 1 = fronte caldo 
+ 2 = fronte freddo 
+ 3 = fronte chiuso 
+ 4 = 2° fronte caldo 
+ 
+dove per "fronte caldo" si intende la parte di sezione a contatto con l'aria dell'ambiente soggetto 
+all'incendio di progetto; per "fronte freddo" si intende la parte di sezione a contatto con l'aria che 
+mantiene la temperatura iniziale; il "fronte chiuso" è un fronte attraverso il quale non passa calore 
+(simmetria, ecc.); il "2° fronte caldo" è un fronte caldo ma con parametri di scambio termico diversi 
+dal fronte con codice 1 ( può essere usato, ad esempio, nel caso di superfici esposte al fuoco che in 
+parte sono ricoperte da strati di materiale isolante di piccolo spessore). 
+ 
+ 
+2.4) Armature sezione 
+ 
+La sezione può essere armata con due gruppi di armature ordinarie e con un gruppo di armature di 
+precompressione. Ogni gruppo di armature può contenere un certo numero di singole armature, co-
+munque posizionate; il limite massimo del numero di armature per gruppo è indicato da ATS. 
+ 
+Ogni gruppo di armatura, armature ordinarie e cavi di precompressione, viene assegnato tramite il 
+tipo di disposizione: 
+- disposizione generica, quando la geometria della posizione delle armature del gruppo ha, appunto, 
+una disposizione generica; se la disposizione presenta simmetrie ATS agevola l’introduzione dei dati. 
+Il comando di simmetria si attiva tramite il menu contesto previo aver selezionato le “righe” per la 
+generazione della simmetria: simmetria rispetto all'asse x, simmetria rispetto all'asse y, simmetria 
+rispetto agli assi xy; 
+- disposizione con campi predefiniti, quando le armature sono disposte secondo forme geometriche 
+particolari. Sono previsti campi a disposizione lineare, rettangolare, circolare ed ellittica. 
+ 
+Si devono assegnare le coordinate e l'area di ogni singola armatura: 
+- x : ascissa armatura; 
+- y : ordinata armatura; 
+- a : area armatura. 
+Per i cavi di precompressione, in aggiunta ai dati precedenti, si devono assegnare: 
+- alfa: angolo formato dall'asse del cavo con l'asse della trave (asse z della sezione); 
+- sigma: la tensione elastica del cavo , al tempo iniziale to=0 dell'analisi termica , tensione misurata 
+lungo l'asse del cavo, tensione che si ipotizza nel campo lineare. 
+ 
+Per ogni campo scegliere il tipo appropriato, definire il numero delle barre di armatura, il diametro 
+della singola barra, la posizione della forma geometrica e le sue dimensioni, come richiesto da ATS. 
+ 
+15 
+ 
+2.5) Parametri termici 
+ 
+a) Scambio termico con l’ambiente 
+ 
+Lo scambio termico con l'esterno, cioè lo scambio termico tra la superficie esterna della sezione e 
+l'aria a diretto contatto, è considerato del tipo convettivo e irradiante. I parametri termici che gover-
+nano il fenomeno sono il coefficiente di convezione (Cc) ed il coefficiente (geometrico) di irraggia-
+mento (Ci). 
+ 
+Per il fronte caldo, occorre assegnare: 
+ 
+- Cc, coefficiente di convezione; 
+- Ci, coefficiente di irraggiamento; 
+- To, temperatura iniziale; cioè la temperatura dei materiali componenti la sezione 
+e dell'ambiente circostante al tempo to=0, generalmente 20°C; 
+- , rapporto tra la temperatura reale del fronte caldo e la temperatura definita 
+dalla curva nominale (a norma di regolamento questo valore è da assegnare a 1.00). 
+ 
+Per il fronte freddo, occorre assegnare: 
+ 
+- Cc, coefficiente di convezione; 
+- Ci, coefficiente di irraggiamento; 
+ 
+relativi allo scambio termico delle superfici a contatto con il fronte freddo. Il fronte freddo si suppone 
+inizialmente alla temperatura To del fronte caldo prima indicata e che si mantenga tale per tutta la 
+durata dell'incendio, indipendentemente dalla temperatura raggiunta sul fronte caldo. 
+ 
+Per il 2° fronte caldo, se dichiarato, occorre assegnare: 
+ 
+- Cc, coefficiente di convezione; 
+- Ci, coefficiente di irraggiamento; 
+ 
+relativi allo scambio termico delle superfici a contatto con il fronte caldo ma con parametri di scam-
+bio termico diversi dal fronte con codice 1. 
+ 
+I parametri sopra detti possono assegnarsi direttamente dall’utente e/o con il comando di AutoSet. Il 
+comando di AutoSet assegna ai parametri dei valori generalmente in linea con la normativa , resta 
+comunque a carico dell’utente il controllo di questi dati.  
+ 
+b) Scambio termico nei materiali solidi 
+ 
+Il passaggio di calore all'interno dei vari materiali solidi è considerato di tipo conduttivo. I parametri 
+termici che governano il fenomeno, da assegnare per ogni materiale solido componente la sezione, 
+sono: 
+- Co(T), conducibilità termica; 
+- Ca(T), calore specifico; 
+- Dm(T), densità di massa. 
+generalmente funzioni della temperatura. 
+ 
+Il programma considera la generica funzione V=V(T) (rappresentante i vari parametri) come fun-
+zione lineare a tratti, definita in n=13 posizioni Ti di temperatura dai valori Vi (i=1,n). Per valori della 
+16 
+ 
+temperatura minori di T1 è considerato il valore costante V1, per temperature maggiori di Tn è consi-
+derato il valore V n, per temperature intermedie è eseguita l'interpolazione lineare. La funzione 
+V=V(T) risulta dunque: 
+- V(T)=V1      per TT1; 
+- V(T)=Vi+(Vi+1-Vi)(T-Ti)/(T i+1-Ti)  per TiTT i+1, i=1,n-1; 
+- V(T)=Vn      per TTn. 
+ 
+Sono da assegnare i valori dei vari parametri nelle posizioni Ti di temperatura, tenendo conto che non 
+sono ammessi valori negativi o nulli. Deve inoltre risultare Ti<Ti+1 . 
+ 
+Le funzioni Co(T), Ca(T) e Dm(T) possono assegnarsi direttamente dall’utente e/o con il comando 
+di AutoSetDati presente nella relativa finestra di dialogo . Il comando di AutoSet Dati assegna alle 
+funzioni dei valori generalmente in linea con la normativa,  resta comunque a carico dell’utente il 
+controllo di questi dati.  
+ 
+Per i parametri Co, Ca e Dm vedere EN 1992 -1-2:2023 (E) §5 Material properties. Per il materiale 
+Acciaio da carpenteria vedere EN 1993-1-2:2024 (E) §5 Material properties. 
+ 
+c) Scambio termico nei vuoti interni  
+ 
+Il passaggio di calore all'interno dei vuoti interni (aria) è considerato di tipo convettivo e irradiante 
+con scambio di calore tra le pareti e l'aria, ed irradiante tra la superficie delle pareti. La temperatura 
+dell'aria è assunta pari alla media delle temperature della superficie a contatto. 
+I parametri termici (che governano il fenomeno così come schematizzato, vedere ipotesi di calcolo) 
+da assegnare per ogni materiale gassoso componente la sezione, sono il coefficiente di convezione 
+Cc e il coefficiente di irraggiamento Ci per il vuoto interno (aria) ed il coefficiente di emissione Ce  
+per le pareti che contornano il vuoto interno (aria). 
+Il coefficiente Ce di emissione/assorbimento del materiale delle pareti assumerà il valore 0 per corpo 
+non emissivo, 1 per corpo nero emissivo. Il coefficiente di assorbimento è assunto pari al coefficiente 
+di emissione. 
+Altri tipi di corpi e superfici quali:  
+- corpo opaco: emissione, assorbimento e riflessione; 
+- corpo grigio: potere assorbente costante con la frequenza;  
+- corpo non liscio (macroasperità della superficie): riflessione diffusa; 
+non sono supportati. ATS supporta solo corpo non emissivo o corpo nero emissivo. 
+ 
+Sono da assegnare: 
+- Cc, coefficiente di convezione; 
+- Ci, coefficiente di irraggiamento; 
+- Ce,     coefficiente di emissione/assorbimento. 
+ 
+Per il generico vuoto interno dichiarato aria, se si considera l’emissione/assorbimento delle pareti, 
+cioè si assegna un coefficiente di emissione/assorbimento (delle pareti) Ce non nullo, la poligonale 
+di contorno deve essere obbligatoriamente concava. 
+ 
+d) Quantità di acqua libera nel calcestruzzo 
+ 
+Quando la temperatura in un elemento di mesh raggiunge i 100 gradi centigradi l’acqua libera con-
+tenuta incomincia ad evaporare. ATS tiene conto dell’energia necessaria per il cambiamento di fase 
+dell’acqua, l’energia entrante nell’elemento viene sottratta e ceduta all’acqua libera sino che l’acqua 
+17 
+ 
+libera contenuta non risulta completamente evaporata. Durante questa fase la temperatura nell’ele-
+mento di mesh non aumenta. 
+ 
+ 
+2.6) Curva temperatura di incendio 
+ 
+Con il comando Inserisci\Curva di incendio si seleziona la curva di incendio per il calcolo. 
+ 
+ 
+2.7) Grandezze meccaniche dei materiali 
+ 
+I materiali componenti la sezione, dichiarati con codice compreso tra 1 e 3 (Calcestruzzo, Acciaio 
+carpenteria, materiale Generico resistente) intervengono assieme alle armature nel calcolo del domi-
+nio resistente della sezione, anche attraverso le proprie grandezze meccaniche. 
+ 
+a) Materiale calcestruzzo 
+ 
+Per il materiale calcestruzzo (codice 1), sono richiesti i valori a temperatura ambiente di: 
+- Rck, resistenza caratteristiche cubica a compressione; 
+- Ec, modulo elastico normale alla temperatura ambiente; 
+- c, coefficiente di sicurezza del materiale; 
+Questi dati possono assegnarsi direttamente dall’utente e/o con il comando di AutoSet o di Selezione 
+classe di resistenza. Il comando assegna dei valori generalmente in linea con la normativa e la classe 
+di resistenza selezionata. 
+ 
+Il coefficiente di sicurezza del materiale, di norma è da assegnare c=1.00 (EN 1992-1-2:2004 (E) § 
+2.3; D.M.17-01-2018 §4.1.13). In ATS la resistenza di progetto fcd è data dalla relazione fcd=fck/c 
+e in funzione della temperatura: 
+fcd(T)=fcd * (fc(T)/fck) 
+dove la resistenza fcd è ridotta secondo la curva di degrado fc(T)/fck. 
+ 
+b) Materiale acciaio da carpenteria 
+ 
+Per il materiale acciaio da carpenteria (codice 2), sono richiesti i valori a temperatura ambiente di: 
+- fayk, tensione caratteristica di snervamento; 
+- fatk, tensione caratteristica di rottura; 
+- Ea, modulo elastico normale alla temperatura ambiente; 
+- a, coefficiente di sicurezza del materiale; 
+- ayT, deformazione di snervamento a caldo; 
+- atT, massima deformazione a caldo alla tensione di snervamento; 
+- auT, deformazione ultima a caldo. 
+Questi dati possono assegnarsi direttamente dall’utente e/o con il comando di AutoSet o di Selezione 
+classe di resistenza. Il comando assegna dei valori generalmente in linea con la normativa e la classe 
+di resistenza selezionata.  
+ 
+Il coefficiente di sicurezza del materiale, di norma è da assegnare a=1.00 (D.M.17-01-2018 §4.2.11). 
+In ATS la resistenza di progetto fayd è data dalla relazione fayd=fayk/ a e in funzione della tempe-
+ratura: 
+fayd(T)=fayd * (fay(T)/fayk) 
+dove la resistenza fayd è ridotta secondo la curva di degrado fay(T)/fayk. 
+Analogamente per la parte proporzionale. 
+18 
+ 
+ 
+c) Materiale generico resistente 
+ 
+Per il materiale generico resistente (codice 3), il legame tensioni-deformazioni ((T)-) deve essere 
+assegnato (vedere ipotesi di calcolo). Il programma considera la generica funzione =fd() di pro-
+getto, come funzione lineare a tratti, definita in sei posizioni 1, 2, 3, 4, 5, 6 di deformazione 
+dai valori di resistenza fd1, fd2, fd3, fd4, fd5, fd6. 
+Per valori di deformazione intermedi è eseguita l'interpolazione lineare. La funzione fd( ) risulta 
+dunque: 
+fd()=fd1     per i1 
+fd()=fdi+(fdi+1-fdi)( -i)/(i+1-i)  per ii+1, i=1,5  
+fd()=fd6     per i6 
+ 
+Sono da assegnare i valori di resistenza di progetto fdi nelle sei posizioni i (i=1,6) di deformazione, 
+da parte dell’utente, con le condizioni: 
+i  <  i+1 
+fdi < fdi+1 
+A deformazione positiva corrisponde un allungamento e a deformazione negativa corrisponde un 
+accorciamento. In trazione corrispondono valori di resistenza positivi, in compressione corrispon-
+dono valori di resistenza negativi. 
+Ad esempio, volendo descrivere con questo metodo il legame ( -) del calcestruzzo con resistenza 
+di progetto fcd=192 kgf/cm2 e deformazione -0.0020 al limite plastico e -0.0035 al limite ultimo, si 
+assegnano i valori: 
+ 1 = -0.0035, fd1 = -192.10 
+ 2 = -0.0020, fd2 = -192.00 
+ 3 = -0.0016, fd3 = -184.32 
+ 4 = -0.0008, fd4 = -122.88 
+ 5 =  0.0000,  fd5 =  0.00 
+ 6 =  1E8,      fd6  =  0.01 . 
+ 
+d) Armature ordinarie 
+ 
+Per le armature ordinarie sono richiesti: 
+- fsyk, tensione caratteristica di snervamento; 
+- fstk, tensione caratteristica di rottura; 
+- Es, modulo elastico normale alla temperatura ambiente; 
+- s, coefficiente di sicurezza materiale; 
+- syT, deformazione di snervamento a caldo; 
+- stT, massima deformazione a caldo alla tensione di snervamento; 
+- suT, deformazione ultima a caldo. 
+Questi dati possono assegnarsi direttamente dall’utente e/o con il comando di AutoSet o di Selezione 
+classe di resistenza. Il comando assegna dei valori generalmente in linea con la normativa e la classe 
+di resistenza selezionata.  
+ 
+Il coefficiente di sicurezza del materiale, di norma è da assegnare s=1.00 (EN 1992-1-2:2004 (E) § 
+2.3; D.M.17 -01-2018 §4.1.13 ). In ATS la resistenza di progetto fsyd è data dalla relazione 
+fsyd=fsyk/s e in funzione della temperatura: 
+fsyd(T)=fsyd * (fsy(T)/fsyk) 
+dove la resistenza fsyd è ridotta secondo la curva di degrado fsy(T)/fsyk. 
+Analogamente per la parte proporzionale. 
+19 
+ 
+ 
+e) Armature di precompressione 
+ 
+Per le armature di precompressione sono richiesti: 
+- fptk,  tensione caratteristica di rottura; 
+- fpyk,  tensione caratteristica di snervamento; 
+- Ep,  modulo elastico normale alla temperatura ambiente; 
+- fp(0.1)k, tensione caratteristica allo 0.1% di deformazione residua dell’armatura; 
+- p, coefficiente di sicurezza materiale; 
+- pyT, deformazione di snervamento a caldo; 
+Questi dati possono assegnarsi direttamente dall’utente e/o con il comando di AutoSet o di Selezione 
+classe di resistenza. Il comando assegna dei valori generalmente in linea con la normativa e la classe 
+di resistenza selezionata (tipi di armature di precompressione).  
+ 
+Il coefficiente di sicurezza del materiale, di norma è da assegnare p=1.00 (EN 1992-1-2:2004 (E) § 
+2.3; D.M.17 -01-2018 §4.1.13 ). In ATS la resistenza di progetto fpd è data dalla relazione 
+fpd=fp0.1k/p e in funzione della temperatura: 
+fpd(T)=fpd * (fpy(T)/fp0.1k) 
+dove la resistenza fpd è ridotta secondo la curva di degrado fpy(T)/fp0.1k. 
+Analogamente per la parte proporzionale. 
+ 
+ 
+2.8) Parametri statici dei materiali 
+ 
+Le grandezze meccaniche dei materiali dipendono dalla temperatura. Così come gli allungamenti. 
+Per il calcestruzzo sono: 
+- fc(T)/fck, rapporto di resistenza funzione della temperatura: 
+- c1(T), deformazione alla tensione di picco; 
+- cu1(T), deformazione ultima, alla tensione nulla; 
+- cth(T), deformazione dLc(T)/L per effetto della temperatura. 
+Per l’acciaio da carpenteria sono: 
+- fay(T)/fayk, rapporto di resistenza funzione della temperatura; 
+- fap(T)/fayk, rapporto di resistenza proporzionale funzione della temperatura; 
+- Ea(T)/Ea, rapporto tra il modulo elastico funzione della temperatura e quello a freddo; 
+- ath(T), deformazione dLa(T)/L per effetto della temperatura. 
+Per il materiale generico resistente sono: 
+- f(T)/fk, rapporto di resistenza funzione della temperatura; 
+- th(T), deformazione dL(T)/L per effetto della temperatura. 
+Per le armature ordinarie sono: 
+- fsy(T)/fsyk, rapporto di resistenza funzione della temperatura; 
+- fsp(T)/fsyk, rapporto di resistenza proporzionale funzione della temperatura; 
+- Es(T)/Es, rapporto tra il modulo elastico funzione della temperatura e quello a freddo; 
+- sth(T), deformazione dLs(T)/L per effetto della temperatura. 
+Per le armature di precompressione sono: 
+- fpy(T)/fp0.1k, rapporto di resistenza funzione della temperatura; 
+- fpp(T)/fp0.1k, rapporto di resistenza proporzionale funzione della temperatura; 
+- Ep(T)/Ep, rapporto tra il modulo elastico funzione della temperatura e quello a freddo; 
+- pt(T), massima deformazione a caldo alla tensione di snervamento funzione della temp.; 
+- pu(T), deformazione ultima a caldo, funzione della temperatura; 
+- pth(T), deformazione dLp(T)/L per effetto della temperatura. 
+20 
+ 
+ 
+Le grandezze di cui sopra risultano generalmente funzione della temperatura, al fine è richiesta la 
+curva relativa al rapporto tra i valori alla temperatura T e il valore alla temperatura To iniziale. 
+Queste funzioni, indicate genericamente V=V(T), il programma li considera come funzione lineare 
+a tratti, definite in n=13 posizioni Ti di temperatura dai valori Vi (i=1,13). Per valori della temperatura 
+minori di T 1 è considerato il valore costante V 1, per temperature maggiori di T n è considerato il 
+valore Vn, per temperature intermedie è eseguita l'interpolazione lineare. La funzione V=V(T) risulta 
+dunque: 
+- V(T)=V1      per TT1; 
+- V(T)=Vi+(Vi+1-Vi)(T-Ti)/(T i+1-Ti)  per TiTT i+1, i=1,n-1; 
+- V(T)=Vn      per TTn. 
+ 
+Sono da assegnare i valori V(Ti) nelle posizioni Ti di temperatura. Deve inoltre risultare Ti<Ti+1 . 
+ 
+Per questi valori vedere EN 199 2-1-2:2023 (E) §5 Material properties. Per il materiale Acciaio da 
+carpenteria vedere EN 1993-1-2:2024 (E) §5 Material Properties. 
+ 
+Le funzioni di cui sopra possono assegnarsi direttamente dall’utente e/o con il comando di AutoSet-
+Dati presente nella relativa finestra di dialogo. Il comando di AutoSetDati assegna alle funzioni dei 
+valori generalmente in linea con la normativa, che viene  indicata durante l’esecuzione del comando 
+e la scelta operata. 
+ 
+ 
+2.9) Stato di deformazione elastico 
+ 
+Lo stato di tensione e della corrispondente deformazione elastica, preesistente la verifica, equilibrato 
+e congruente, dei componenti la sezione, misurati al momento della verifica al fuoco  al tempo to=0 
+dell'analisi termica, sono da assegnare attraverso le rispettive deformazioni elastiche con riferimento 
+al sistema di assi xyz. Per uno stato di deformazione piano, ad ogni parte componente la sezione sono 
+richiesti: 
+- la deformazione assiale z, positiva se allungamento diretta come z; 
+- la curvatura Xx, vettore parallelo all'asse y, positiva se ruota da x a z  
+(vettore diretto come -y secondo la convenzione destrosa); 
+- la curvatura Xy, vettore parallelo all'asse x, positiva se ruota da y a z  
+      (vettore diretto come x secondo la convenzione destrosa). 
+Queste grandezze sono da assegnare per i domini componenti la sezione e per le armature ordinarie; 
+per le armature di precompressione si assegna lo stato tensionale per ogni singolo cavo.  
+Se al tempo to=0 dell’analisi termica la sezione è in campo elastico lineare la deformazione elastica 
+risulta essere pari alla corrispondente tensione a meno del suo modulo elastico. 
+ 
+ 
+2.10) Definizione mesh 
+ 
+Il programma ATS definisce in modo automatico la mesh. La mesh è a maglia rettangolare, definita 
+dalle dimensioni dx e dy dell'elemento rettangolare (dimensioni rispettivamente in direzione x e y). 
+ATS considera gli elementi rettangolari interni ai vari domini componenti la sezione (aria esclusa) e 
+gli elementi di frontiera (tutti gli elementi intersecati dalle frontiere dei domini) che possono essere 
+di forma triangolare o quadrangolare. Per ogni suddivisione rettangolare di lati dx,dy intersecati da 
+una frontiera di un dominio interno, ATS considera due elementi di forma generalmente triangolare 
+o quadrangolare che sono relativi ai due materiali interessati (aria esclusa). 
+ 
+21 
+ 
+Sono da assegnare dx e dy, nel rispetto delle limitazioni di ATS. 
+Una prima condizione da rispettare comporta dei valori minimi assegnabili per dx e dy in quanto il 
+programma prevede un massimo numero di elementi di mesh (valore fissato dal programma ATS). 
+Una seconda condizione è che ATS considera tutte le dimensioni approssimate a 1 millimetro  e di 
+conseguenza deve pure risultare dx>0.1 cm e dy>0.1 cm. 
+Una terza condizione comporta dei valori massimi assegnabili per dx e dy tali che risulti: 
+ 
+2.01·(dx2+dy2)1/2 < d 
+ 
+cioè 2.01 volte la diagonale dell'elemento deve risultare inferiore al valore d di minima distanza tra 
+due generici punti di frontiere diverse o due vertici della stessa frontiera. 
+ 
+I valori di dx e dy sono comunque da definire in modo appropriato. Occorre mantenere il rapporto 
+dx/dy prossimo all'unità. Non usare valori troppo grandi di dx e dy per non avere un'analisi termica 
+e statica troppo approssimata. Non usare valori troppo piccoli di dx e dy per non aumentare eccessi-
+vamente i tempi di calcolo oltre che il numero degli elementi di mesh. 
+ 
+ 
+2.11) Analisi termica 
+ 
+Il programma ATS esegue l'analisi termica, cioè calcola la distribuzione di temperatura all'interno 
+della sezione per un tempo di esposizione al fuoco (t) precisato. 
+  
+Con il programma ATS dimostrativo il tempo di esposizione al fuoco è fissato in 30 minuti e non 
+può essere modificato. 
+ 
+La modifica (o correzione) dei dati della sezione che intervengono nell'analisi termica comporta l'an-
+nullamento dei risultati già ottenuti. Inoltre, l'analisi termica annulla i risultati dell'analisi statica, che 
+deve essere rifatta. 
+ 
+Ad analisi termica eseguita, si possono controllare i valori delle temperature raggiunte. ATS visua-
+lizza il valore della temperatura del fronte caldo (Tfc) e del fronte freddo (Tff). Possono poi essere 
+verificate le temperature degli elementi, sono visualizzati i seguenti dati: 
+- ix, posizione orizzontale (x) dell’elemento; 
+- iy, posizione verticale (y) dell’elemento; 
+- x, ascissa baricentro elemento; 
+- y, ordinata baricentro elemento; 
+- M, numero materiale (sezione componente numero M); 
+- T, temperatura raggiunta dall’elemento; 
+- f(T)/fk, rapporto di resistenza; 
+dove il punto (x,y)=(0,0) è nell'origine degli assi della sezione; inoltre l'elemento di posizione 
+(ix,iy)=(1,1) ha come coordinate del baricentro il punto (x,y)=(dx/2,dy/2) e l'elemento di posizione 
+(ix,iy)=(-1,-1) ha come coordinate del baricentro il punto (x,y)=(-dx/2,-dy/2). 
+ 
+ 
+2.12) Analisi statica 
+ 
+L'analisi statica comporta il calcolo del dominio di interazione allo stato limite ultimo. È disponibile 
+il calcolo dei seguenti domini: 
+− dominio N−Mx, di flessione retta nel piano x,z; 
+− dominio N−My, di flessione retta nel piano y,z; 
+22 
+ 
+− dominio N−Mx−My 2D, di flessione deviata ad N costante; 
+− dominio N−Mx−My 3D, di flessione deviata tridimensionale. 
+Il diagramma del dominio può essere riferito o all'origine degli assi o agli assi paralleli ad x,y posti 
+nel baricentro geometrico del dominio del materiale base (baricentro geometrico di tutta l'area rac-
+chiusa dalla frontiera del dominio); le coordinate d i tale posizione sono comunque indicate nella 
+stampa del dominio resistente. 
+ 
+Generalmente il dominio 3D è riservato ai pilastri. 
+ 
+ 
+2.13) Sollecitazioni di verifica 
+ 
+Assegnando una serie di sollecitazioni di verifica, queste vengono rappresentate graficamente as-
+sieme al grafico del dominio. Viene inoltre fornito il “coefficiente vettoriale minimo” della solleci-
+tazione più sfavorevole. Se la sollecitazione è interna al dominio il coefficiente è >1 e più il coeffi-
+ciente è grande più la sollecitazione si trova internamente al dominio. Se la sollecitazione è esterna 
+al dominio il coefficiente è <1 e più il coefficiente è piccolo più la sollecitazione è lontana dalla 
+frontiera. Se il coefficiente è prossimo a 1 la sollecitazione è vicina alla frontiera internamente se >1 
+od esternamente se <1. 
+Il coefficiente vettoriale cv per la generica azione di progetto (NEd,MEd) è calcolato sul dominio “uni-
+forme” (NRdU,MRdU) ottenuto dal dominio resistente (NRd,MRd) nel seguente modo: 
+u  = (MRdmax-MRdmin)/(NRdmax-NRdmin) 
+NRdU = NRd · u 
+MRdU = MRd 
+           FEdU = SQRT ((NEd · u)**2 + MEd**2) 
+   cv = (FEdU +dmin)/ FEdU ! se punto interno 
+   cv = (FEdU −dmin)/ FEdU ! se punto esterno 
+essendo dmin la distanza minima del punto sollecitazione (NEd,MEd) dalla frontiera del dominio uni-
+forme (NRdU,MRdU). 
+ 
+ 
+2.14) Opzioni 
+ 
+Sono disponibili le seguenti opzioni, accessibili dal menu Inserisci\Opzioni\... 
+ 
+a) Sistema di riferimento 
+ 
+Le sollecitazioni, i domini e altre grandezze specificate in ATS possono riferirsi gli assi xyz della 
+sezione o agli assi xyz paralleli a quelli della sezione ma posti nel baricentro geometrico della sezione 
+base. Si consiglia comunque il riferimento al baricentro geometrico. 
+ 
+b) Curve di resistenza dei materiali 
+ 
+Le curve di resistenza dei materiali sono quelle indicate in: 
+- EN 1992-1-2:2023 (E), 
+- EN 1993-1-2:2024 (E). 
+ 
+c) Curve temperatura di incendio 
+ 
+Le curve di incendio nominali considerate in ATS sono: 
+ 
+23 
+ 
+- curva standard (ISO-834) 
+- curva degli idrocarburi (HC)  
+- curva nominale esterna 
+- curva di incendio UNI 11076 
+- curva EUREKA RABT ZTV (train) 
+- curva EUREKA RABT ZTV (car) 
+- curva idrocarburi modificata (HCM) 
+- curva RWS (Rijkswaterstaat) 
+ 
+L’utente, per il calcolo termico, deve selezionare la curva di incendio di calcolo tra quelle sopra 
+elencate.  
+ 
+d) Opzione di verifica a taglio 
+ 
+L’opzione è impostata su “Metodo traliccio inclinazione variabile”. 
+ 
+e) Livello dominio 
+ 
+Se i domini di interazione presentano “cuspidi rientranti” occorre aumentare l’affinazione del calcolo, 
+selezionando un livello superiore 
+ 
+f) Modalità di visualizzazione/Stampa risultati domini 
+ 
+Sono le opzioni di visualizzazione/stampa dei domini “numerici". 
+ 
+g) Modo grafico Visualizzazione\Stampa armature 
+ 
+Sono le opzioni di visualizzazione del le “dimensioni grafiche” delle armature, in modo fisso o pro-
+porzionale al loro diametro. 
+ 
+ 
+2.15) Verifica a taglio 
+ 
+La verifica a taglio è condotta considerando la resistenza dei materiali ridotta secondo i coefficienti 
+f(T)/fk delle rispettive curve di degrado. 
+ 
+La sezione base deve essere in calcestruzzo e tutte le eventuali sezioni interne devono essere di aria 
+(vuoti) e/o materiale non resistente. 
+ 
+Le caratteristiche dei materiali sono proposte da l programma partendo da quelle del calcestruzzo 
+della sezione base (obbligatoria la sezione base di materiale calcestruzzo) e quelle dell’acciaio delle 
+armature 1, staffe comprese. L’utente può modificarne i valori. 
+Sono ammesse sezioni aventi anime inclinate con un unico valore dell’inclinazione. 
+Sono previste armature a taglio (staffe) verticali o inclinate nel piano della sezione, occorre posizio-
+nare i singoli bracci di staffa assegnandone il diametro, il passo e la posizione nella sezione, più 
+l’eventuale inclinazione del singolo braccio nel piano della sezione. 
+I correnti teso e compresso delle armature sono individuati assegnando la zona che li comprende 
+(zona armature superiori e zona armature inferiori): l’area del corrente superiore (Als per le armature 
+ordinarie e Aps per le armature di precompressione) è da to dalle armature comprese nella parte di 
+sezione superiore (a y minimo) per un’altezza pari a Ha1, l’area del corrente inferiore (Ali per le 
+armature ordinarie e Api per le armature di precompressione) è dato dalle armature comprese nella 
+24 
+ 
+parte di sezione inferiore (a y massimo) per un’altezza pari a Ha2, distinguendo tra le armature ordi-
+narie e di precompressione. Queste sono ridotte coerentemente alla temperatura raggiunta. I correnti 
+tesi influiscono sul calcolo delle altezze utili (d-,d+) e di conseguenza sui bracci delle coppie interne 
+(z-,z+). 
+La forza risultante di precompressione Npd, per le sezioni precompresse, è ridotta tramite il coeffi-
+ciente E(T)/E della curva di degrado delle armature di precompressione. 
+Non sono ammessi correnti tesi e correnti compressi inclinati. 
+ 
+La verifica a taglio viene eseguita per tutte le fibre intermedie della sezione (passo pari all’altezza 
+dell’elemento di mesh) ad esclusione della zona superiore per un’altezza pari a He1 e ad esclusione 
+della zona inferiore per un’altezza pari a He2. Sono  ivi considerate le grandezze opportunamente 
+ridotte. 
+Per momento positivo o nullo si assume come corrente compresso la parte superiore della sezione 
+(zone a y minimo) come corrente teso l’armatura somma di quella ordinaria inferiore Ali e quella di 
+precompressione inferiore Api considerata come armatura ordinaria. 
+ 
+Per momento negativo si assume come corrente compresso la parte inferiore della sezione (zone a y 
+massimo) e come corrente teso l’armatura somma di quella ordinaria superiore Als e quella di pre-
+compressione superiore Aps considerata come armatura ordinaria. 
+L’azione assiale NEd è assunta pari alla somma dell’azione assiale di progetto NEd prodotta dai carichi 
+e dalla risultante della forza di precompressione Npd ridotta per effetto della temperatura.  
+ 
+Sono considerate: 
+- elementi con armatura trasversale resistente a taglio; 
+- elementi senza armatura trasversale resistente a taglio; 
+- elementi in calcestruzzo armato precompresso disposti in semplice appoggio senza armatura tra-
+sversale resistente a taglio. 
+ 
+La verifica a taglio è condotta secondo i criteri per le sezioni a freddo considerando le resistenze dei 
+materiali o le rispettive aree ridotte secondo i coefficienti f(T)/fk delle rispettive curve di degrado, in 
+base alla temperatura T raggiunta. 
+ 
+Nel calcolo del braccio della coppia interna e altezza utile della sezione ATS considera la sezione 
+fessurata con armature ordinarie e di precompressione considerate ordinarie prese nella loro posi-
+zione geometrica all’interno della sezione.  
+Il braccio della coppia interna z è calcolato come 0,9d con l’auto set dati. 
+ 
+Per le funzioni di base ed i vari coefficienti vedi anche Eurocodice EN 1992-1-2:2023(E) e D.M. 17 
+gennaio 2018. 
+ 
+La verifica di resistenza (SLU) si pone con: 
+ 
+VRd ≥ VEd      o anche     VEd ≤ VRd 
+ 
+dove VEd è il valore di progetto dello sforzo di taglio agente. 
+ 
+Nel caso in cui i bracci delle staffe sono inclinate nel piano della sezione, ad esempio per i tegoli con 
+larghezza dell’anima variabile e con i bracci delle staffe poste parallelamente al bordo, ATS tiene 
+conto della effettiva posizione dei bracci delle staffe nel calcolo della loro distribuzione di tempera-
+tura e quindi del degrado della resistenza che varierà a seconda della posizione. 
+ 
+25 
+ 
+2.15.1) Elementi aventi l’asse dell’anima della sezione verticale 
+ 
+          
+a) Elementi con armatura trasversale resistente a taglio 
+ 
+Per elementi con armatura verticale (staffe) resistente a taglio, la resistenza a taglio VRd della sezione 
+è la minore dei due valori:  
+ 
+VRsd = z  Ast  fsyd  cotg  
+VRcd = z  bw  c  ν  fcd  cotg/ (1+ cotg2) 
+ 
+essendo: 
+ 
+Ast = Ast(T), è l’area trasversale delle staffe verticali disposte su ll’unità di lunghezza , ridotta a 
+secondo della temperatura raggiunta nell’armatura; 
+bw = bw(T), larghezza minima della sezione, ridotta a secondo della temperatura raggiunta nel 
+calcestruzzo; 
+z braccio coppia interna della sezione; 
+d altezza utile della sezione; 
+fcd resistenza di calcolo a compressione del calcestruzzo; 
+fsyd tensione di snervamento di progetto dell’armatura a taglio (staffe); 
+ inclinazione dei puntoni di calcestruzzo rispetto all’asse della trave; 
+c coefficiente che tiene conto della compressione assiale; 
+ν ν fcd = resistenza di progetto a compressione ridotta del calcestruzzo d’anima. 
+ 
+b) Elementi senza armatura trasversale resistente a taglio 
+ 
+Per elementi senza armature trasversali resistenti a taglio,  dove la tensione di trazione nel calce-
+struzzo σct risulta minore di fctm (controllo σct < fctm a cura dell’utente), la resistenza a taglio VRd della 
+sezione è data dall’espressione:  
+ 
+VRd = max [(0,18 k (100 ρ1 fck )1/3 /γc + 0,15 σcp) bw d; (0,035 k2/3 fck1/2 + 0,15 σcp) bw d] 
+
+26 
+ 
+ 
+con  
+ 
+k  = 1+(200/d)1/2 ≤ 2, (d in mm); 
+ρl,  = Asl(T)/(bw(T)·d), rapporto geometrico dell’armatura longitudinale tesa (≤ 0,02); 
+σcp,  =(NEd(T)+Fzp)/Ac(T), la tensione media di compressione nella sezione (≤ 0,2 fcd), 
+              con NEd e Fzp positive se di compressione. 
+ 
+Nel calcolo del rapporto geometrico dell’armatura longitudinale tesa ρl, ATS considera come arma-
+tura longitudinale tesa Asl: 
+- tutte le armature presenti nella parte superiore dell’altezza, tra ymin e Ha1, per momenti negativi; 
+- tutte le armature presenti nella parte inferiore dell’altezza, tra Ha2 e ymax, per momenti positivi; 
+salvo modifiche dell’utente dei valori. 
+ 
+È a cura dell’utente verificare che la tensione di trazione nel calcestruzzo σct risulti minore di fctm. 
+ 
+c) Elementi in calcestruzzo armato precompresso disposti in semplice appoggio senza armatura 
+trasversale resistente a taglio 
+ 
+Per elementi in cemento armato precompresso disposti in semplice appoggio senza armature trasver-
+sali resistenti a taglio, dove la tensione di trazione nel calcestruzzo σct risulta minore di fctd (controllo 
+σct < fctd a cura dell’utente) la resistenza a taglio VRd della sezione è data dall’espressione:  
+ 
+VRd = 0,7 bw d (fctd2 + σcp fctd)1/2 
+ 
+con  
+ 
+fctd,  resistenza di progetto a trazione del calcestruzzo; 
+σcp,  =(NEd(T)+Fzp)/Ac(T), la tensione media di compressione nella sezione (≤ 0,2 fcd), 
+              con NEd e Fzp positive se di compressione. 
+ 
+E’ a cura dell’utente verificare che la tensione di trazione nel calcestruzzo σct risulti minore di fctd . 
+ 
+ 
+2.15.2) Elementi aventi l’asse dell’anima della sezione inclinata rispetto alla verticale 
+ 
+ 
+ 
+a) Elementi con armatura trasversale resistente a taglio 
+ 
+In direzione dell’asse dell’anima risulta: 
+ 
+ViEd = VEd / cos β 
+
+27 
+ 
+ 
+ViRsd = zi  Ast  fsyd  cotg  = z / cos β  Ast  fsyd  cotg = VRsd / cos β 
+ 
+ViRcd = zi  bw  c  ν  fcd  cotg/ (1+ cotg2) = 
+         = z / cos β  bw  c  ν  fcd  cotg/ (1+ cotg2) = VRcd(bw)/ cos β 
+ 
+dove bw è la larghezza dell’anima misurata in ortogonale all’asse dell’anima. 
+ 
+La verifica si pone 
+ 
+VEd / cos β ≤ VRsd / cos β  
+VEd / cos β ≤ VRcd(bw) / cos β 
+ 
+e semplificando 
+ 
+VEd ≤ VRsd 
+VEd ≤ VRcd(bw) 
+ 
+che sono le formule di verifica considerando le azioni e resistenze sulla verticale, misurando però la 
+larghezza dell’anima sulla fibra normale al suo asse inclinato. 
+ 
+b) Elementi senza armatura trasversale resistente a taglio 
+ 
+In direzione dell’asse dell’anima risulta: 
+ 
+ViEd = VEd / cos β 
+ 
+ViRd = max [ (0,18 k (100 ρ1 fck )1/3 /γc + 0,15 σcp ) bw di ; (0,035 k2/3 fck1/2 + 0,15 σcp) bw di ] = 
+= max [(0,18 k (100 ρ1 fck )1/3 /γc + 0,15 σcp) bw d/cos β; (0,035 k2/3 fck1/2 +0,15 σcp) bw d/cos β] = 
+= VRd(bw) / cos β 
+ 
+La verifica si pone 
+ 
+VEd / cos β ≤ VRd(bw) / cos β 
+ 
+e semplificando 
+ 
+VEd ≤ VRd(bw) 
+ 
+che sono le formule di verifica considerando le azioni e resistenze sulla verticale, misurando però la 
+larghezza dell’anima sulla fibra normale al suo asse inclinato. 
+ 
+c) Elementi in calcestruzzo armato precompresso disposti in semplice appoggio senza armatura 
+trasversale resistente a taglio 
+ 
+In direzione dell’asse dell’anima risulta: 
+ 
+ViEd = VEd / cos β 
+ 
+ViRd = 0,7 bw di (fctd2 + σcp fctd)1/2 = 0,7 bw d/cos β  (fctd2 + σcp fctd)1/2 = VRd(bw) / cos β 
+ 
+28 
+ 
+La verifica si pone 
+ 
+VEd / cos β ≤ VRd(bw) / cos β 
+ 
+e semplificando 
+ 
+VEd ≤ VRd(bw) 
+ 
+che sono le formule di verifica considerando le azioni e resistenze sulla verticale, misurando però la 
+larghezza dell’anima sulla fibra normale al suo asse inclinato. 
+ 
+ 
+ 
+  
+29 
+ 
+ 
+ 
+Capitolo 3 
+ 
+ 
+ 
+IPOTESI DI CALCOLO ANALISI TERMICA 
+ 
+ 
+ 
+3.1) Propagazione di calore per conduzione 
+ 
+La propagazione del calore all'interno delle parti solide della sezione è per ipotesi dei tipo conduttivo. 
+Nel caso piano, l'equazione di Fourier risulta: 
+ 
+div (Cograd T) + p = CaDmT/t 
+ 
+dove si è indicato con 
+ 
+- T, la temperatura; 
+- t, il tempo; 
+- Co, la conducibilità termica; 
+- Ca, il calore specifico; 
+- Dm, la densità di massa; 
+- p, potenza generata nell'unità di volume. 
+ 
+Tutte le grandezze T, Co, Ca, Dm, possono essere funzione dello spazio (x,y) e del tempo. 
+ 
+ 
+3.2) Propagazione di calore per convezione e irraggiamento 
+ 
+Lo scambio termico tra una superficie solida e un gas (l’ambiente) è per ipotesi di tipo convettivo e 
+irradiante. Il flusso di calore trasmesso per convezione e irraggiamento su una superficie a contatto 
+con l'aria è dato dalla relazione 
+ 
+q = h(Te-Ts) + oes[Te4 - Ts4] 
+ 
+con: 
+ 
+- Te, la temperatura dell'ambiente in °K (temperatura dell'aria e/o gas); 
+- Ts, la temperatura della superficie esposta in °K; 
+- h, il coefficiente di convezione; 
+- o, la costante di Stefan-Boltzmann, di valore 5.6697E-8 W/m2°K4; 
+- es, il coefficiente dipendente dalla proprietà e geometria dei corpi irradianti 
+(si chiamerà impropriamente coefficiente di irraggiamento). 
+ 
+La quantità di calore che passa attraverso la superficie S nell'unità di tempo vale di conseguenza 
+ 
+Q = qS 
+ 
+e sarà funzione dello spazio (x,y) e del tempo. 
+30 
+ 
+ 
+ 
+3.3) Propagazione di calore per irraggiamento tra due corpi 
+ 
+Lo scambio termico tra due superfici, nello spazio, che si affacciano (vale per le pareti dei vuoti 
+interni dichiarati aria) è per ipotesi irradiante.  In generale, per un corpo grigio e opaco di potere 
+emissivo “e”, il flusso di calore emesso risulta  
+ 
+qe = e o Te4 
+ 
+ed il generico elemento di superficie dSe emette la potenza  
+ 
+dqe = e o Te4 dSe 
+ 
+e supposta la radiazione isotropa, ad ogni unità di angolo solido inclinato di e rispetto alla normale 
+ne uscente dall’elemento di superficie compete una potenza, per tutto il semispazio di fronte, pari a  
+ 
+dqe = e o Te4 dSe (cos(e) / ) 
+ 
+essendo l’intensità della radiazione per unità di angolo solido 
+ 
+Ie = e o Te4 /   (per dimostrazione vedere bibliografia) 
+ 
+Il generico elemento di superficie assorbente dS a visibile dal generico elemento di superficie emit-
+tente dSe è investito dalla potenza emessa da dSe per una quantità pari a 
+ 
+dqea = e o Te4 dSe dSa cos(e) cos(a) / ( R2)  
+  
+di cui la parte assorbita  
+ 
+dqa = e a o Te4 dSe dSa cos(e) cos(a) / ( R2) 
+ 
+mentre la restante parte viene riflessa. 
+ 
+Analogamente per il caso piano considerato in ATS, dove il vuoto interno è considerato di estensione 
+infinita lungo la direzione normale alla sezione. 
+ 
+I simboli hanno il seguente significato: 
+ 
+- Te, la temperatura dell'elemento di superficie emittente; 
+- e,  coefficiente di emissione (o potere emissivo); 
+- a,  coefficiente di assorbimento (o potere assorbente); 
+- o, la costante di Stefan-Boltzmann; 
+- R,  distanza tra i due elementi; 
+- e, angolo tra la normale uscente l’elemento emittente e la congiungente i due elementi; 
+- a, angolo tra la normale uscente l’elemento assorbente e la congiungente i due elementi. 
+ 
+ 
+ 
+ 
+ 
+31 
+ 
+3.4) Bilancio termico in sistemi discreti 
+ 
+L'equazione di Fourier è un'equazione di bilancio termico infinitesimale. Nel caso si considera un 
+elemento finito a contorno generico convesso (in ATS sono considerati elementi triangolari, qua-
+drangolari ed in generale poligonali a cinque lati), l'equazione di bilancio termico risulta un'equazione 
+algebrica. 
+ 
+Il flusso di calore  che passa attraverso una superficie ha direzione e verso opposto al gradiente di 
+temperatura ed è proporzionale alla conducibilità termica Co: 
+ 
+ = - Cograd T = - Co(T/x i +T/y j) 
+ 
+La quantità di calore passante attraverso una superficie S di normale il versore n, vale 
+ 
+Q =  x nS 
+ 
+In un sistema discreto composto da tanti elementi la cui massa si suppone concentrata nel baricentro, 
+la quantità di calore che si scambiano due generici elementi‚ quella passante attraverso la loro super-
+ficie di contatto Sik (che si considera piana; se la superficie di contatto tra i due elementi considerati 
+non è piana, si decompone tale superficie in tante superfici piane): 
+ 
+Qik = - Coik(Ti-Tk)/dikSik 
+ 
+essendo: 
+ 
+- Sik, la superficie di contatto tra i due elementi; 
+- dik, la distanza tra i baricentri dei due elementi proiettata sulla normale  
+alla superficie di contatto; 
+- Coik, il valor medio delle conducibilità termiche calcolate nel baricentro degli elementi i e k; 
+- Ti, la temperatura dell'elemento i; 
+- Tk, la temperatura dell'elemento k. 
+ 
+Si suppone cioè che la componente del gradiente di temperatura misurata lungo la normale alla su-
+perficie di contatto, in corrispondenza della superficie di contatto stessa, sia dato dalla differenza di 
+temperatura dei baricentri dei due elementi rapportata alla loro distanza proiettata sulla normale alla 
+superficie di contatto. 
+ 
+Il flusso di calore trasmesso per convezione e irraggiamento su una superficie a contatto con l'aria è 
+dato dalla relazione 
+ 
+q = h(Te-Ts) + oes[Te4 - Ts4] 
+ 
+La precedente equazione può scriversi, con riferimento alla forma di scambio termico per conve-
+zione: 
+ 
+q = H(Te-Ts) 
+ 
+con H funzione delle temperature Te e Ts, cioè 
+ 
+H = h + oes[Te3 + Te2Ts + TeTs2 + Ts3] 
+ 
+32 
+ 
+In un sistema discreto, la quantità di calore passante attraverso una superficie Sij a contatto con 
+l'aria, superficie j dell'elemento i, si scrive: 
+ 
+Qi = Hij(Te-Tsij)Sij 
+ 
+quantità che deve uguagliare la quantità di calore "entrante" nell'elementino attraverso la stessa su-
+perficie 
+ 
+Qi = - Coi(Ti-Tsij)/dijSij 
+ 
+essendo 
+ 
+- Ti, la temperatura interna elemento (nel baricentro) 
+- dij, la distanza del baricentro da Sij, misurata lungo la normale alla superficie Sij. 
+ 
+Uguagliando le quantità di calore si ha 
+ 
+Hij(Te-Tsij) + Coi(Ti-Tsij)/dij = 0 
+ 
+cioè un'equazione di IV grado nell'incognita Tsij (noti Te e Ti) del tipo 
+ 
+ax4 + bx = c  con c > 0 
+ 
+che fornisce le due soluzioni: x<0 non ammessa e x>0 ammessa. La soluzione dell'equazione prece-
+dente può ottenersi risolvendo per iterazione l'equazione pseudolineare 
+ 
+H(Te,Tsij)(Te-Tsij) + Coi(Ti-Tsij)/dij = 0 
+ 
+e la soluzione ottenuta è quella cercata, cioè il valore della temperatura superficiale Tsij, se il proce-
+dimento converge ad un valore positivo (della temperatura misurata in gradi Kelvin). Noto poi la 
+temperatura superficiale è noto il flusso di calore. 
+ 
+L'aumento di energia interna dell'elemento i vale 
+ 
+CaidmiViTi/t 
+ 
+essendo 
+ 
+- Ti, la temperatura dell'elemento i; 
+- Cai, il calore specifico dell'elemento i; 
+- dmi, la densità di massa dell'elemento i. 
+ 
+ 
+Dovendo l'aumento di energia interna coincidere con la quantità di calore entrante, l'equazione di 
+bilancio termico dell'elemento diviene 
+ 
+CaidmiViTi/t + k Coik(Ti-Tk)/dikSik - j htij(Tej-Tsij)Sij = 0 
+ 
+dove la sommatoria è estesa a tutte le superfici i a contatto con gli altri elementi e a tutte le superfici 
+j a contatto con l'aria. 
+33 
+ 
+Suddividendo l'asse dei tempi in passi t[n]=t[n+1]-t[n], indicando con T[n] la temperatura al passo 
+n, con T[n+1] la temperatura al passo successivo; l'espressione precedente si può trasformare in un 
+primo modo calcolando i flussi di calore al tempo t[n], da cui: 
+ 
+CaidmiVi(Ti[n+1]-Ti[n])/t[n] + k Coik(Ti[n]-Tk[n])/dikSik + 
+- j htij(Tej-Tsij)Sij = 0 
+ 
+ed in un secondo modo calcolando i flussi di calore al tempo t[n+1], da cui: 
+ 
+CaidmiVi(Ti[n+1]-Ti[n])/t[n] + k Coik(Ti[n+1]-Tk[n+1])/dikSik + 
+- j htij(Tej-Tsij)Sij = 0 
+ 
+Nel primo modo l'equazione di bilancio termico dell'elemento i fornisce la temperatura Ti[n+1] note 
+le temperature al tempo t[n]. Nel secondo modo si ottiene un sistema di equazioni lineari nelle inco-
+gnite T[n+1] che risolto fornisce le temperature al tempo t[n+1] note le temperature al tempo t[n]. 
+ 
+Si noti che il calore scambiato con l'ambiente esterno e l'aria in genere, è calcolato secondo quanto 
+precedentemente riportato, considerando la temperatura nota dell'aria e la temperatura dell'elemento 
+al tempo t[n]. Per l'aria esterna è presa la temperatura al tempo t[n+1] che è nota, per i materiali aria 
+(vuoti interni) è presa la temperatura al tempo t[n] calcolata come media dei valori della temperatura 
+delle superfici a contatto (Te[n]=( Ts[n]•s)/(  s)). 
+  
+34 
+ 
+ 
+Capitolo 4 
+ 
+ 
+ 
+IPOTESI DI CALCOLO ANALISI STATICA 
+ 
+ 
+ 
+4.1) Domini di interazione 
+ 
+Il calcolo del dominio di interazione è fatto sommando allo stato di deformazione elastica al tempo 
+to=0, uno stato di deformazione aggiuntivo di flessione retta ( z,y) o flessione deviata ( z,x,y), 
+cioè deformazione assiale e curvatur e nei piani di flessione. È tenendo conto  della deformazione 
+anelastica dovuta alla temperatura. Il calcolo dei momenti resistenti ultimi è fatto considerando op-
+portuni stati di deformazione della sezione (z,cx,cy) senza che, necessariamente, venga raggiunto il 
+limite della deformazione ultima di uno o più materiali componenti la sezione. 
+Ogni elemento (elemento di mesh) di materiale resistente è considerato concentrato nel suo baricentro 
+e contato per la sua area effettiva. Le armature sono considerate nella loro posizione, il valore della 
+temperatura è calcolato interpolando i valori delle temperature degli elementi vicini (per le armature 
+all'interno di un elemento di frontiera è preso il valore della temperatura dell'elemento). 
+ 
+Valgono le seguenti ipotesi fondamentali: 
+ 
+1) conservazione delle sezioni piane; 
+2) assenza di scorrimento tra i materiali componenti la sezione; 
+3) legame elastico non lineare tra sforzi e deformazioni; 
+4) deformazione massima del calcestruzzo compresso pari a cu1(T); 
+5) deformazione massima dell'acciaio di suT in compressione e in trazione; 
+6) deformazione massima dell'armatura di precompressione pari a pu(T) in compressione e in tra-
+zione; 
+7) deformazione massima dell'acciaio carpenteria pari a auT in compressione e in trazione. 
+ 
+La prima ipotesi si traduce nel fatto che lo stato di deformazione è uno stato di deformazione piano. 
+Le deformazioni nei materiali sono calcolate prescindendo dal contributo a trazione del conglome-
+rato. Per i cavi di precompressione è tenuto conto della eventuale inclinazione. 
+ 
+Il calcolo del dominio resistente è fatto coerentemente alle curve di resistenza EN e tenendo in conto 
+della deformazione anelastica dei materiali dovuta alla temperatura. 
+ 
+Il modo di calcolo in linea con il D.M. 17GEN2018 e l’Eurocodice richiede l’uso delle seguenti curve 
+tensioni-deformazioni: 
+- per il calcestruzzo: “Curva di resistenza EN 1992-1-2:2023 (E)”; 
+- per l’acciaio da carpenteria: “Curva di resistenza EN 1993-1-2:2024 (E)”; 
+- per le armature ordinarie: “Curva di resistenza EN 1992-1-2:2023 (E)”; 
+- per le armature di precompressione: “Curva di resistenza EN 1992-1-2:2023 (E)”. 
+ 
+ 
+ 
+ 
+ 
+35 
+ 
+4.2) Diagrammi di calcolo sforzi-deformazioni del calcestruzzo 
+ 
+In trazione si assume resistenza nulla. In compressione si adotta la seguente relazione tensioni-defor-
+mazioni (vedi EN 1992-1-2:2023 (E)  § 5.3.1.1): 
+          
+dove 
+- c(θ) = 3 c fc,θ / [c1,θ (2+(c/c1,θ)3)] per deformazioni comprese tra 0 e c1,θ; 
+- c(θ) = fc,θ [1-(c-c1,θ)/(cu1,θ-c1,θ)]  per deformazioni comprese tra c1,θ e cu1,θ; 
+essendo c la resistenza, c la deformazione, 
+- fc,θ , massima resistenza alla compressione (fcd(T)); 
+- c1,θ , la deformazione corrispondente alla massima resistenza alla compressione; 
+- cu1,θ , la deformazione ultima. 
+ 
+ 
+4.3) Diagrammi di calcolo sforzi-deformazioni dell'acciaio da carpenteria 
+ 
+In trazione, ed analogamente in compressione, si adotta la seguente relazione tensioni-deformazioni 
+(vedi EN 1993-1-2:2024 (E)  § 5.3.1.1): 
+ 
+ 
+       
+dove 
+- a(θ) = a Ea,θ              per deformazioni comprese tra 0 e ap,θ; 
+- a(θ) = fap,θ + (…)   per deformazioni comprese tra ap,θ e ay,θ; 
+- a(θ) = fay,θ     per deformazioni comprese tra ay,θ e at,θ; 
+
+36 
+ 
+- a(θ) = fay,θ [1-(a-at,θ)/(au,θ-at,θ)] per deformazioni comprese tra at,θ e au,θ; 
+- a(θ) = 0,00     per a= au,θ; 
+essendo a la resistenza, a la deformazione ed Ea il modulo elastico, 
+- fap,θ , tensione al limite proporzionale; 
+- fay,θ , tensione di snervamento (effective yield strength) (fayd(T)); 
+- ap,θ , deformazione corrispondente al limite proporzionale; 
+- ay,θ , deformazione allo snervamento; 
+- at,θ , limite deformazione per la resistenza allo snervamento; 
+- au,θ , deformazione ultima; 
+con le grandezze funzione della temperatura θ raggiunta nel materiale. 
+ 
+Per (…) vedi EN 1993-1-2:2024 (E)  Tab.5.2 
+ 
+ 
+4.4) Diagrammi di calcolo sforzi-deformazioni del materiale generico resistente 
+ 
+Si adotta un legame sforzo-deformazione (-) poligonale. Il programma considera la generica fun-
+zione =fd() di progetto, come funzione lineare a tratti, definita in sei posizioni i di deformazione 
+dai valori di resistenza fd i, con i<i+1 e fdi<fdi+1. Per valori di deformazione intermedi è eseguita 
+l'interpolazione lineare. Per deformazione <1 si assume il valore di resistenza fd 1<0.00 quale resi-
+stenza massima in compressione , per deformazione >6 si assume il valore di resistenza fd 6>0.00 
+quale resistenza massima in trazione . Sono da assegnare valori negativi di fd i per la resistenza in 
+compressione e valori fd i positivi per la resistenza in trazione. Ad un allungamento positivo corri-
+sponde un valore di  positivo. Le deformazioni non sono limitate né ad 1 né ad 6. 
+ 
+ 
+4.5) Diagrammi di calcolo sforzi-deformazioni dell'acciaio per armatura 
+ 
+In trazione, ed analogamente in compressione, si adotta la seguente relazione tensioni-deformazioni 
+(vedi EN 1992-1-2:2023 (E) § 5.3.2.1): 
+ 
+       
+ 
+ 
+- s(θ) = s Es,θ              per deformazioni comprese tra 0 e sp,θ; 
+- s(θ) = fsp,θ + (…)   per deformazioni comprese tra sp,θ e sy,θ; 
+- s(θ) = fsy,θ     per deformazioni comprese tra sy,θ e st,θ; 
+
+37 
+ 
+- s(θ) = fsy,θ [1-(s-st,θ)/(su,θ-st,θ)] per deformazioni comprese tra st,θ e su,θ; 
+- s(θ) = 0,00     per s= su,θ; 
+essendo s la resistenza, s la deformazione ed Es il modulo elastico, 
+- fsp,θ , tensione al limite proporzionale; 
+- fsy,θ , tensione di snervamento (fsyd(T)); 
+- sp,θ , deformazione corrispondente al limite proporzionale; 
+- sy,θ , deformazione allo snervamento; 
+- st,θ , limite deformazione per la resistenza allo snervamento; 
+- su,θ , deformazione ultima; 
+con le grandezze funzione della temperatura θ raggiunta nel materiale. 
+ 
+Per (…) vedi EN 1992-1-2:2023 (E) Tab.5.2 
+ 
+ 
+4.6) Diagrammi di calcolo sforzi-deformazioni dell'acciaio di precompressione 
+ 
+In trazione, ed analogamente in compressione, si adotta la seguente relazione tensioni-deformazioni 
+(vedi EN 1992-1-2:2023 (E) § 5.3.2.1): 
+ 
+          
+ 
+- p(θ) = p Ep,θ             per deformazioni comprese tra 0 e pp,θ; 
+- p(θ) = fpp,θ + (…)   per deformazioni comprese tra pp,θ e py,θ; 
+- p(θ) = fpy,θ     per deformazioni comprese tra py,θ e pt,θ; 
+- p(θ) = fpy,θ [1-(p-pt,θ)/(pu,θ-pt,θ)] per deformazioni comprese tra pt,θ e pu,θ; 
+- p(θ) = 0,00     per p= pu,θ; 
+essendo p la resistenza, p la deformazione ed Ep il modulo elastico, 
+- fpp,θ , tensione al limite proporzionale; 
+- fpy,θ , tensione massima (fpd(T)); 
+- pp,θ , deformazione corrispondente al limite proporzionale; 
+- py,θ , deformazione alla tensione massima; 
+- pt,θ , limite deformazione alla tensione massima; 
+- pu,θ , deformazione ultima; 
+con le grandezze funzione della temperatura θ raggiunta nel materiale. 
+ 
+Per (…) vedi EN 1992-1-2:2023 (E) Tab.5.2 
+
+38 
+ 
+ 
+Capitolo 5 
+ 
+ 
+ 
+I FILE AUTOLOAD 
+ 
+ 
+ 
+5.1) Introduzione 
+ 
+I file AutoLoad e/o FileLoad contengono informazioni che possono essere “caricate” dal programma 
+in modo automatico o a seguito dell’opportuno ordine. 
+I file AutoLoad di ATS sono: 
+Autoload−ATS.UdM 
+che vengono caricati automaticamente all’avvio di ATS e ad ogni nuovo documento, 
+mentre i FileLoad di ATS sono: 
+DataBase−ATS.SEZ 
+DataBase−ATS.ARM 
+DataBase−ATS.CAV 
+contenenti i dati relativi rispettivamente a varie geometrie di sezioni  (*.SEZ), armature ordinarie 
+(*.ARM) e armature di precompressione (*.CAV). 
+ 
+Tutti i file AutoLoad e FileLoad possono essere modificati e/o integrati dall’utente. 
+I file AutoLoad devono stare nella directory …\ATS e generalmente sono modificabili solo con l’au-
+torizzazione dell’amministratore.  I file FileLoad possono stare in qualunque directory. 
+ 
+ 
+5.2) Il file AutoLoad−ATS.UdM 
+ 
+I file AutoLoad−ATS.UdM contiene le informazioni relative alle unità di misura utilizzate dal pro-
+gramma. È modificabile dall’utente, il comandi del menu sono Unità\Unità di Misura \Carica 
+Unità… e Unità\Unità di Misura\Salva Unità…. che permettono di caricare le unità di misura in 
+un documento oppure di registrare le unità di misura del documento corrente su file. 
+ 
+ 
+5.3) Il file AutoLoad delle grandezze 
+ 
+I file DataBase−ATS.SEZ, DataBase−ATS.ARM e DataBase−ATS.CAV, contengono le informa-
+zioni relative alle grandezze, rispettivamente, della geometria delle sezioni, delle armature ordinarie 
+e delle armature di precompressione. I nomi dei FileLoad possono essere arbitrari. 
+ 
+Per caricare i dati da un FileLoad (.SEZ, .ARM, .  CAV) occorre attivare il flag Load Dati da File  
+nella relativa finestra di assegnazione (sezione, armature, cavi) poi aprire il file che la contiene e 
+selezionare il nome della grandezza interessata. 
+ 
+Il contenuto di questi file è modificabile con il comando di menu Inserisci\Gestione data base\… e 
+relativi sottocomandi.  
+- Aprire il file (ad esempio DataBase-ATS.SEZ); 
+- selezionare (se Sostituisce o Cancella) o meno l’elemento desiderato; 
+- inserire il nome dell’elemento (codice); 
+39 
+ 
+- selezionare un comando tra: Aggiunge, Sostituisce o cancella. 
+- completare premendo il tasto OK. 
+Con il comando Aggiunge e Sostituisce l’elemento corrente , cioè l’elemento dell’esempio in corso, 
+è posto in aggiunta o sostituzione nel file del DataBase. 
+ 
+ 
+---ooo--- 
+ 
+ 

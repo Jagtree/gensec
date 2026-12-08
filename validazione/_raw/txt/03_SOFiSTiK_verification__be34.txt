@@ -1,0 +1,110 @@
+Benchmark Example No. 34
+Ultimate Bearing Capacity of Concrete and Steel
+under Fire
+SOFiSTiK| 2026
+VERiFiCATiON
+BE34 Ultimate Bearing Capacity of Concrete and Steel under Fire
+VERiFiCATiON Manual, Service Pack 2026-6 Build 29
+Copyright © 2026 by SOFiSTiK AG, Nuremberg, Germany.
+SOFiSTiK AG
+HQ Nuremberg Office Garching
+Flataustraße 14 Parkring 2
+90411 N¨urnberg 85748 Garching bei M ¨unchen
+Germany Germany
+T +49 (0)911 39901-0 T +49 (0)89 315878-0
+F +49(0)911 397904 F +49 (0)89 315878-23
+info@sofistik.com
+www.sofistik.com
+This manual is protected by copyright laws. No part of it may be translated, copied or reproduced, in any form or by
+any means, without written permission from SOFiSTiK AG. SOFiSTiK reserves the right to modify or to release
+new editions of this manual.
+The manual and the program have been thoroughly checked for errors. However, SOFiSTiK does not claim that
+either one is completely error free. Errors and omissions are corrected as soon as they are detected.
+The user of the program is solely responsible for the applications. We strongly encourage the user to test the
+correctness of all calculations at least by random sampling.
+Front Cover
+© Autobahn GmbH des Bundes| Photo: Christoph Seelbach
+Ultimate Bearing Capacity of Concrete and Steel under Fire
+Overview
+Element Type(s): BF2D, SH3D
+Analysis Type(s): STAT, MNL
+Procedure(s): LSTP
+Topic(s): FIRE
+Module(s): TALPA, ASE
+Input file(s): capacity.dat, quad 34.dat
+1 Problem Description
+This benchmark is concerned with the validation of the structural analysis in case of fire with respect to
+the general calculation method according to DIN EN 1992-1-2. Therefore test case 6 is employed as
+presented in Annex CC of the standard DIN EN 1992-1-2/NA:2010-03 [1]. In this example the ultimate
+bearing capacity of structural steel and concrete in compression, for the model of Fig. 1, at varying
+temperature levels, is investigated.
+σ
+h
+
+b
+Figure 1: Problem Description
+2 Reference Solution
+The aim of Annex CC [1] is to check the applicability of the programs for engineering-based fire design
+on real structures. In this case the influence of the combination of temperature and compressive loading,
+on the ultimate bearing capacity is examined.
+3 Model and Results
+The properties of the model are defined in Table 1. A fictional beam as depicted in Fig. 1 is examined
+here, for the case of structural steel S355 and of concrete C20/25, with cross-sectional dimensionsb
+/h =10 /10mm, =100mm andb /h =31.6 /31.6mm, =100mm, respectively. The boundary
+conditions are set such that stability failure is ruled out. The analysis is performed with TALPA, where
+the FIBER beam element is utilised. The computed and the reference results are presented in Table 2
+for structural steel and in Table 3 for concrete.
+SOFiSTiK 2026| Benchmark No. 34 3
+Ultimate Bearing Capacity of Concrete and Steel under Fire
+Table 1: Model Properties
+Material Properties Geometric Properties Test Properties
+Steel Concrete Steel Concrete
+S355 C20/25  =100mm  =100mm Initial Conditions:
+ƒyk =355MP ƒ ck =20MP h =100mm h =31.6mm Θ =20◦C
+Stress-strain: Stress-strain: b =10mm b =31.6mm Homog. temp.:
+DIN EN 1993-1-2 DIN EN 1992-1-2 20,200,400,
+600,800◦C
+Table 2: Results for Structural Steel - FIBER beam
+Θ [◦ C] Ref. [1] SOF . e [ kN] er [%] Tol.
+NR,ƒ,k [kN] NR,ƒ,k ’ [kN]
+20 −35.5 −35.5 0 .000 0 .000
+200 −35.5 −35.5 0 .000 0 .000 ±3%
+400 −35.5 −35.5 0 .000 0 .000 and
+600 −16.7 −16.7 −0.015 0 .090 ±0.5 [kN]
+800 −3.9 −3.9 0 .005 −0.128
+Table 3: Results for Concrete - FIBER beam
+Θ [◦ C] Ref. [1] SOF . e [ kN] er [%] Tol.
+NR,ƒ,k [kN] NR,ƒ,k ’ [kN]
+20 −20.0 −20.0 −0.029 0 .144
+200 −19.0 −19.0 −0.027 0 .144 ±3%
+400 −15.0 −15.0 −0.022 0 .144 and
+600 −9.0 −9.0 −0.013 0 .144 ±0.5 [kN]
+800 −3.0 −3.0 −0.004 0 .144
+Next step is the analysis of the same example with ASE where the QUAD element is now tested. The
+results are presented in Table 4 for structural steel and in Table 5 for concrete.
+4 Benchmark No. 34| SOFiSTiK 2026
+Ultimate Bearing Capacity of Concrete and Steel under Fire
+Table 4: Results for Structural Steel - QUAD
+Θ [◦ C] Ref. [1] SOF . e [ kN] er [%] Tol.
+NR,ƒ,k [kN] NR,ƒ,k ’ [kN]
+20 −35.5 −35.5 0 .000 0 .000
+200 −35.5 −35.5 0 .000 0 .000 ±3%
+400 −35.5 −35.5 0 .000 0 .000 and
+600 −16.7 −16.7 −0.015 0 .090 ±0.5 [kN]
+800 −3.9 −3.9 0 .005 −0.128
+Table 5: Results for Concrete - QUAD
+Θ [◦ C] Ref. [1] SOF . e [ kN] er [%] Tol.
+NR,ƒ,k [kN] NR,ƒ,k ’ [kN]
+20 −20.0 −20.0 −0.029 0 .144
+200 −19.0 −19.0 −0.037 0 .193 ±3%
+400 −15.0 −15.0 −0.023 0 .156 and
+600 −9.0 −9.0 −0.013 0 .150 ±0.5 [kN]
+800 −3.0 −3.0 −0.015 0 .489
+4 Conclusion
+This example verifies the influence of compressive loading on the ultimate bearing capacity under differ-
+ent temperature levels. It has been shown that the calculation results are in very good agreement with
+the reference results for both the QUAD layer element and the FIBER beam element.
+5 Literature
+[1] DIN EN 1991-1-2/NA: Eurocode 1: Actions on structures, Part 1-2/NA: Actions on structures ex-
+posed to fire. CEN. 2010.
+SOFiSTiK 2026| Benchmark No. 34 5

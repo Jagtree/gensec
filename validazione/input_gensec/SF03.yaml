@@ -1,0 +1,25 @@
+# SF03 - DCE-EN3 sezione a T
+# Fonte: casi/validanti/SOFiSTiK/SF03_DCE-EN3_sezione_T_flessione.md. beff = 2580, hf = 180, bw = 300, h = 650, d = 600; As1 = 15.90 cm2.
+# Ala compressa in alto = Mx < 0.
+# Modello (PDF, "Design Process"): DIN EN 1992-1-1/NA, alpha_cc = 0.85, gamma_c = 1.5, gamma_s = 1.15,
+# parabola-rettangolo (eps_c2 = -2, eps_cu2 = -3.5 per mille), B500A con ramo INCLINATO (ftk,cal = 525 MPa, k = 1.05),
+# eps_ud = 25 per mille. Problema di progetto invertito: armatura = As di SOFiSTiK, atteso eta ~ 1.00
+# (con l'As degli abachi lo scarto atteso e' entro il 3 %, GUIDA 4.4). embedded: default (true);
+# il PDF non dice se l'area delle barre e' dedotta: ripetere con embedded: false e riportarlo.
+
+code: ec2
+materials:
+  c: {type: concrete_ec2_gen1_custom, fck: 20.0, gamma_c: 1.5, long_term_reduction_factor: 0.85, n_parabola: 2.0,
+    eps_c2: -0.002, eps_cu2: -0.0035, fct: 0.0, Ec: 0.0}
+  s: {type: steel, fyk: 500.0, gamma_s: 1.15, Es: 200000.0, k_hardening: 1.05, eps_su: 0.025, works_in_compression: true}
+section:
+  shape: tee
+  params: {bf: 2580.0, hf: 180.0, bw: 300.0, hw: 470.0}
+  bulk_material: c
+  mesh_size: 10.0
+  rebars:
+  - {x: 1290.0, y: 50.0, As: 1590.0, material: s}
+demands:
+- {name: MEd, N_kN: 0.0, Mx_kNm: -425.0, My_kNm: 0.0}
+output: {generate_moment_curvature: false, generate_polar_ductility: false, generate_3d_moment_curvature: false,
+  eta_2D: true}

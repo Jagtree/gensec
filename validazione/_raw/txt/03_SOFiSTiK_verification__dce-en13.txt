@@ -1,0 +1,428 @@
+Benchmark Example No. 13
+Design of a Steel I-section for Bending and Shear
+SOFiSTiK| 2026
+VERiFiCATiON
+DCE-EN13 Design of a Steel I-section for Bending and Shear
+VERiFiCATiON Manual, Service Pack 2026-6 Build 29
+Copyright © 2026 by SOFiSTiK AG, Nuremberg, Germany.
+SOFiSTiK AG
+HQ Nuremberg Office Garching
+Flataustraße 14 Parkring 2
+90411 N¨urnberg 85748 Garching bei M ¨unchen
+Germany Germany
+T +49 (0)911 39901-0 T +49 (0)89 315878-0
+F +49(0)911 397904 F +49 (0)89 315878-23
+info@sofistik.com
+www.sofistik.com
+This manual is protected by copyright laws. No part of it may be translated, copied or reproduced, in any form or by
+any means, without written permission from SOFiSTiK AG. SOFiSTiK reserves the right to modify or to release
+new editions of this manual.
+The manual and the program have been thoroughly checked for errors. However, SOFiSTiK does not claim that
+either one is completely error free. Errors and omissions are corrected as soon as they are detected.
+The user of the program is solely responsible for the applications. We strongly encourage the user to test the
+correctness of all calculations at least by random sampling.
+Front Cover
+© Autobahn GmbH des Bundes| Photo: Christoph Seelbach
+Design of a Steel I-section for Bending and Shear
+Overview
+Design Code Family(s): EN
+Design Code(s): EN 1993-1-1
+Module(s): AQB, AQUA
+Input file(s): usage steel.dat
+1 Problem Description
+The problem consists of a steel I- section, as shown in Fig. 1. The cross-section is designed for bending
+and shear.
+y
+z
+b
+h
+Vy
+Mz
+t
+r
+tƒ
+Figure 1: Problem Description
+2 Reference Solution
+This example is concerned with the resistance of steel cross-sections for bending and shear. The content
+of this problem is covered by the following parts of EN 1993-1-1:2005 [1]:
+• Structural steel (Section 3.2 )
+• Resistance of cross-sections (Section 6.2)
+3 Model and Results
+The I-section, a HEA 200, with properties as defined in Table 1, is to be designed for an ultimate moment
+Mz and a shear force Vy, with respect to EN 1993-1-1:2005 [1]. The calculation steps are presented
+below and the results are given in Table 2. The utilisation level of allowable plastic forces are calculated
+and compared to SOFiSTiK results.
+SOFiSTiK 2026| Benchmark No. 13 3
+Design of a Steel I-section for Bending and Shear
+Table 1: Model Properties
+Material Properties Geometric Properties Loading
+S 235 HEA 200 Vy = 200 or 300 kN
+b = 20.0cm M z = 20 kNm
+h = 19.0cm
+tƒ = 1.0cm,t = 0.65 cm
+r = 1.8cm
+Table 2: Results
+Case Result SOF .
+(EC3 Tables)
+SOF .
+(FEM)
+Ref.
+Vp,Rd,y [kN] 542.71 611 .42 542 .71
+Vp,Rd,z [kN] 245.32 228 .67 245 .32
+
+Util. levelVy 0.369 0 .327 0 .369
+Util. levelMz 0.418 0 .418 0 .418
+
+Util. levelVy 0.553 0 .491 0 .553
+Util. levelMz 0.418 0 .418 0 .418
+4 Benchmark No. 13| SOFiSTiK 2026
+Design of a Steel I-section for Bending and Shear
+4 Design Process 1
+Material:
+Structural Steel S 235
+ƒy = 235 N/mm 2 Tab. 3.1 : Nominal values of yield
+strengthƒy and ultimate tensile strength
+ƒ for hot rolled structural steel.Cross-sectional properties:
+Wp,y = 429.5cm3 Plastic section modulus of HEA 200
+w.r.t.y− andz−axis
+Wp,z = 203.8cm3
+Where the shear force is present allowance should be made for its effect
+on the moment resistance. This effect may be neglected, where the 6.2.8: Bending and shear
+shear force is less than half the plastic shear resistance.
+VEd≤ 0.5Vp,Rd 6.2.8 (2)
+Vp,Rd =
+AV·
+
+ƒy /
+p
+3
+
+γM0
+6.2.6 (2): Eq. 6.18: Vp,Rd the design
+plastic shear resistance
+AV the shear area w.r.t.y− andz−axis,
+respectivelyAVy = 2·Aƒnge (in they−direction only contribution the two flanges )
+AVy = 2·tƒ·b = 2· 1· 20 = 40 cm2
+AVz =A− 2·b·tƒ + (t + 2·r)·tƒ but not less thanη·h·t
+AVz = 53.8− 2· 20· 1 + ( 0.65 + 2· 1.8)· 1 6.2.6 (3): The shear area AV may be
+taken as follows for rolled I-sections with
+load parallel to the webh =h− 2·tƒ = 17 cm
+AVz = 18.08 cm2> 1· 17· 0.65 = 11.05 6.2.6 (3):η may be conservatively taken
+equal to 1.0
+6.1 (1): Partial factor γM0 = 1.00 is
+recommendedVp,Rd,y = 40·
+
+23.5/
+p
+3
+
+1.00
+= 542.70 kN
+Vp,Rd,z =
+18.08·
+
+23.5/
+p
+3
+
+1.00
+= 245.30 kN
+a) Finite Element Method:
+• Case:
+According to FEM analysis:
+Vp,Rd,y = 611.85 kN
+Vp,Rd,z = 228.38 kN
+we have:
+VEd =Vy = 200 kN,Mz = 20 kNm
+1The sections mentioned in the margins refer to EN 1993-1-1:2005 [1] unless other-
+wise specified.
+SOFiSTiK 2026| Benchmark No. 13 5
+Design of a Steel I-section for Bending and Shear
+VEd
+Vp,Rd,y
+=
+200
+611.85
+= 0.3268 < 0.5
+→ no reduction of moment resistance due to shear
+Mz,V,Rd =
+Wp,z·ƒy
+γM0
+=
+203.8· 23.5
+1
+= 4789 kNcm = 47.89kNm6.2.8 (5): Eq. 6.30: The reduced design
+plastic resistance moment (forρ = 0)
+Mz
+Mz,V,Rd
+=
+20
+47.89
+= 0.418
+• Case:
+VEd =Vy = 300 kN,Mz = 20 kNm
+VEd
+Vp,Rd,y
+=
+300
+611.85
+= 0.490< 0.5
+→ no reduction of moment resistance due to shear
+Mz,V,Rd =
+Wp,z·ƒy
+γM0
+Mz,V,Rd = 47.89kNm
+Mz
+Mz,V,Rd
+=
+20
+47.89
+= 0.418
+b) EC3 Tables:
+Vp,Rd,y = 542.71 kN
+Vp,Rd,z = 245.32 kN
+• Case:
+VEd =Vy = 200 kN,Mz = 20 kNm
+VEd
+Vp,Rd,y
+=
+200
+542.71
+= 0.368< 0.5
+→ no reduction of moment resistance due to shear
+Mz,V,Rd =
+Wp,z·ƒy
+γM0
+=
+203.8· 23.5
+1
+= 4789 kNcm = 47.89kNm6.2.8 (5): Eq. 6.30: The reduced design
+plastic resistance moment (forρ = 0)
+Mz
+Mz,V,Rd
+=
+20
+47.89
+= 0.418
+• Case:
+VEd =Vy = 300 kN,Mz = 20 kNm
+VEd
+Vp,Rd,y
+=
+300
+542.71
+= 0.552> 0.5
+→ reduction of moment resistance due to shear6.2.8 (3): The reduced moment resis-
+tance should be taken as the design re-
+sistance of the cross-section, calculated
+using a reduced yield strength (1−ρ)·
+ƒy for the shear area
+6 Benchmark No. 13| SOFiSTiK 2026
+Design of a Steel I-section for Bending and Shear
+ρ =
+ 2·VEd
+Vp,Rd,y
+− 1
+2
+=
+ 2· 300
+542.71
+− 1
+2
+= 0.011143
+Mz,V,Rd = (1−ρ)·
+Wp,z·ƒy
+γM0
+Mz,V,Rd = (1− 0.0111435 )· 47.89 = 47.35 kNm
+Mz
+Mz,V,Rd
+=
+20
+47.356
+= 0.4223
+SOFiSTiK 2026| Benchmark No. 13 7
+Design of a Steel I-section for Bending and Shear
+5 Conclusion
+This example shows the calculation of the resistance of steel cross-section for bending and shear. It has
+been shown that the results are reproduced with excellent accuracy.
+z
+y Vy Vy
+a) FEM Analysis (SOFiSTiK) a) Reference
+Figure 2: Visualisation of areas and approach for calculating theVp,Rd,y
+z
+y
+Vz Vz
+a) FEM Analysis (SOFiSTiK) a) Reference
+Figure 3: Visualisation of areas and approach for calculating theVp,Rd,z
+By using FEM analysis the Vp,Rd,y and Vp,Rd,z values are deviating from the reference values. The
+reason behind this difference is shown in Fig. 2, 3, 4 and 5.
+FEM analysis represents a real physical behaviour, because as shown in Fig. 2 and 3 the calculated
+area is taken approximately for the reference Vp,Rd,y and Vp,Rd,z values. The results by using FEM
+analysis are more accurate in reality than the reference example.
+8 Benchmark No. 13| SOFiSTiK 2026
+Design of a Steel I-section for Bending and Shear
+SOFiSTiK AG * Bruckmannring 38 * 85764 Oberschleißheim
+SOFiSTiK 2018   WINGRAF - GRAPHICS FOR FINITE ELEMENTS   (V 19.00)
+Page  1
+2016-06-03
+SOFiSTiK AG - www.sofistik.de
+M 1 :  1.23
+X
+Y
+Z
+Shear stress of the Cross section in Element, Loadcase 2 Vy  = 1.0   , 1 cm 3D = 0.866 MPa
+ (Max=0.377)
+m
+0.15
+0.10
+0.05
+0.00
+-0.05
+-0.10
+-0.15
+0.05 0.00 -0.05
+SOFiSTiK AG * Bruckmannring 38 * 85764 Oberschleißheim
+SOFiSTiK 2018   WINGRAF - GRAPHICS FOR FINITE ELEMENTS   (V 19.00)
+Page  1
+2016-06-03
+SOFiSTiK AG - www.sofistik.de
+M 1 :  1.23
+X
+Y
+Z
+Shear stress of the Cross section from middle of element, Loadcase 2 Vy  = 1.0   , from  1.6442e-04 to 0.375 step 0.0094 MPa
+0.000
+0.009
+0.019
+0.028
+0.037
+0.047
+0.056
+0.066
+0.075
+0.084
+0.094
+0.103
+0.112
+0.122
+0.131
+0.141
+0.150
+0.159
+0.169
+0.178
+0.187
+0.197
+0.206
+0.216
+0.225
+0.234
+0.244
+0.253
+0.262
+0.272
+0.281
+0.291
+0.300
+0.309
+0.319
+0.328
+0.337
+0.347
+0.356
+0.366
+0.375
+m
+0.15
+0.10
+0.05
+0.00
+-0.05
+-0.10
+0.05 0.00 -0.05
+Figure 4: Vp,Rd,y - SOFiSTiK Results (FEM)
+SOFiSTiK AG * Bruckmannring 38 * 85764 Oberschleißheim
+SOFiSTiK 2018   WINGRAF - GRAPHICS FOR FINITE ELEMENTS   (V 19.00)
+Page  1
+2016-06-03
+SOFiSTiK AG - www.sofistik.de
+M 1 :  1.23
+X
+Y
+Z
+Shear stress of the Cross section in Element, Loadcase 3 Vz  = 1.0   , 1 cm 3D = 2.16 MPa
+ (Max=0.895)
+m
+0.15
+0.10
+0.05
+0.00
+-0.05
+-0.10
+-0.15
+0.05 0.00 -0.05
+SOFiSTiK AG * Bruckmannring 38 * 85764 Oberschleißheim
+SOFiSTiK 2018   WINGRAF - GRAPHICS FOR FINITE ELEMENTS   (V 19.00)
+Page  1
+2016-06-03
+SOFiSTiK AG - www.sofistik.de
+M 1 :  1.23
+X
+Y
+Z
+Shear stress of the Cross section from middle of element, Loadcase 3 Vz  = 1.0   , from 0.0024 to 0.895 step 0.0223 MPa
+0.002
+0.022
+0.045
+0.067
+0.089
+0.112
+0.134
+0.156
+0.178
+0.201
+0.223
+0.245
+0.268
+0.290
+0.312
+0.335
+0.357
+0.379
+0.402
+0.424
+0.446
+0.469
+0.491
+0.513
+0.535
+0.558
+0.580
+0.602
+0.625
+0.647
+0.669
+0.692
+0.714
+0.736
+0.759
+0.781
+0.803
+0.825
+0.848
+0.870
+0.895
+m
+0.15
+0.10
+0.05
+0.00
+-0.05
+-0.10
+0.05 0.00 -0.05
+Figure 5: Vp,Rd,z - SOFiSTiK Results (FEM)
+6 Literature
+[1] EN 1993-1-1: Eurocode 3: Design of steel structures, Part 1-1: General rules and rules for buildings .
+CEN. 2005.
+[2] Schneider. Bautabellen f ¨ur Ingenieure. 21th. Bundesanzeiger Verlag, 2014.
+SOFiSTiK 2026| Benchmark No. 13 9

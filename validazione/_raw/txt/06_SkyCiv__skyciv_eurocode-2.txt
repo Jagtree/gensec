@@ -1,0 +1,147 @@
+Eurocode 2 Verification
+Verification of EN 1992-1-1:2004 Reinforced
+Concrete Design Modules (Beam and Columns)
+Information presented on this page is intended to demonstrate the section design convergence that can be
+achieved with SkyCiv Eurocode 2 design software.
+All examples are taken from the REINFORCED CONCRETE DESIGN TO EUROCODE 2, SIXTH EDITION (authors BILL
+MOSLEY, JOHN BUNGEY, RAY HULSE). Current manual consists description of algorithm of manual calculations.
+ON THIS PAGE
+Example 4.2: Singly reinforced rectangular section in
+bending
+Example 4.4: Analysis of doubly reinforced rectangular
+section
+Example 4.5: Analysis of flanged section (stress block
+depth lies within the flange)
+Example 4.7: Analysis of flanged section (stress block
+depth lies within the web)
+Example 4.10: M-N interaction diagram for non-
+symmetrical section
+Example 6.2: Calculation of deflection (long-term)
+Example 6.4: Calculation of flexural crack width
+
+Login
+Sign Up
+Example 4.2: Singly reinforced rectangular section in bending
+Design Case Manual SkyCiv Result SkyCiv Report
+Design moment strength MRd (kN-m) 284 284.70 View
+Example 4.4: Analysis of doubly reinforced rectangular section
+Design Case Manual SkyCiv Result SkyCiv Report
+Design moment strength MRd (kN-m) 443 445.24 View
+Example 4.5: Analysis of flanged section (stress block depth lies within the flange)
+Design Case Manual SkyCiv Result SkyCiv Report
+Design moment strength MRd (kN-m) 249 250.82 View
+Example 4.7: Analysis of flanged section (stress block depth lies within the web)
+Design Case Manual SkyCiv Result SkyCiv Report
+Design moment strength MRd (kN-m) 519 519.24 View
+Example 4.10: M-N interaction diagram for non-symmetrical section
+
+Login
+Sign Up
+Design Case SkyCiv Report
+MRd – NRd curve View
+Example 6.2: Calculation of deflection (long-term)
+Design Case Manual SkyCiv Result SkyCiv Report
+Deflection (mm) 37.8 37.26 View
+Example 6.4: Calculation of flexural crack width
+
+Login
+Sign Up
+Design Case Manual SkyCiv Result SkyCiv Report
+Crack width wk (mm) 0.3 0.29
+Learn more about this SkyCiv Reinforced Concrete Design software by visiting the specific design code
+page for Eurocode 2
+All in one
+structural
+engineering
+software.
+  
+
+Sitemap
+Home
+Products
+Solutions
+Resources
+Pricing
+Login
+Sign Up
+Software
+SkyCiv Beam
+SkyCiv Structural
+3D
+SkyCiv Section
+Builder
+SkyCiv CloudCAD
+SkyCiv Quick
+Design
+SkyCiv Load
+Generator
+SkyCiv RC Design
+SkyCiv
+Connection
+Design
+SkyCiv
+Foundation
+Design
+SkyCiv Base Plate
+Design
+SkyCiv API
+Industries
+Mechanical
+Engineering
+Marine
+Engineering
+Offshore Oil &
+Gas
+Event Rigging
+Scaffolding
+Residential
+Steel Design
+Concrete
+Design
+Timber Design
+Cold Formed
+Steel
+Shed Design
+Free Tools
+Beam
+Calculator
+Truss
+Calculator
+Frame
+Calculator
+Shaft
+Calculator
+MoI Calculator
+Wind Load
+Calculator
+Foundation
+Calculator
+Base Plate
+Calculator
+Retaining Wall
+Calculator
+Connection
+Design
+Calculator
+I Beam Load
+Capacity
+About
+About Us
+Contact Us
+Our Team
+Quality
+Assurance
+Documentation
+F.A.Q
+Careers
+
+Login
+Sign Up
+Calculator
+© SKYCIV ENGINEERING 2026 | ABN: 73 605
+703 071
+COOKIE SETTINGS
+LANGUAGE English
+
+Login
+Sign Up

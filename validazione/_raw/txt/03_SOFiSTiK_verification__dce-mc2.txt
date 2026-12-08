@@ -1,0 +1,292 @@
+Benchmark Example No. 2
+Creep and Shrinkage Calculation using the
+Model Code 1990
+SOFiSTiK| 2026
+VERiFiCATiON
+DCE-MC2 Creep and Shrinkage Calculation using the Model Code 1990
+VERiFiCATiON Manual, Service Pack 2026-6 Build 29
+Copyright © 2026 by SOFiSTiK AG, Nuremberg, Germany.
+SOFiSTiK AG
+HQ Nuremberg Office Garching
+Flataustraße 14 Parkring 2
+90411 N¨urnberg 85748 Garching bei M ¨unchen
+Germany Germany
+T +49 (0)911 39901-0 T +49 (0)89 315878-0
+F +49(0)911 397904 F +49 (0)89 315878-23
+info@sofistik.com
+www.sofistik.com
+This manual is protected by copyright laws. No part of it may be translated, copied or reproduced, in any form or by
+any means, without written permission from SOFiSTiK AG. SOFiSTiK reserves the right to modify or to release
+new editions of this manual.
+The manual and the program have been thoroughly checked for errors. However, SOFiSTiK does not claim that
+either one is completely error free. Errors and omissions are corrected as soon as they are detected.
+The user of the program is solely responsible for the applications. We strongly encourage the user to test the
+correctness of all calculations at least by random sampling.
+Front Cover
+© Autobahn GmbH des Bundes| Photo: Christoph Seelbach
+Creep and Shrinkage Calculation using the Model Code 1990
+Overview
+Design Code Family(s): MC
+Design Code(s): MC 1990
+Module(s): AQB, CSM
+Input file(s): creep shrinkage mc90.dat
+1 Problem Description
+The problem consists of a simply supported beam with a rectangular cross-section of prestressed con-
+crete, as shown in Fig. 1. The total creep and shrinkge is calculated.
+My
+Np
+Ap
+h
+zp
+Figure 1: Problem Description
+2 Reference Solution
+This example is concerned with the calculation of creep and shrinkage on a prestressed concrete cs,
+subject to bending and prestress force. The content of this problem is covered by the following parts of
+CEB-FIP Model Code 1990 [1]:
+• Creep and Shrinkage (Section 2.1.6.4)
+• Temperature effects (Section2.1.8)
+In this Benchmark the total creep and shrinkage will be examined.
+3 Model and Results
+Benchmark 17 is here extended for the case of creep and shrinkage developing on a prestressed con-
+crete simply supported beam. The analysed system can be seen in Fig. 2, with properties as defined
+in Table 1. Further information about the tendon geometry and prestressing can be found in Bench-
+mark 17. The beam consists of a rectangular cs and is prestressed and loaded with its own weight. A
+calculation of the creep and shrinkage is performed with respect to CEB-FIP Model Code 1990 [1].
+Table 1: Model Properties
+Material Properties Geometric Properties Time
+C35/45 h =100.0cm t 0 =28 dys
+Y1770 b =100.0cm t s =0dys
+RH =80% L =20.0m t =36500 dys
+SOFiSTiK 2026| Benchmark No. 2 3
+Creep and Shrinkage Calculation using the Model Code 1990
+Table 1: (continued)
+Material Properties Geometric Properties Time
+Ap =28.5cm2
+L
+Figure 2: Simply Supported Beam
+Table 2: Results
+Result AQB CSM+AQB Ref.
+εcs −25.1·10−5 25.1·10−5 25.146·10−5
+ϕ0 1.57 - 1.566
+ϕ(t,t0) 1.48 1.476 1.47
+Note: The results from SOFiSTiK are rounded for output.
+4 Benchmark No. 2| SOFiSTiK 2026
+Creep and Shrinkage Calculation using the Model Code 1990
+4 Design Process
+Design with respect to CEB-FIP Model Code 1990 [1]
+Material:
+Concrete: C35/45 2.1 Concrete classification and constitu-
+tive relations
+Ecm =35000 N/mm2 2.1.4.2: Modulus of elasticity for
+C35/45
+ƒck =35 N/mm2
+ƒcm =43 N/mm2 2.1.3.2: Mean value of compressive
+strengthƒcm. See the eq. (2.1-1)
+Prestressing Steel: Y1770 5.3: Prestressing Steel
+Ep =195000 N/mm2 Ep for wires
+ƒpk =1770 N/mm2 ƒpk Characteristic tensile strength of
+prestressing steel
+CALCULATION OF TOTAL SHRINKAGE AND SWELLING at  =
+10.0m midspan:
+t0 =28 days t0 age at first loading
+ts concrete age at the beginning of
+shrinkage or swelling
+t age of concrete at the moment consid-
+ered
+ts =0 days
+t =36500 days
+The total shrinkage or swelling stransεcs(t,t s) may be calculated from
+εcs(t,t s) = εcs0·βs(t−ts) 2.1.6.4.4: Eq. 2.1-74; εcs (t,t s) is the
+total or swelling strain
+Calculating the notional shrinkage:
+The notional shrinkage coefficient may be obtained from
+εcs0 =εs(ƒcm)·βRH 2.1.6.4.4: Eq. 2.1-75; εcs0 is the no-
+tional shrinkage coefficient
+with:
+εs(ƒcm) =
+
+160 +10·βsc·
+
+9−
+ƒcm
+ƒcm0
+
+·10−6 2.1.6.4.4: Eq.2.1-76; βsc is a coefficient
+which depends on the type of cement,
+for N class of cement βsc =5; ƒcm0 =
+10 MP
+εs(ƒcm) =
+
+160 +10·5·
+
+9−
+43
+10
+
+·10−6
+εs(ƒcm) =39.5·10−5
+βRH =−1.55·βsRH for40% ≤RH< 99% 2.1.6.4.4: Eq.2.1-77
+βsRH =1−
+ RH
+RH0
+3
+=1−
+ 80
+100
+3
+=0.488 2.1.6.4.4: Eq.2.1-78; RH0 =100%
+βRH =−1.55·0.488 =−0.7564
+εcso =39.5·10−5· (−0.7564 ) =−29.8778
+SOFiSTiK 2026| Benchmark No. 2 5
+Creep and Shrinkage Calculation using the Model Code 1990
+The development of shrinkage with time is given by:
+βs(t−ts) =
+ (t−ts)/t1
+350· (h/h0)2 + (t−ts)/t1
+0.5
+2.1.6.4.4: Eq.2.1-79; βs(t− ts) is the
+development of shrinkage with time;
+h0 =100 mm;t1 =1dy
+SOFiSTiK accounts not only for the age at start of drying ts but also
+for the influence of the age of prestressing, so the time development
+function reads:
+βs =βs(t−ts)−βs(t0−ts)
+βs =
+ 36500
+350·52 +36500
+0.5
+−
+ 28
+350·52 +28
+0.5
+βs =0.8981−0.05647 =0.8416
+The total shrinkage or swelling strain is calculated:
+εcs(t,t s) = εcs0·βs
+εcs(t,t s) =−29.8778·10−5·0.8416 =25.146·10−5
+CALCULATION OF TOTAL CREEPat x=10.0 m midspan:
+The creep coefficient may be calculated from:
+ϕ(t,t0) = ϕ0·βc(t−t0)2.1.6.4.3(b): Eq. 2.1-64; ϕ(t,t0) is the
+creep coefficient
+The notional creep coefficient may be estimated from:
+ϕ0 =ϕRH·β(ƒcm)·β(t0)2.1.6.4.3(b): Eq. 2.1-65; ϕ0 is the no-
+tional creep coefficient
+with:
+ϕRH =1 +
+1− (RH/RH0)
+0.46· (h/h0)1/3)2.1.6.4.3(b): Eq.2.1-66; h is the notionalsize of member in [mm],h = 2·Ac
+
+ϕRH =1 +
+1− (80/100)
+0.46· (500/100)1/3) =1 +
+0.2
+0.78658
+=1.2542.1.6.4.3(b): Eq. 2.1-66
+β(ƒcm) =
+5.3
+(ƒcm/ƒcm0)0.5 =
+5.3
+(43/10)0.5 =2.5562.1.6.4.3(b): Eq. 2.1-67
+The adjusted timet0 is given by:
+t0,T =
+nX
+=1
+Δt·ep
+
+13.65−
+4000
+273 +T(Δt)/T0
+
+2.1.8.2: Eq. 2.1-87; t0,T is the adjusted
+age of concrete at loading (days)
+t0,T =
+nX
+=1
+28·ep
+
+13.65−
+4000
+273 +20/1
+
+=27.947 days
+t0,dj =t0,T·
+
+ 9
+2 + (t0,T/t1.21,T ) +1
+
+
+α
+≥0.5dys2.1.6.4.3(c): Eq.2.1-71; the effect of
+type of cement on the creep coefficient
+of concrete may be taken into account
+by using the modified age at loading
+t0,dj;α =0 for cement class N t0,dj =27.947·
+ 9
+2 +27.9471.2 +1
+0
+=27.947≥0.5dys
+β(t0) =
+1
+0.1 + (t0/t1)0.2 =
+1
+0.1 + (27.947/1)0.2 =0.488622.1.6.4.3(b): Eq. 2.1-68
+6 Benchmark No. 2| SOFiSTiK 2026
+Creep and Shrinkage Calculation using the Model Code 1990
+The development of creep with time is given by:
+βc(t−t0) =
+ (t−t0)/t1
+βh + (t−t0)/t1
+0.3
+2.1.6.4.3(b): Eq. 2.1-70
+with:
+βH =150·
+¤
+1 +
+
+1.2·
+RH
+RH0
+18«
+·
+h
+h0
++250≤1500 2.1.6.4.3(b): Eq. 2.1-71; t1 = 1 dy;
+RH0 =100% ;h0 =100 mm
+βH =150·
+¤
+1 +
+
+1.2·
+80
+100
+18«
+·
+500
+100
++250≤1500
+βH =1359.702≤1500
+βc(t−t0) =
+ (36500−28)/1
+1359.702 + (36500−28)/1
+0.3
+=0.989
+ϕ0 =1.254·2.556·0.48862 =1.566
+The creep coefficient:
+ϕ(t,t0) =1.56613·0.989 =1.5489
+The creep value is related to the tangent Y oungs modulus, where the
+tangent modulus being defined as 1.05·Ecm. To account for this,
+SOFiSTiK adopts this scaling for the computed creep coefficient (in
+SOFiSTiK, all computations are consistently based on the secant mod-
+ulus of elasticity).
+ϕ(t,t0) =
+1.5489
+1.05
+=1.47
+SOFiSTiK 2026| Benchmark No. 2 7
+Creep and Shrinkage Calculation using the Model Code 1990
+5 Conclusion
+This example shows the calculation of the creep and shrinkage using Model Code 1990 [1]. It has been
+shown that the results are in very good agreement with the reference solution.
+6 Literature
+[1] CEB-FIP Model Code 1990. Model Code for for Concrete Structures 1990 . Euro-International Con-
+crete Committee. 1991.
+8 Benchmark No. 2| SOFiSTiK 2026

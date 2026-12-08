@@ -1,0 +1,167 @@
+Benchmark Example No. 14
+Classification of Steel Cross-sections
+SOFiSTiK| 2026
+VERiFiCATiON
+DCE-EN14 Classification of Steel Cross-sections
+VERiFiCATiON Manual, Service Pack 2026-6 Build 29
+Copyright © 2026 by SOFiSTiK AG, Nuremberg, Germany.
+SOFiSTiK AG
+HQ Nuremberg Office Garching
+Flataustraße 14 Parkring 2
+90411 N¨urnberg 85748 Garching bei M ¨unchen
+Germany Germany
+T +49 (0)911 39901-0 T +49 (0)89 315878-0
+F +49(0)911 397904 F +49 (0)89 315878-23
+info@sofistik.com
+www.sofistik.com
+This manual is protected by copyright laws. No part of it may be translated, copied or reproduced, in any form or by
+any means, without written permission from SOFiSTiK AG. SOFiSTiK reserves the right to modify or to release
+new editions of this manual.
+The manual and the program have been thoroughly checked for errors. However, SOFiSTiK does not claim that
+either one is completely error free. Errors and omissions are corrected as soon as they are detected.
+The user of the program is solely responsible for the applications. We strongly encourage the user to test the
+correctness of all calculations at least by random sampling.
+Front Cover
+© Autobahn GmbH des Bundes| Photo: Christoph Seelbach
+Classification of Steel Cross-sections
+Overview
+Design Code Family(s): EN
+Design Code(s): EN 1993-1-1
+Module(s): AQB
+Input file(s): class steel.dat
+1 Problem Description
+The problem consists of a steel I- section, as shown in Fig. 1. The cross-section is classified for bending
+and compression.
+y
+z
+b
+h
+t
+r
+tƒ
+Figure 1: Problem Description
+2 Reference Solution
+This example is concerned with the classification of steel cross-sections. Section classification is a vital
+step in checking the suitability of a section to sustain any given design actions. It is concerned with the
+local buckling susceptibility and is invovled on the resistance checks of the section. The content of this
+problem is covered by the following parts of EN 1993-1-1:2004 [1]:
+• Structural steel (Section 3.2 )
+• Classification of cross-sections (Section 5.5)
+• Cross-section requirements for plastic global analysis (Section 5.6)
+• Resistance of cross-sections (Section 6.2)
+• Buckling resistance of members (Section 6.3)
+A diagrammatic representation of the four classes of section is given in Fig. 2, where a cross-section is
+subjected to an increasing major axis bending moment until failure [2].
+SOFiSTiK 2026| Benchmark No. 14 3
+Classification of Steel Cross-sections
+Class 1: Fullly plastic moment is reached
+Class 2: Fullly plastic moment reached but unloading occurs
+Class 3: Partial yielding occurs, parts of section still elastic
+Class 4: Local buckling causes unloading in the elastic range
+Curvature
+Bending Moment
+Fully Plastic
+Moment
+Figure 2: Idealized Moment Curvature Behaviour for Four Classes of Cross-sections
+3 Model and Results
+The I-section, a UB 457x152x74, with properties as defined in Table 1, is to be classified for bending
+and compression, with respect to EN 1993-1-1:2005 [1]. For the compression case, an axial load ofN =
+3000 kN is applied and for the bending case a moment of My = 500 kNm. In AQB the classification
+of the cross-sections is done taking into account the stress levels and the respective design request.
+Thus, a Class 1 cross-section can be reached, only if a nonlinear design (plastic-plastic) is requested
+and if the loading is such as to cause the yield stress to be exceeded. Therefore, in order to derive the
+higher Class possible for this cross-section, we consider these loads, which will cause higher stresses
+than the yield stress. The calculation steps are presented below and the results are given in Table 2.
+Table 1: Model Properties
+Material Properties Geometric Properties Loading
+S 275 UB 457x152x74 N =−3000 kN
+b = 154.4mm M y = 500 kNm
+h = 462.0mm
+tƒ = 17.0mm
+t = 9.6mm
+r = 10.2mm
+Table 2: Results
+Case Part Result SOF . Ref.
+Flange
+c/t
+3.66 3 .66
+Web 42.46 42 .46
+4 Benchmark No. 14| SOFiSTiK 2026
+Classification of Steel Cross-sections
+Table 2: (continued)
+Case Part Result SOF . Ref.
+Bending
+Flange
+Class
+1 1
+Web 1 1
+Compression
+Flange
+Class
+1 1
+Web 4 4
+SOFiSTiK 2026| Benchmark No. 14 5
+Classification of Steel Cross-sections
+4 Design Process 1
+Material:
+Structural Steel S 275
+Tab. 3.1 : Nominal values of yield
+strengthƒy and ultimate tensile strength
+ƒ for hot rolled structural steel.
+ƒy = 275 N/mm 2 for maximum thickness≤ 40 mm
+ε =
+˘
+235/ƒy = 0.924Tab. 5.2: Maximum width-to-thickness
+ratios for compression parts
+The role of cross-section classification is to identify the extent to which
+the resistance and rotation capacity of cross-sections is limited by its
+local buckling resistance.Tab. 5.5.1(1): Classification of cross-
+section basis
+• Bending:
+For the flange:c =b/ 2−t/ 2−rTab. 5.2 (sheet 2): Outstand flanges
+5.5.2 (3): The classification depends on
+the width to thickness ratio of the parts
+subject to compression
+c/ t = (154.4/ 2− 9.6/ 2− 10.2)/ 17 = 3.66
+c/ t≤ 9ε≤ 8.32Tab. 5.2 (sheet 2): Outstand flanges -
+part subject to compression
+→ Flange classification: Class 1
+For the web:c =h− 2tƒ− 2rTab. 5.2 (sheet 1): Internal compres-
+sion parts
+c/ t = (462− 2· 17− 2· 10.2)/ 9.6 = 42.46
+c/ t≤ 72 ε≤ 66.53Tab. 5.2 (sheet 1): Internal compres-
+sion parts - part subject to bending
+→ Web classification: Class 1
+Overall classification for bending: Class 1
+Class 1 cross-sections are those which can form a plastic hinge with
+the rotation capacity required from plastic analysis without reduction of
+the resistance.5.5.2 (1): Classification
+• Compression:
+For the flange as above
+→ Flange classification: Class 1
+For the web as above :c/ t = 42.46
+Class 3: c/ t≤ 42 ε≤ 38.8Tab. 5.2 (sheet 1): Internal compres-
+sion parts - part subject to compression
+Tab. 5.5.2 (8): A part which fails to sat-
+isfy the limits of Class3 should be taken
+as Class 4
+c/ t = 42.46> 38.8
+→ Web classification: Class 4
+Overall classification for bending: Class 4Tab. 5.5.2 (6): A cross-section is clas-
+sified according to the highest least
+favourable class Class 4 cross-sections are those in which local buckling will occur be-
+fore the attainment of yield stress in one or more parts of the cross-
+section.5.5.2 (1): Classification
+1The sections mentioned in the margins refer to EN 1993-1-1:2005 [1] unless other-
+wise specified.
+6 Benchmark No. 14| SOFiSTiK 2026
+Classification of Steel Cross-sections
+5 Conclusion
+This example shows the classification of steel cross-sections for bending and compression. It has been
+shown that the results are reproduced with excellent accuracy.
+6 Literature
+[1] EN 1993-1-1: Eurocode 3: Design of steel structures, Part 1-1: General rules and rules for buildings.
+CEN. 2005.
+[2] Structural Eurocodes - Extracts from the structural Eurocodes for students of structural design. BSI
+- British Standards Institution. 2007.
+SOFiSTiK 2026| Benchmark No. 14 7

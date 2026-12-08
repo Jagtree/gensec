@@ -1,0 +1,551 @@
+   
+    
+Biaxial Bending Interaction Diagrams for C-Shaped Concrete Core Wall Design (ACI 318-19) 
+ 
+ 
+ 
+
+   
+  Version: July-25-2022  
+Biaxial Bending Interaction Diagrams for C-Shaped Concrete Core Wall Design (ACI 318-19) 
+Biaxial bending of columns and walls occurs when the loading causes bending simultaneously about both principal 
+axes. Columns and walls exposed to known moments about each axis simultaneously should be designed for biaxial 
+bending and axial load. 
+A uniaxial interaction diagram defines the load-moment strength along a single plane of a section under an axial load 
+P and a uniaxial moment M. The biaxial bending resistance of an axially loaded column or wall can be represented 
+schematically as a surface formed by a series of uniaxial interaction curves drawn radially from the P axis. Data for 
+these intermediate curves are obtained by varying the angle of the neutral axis (for assumed strain configurations) 
+with respect to the major axes. 
+The difficulty associated with the determination of the strength of reinforced columns or walls subjected to combined 
+axial load and biaxial bending is primarily an arithmetic one. The bending resistance of an axially loaded column  or 
+wall about a particular skewed axis is determined through iterations involving simple but lengthy calculations. These 
+extensive calculations are compounded when optimization of the reinforcement or cross-section is sought. 
+This example demonstrates the determination of the design axial load capacity, φPn, and the design φMnx and φMny 
+moments corresponding to the following case: The neutral axis depth of 36.12 in., at an angle of 120º counterclockwise 
+from the x-axis of the cross section.  The figure below shows the reinforced concrete C-shaped core wall cross section 
+in consideration. The calculated values of the wall axial strength and biaxial bending strength are compared with the 
+exact values from spColumn engineering software program from StructurePoint. The steps to develop  the three -
+dimensional failure surface (interaction diagram) using spColumn will be shown in detail as well. 
+This core has been extracted from the complete design example presented  in Chapter 6 of “ Simplified Design of 
+Reinforced Concrete Buildings ” book to pro vide lateral support of a multi-story building. Additional background 
+information about the building geometry and loads can be found in the reference. 
+ 
+   
+  Version: July-25-2022  
+ 
+Figure 1 – Reinforced Concrete C-Shaped Core Wall Cross-Section  
+
+   
+  Version: July-25-2022  
+Contents 
+1. C-Shaped Core Wall Biaxial Strength Calculations ................................ ................................ .............................  3 
+1.1. Neutral Axis Location and Concrete Compression Force ................................ ................................ ..............  7 
+1.2. Determination of Reinforcement Strains and Forces ................................ ................................ .....................  9 
+1.3. Calculation of φPn, φMnx and φMny ................................ ................................ ................................ ..............  9 
+2. C-Shaped Core Wall Biaxial Bending Interaction Diagram – spColumn Software ................................ .............  11 
+3. Summary of Design Results ................................ ................................ ................................ ..............................  26 
+3.1. Comparison of Results by Method ................................ ................................ ................................ ..............  26 
+3.2. spColumn Interaction Diagram Results Export ................................ ................................ ...........................  26 
+4. Conclusions & Observations ................................ ................................ ................................ .............................  29 
+ 
+  
+  
+ 
+   
+1 
+  
+Code 
+Building Code Requirements for Structural Concrete (ACI 318-19) and Commentary (ACI 318R-19) 
+References 
+• Notes on ACI 318 -11 Building Code Requirements for Structural Concrete, Twelfth Edition, 2013 Portland 
+Cement Association 
+• Simplified Design of Reinforced Concrete Buildings, Fourth Edition, 2011 Portland Cement Association 
+• spColumn Engineering Software Program Manual v10.00, STRUCTUREPOINT, 2021 
+• “Biaxial Bending Interaction Diagrams for Square Reinforced Concrete Column Design (ACI 318 -19)” Design 
+Example, STRUCTUREPOINT, 2022 
+• “Biaxial Bending Interaction Diagrams for Rectangular Reinforced Concrete Column Design (ACI 318 -19)” 
+Design Example, STRUCTUREPOINT, 2022 
+• “Biaxial Bending Interaction Diagrams for Spiral Reinforced Circular Concrete Column Design (A CI 318-19)” 
+Design Example, STRUCTUREPOINT, 2022 
+• “Manual Design Procedure for Columns and Walls with Biaxial Bending (ACI 318 -11/14/19)” Design Example, 
+STRUCTUREPOINT, 2022 
+Design Data 
+fc’ = 4000 psi 
+fy = 60000 psi 
+Wall geometry and reinforcement locations are shown in following figure. 
+   
+2 
+  
+ 
+Figure 2 – C-Shaped Core Wall Cross-Section and Reinforcement Locations 
+
+   
+3 
+  
+Solution 
+In a reinforced concrete column or wall, the determination of the nominal axial load capacity, Pn, and the nominal 
+Mnx and Mny moments involves a trial-and-error process for calculating the neutral axis depth and angl e α. In this 
+example, the neutral axis depth and angle are provided as an input (c = 36.12 in. and an angle of α =  120º) for 
+illustration.  
+The steps to calculate biaxial flexural strength of a reinforced concrete column or wall for a given nominal axial 
+strength and moment ratio of biaxial bending moments  is discussed in details in “Biaxial Bending Interaction 
+Diagrams for Rectangular Reinforced Concrete Column Design (ACI 318-19)” design example. 
+ 
+1. C-Shaped Core Wall Biaxial Strength Calculations 
+The following three figures di splay the section’s strain diagram, internal forces and the corresponding moment 
+arms in the necessary nomenclature to prepare for the strength calculations of each of the following: 
+• Design Axial Strength (φPn) 
+Figure 3 shows the strain diagram for the reinforcement and concrete based on the neutral axis location 
+and angle values provided. The internal forces for the reinforcement and concrete compression block are 
+calculated based on the strain values.  φ is calc ulated based on the strain in the extreme tension 
+reinforcement layer. 
+• Design Flexural Strength (φMnx) 
+The flexural strength φMnx can be calculated using force values and moment arms from the x-axis (ry) as 
+shown in Figure 4. 
+• Design Flexural Strength (φMny) 
+The flexural strength φMny can be calculated using force values and moment arms from the y-axis (rx) as 
+shown in Figure 5. 
+ 
+ 
+   
+4 
+  
+ 
+Figure 3 – Design Axial Strength (φPn) Calculations 
+
+   
+5 
+  
+ 
+ 
+ 
+Figure 4 – Design Flexural Strength (φMnx) Calculations 
+
+   
+6 
+  
+ 
+Figure 5 – Design Flexural Strength (φMny) Calculations   
+
+   
+7 
+  
+1.1. Neutral Axis Location and Concrete Compression Force 
+The trial-and-error process for calculating the neutral axis depth and angle α is not required in this example 
+since these values are given (c = 36.12 in. and α = 120o). Where c is the distance from the fiber of maximum 
+compressive strain to the neutral axis and α is the angle of the neutral axis.  
+ ACI 318-19 (22.2.2.4.2) 
+60 0.0020729,000yy sfE = = =
+ 
+( ) ( )11
+0.00336.12 201.56 0.01374 (Tension) > reinforcem ent has yielded36.12cusy cd c = −  = −  =− →
+ 
+1 > 0.005s
+ 
+0.90=
+  ACI 318-19 (Table 21.2.2) 
+1 0.85 36.12 30.70 in.ac =  =  =
+ ACI 318-19 (22.2.2.4.1) 
+0.003cu =
+  ACI 318-19 (22.2.2.1) 
+Where: 
+a = Depth of equivalent rectangular stress block  
+( ) ( )
+1
+0.05 4000 0.05 4000 40000.85 0.85 0.851000 1000cf  −  −= − = − =
+ ACI 318-19 (Table 22.2.2.4.3) 
+0.85 0.85 4000 637.12 2166.22 kipc c compC f A =   =   =
+(Compression) ACI 318-19 (22.2.2.4.1) 
+Calculate the area of the section subject to compression and its centroid by examining the four sub segments 
+as shown in the following figure: 
+( )
+22
+12
+22
+34
+13.87 8.00 55.48 in. 39.57 8.00 316.56 in.2
+8.00 4.628.00 35.45 4.62 246.64 in. 18.48 in. 2
+AA
+AA
+= = =  =
+=  − = = =
+ 
+( ) ( )
+12
+34
+8.00 8.002.67 in. 4.00 in.32
+35.45 4.62 4.6215.42 in. 35.45 4.62 32.37 in.23
+xx
+xx
+= = = =
+−= = = − + =
+ 
+12
+34
+13.87 39.578.00 39.57 52.19 in. 8.00 27.79 in.32
+8.00 8.004.00 in. 2.67 in.23
+yy
+yy
+= + + = = + =
+= = = =
+ 
+   
+8 
+  
+2
+1 2 3 4 637.12 in.compA A A A A= + + + =
+ 
+1 1 2 2 3 3 4 4
+1 2 3 4
+14.80 in.A x A x A x A xxX A A A A  +  +  + = − = + + +
+  
+1 1 2 2 3 3 4 4
+1 2 3 4
+104.03 in.A y A y A y A yyY A A A A  +  +  + = − = + + +
+ 
+Note that 
+X  and 
+Y  are the coordinates of the centroid of the  entire cross -section (uncracked core wall 
+section). 
+ 
+Figure 6 – Cracked Concrete Wall Section Centroid Calculations 
+(0,0) 
+   
+9 
+  
+1.2. Determination of Reinforcement Strains and Forces  
+The following shows the calculations of forces in the reinforcement layers with the extreme tension (at bar 1) 
+and extreme compression (at bar 29) strains. The calculations for the rest of layers are shown the table at the 
+end of this section. 
+For extreme tension reinforcement layer (at bar 1): 
+1 0.01374 (Tension) < reinforcement has yie ldedsy =− →
+ 
+1 60000 psisyff = =−
+ 
+( )1 1 1F 60000 1 0.31 18.60 kips s s fA=  =−   =−
+ (Tension) 
+For extreme compression reinforcement layer (at bar 29): 
+( ) ( )29 29
+0.00336.12 5.40 0.00255 (Compression) > reinforc ement has yielded36.12cusy cd c = −  = −  = →
+ 
+29 60000 psisyff = =
+ 
+The area of the reinforcement in this layer is included in the area used to compute Cc (a = 30.70 in. > d 29 = 
+5.40 in.). As a result, it is necessary to subtract 0.85fc’ from fs29 before computing Fs29:  
+( ) ( )29 29 29F 60000 0.85 4000 1 0.31 17.55 kips s s fA=  = −    =
+ (Compression) 
+The same pr ocedure shown above can be repeated to calculate the forces in the remaining reinforcement 
+locations, results are summarized in the table shown in the next page. 
+1.3. Calculation of φPn, φMnx and φMny 
+n c sP C F=+ 
+ (+) = Compression (-) = Tension 
+0.65n n nP P P =  = 
+ 
+36
+122
+n
+cny c si i
+i
+bbM C x F x =
+=
+   =  − +  −        
+ (+) = Counter Clockwise (-) = Clockwise 
+0.65ny ny nyM M M =  = 
+ 
+36
+122
+n
+nx c si i c
+i
+hhM C y F y =
+=
+   =  − +  −        
+ (+) = Counter Clockwise (-) = Clockwise 
+0.65nx nx nxM M M =  = 
+ 
+  
+   
+10 
+  
+Table 1 - Strains, internal force resultants and Moments 
+Location d,  in. ε,  in./in. fs,  psi Fs,  kip Cc,  kip rx,  in. My,  kip-ft ry,  in. Mx,  kip-ft 
+Concrete --- 0.003 --- --- 2166.2 14.8 2671.6 104.0 18778.4 
+Bar 1 201.56 -0.01374 -60000.0 -18.6 --- -68.0 105.4 -120.0 186.0 
+Bar 2 190.67 -0.01284 -60000.0 -18.6 --- -55.4 85.9 -120.0 186.0 
+Bar 3 179.78 -0.01193 -60000.0 -18.6 --- -42.9 66.4 -120.0 186.0 
+Bar 4 168.89 -0.01103 -60000.0 -18.6 --- -30.3 46.9 -120.0 186.0 
+Bar 5 158.00 -0.01012 -60000.0 -18.6 --- -17.7 27.5 -120.0 186.0 
+Bar 6 147.11 -0.00922 -60000.0 -18.6 --- -5.2 8.0 -120.0 186.0 
+Bar 7 136.23 -0.00831 -60000.0 -18.6 --- 7.4 -11.5 -120.0 186.0 
+Bar 8 125.34 -0.00741 -60000.0 -18.6 --- 20.0 -31.0 -120.0 186.0 
+Bar 9 119.62 -0.00694 -60000.0 -18.6 --- 20.0 -31.0 -108.6 168.3 
+Bar 10 113.91 -0.00646 -60000.0 -18.6 --- 20.0 -31.0 -97.1 150.6 
+Bar 11 108.20 -0.00599 -60000.0 -18.6 --- 20.0 -31.0 -84.7 131.3 
+Bar 12 102.49 -0.00551 -60000.0 -18.6 --- 20.0 -31.0 -74.3 115.1 
+Bar 13 96.78 -0.00504 -60000.0 -18.6 --- 20.0 -31.0 -63.2 98.0 
+Bar 14 91.07 -0.00456 -60000.0 -18.6 --- 20.0 -31.0 -51.4 79.7 
+Bar 15 85.36 -0.00409 -60000.0 -18.6 --- 20.0 -31.0 -40.0 62.0 
+Bar 16 79.65 -0.00362 -60000.0 -18.6 --- 20.0 -31.0 -28.6 44.3 
+Bar 17 73.93 -0.00314 -60000.0 -18.6 --- 20.0 -31.0 -17.1 26.6 
+Bar 18 68.22 -0.00267 -60000.0 -18.6 --- 20.0 -31.0 -5.7 8.9 
+Bar 19 62.51 -0.00219 -60000.0 -18.6 --- 20.0 -31.0 5.7 -8.9 
+Bar 20 56.80 -0.00172 -49810.6 -15.4 --- 20.0 -25.7 17.1 -22.1 
+Bar 21 51.09 -0.00124 -36057.3 -11.2   20.0 -18.6 28.6 -26.6 
+Bar 22 45.38 -0.00077 -22304.0 -6.9 --- 20.0 -11.5 40.0 -23.0 
+Bar 23 39.67 -0.00029 -8550.7 -2.7 --- 20.0 -4.4 51.4 -11.4 
+Bar 24 33.95 0.00018 5226.7 1.6 --- 20.0 2.7 62.9 8.5 
+Bar 25* 28.24 0.00065 18980.0 4.8 --- 20.0 8.1 74.3 29.9 
+Bar 26* 22.53 0.00113 32733.4 9.1 --- 20.0 15.2 85.7 64.9 
+Bar 27* 16.82 0.00160 46486.7 13.4 --- 20.0 22.3 97.1 108.1 
+Bar 28* 11.11 0.00208 60000.0 17.6 --- 20.0 29.3 108.6 158.8 
+Bar 29* 5.40 0.00255 60000.0 17.6 --- 20.0 29.3 120.0 175.5 
+Bar 30* 16.29 0.00165 47763.3 13.8 --- 7.4 8.5 120.0 137.5 
+Bar 31* 27.18 0.00074 21533.2 5.6 --- -5.2 -2.4 120.0 56.2 
+Bar 32 38.07 -0.00016 -4696.8 -1.5 --- -17.7 2.2 120.0 -14.9 
+Bar 33 48.95 -0.00107 -30902.8 -9.6 --- -30.3 24.2 120.0 -95.8 
+Bar 34 59.84 -0.00197 -57132.9 -17.7 --- -42.9 63.3 120.0 -177.1 
+Bar 35 70.73 -0.00287 -60000.0 -18.6 --- -55.4 85.9 120.0 -186.0 
+Bar 36 81.62 -0.00378 -60000.0 -18.6 --- -68.0 105.4 120.0 -186.0 
+Axial Force and Biaxial Pn, kip 1794.06 Mny, kip-ft 2961.61 Mnx, kip-ft 21139.26 
+Bending Moments Capacities ϕPn, kip 1614.65 ϕMny, kip-ft 2665.45 ϕMnx, kip-ft 19025.34 
+*   The area of the reinforcement in this layer has been included in the area used to compute Cc. As a result, 0.85fc’ is subtracted from fs in the 
+computation of Fs. 
+  
+   
+11 
+  
+2. C-Shaped Core Wall Biaxial Bending Interaction Diagram – spColumn Software 
+spColumn is a StructurePoint software program that performs the analysis and design of reinforced concrete 
+sections subjected to axial force combined with uniaxial or biaxial bending. Using the provisions of the Strength 
+Design Method and Unified Design Provisions , slenderness considerations are used for moment magnification 
+due to second order effect (P-Delta) for sway and non-sway frames.  
+For biaxial runs, the values of maximum compressive axial load capacity and maximum tensile load capacity are 
+computed. These two values set the range within which the moment capacities are computed for a predetermined 
+number of axial load values. For each level of axial loa d, the section is rotated in 10 -degree increments from 0 
+degrees to 360 degrees and the M x and My moment capacities are computed. Thus, for each level of axial load, 
+an Mx-My contour is developed. Repeating this for the entire range of axial loads, the thr ee-dimensional failure 
+surface is computed. A three-dimensional visualization of the resulting entire nominal and factored failure surface 
+is provided to support enhanced understanding of the section capacity.  
+The “biaxial” feature allows the user to investigate the P -M interaction diagrams, the M x-My moment contour 
+plots, as well as the 3D failure surface for irregular shaped column, beam, and wall sections quickly, simply, and 
+accurately. 
+spColumn model editor can be used to handle irregular shapes and unusual bar arrangement  like the C-shaped 
+wall section illustrated in this design example . Alternatively, the section can be imported to spColumn from an 
+AutoCad model using DXF file format. For this core wall section, we ran in investigation mode with “biaxial” 
+option for “Run Axis” using the ACI 318-19. 
+ 
+   
+12 
+  
+ 
+Figure 7 – spColumn Interface  
+
+   
+13 
+  
+ 
+Figure 8 – spColumn Model Editor 
+
+   
+14 
+  
+ 
+Figure 9 – Defining Loads / Modes (spColumn)  
+
+   
+15 
+  
+ 
+Figure 10 – spColumn  DXF file Import from AutoCad 
+
+   
+16 
+  
+ 
+Figure 11 – Importing Wall Section from DXF file to spColumn 
+
+   
+17 
+  
+ 
+Figure 12 – Core Wall Interaction Diagram at 8º (spColumn) 
+  
+
+   
+18 
+  
+
+   
+19 
+  
+
+   
+20 
+  
+
+   
+21 
+  
+
+   
+22 
+  
+
+   
+23 
+  
+
+   
+24 
+  
+
+   
+25 
+  
+ 
+  
+
+   
+26 
+  
+3. Summary of Design Results 
+3.1. Comparison of Results by Method 
+In all of the hand calculations used illustrated above, the results are in precise agreement with the automated 
+exact results obtained from the spColumn program. 
+Table 2 - Comparison of Results 
+Parameter Hand spColumn  
+c, in. 36.12 36.12 
+α, degrees 120 120 
+d1, in. 201.56 201.56 
+εs1, in./in. 0.01374 0.01374 
+φPn, kip 1614.65 1615.00 
+φMnx, kip-ft 19025.34 19027.49 
+φMny, kip-ft 2665.45 2666.05 
+ 
+3.2. spColumn Interaction Diagram Results Export 
+spColumn allows the user to export results data of the following: 
+1. The column section can be exported to a file in Drawing Exchange Format (DXF) format that is readable 
+by most CAD programs like AutoCAD. 
+2. Loads data can be exported to a Delimited Text file (TXT). 
+3. Points from the (nominal or factored) interaction diagram or 3D failure surface  can be exported to a 
+Comma-Separated Values (CSV) file or to a Tab Delimited Text file (TXT). These files can be read by 
+most spreadsheet and mathematical programs where data produced by spColumn can be further analyzed 
+and processed as needed by the user. Coordinates of the points (P, M x, M y) are saved together with 
+corresponding location of the neutral axis (depth and angle), maximum steel strain, and (for ACI code) 
+strength reduction factor. 
+   
+27 
+  
+ 
+Figure 13 – Exporting Data to CSV file (spColumn) 
+ 
+  
+Export active factored 2D diagram 
+to CSV file 
+   
+28 
+  
+Table 3 - φMnx - φMny Diagram at φPn = 1615 kip (Sample Results of spColumn Export) 
+φPn, kip φMnx, kip-ft φMny, kip-ft c, in. α, degrees d1, in. ε1, in./in. φ 
+1615 22277.1 -4470.2 7.99 0 244.00 0.08865 0.90 
+1615 22069.2 -1994.2 19.58 10 256.26 0.03627 0.90 
+1615 21651.6 -467.8 29.77 20 260.73 0.02327 0.90 
+1615 21150.3 571.6 36.28 30 257.27 0.01828 0.90 
+1615 20568.7 1389.4 39.46 40 246.00 0.01570 0.90 
+1615 19874.0 2079.6 39.40 50 227.26 0.01430 0.90 
+1615 19030.2 2664.7 36.13 60 201.61 0.01374 0.90 
+1615 17939.8 3160.1 29.48 70 169.83 0.01428 0.90 
+1615 16322.4 3567.3 19.19 80 132.90 0.01778 0.90 
+1615 0.0 4107.5 3.09 90 91.92 0.08624 0.90 
+1615 -16322.4 3567.3 19.19 100 132.90 0.01778 0.90 
+1615 -17939.8 3160.1 29.48 110 169.83 0.01428 0.90 
+1615 -19030.2 2664.7 36.13 120 201.61 0.01374 0.90 
+1615 -19874.0 2079.7 39.40 130 227.26 0.01430 0.90 
+1615 -20568.7 1389.4 39.46 140 246.00 0.01570 0.90 
+1615 -21150.3 571.6 36.28 150 257.27 0.01828 0.90 
+1615 -21651.6 -467.8 29.77 160 260.73 0.02327 0.90 
+1615 -22069.2 -1994.2 19.58 170 256.26 0.03627 0.90 
+1615 -22277.1 -4470.2 7.99 180 244.00 0.08865 0.90 
+1615 -22225.7 -5586.4 21.56 190 256.28 0.03267 0.90 
+1615 -22188.5 -5688.4 37.17 200 260.78 0.01805 0.90 
+1615 -22155.7 -5707.6 51.68 210 257.35 0.01194 0.90 
+1615 -22111.5 -5705.9 64.40 220 246.10 0.00846 0.90 
+1615 -22041.2 -5694.5 74.89 230 227.37 0.00611 0.90 
+1615 -20856.1 -4886.7 89.71 240 201.74 0.00375 0.79 
+1615 -16945.2 -4287.2 102.17 250 169.98 0.00199 0.65 
+1615 -8382.6 -6663.6 81.53 260 133.05 0.00190 0.65 
+1615 0.0 -7631.8 59.03 270 92.08 0.00168 0.65 
+1615 8382.6 -6663.6 81.53 280 133.05 0.00190 0.65 
+1615 16945.2 -4287.2 102.17 290 169.98 0.00199 0.65 
+1615 20856.1 -4886.7 89.71 300 201.74 0.00375 0.79 
+1615 22041.2 -5694.5 74.89 310 227.37 0.00611 0.90 
+1615 22111.5 -5705.9 64.40 320 246.10 0.00846 0.90 
+1615 22155.7 -5707.6 51.68 330 257.35 0.01194 0.90 
+1615 22188.5 -5688.4 37.17 340 260.78 0.01805 0.90 
+1615 22225.7 -5586.4 21.56 350 256.28 0.03267 0.90 
+1615 22277.1 -4470.2 7.99 0 244.00 0.08865 0.90 
+ 
+Other tables can be exported for other load points or for all load points as needed by the user.  
+   
+29 
+  
+4. Conclusions & Observations 
+The analysis of the reinforced concrete section performed by spColumn conforms to the provisions of the Strength 
+Design Method and Unified Design Provisions with all conditions of strength satisfying the applicable conditions 
+of equilibrium and strain compatibility. 
+ 
+In most building design calculations, such as the examples shown for flat plate or flat slab concrete floor systems, 
+all building columns may be subjected to biaxial bending ( Mx and M y) due to lateral effects and unbalanced 
+moments from both directions of analysis. This require s an investigation of the column P -Mx-My interaction 
+diagram in two directions simultaneously (axial force interaction with biaxial bending). 
+ 
+This example shows the calculations needed to obtain one point on the three-dimensional failure surface (biaxial 
+Mx-My interaction diagram). Generating the three-dimensional failure surface (interaction diagram) for a column 
+or wall section subjected to a combined axial force and biaxial bending moments is tedious and challenging for 
+engineers and the use of a computer aid can save time and eliminate errors . StucturePoint’s spColumn program 
+can, quickly, simply and accurately generate the 3D failure surface (interaction diagram) for all commonly 
+encountered column, beam or wall sections in addition to complex and irregular cross-sections. Following figure 
+shows the 3D representation of the complete Nominal and Factored failure surfaces for the C-shaped core wall in 
+this example. 
+ 
+ 
+   
+30 
+  
+  
+Figure 14 – Interaction Diagram in Two Directions (Biaxial) (spColumn)  
+Point calculated in this example 
+φPn = 1615.0 kips 
+φMnx = 19027.5 kips-ft 
+φMny = 2666.1 kips-ft 
+ 
+ 
+   
+31 
+  
+The spColumn “Diagrams” module is a powerful tool especially for investigating interaction diagrams (failure 
+surfaces) for columns and walls sections subjected to a combined axial force and biaxial bending moments. The 
+module allows the user to view and analyze 2D interaction diagrams and contours along with 3D failure surfaces 
+in a multi viewport environment. The following figure shows three views of: 
+1. Mx-My interaction diagram cut at axial load of 1615 kip in compression 
+2. P-M interaction diagram cut at angle of 8º 
+3. A 3D failure surface (interaction diagram) showing the points calculated in this example. 
+Figures 16 and 17 show 3D visualization of failure surface with a horizontal and vertical plane cut, respectively. 
+ 
+   
+32 
+  
+ 
+Figure 15 – Diagrams Module (spColumn)  
+
+   
+33 
+  
+ 
+Figure 16 – 3D Failure Surface with a Horizontal Plane Cut at P = 1615 kip (spColumn) 
+
+   
+34 
+  
+ 
+Figure 17 – 3D Failure Surface with a Vertical Plane Cut at 8º (spColumn) 

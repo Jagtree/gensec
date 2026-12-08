@@ -1,0 +1,31 @@
+# SF12 - DCE-EN17 tensioni in sezione precompressa, fase 1 (dopo l'iniezione)
+# Sezione ideale: lorda 1000 x 1000 + cavo aderente Ap = 28.5 cm2 (Ep = 195 000) a 109.9 mm dal fondo,
+# embedded: true -> contributo (alpha_E - 1) Ap, come Ade = 1.013 m2 del PDF.
+# Momenti riferiti al baricentro LORDO (riferimento GenSec): Mx = Np z_cp (+ Mg), equivalente ai
+# -1406.11 / -156.11 kNm di SOFiSTiK riferiti al baricentro ideale.
+# Atteso sigma_c al lembo inferiore: caso III -11.76 MPa, caso IV -4.51 MPa.
+
+code: custom
+materials:
+  c:
+    type: tabulated
+    name: cls_E34000
+    strains: [-1.0, 1.0]
+    stresses: [-34000.0, 34000.0]
+    compression_pivot: none
+  p:
+    type: tabulated
+    name: cavo_E195000
+    strains: [-1.0, 1.0]
+    stresses: [-195000.0, 195000.0]
+section:
+  B: 1000.0
+  H: 1000.0
+  bulk_material: c
+  n_fibers_y: 200
+  rebars:
+  - {x: 500.0, y: 109.9, As: 2850.0, material: p}
+demands:
+- {name: III_P_cs1, N_kN: -3653.0, Mx_kNm: 1425.04, My_kNm: 0.0}
+- {name: IV_PG_cs1, N_kN: -3653.0, Mx_kNm: 175.04, My_kNm: 0.0}
+output: {generate_moment_curvature: false, generate_polar_ductility: false, generate_3d_moment_curvature: false}

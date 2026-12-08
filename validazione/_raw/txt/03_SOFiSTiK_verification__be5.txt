@@ -1,0 +1,102 @@
+Benchmark Example No. 5
+Bending of a T-beam
+SOFiSTiK| 2026
+VERiFiCATiON
+BE5 Bending of a T-beam
+VERiFiCATiON Manual, Service Pack 2026-6 Build 29
+Copyright © 2026 by SOFiSTiK AG, Nuremberg, Germany.
+SOFiSTiK AG
+HQ Nuremberg Office Garching
+Flataustraße 14 Parkring 2
+90411 N¨urnberg 85748 Garching bei M ¨unchen
+Germany Germany
+T +49 (0)911 39901-0 T +49 (0)89 315878-0
+F +49(0)911 397904 F +49 (0)89 315878-23
+info@sofistik.com
+www.sofistik.com
+This manual is protected by copyright laws. No part of it may be translated, copied or reproduced, in any form or by
+any means, without written permission from SOFiSTiK AG. SOFiSTiK reserves the right to modify or to release
+new editions of this manual.
+The manual and the program have been thoroughly checked for errors. However, SOFiSTiK does not claim that
+either one is completely error free. Errors and omissions are corrected as soon as they are detected.
+The user of the program is solely responsible for the applications. We strongly encourage the user to test the
+correctness of all calculations at least by random sampling.
+Front Cover
+© Autobahn GmbH des Bundes| Photo: Christoph Seelbach
+Bending of a T -beam
+Overview
+Element Type(s): B3D
+Analysis Type(s): STAT
+Procedure(s):
+Topic(s):
+Module(s): AQB, FEABENCH, ASE
+Input file(s): t beam.dat
+1 Problem Description
+An asymmetric T -beam is supported as shown in Fig. 1 and subjected to uniform bendingMz. Determine
+the maximum tensile and compressive bending stresses.
+Mz
+Mz
+z
+
+y
+h2
+h1
+|←−  −→|
+Figure 1: Model Properties
+2 Reference Solution
+According to the discussion in Benchmark Example no. 3, it follows that the maximum tensile and
+compressive stresses in a beam in pure bending are proportional to the distances of the most remote
+fibers from the neutral axis of the cross-section. When the centroid of the cross-section is not at the
+middle of the depth, as, for instance, in the case of a T -beam, leth1 andh2 denote the distances from
+the neutral axis to the outermost fibers in the downward and upward directions (Fig. 1) respectively.
+Then for a bending momentMz, we obtain the maximum tensile and compressive stresses [1]:
+σm =
+Mzh1
+z
+and σmn =−
+Mzh2
+z
+. (1)
+3 Model and Results
+The properties of the model are defined in Table 1. Distances from the centroid to the top and bottom
+of the beam are calculated as 14cm and 6cm respectively. The analysis was performed using two
+modules, FEABENCH and ASE. The results obtained from both modules are presented in Table 2, and
+they are the same. Figure 2 shows the distribution of the stresses along the cross-section.
+SOFiSTiK 2026| Benchmark No. 5 3
+Bending of a T -beam
+Table 1: Model Properties
+Material Properties Geometric Properties Loading
+E = 30000MP  = 1m M z = 100kNm
+h = 20cm
+h1 = 6cm,h2 = 14cm
+b = 9cm
+teb = 1.5cm
+tƒnge = 4cm
+z = 2000cm4
+Table 2: Results
+FEABENCH ASE Ref.
+σm [MPa] 300 300 300
+σmn [MPa] −700 −700 −700
+0 0 . 0
+0 0 . 0 0 1 0 0 . 0 0 1
+0 0 . 0 0 1 0 0 . 0 0 1
+0 0 . 0 0 3 0 0 . 0 0 3
+0 0 . 0 0 3 0 0 . 0 0 3
+0 0 . 0 0 1 0 0 . 0 0 1
+0 0 . 0 0 1 0 0 . 0 0 1
+0 0 . 0 0 3
+0 0 . 0 0 3
+0 0 . 0 0 7 - 0 0 . 0 0 7 -
+0 0 . 0 0 7 - 0 0 . 0 0 7 -
+0 0 . 0 0 7 - 0 0 . 0 0 7 -
+0 0 . 0 0 7 -
+Figure 2: Distribution of Stresses
+4 Conclusion
+This example shows the derivation of stresses for beams with asymmetric cross-section in which the
+centroid of the cross-section is not at the middle of the section depth. The numerical analyses were
+conducted using the FEABENCH and ASE modules. It has been shown that the behaviour of the beam
+is captured with an excellent accuracy.
+5 Literature
+[1] S. Timoshenko. Strength of Materials, Part I, Elementary Theory and Problems . 2nd. D. Van Nos-
+trand Co., Inc., 1940.
+4 Benchmark No. 5| SOFiSTiK 2026

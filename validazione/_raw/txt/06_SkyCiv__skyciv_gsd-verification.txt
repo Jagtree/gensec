@@ -1,0 +1,147 @@
+GSD Verification
+SkyCiv General Section Designer Verification for RC
+Sections
+Information presented on this page is intended to demonstrate the section design convergence that
+can be achieved with SkyCiv.
+All examples are taken from the REINFORCED CONCRETE DESIGN TO EUROCODE 2, SIXTH EDITION
+(authors BILL MOSLEY, JOHN BUNGEY, RAY HULSE). Current manual consists description of algorithm of
+manual calculations.
+ON THIS PAGE
+Example 4.5: Analysis of flanged section (stress block
+depth lies within the flange)
+Example 4.7: Analysis of flanged section (stress block
+depth lies within the web)
+Example 4.10: M-N interaction diagram for non-
+symmetrical section
+Example 4.11: M-N interaction diagram for a non-
+rectangular section
+Example 4.5: Analysis of flanged section (stress block depth lies within the flange)
+
+Login
+Sign Up
+Design Case Manual SkyCiv result Manual /SkyCiv
+Design moment
+strength MRd (kN-
+m)
+249.0 /
+249.25
+0.1%
+Example 4.7: Analysis of flanged section (stress block depth lies within the web)
+Design Case Manual SkyCiv result Manual /SkyCiv
+Design moment
+strength MRd (kN-
+m)
+519.0 /
+519.0
+0%
+Example 4.10: M-N interaction diagram for non-symmetrical section
+
+Login
+Sign Up
+Design
+Case Manual SkyCiv result
+MRd – NRd
+curve
+Example 4.11: M-N interaction diagram for a non-rectangular section
+Design
+Case Manual SkyCiv result
+MRd – NRd
+curve
+
+Login
+Sign Up
+All in one
+structural
+engineering
+software.
+  
+
+Sitemap
+Home
+Products
+Solutions
+Resources
+Pricing
+Login
+Sign Up
+Software
+SkyCiv Beam
+SkyCiv Structural
+3D
+SkyCiv Section
+Builder
+SkyCiv CloudCAD
+SkyCiv Quick
+Design
+SkyCiv Load
+Generator
+SkyCiv RC Design
+SkyCiv
+Connection
+Design
+SkyCiv
+Foundation
+Design
+SkyCiv Base Plate
+Design
+SkyCiv API
+Industries
+Mechanical
+Engineering
+Marine
+Engineering
+Offshore Oil &
+Gas
+Event Rigging
+Scaffolding
+Residential
+Steel Design
+Concrete
+Design
+Timber Design
+Cold Formed
+Steel
+Shed Design
+Free Tools
+Beam
+Calculator
+Truss
+Calculator
+Frame
+Calculator
+Shaft
+Calculator
+MoI Calculator
+Wind Load
+Calculator
+Foundation
+Calculator
+Base Plate
+Calculator
+Retaining Wall
+Calculator
+Connection
+Design
+Calculator
+I Beam Load
+Capacity
+Calculator
+About
+About Us
+Contact Us
+Our Team
+Quality
+Assurance
+Documentation
+F.A.Q
+Careers
+
+Login
+Sign Up
+© SKYCIV ENGINEERING 2026 | ABN: 73 605
+703 071
+COOKIE SETTINGS
+LANGUAGE English
+
+Login
+Sign Up

@@ -1,0 +1,8 @@
+Pier check
+ 
+ 
+Despite the simple cross sections studied in the previous examples, program is able to
+assess complex general sections as that shown in the above figure.
+Such section refers to an hollow rc pier and its geometry for concrete and reinforcement has
+been imported from a dxf file, which constitutes the best way to input complex sections.
+ 

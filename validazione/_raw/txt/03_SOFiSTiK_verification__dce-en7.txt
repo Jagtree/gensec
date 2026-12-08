@@ -1,0 +1,255 @@
+Benchmark Example No. 7
+Design of a T-section for Shear
+SOFiSTiK| 2026
+VERiFiCATiON
+DCE-EN7 Design of a T-section for Shear
+VERiFiCATiON Manual, Service Pack 2026-6 Build 29
+Copyright © 2026 by SOFiSTiK AG, Nuremberg, Germany.
+SOFiSTiK AG
+HQ Nuremberg Office Garching
+Flataustraße 14 Parkring 2
+90411 N¨urnberg 85748 Garching bei M ¨unchen
+Germany Germany
+T +49 (0)911 39901-0 T +49 (0)89 315878-0
+F +49(0)911 397904 F +49 (0)89 315878-23
+info@sofistik.com
+www.sofistik.com
+This manual is protected by copyright laws. No part of it may be translated, copied or reproduced, in any form or by
+any means, without written permission from SOFiSTiK AG. SOFiSTiK reserves the right to modify or to release
+new editions of this manual.
+The manual and the program have been thoroughly checked for errors. However, SOFiSTiK does not claim that
+either one is completely error free. Errors and omissions are corrected as soon as they are detected.
+The user of the program is solely responsible for the applications. We strongly encourage the user to test the
+correctness of all calculations at least by random sampling.
+Front Cover
+© Autobahn GmbH des Bundes| Photo: Christoph Seelbach
+Design of a T -section for Shear
+Overview
+Design Code Family(s): EN
+Design Code(s): EN 1992-1-1
+Module(s): AQB
+Input file(s): t-beam shear.dat
+1 Problem Description
+The problem consists of a T -section, as shown in Fig. 1. The cross-section is designed for an ultimate
+shear forceVEd and the required reinforcement is determined.
+VEd
+As1
+d1
+zs
+As1
+hƒ
+beƒƒ
+b
+h d
+Figure 1: Problem Description
+2 Reference Solution
+This example is concerned with the design of sections for ULS, subject to shear force. The content of
+this problem is covered by the following parts of EN 1992-1-1:2004 [1]:
+• Design stress-strain curves for concrete and reinforcement (Section 3.1.7,3.2.7)
+• Guidelines for shear design (Section 6.2)
+• Reinforcement (Section 9.2.2)
+V
+N
+M V(cotθ−cotα)V
+Ftd
+Fcd
+θαd z
+s
+shear reinforcement
+Figure 2: Shear Reinforced Members
+The design stress-strain diagram for reinforcing steel considered in this example, consists of an inclined
+top branch, as presented in Fig. 3 and as defined in EN 1992-1-1:2004 [1] (Section3.2.7).
+SOFiSTiK 2026| Benchmark No. 7 3
+Design of a T -section for Shear
+A
+B
+ A
+B
+Idealised
+Design
+ƒyk
+ƒtk,c
+ε
+ƒyd =ƒyk/γs
+σ
+Figure 3: Idealised and Design Stress-Strain Diagram for Reinforcing Steel
+3 Model and Results
+The T -section, with properties as defined in Table 1, is to be designed, with respect to EN 1992-1-1:2004
+[1] to carry an ultimate shear force of450kN. The reference calculation steps are presented below and
+the results are given in Table 2.
+Table 1: Model Properties
+Material Properties Geometric Properties Loading
+C30/37 h =60.0cm V Ed =450 kN
+B500A d =53.0cm
+d1 =7.0cm
+b =30cm
+beƒƒ =180 cm
+hƒ =15 cm
+As1 =15 cm2
+The intermediate steps of calculating the required reinforcement are also validated in this example.
+First we calculate the design value for the shear resistance VRd,c for members not requiring shear
+reinforcement.
+It gives a value ofVRd,c =62.52 kN.
+Checking the results in AQB, we can see that SOFiSTiK outputs alsoVrd1,c =62.52 kN.
+Just to test this result, if we input a shear force ofVEd =62.51kN just below the value forVRd,c, AQB
+will not output any value forcotθ and the minimum reinforcement will be printed (M). If we now give a
+value ofVEd =62.53 kN just larger thanVRd,c, then AQB will start increasingcotθ and the minimum
+reinforcement will be printed. If we continue increasing VEd, AQB will continue increasing cotθ until
+it reaches the upper limit of cotθ = 2.5 with using the minimum reinforcement. If now the minimum
+reinforcement is exceeded, AQB starts calculating a value for the required reinforcement.
+4 Benchmark No. 7| SOFiSTiK 2026
+Design of a T -section for Shear
+Another option to test this limit of VRd,c = 62.52 kN, would be to keep cotθ = 1.0 and now with
+VEd = 62.53 kN, AQB calculates a value for the required reinforcement larger than the minimum
+reinforcement. For the maximum value of the angle θ, hencecotθ =1.0, the maximum value allowed
+forVEd can be calculated as755.57kN. This can be found inAQB results as theVrd2,c =755.57kN
+for the case ofcotθ =1.0. Giving as an input a shear force just above this valueVEd =755.58 triggers
+a warning ”Shear design not possible”.
+Next step is the validation of VRd,m . When the design shear force VEd exceedsVRd,m thencotθ
+must be decreased so thatVEd =VRd,m . The reference result forVRd,m is521.08kN. Inputing a
+value just below that, should give acotθ =2.5, whereas for a value just above should givecotθ< 2.5.
+This can be verified easily in AQB output forVEd =521.07 and521.09 kN, respectively.
+Also the minimum reinforcement is calculated exactly by AQB with a value of2.63 cm2/m.
+Table 2: Results
+SOF . Ref.
+As,req / s [cm2/m] 8.68 8 .679
+As,mn / s [cm2/m] 2.63 2 .629
+VRd,c [kN] 62.52 62 .517
+VRd,m [kN] 521.08 521 .08
+VEd,m [kN] 755.57 755 .5
+SOFiSTiK 2026| Benchmark No. 7 5
+Design of a T -section for Shear
+4 Design Process 1
+Material: Concrete: γc =1.50(NDP) 2.4.2.4: (1), Tab. 2.1DE: Partial
+factors for materials
+Steel: γs =1.15
+ƒck =30 MPTab. 3.1: Strength for concrete
+ƒcd =cc·ƒck/γc =1.0·30/1.5 =20.0MP
+αcc =1.03.1.6: (1)P , Eq. (3.15):cc =0.85 con-
+sidering long term effects
+ƒyk =500 MP3.2.2: (3)P: yield strength ƒyk = 500
+MP ƒyd =ƒyk/γs =500/1.15 =434.78 MP3.2.7: (2), Fig. 3.8
+Design Load: VEd =450.0kN
+Design with respect to EN 1992-1-1:2004 [1]:2
+z≈0.9·d =0.9·530 =477 mm6.2.3 (1): Inner lever armz
+VRd,c =
+
+CRd,c·k· (100·ρ1·ƒck ) 1/3 +k1·σcp·b·d6.2.2 (1): Design value for shear resis-
+tance VRd,c for members not requiring
+design shear reinforcement CRd,c =0.18/γc =0.12
+k =1 +
+vt200
+d
+=1.6143 <2.0
+ρ1 =
+As
+bd
+=0.00<0.02
+VRd,c =
+
+0.12·1.6143· (100·0.0·30) 1/3 +0·0.3·0.53
+VRd,c =0.00 kN≥VRd,c,mn
+VRd,c,mn = (mn +k1·σcp)·b·d
+mn =0.035·k3/2·ƒ1/2ck
+mn =0.035·1.6143·301/2 =0.39319
+VRd,c,mn = (0.39319 +0.0)·0.3·0.53 =0.062517 MN
+VRd,c,mn =62.517 kN→VRd,c =62.517 kN
+VEd >V Rd,c → shear reinforcement is required
+1.0≤cotθ≤2.5→ start withcotθ =2.506.2.3 (2): Eq. 6.7N: The angle θ should
+be limited by Eq. 6.7N
+VRd,m =b·z·ν·ƒcd / (cotθ +tnθ)6.2.3 (3): Eq. 6.9
+ν =0.6·
+
+1−
+ƒck
+250
+
+=0.5286.2.2 (6): Eq. 6.6N
+Min. reinforcement:
+1The tools used in the design process are based on steel stress-strain diagrams, as
+defined in [1] 3.2.7:(2), Fig. 3.8, which can be seen in Fig. 3.
+2The sections mentioned in the margins refer to EN 1992-1-1:2004 [1], unless other-
+wise specified.
+6 Benchmark No. 7| SOFiSTiK 2026
+Design of a T -section for Shear
+ρ,mn =0.08·
+p
+ƒck/ƒyk =0.08·
+p
+30/500 =0.0008763 9.2.2 (5): Eq. 9.5N
+As,mn/s =ρ,mn·bsinα
+As,mn/s =0.0008763·30·100 =2.629 cm2/m′
+Required reinforcement:
+As,req / s=
+VEd
+ƒyd·z·cotθ
+6.2.3 (3): Eq. 6.8
+• ForVEd <V Rd,c
+Shear reinforcement not required (min. reinforcement). In this example
+min. reinforcement is disabled.
+cotθ =tnθ =1.0, b =0.3m, z =0.477 m, ν1 =0.6
+α =1.0
+VRd,m =1.0·0.3·0.477·0.60·
+20
+1.0 +1.0
+=0.85859 MN
+VRd,m =858.59 kN
+• ForVEd =63.0kN>V Rd,c =62.57:
+Calculating theVRd,m value:
+VRd,m =0.3·0.477·0.528·
+20
+2.5 +0.4
+=0.52108 MN
+VRd,m =521.08 kN≥VEd =63 kN
+Calculating theAs,req / svalue:
+As,req / s=
+0.063
+434.78·0.477·2.5
+·1002 =1.2151 cm2
+• ForVEd =63 kN andcotθ =1.0:
+VEd =63 kN>V Rd,c =62.51 kN
+Calculating theVRd,m value:
+VRd,m =0.3·0.477·0.528·
+20
+1.0 +1.0
+=0.7555 MN
+VRd,m =755.5kN≥VEd =63 kN
+Calculating theAs,req / svalue:
+As,req / s=
+0.521
+434.78·0.477·1.0
+·1002 =3.037 cm2
+• ForVEd =756 kN andcotθ =1.0:
+VEd =756 kN>V Rd,c =62.51 kN
+VEd =756 kN>V Rd,m =755.5kN
+Shear design not possible, because the cotθ value is fixed and can’t
+SOFiSTiK 2026| Benchmark No. 7 7
+Design of a T -section for Shear
+be iterated.
+• ForVEd =521.10 kN:
+VEd =521.10 kN>V Rd,c =62.51 kN
+VEd =521.10 kN>V Rd,m =521.08 kN
+Thecotθ value is iterated untilVRd,m≥VEd
+• ForVEd =450 kN:
+VEd =450 kN>V Rd,c =62.51 kN
+VEd =450 kN<V Rd,m =521.08 kN
+Calculating theVRd,m value:
+VRd,m =0.3·0.477·0.528·
+20
+2.5 +0.4
+=0.52108 MN
+VRd,m =521.08 kN≥VEd =450 kN
+Calculating theAs,req / svalue:
+As,req / s=
+0.450
+434.78·0.477·2.5
+·1002 =8.679 cm2
+8 Benchmark No. 7| SOFiSTiK 2026
+Design of a T -section for Shear
+5 Conclusion
+This example shows the calculation of the required reinforcement for a T -beam under shear force. It has
+been shown that the results are reproduced with excellent accuracy.
+6 Literature
+[1] EN 1992-1-1: Eurocode 2: Design of concrete structures, Part 1-1: General rules and rules for
+buildings. CEN. 2004.
+SOFiSTiK 2026| Benchmark No. 7 9

@@ -1,0 +1,33 @@
+# SP05 - pilastro rettangolare in flessione deviata (ACI 318-19), caso Pincheira
+# Fonte: casi/validanti/StructurePoint/SP05_biassiale_rettangolare_Pincheira.md; coordinate barre dalla
+# Tabella 1 del PDF (bracci x, y dal baricentro). 16 (x) x 20 (y) in, 10 #8. f'c = 6000 psi (beta1 0.75), fy 60 ksi.
+# Piano imposto: c = 12.50 in, alpha = 43.9 gradi (vedi confronta.py). Riferimento nominale.
+
+code: custom
+materials:
+  c:
+    type: tabulated
+    name: whitney_b1_0.75
+    strains: [-0.003, -0.00075, -0.0007499, 0.0, 1.0]
+    stresses: [-35.1633, -35.1633, 0.0, 0.0, 0.0]
+    compression_pivot: none
+  s: {type: steel, fyk: 413.6856, gamma_s: 1.0, Es: 199948.0, k_hardening: 1.0, eps_su: 0.2, works_in_compression: true}
+section:
+  B: 406.4
+  H: 508.0
+  bulk_material: c
+  n_fibers_y: 200
+  rebars:
+  - {x: 63.5, y: 63.5, As: 509.676, material: s, name: L1}
+  - {x: 63.5, y: 190.5, As: 509.676, material: s, name: L2}
+  - {x: 63.5, y: 317.5, As: 509.676, material: s, name: L3}
+  - {x: 63.5, y: 444.5, As: 509.676, material: s, name: L4}
+  - {x: 203.2, y: 63.5, As: 509.676, material: s, name: L5}
+  - {x: 203.2, y: 444.5, As: 509.676, material: s, name: L6}
+  - {x: 342.9, y: 63.5, As: 509.676, material: s, name: L7}
+  - {x: 342.9, y: 190.5, As: 509.676, material: s, name: L8}
+  - {x: 342.9, y: 317.5, As: 509.676, material: s, name: L9}
+  - {x: 342.9, y: 444.5, As: 509.676, material: s, name: L10}
+demands:
+- {name: D0, N_kN: 0.0, Mx_kNm: 0.0, My_kNm: 0.0}
+output: {generate_moment_curvature: false, generate_polar_ductility: false, generate_3d_moment_curvature: false}

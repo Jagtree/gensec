@@ -1,0 +1,246 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+   <title>Examples &gt; Uniaxial Bending Check</title>
+   <meta name="viewport" content="width=device-width, initial-scale=1">
+   <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />   
+   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+   <meta name="generator" content="Help &amp; Manual" />
+   <meta name="keywords" content="" />
+   <meta name="description" content="The above cross section of a column refers to Example 6.1 in /4/. &nbsp;C30/37 is the concrete class and S450C is the steel grade." />
+   <link type="text/css" href="default.css" rel="stylesheet" />
+   <link type="text/css" href="custom.css" rel="stylesheet" />
+
+   <style TYPE="text/css" media="screen"> 
+      html, body { margin:0; 
+        padding:0; 
+        background: #ffffff; 
+      } 
+      div#printheader { display: none; }
+      #idheader { 
+        width:100%; 
+        height:auto; 
+        padding: 0; 
+        margin: 0;
+        position: fixed;
+        top: 0;
+        z-index: 2;
+      } 
+      /* The "min-height" for "#idheader table" ensures that the (blue) header of the topic
+         has at least the same height as the header of the navigation panel left of it */
+      #idheader table { background: #F0F0F0; min-height: 59px }             
+      #idheader h1 span { color: #000000 }     
+      #idnav {
+        text-align: right;
+        width: 126px;
+        vertical-align: middle;        
+      } 
+      #idnav a { text-decoration: none }
+      #idnav span {
+        display: inline-block;
+        width: 24px;
+        height: 24px;
+        margin-left: 4px;
+        background:url('hm_webhelp_buttons_grey.png') top left no-repeat;
+      } 
+      #idnav a span {
+        background-image:url('hm_webhelp_buttons_black.png');
+      } 
+      #idnav a span:hover {
+        background-image:url('hm_webhelp_buttons_brightblue.png');
+      } 
+      #idnav span.hmbtnprev { background-position: 0 -32px }
+      #idnav span.hmbtnnext { background-position: -24px -32px }
+      #idnav span.hmbtntop  { background-position: -48px -32px }
+      #idnav span.hmbtntoggle  { width: 20px; background-position: -70px -32px }
+      #idnav span.hmbtnprint  { background-position: -88px -32px }
+
+      #callout-table, #overview-table {display:block; position:relative; top:0; left:0;}
+      #callout-icon {display:block; position:absolute; top:-11px; left:-11px;}
+      #callout-icon-flag {display:block; position:absolute; top:-11px; left:-8px;}
+      #callout-table a {text-decoration: none; color: blue;}
+      #callout-table a:visited {text-decoration: none; color: blue;}
+      #overview-table a {text-decoration: none; color: black;}
+      #overview-table a:visited {text-decoration: none; color: black;}
+      #callout-table a:hover, #overview-table a:hover {text-decoration: underline;}       
+      p.help-url { margin: 20px 0 5px 0; text-align: center; font-size: 80%; text-decoration: none }      
+      #switchtoggles { text-align: right; padding: 0 2px 0 0; font-size: 90%; } 
+      .sync-toc { color: #000000; font-size: 8pt; font-weight: normal; display: none; }
+      .sync-toc a { color: #000000; text-decoration: none; font-weight: normal;}
+      .sync-toc a:visited { color: #000000; }
+      .sync-toc a:hover { text-decoration: underline; }
+      a.hmanchor { display: inline-block; margin-top: -4em; padding-top: 4em }	  
+   </style>
+   <style TYPE="text/css" media="print">
+      div#idheader, img.dropdown-toggle-icon, p.help-url { display:none } 
+   </style>
+   <script type="text/javascript" src="jquery.js"></script>
+   <script type="text/javascript" src="helpman_settings.js"></script>
+   <script type="text/javascript" src="helpman_topicinit.js"></script>
+
+   <script type="text/javascript">
+     HMSyncTOC("index.html", "esempio_1.htm");
+   </script>
+   <script type="text/javascript" src="highlight.js"></script>
+   <script type="text/javascript">
+     $(document).ready(function(){highlight();});
+   </script>
+</head>
+<body>
+
+
+<div id="printheader"><h1 class="p_Heading1"><span class="f_Heading1">Uniaxial Bending Check</span></h1>
+</div>
+<div id="idheader">
+<div id="idheaderbg">
+<table style="width:100%;border:none;margin:0px;" cellspacing="0" cellpadding="0"> 
+  <tr>
+    <td class="topichead" style="text-align:left; vertical-align:bottom">
+      <p class="sync-toc">&lt;&lt; <a rel="nofollow" href="index.html?esempio_1.htm" target="_top">Click to Display Table of Contents</a> &gt;&gt;</p>
+      <p class="crumbs"><b>Navigation:</b>&nbsp;
+      
+      <a href="esempi_di_calcolo.htm">Examples</a>&nbsp;&gt;</p>
+   
+      <h1 class="p_Heading1"><span class="f_Heading1">Uniaxial Bending Check</span></h1>
+
+    </td>
+    <td class="topichead" id="idnav">
+      
+      <a href="esempi_di_calcolo.htm" title="Previous Topic"><span class="hmbtnprev"></span></a>
+      <a href="esempi_di_calcolo.htm" title="Parent Chapter"><span class="hmbtntop"></span></a>
+      <a href="uniaxial_bending_design.htm" title="Next Topic"><span class="hmbtnnext"></span></a>
+      
+    </td>
+  </tr>  
+</table>
+</div>
+</div>  
+
+<div id="idcontent"><div id="innerdiv">
+<!-- Ask Internet Explorer 6.users to update their obsolete and dangerous browser --> 
+<!--[if lt IE 7]><div style=' clear: both; height: 59px; padding:0 0 0 15px; position: relative;'><a href="http://windows.microsoft.com/en-US/internet-explorer/products/ie/home?ocid=ie6_countdown_bannercode"><img src="http://storage.ie6countdown.com/assets/100/images/banners/warning_bar_0000_us.jpg" border="0" height="42" width="820" alt="You are using an outdated browser. For a faster, safer browsing experience, upgrade for free today." /></a></div><![endif]-->
+
+<!--ZOOMRESTART-->
+<p class="p_Normal"><span style="width:29px;display:inline-block">&nbsp;</span><img alt="Example_Section 50x100" width="334" height="367" style="margin:0;width:334px;height:367px;border:none" src="hmfile_hash_9bca0f5b.png"/></p>
+<p class="p_Normal">&nbsp;</p>
+<p class="p_Normal">The above cross section of a column refers to Example 6.1 in /<a href="references.htm" class="topiclink">4</a>/. &nbsp;C30/37 is the concrete class and S450C is the steel grade.</p>
+<p class="p_Normal">The concrete design strength is:   &nbsp; &nbsp; &nbsp; &nbsp;f<span style="font-size: 7pt; vertical-align: sub;">cd</span> = <span style="font-family: 'Lucida Sans Unicode','Lucida Grande','Lucida Sans','Arial';">&alpha;</span><span style="font-size: 7pt; vertical-align: sub;">cc</span><span style="font-family: 'Lucida Sans Unicode','Lucida Grande','Lucida Sans','Arial';">&sdot;</span> f<span style="font-size: 7pt; vertical-align: sub;">ck</span> / <span style="font-family: 'Lucida Sans Unicode','Lucida Grande','Lucida Sans','Arial';">&gamma;</span><span style="font-size: 7pt; vertical-align: sub;">c</span> = 0.85 <span style="font-family: 'Lucida Sans Unicode','Lucida Grande','Lucida Sans','Arial';">&sdot;</span> 30 / 1.5 = 17.0 Mpa</p>
+<p class="p_Normal">The steel design yield strength is: &nbsp; &nbsp; &nbsp; &nbsp;f<span style="font-size: 7pt; vertical-align: sub;">yd</span> = f<span style="font-size: 7pt; vertical-align: sub;">yk</span>/ <span style="font-family: 'Lucida Sans Unicode','Lucida Grande','Lucida Sans','Arial';">&gamma;</span><span style="font-size: 7pt; vertical-align: sub;">s</span> = 450/1.15 = 391.3 Mpa</p>
+<p class="p_Normal">The problem is to assess uniaxial moments of resistance under the following axial loads: 600 kN; 2000 kN; 5000 kN; 10000 kN.</p>
+<p class="p_Normal">We want check the same section with the program and compare the results. </p>
+<p class="p_Normal">&nbsp;</p>
+<p class="p_Normal"><span style="font-weight: bold;">INPUT DATA</span></p>
+<p class="p_Normal">&nbsp;</p>
+<p class="p_Normal">Once opened a new calculation (by means the command &quot;New&quot; in the menu File) it is important to control if the default Code setting options agree with those in the given example to compare.</p>
+<p class="p_Normal">In this example we control, in particular, the parameters <span style="font-family: 'Lucida Sans Unicode','Lucida Grande','Lucida Sans','Arial';">&gamma;</span><span style="font-size: 7pt; vertical-align: sub;">c, </span> <span style="font-family: 'Lucida Sans Unicode','Lucida Grande','Lucida Sans','Arial';">&gamma;</span><span style="font-size: 7pt; vertical-align: sub;">s</span> , <span style="font-family: 'Lucida Sans Unicode','Lucida Grande','Lucida Sans','Arial';">&alpha;</span><span style="font-size: 7pt; vertical-align: sub;">cc</span>. The EC2 recommended value of the last parameter <span style="font-family: 'Lucida Sans Unicode','Lucida Grande','Lucida Sans','Arial';">&alpha;</span><span style="font-size: 7pt; vertical-align: sub;">cc </span>is &nbsp;1.00 and it is to change in 0.85 as in the example. If a specific National Annex is selected no change is necessary.</p>
+<p class="p_Normal">&nbsp;</p>
+<p class="p_Normal">&nbsp;</p>
+<p class="p_Normal"><span style="width:29px;display:inline-block">&nbsp;</span><img alt="Example_1_Code_Setting" width="333" height="192" style="margin:0;width:333px;height:192px;border:none" src="example_1_code_setting.png"/></p>
+<p class="p_Normal">&nbsp;</p>
+<p class="p_Normal">The others default code parameters are the same.</p>
+<p class="p_Normal">The filled <a href="dati_generali.htm" class="topiclink">General Data</a> and the pertinent Section Data windows are:</p>
+<p class="p_Normal">&nbsp;</p>
+<p class="p_Normal"><img alt="Example1_general_data" width="245" height="463" style="margin:0;width:245px;height:463px;border:none" src="example1_general_data_zoom69.png"/><span class="f_ImageCaption">  <img alt="Example1_section_data" width="244" height="463" style="margin:0;width:244px;height:463px;border:none" src="example1_section_data_zoom71.png"/></span></p>
+<p class="p_Normal">&nbsp;</p>
+<p class="p_Normal">&nbsp;</p>
+<p class="p_Normal">In the above General Data window we have selected the &quot;Predefined&quot; typology and &quot;Columns&quot; as member characteristics. We left unchanged the default value of Load path (N=cost.) so to calculate bending capacities with assigned values of N taken as constants. The section belongs to a structure not in seismic zone then low ductility class DCL applies (only EC2 rules).</p>
+<p class="p_Normal">In the Section Data window we left the default type of calculation (Check) and typology (Predefined section for uniaxial forces check). In the three combo boxes we selected the shape (rectangular) and the same classes of the materials provided in the example. After setting the actual sizes of the section (50x100) and the covers (5 cm), we simulated the areas of the two row of longitudinal reinforcement A<span style="font-size: 7pt; vertical-align: sub;">s</span> = A'<span style="font-size: 7pt; vertical-align: sub;">s</span> = 50 cm² as obtained by 6+6 bars all with the same fictitious diameter of 32.573 mm.</p>
+<p class="p_Normal">&nbsp;</p>
+<p class="p_Normal"><span style="width:29px;display:inline-block">&nbsp;</span><img alt="Example1_forces" width="238" height="410" style="margin:0;width:238px;height:410px;border:none" src="example1_forces_zoom67.png"/></p>
+<p class="p_Normal">&nbsp;</p>
+<p class="p_Normal">In the above Forces window we assigned, as ULS combinations, the above four axial forces and generic values (300 kNm) for the correspondent moments; this because we want to assess only the bending capacities without compare the actual moments.</p>
+<p class="p_Normal">&nbsp;</p>
+<p class="p_Normal"><span style="font-weight: bold;">RESULTS</span></p>
+<p class="p_Normal">&nbsp;</p>
+<p class="p_Normal">Selecting the Checks tab we obtained the below results window, printed results window (command on the local tab bar) and interaction diagram N-Mx (option in the lower part of this window):</p>
+<p class="p_Normal">&nbsp;</p>
+<p class="p_Normal"><img alt="Example1_checks" width="238" height="429" style="margin:0;width:238px;height:429px;border:none" src="example1_checks_zoom67.png"/><img alt="Example1_domain" width="274" height="301" style="margin:0;width:274px;height:301px;border:none" src="example1_domain_zoom48.png"/></p>
+<p class="p_Normal">&nbsp;</p>
+<p class="p_Normal">&nbsp;</p>
+<p class="p_Normal"><img alt="Example1_print" width="724" height="553" style="margin:0;width:724px;height:553px;border:none" src="example1_print_zoom77.png"/></p>
+<p class="p_Normal"> &nbsp; &nbsp; </p>
+<p class="p_Normal">&nbsp;</p>
+<p class="p_Normal">In the below table the values of ultimate moments M<span style="font-size: 7pt; vertical-align: sub;">Rd</span> obtained in the aforementioned example are compared with the just reported results Mx ult. The differences are very small despite the different methods of calculation:</p>
+<p class="p_Normal">&nbsp;</p>
+<div style="text-align: justify; text-indent: 0; padding: 0 0 0 0; margin: 0 0 0 24px;"><table style="border:none; border-spacing:0; border-collapse:collapse;">
+<tr>
+<td style="vertical-align:top; width:84px; height:19px; padding:2px; border:solid thin #000000;"><p class="p_Normal" style="text-align: center; margin: 0 19px 0 24px;">N<span style="font-size: 7pt; vertical-align: sub;">Ed</span></p>
+<p class="p_Normal" style="text-align: center; margin: 0 19px 0 24px;">(kN)</p>
+</td>
+<td style="vertical-align:top; width:84px; height:19px; padding:2px; border:solid thin #000000;"><p class="p_Normal" style="text-align: center; margin: 0 19px 0 24px;">M<span style="font-size: 7pt; vertical-align: sub;">Rd</span></p>
+<p class="p_Normal" style="text-align: center; margin: 0 19px 0 24px;">(kNm)</p>
+</td>
+<td style="vertical-align:top; width:84px; height:19px; padding:2px; border:solid thin #000000;"><p class="p_Normal" style="text-align: center; margin: 0 19px 0 24px;">M<span style="font-size: 7pt; vertical-align: sub;">x ult</span></p>
+<p class="p_Normal" style="text-align: center; margin: 0 19px 0 24px;">(kNm)</p>
+</td>
+</tr>
+<tr>
+<td style="vertical-align:top; width:84px; height:19px; padding:2px; border:solid thin #000000;"><p class="p_Normal" style="text-align: center; margin: 0 19px 0 24px;">600</p>
+</td>
+<td style="vertical-align:top; width:84px; height:19px; padding:2px; border:solid thin #000000;"><p class="p_Normal" style="text-align: center; margin: 0 19px 0 24px;">2031</p>
+</td>
+<td style="vertical-align:top; width:84px; height:19px; padding:2px; border:solid thin #000000;"><p class="p_Normal" style="text-align: center; margin: 0 19px 0 24px;">2035</p>
+</td>
+</tr>
+<tr>
+<td style="vertical-align:top; width:84px; height:19px; padding:2px; border:solid thin #000000;"><p class="p_Normal" style="text-align: center; margin: 0 19px 0 24px;">2000</p>
+</td>
+<td style="vertical-align:top; width:84px; height:19px; padding:2px; border:solid thin #000000;"><p class="p_Normal" style="text-align: center; margin: 0 19px 0 24px;">2524</p>
+</td>
+<td style="vertical-align:top; width:84px; height:19px; padding:2px; border:solid thin #000000;"><p class="p_Normal" style="text-align: center; margin: 0 19px 0 24px;">2519</p>
+</td>
+</tr>
+<tr>
+<td style="vertical-align:top; width:84px; height:19px; padding:2px; border:solid thin #000000;"><p class="p_Normal" style="text-align: center; margin: 0 19px 0 24px;">5000</p>
+</td>
+<td style="vertical-align:top; width:84px; height:19px; padding:2px; border:solid thin #000000;"><p class="p_Normal" style="text-align: center; margin: 0 19px 0 24px;">2606</p>
+</td>
+<td style="vertical-align:top; width:84px; height:19px; padding:2px; border:solid thin #000000;"><p class="p_Normal" style="text-align: center; margin: 0 19px 0 24px;">2582</p>
+</td>
+</tr>
+<tr>
+<td style="vertical-align:top; width:84px; height:19px; padding:2px; border:solid thin #000000;"><p class="p_Normal" style="text-align: center; margin: 0 19px 0 24px;">10000</p>
+</td>
+<td style="vertical-align:top; width:84px; height:19px; padding:2px; border:solid thin #000000;"><p class="p_Normal" style="text-align: center; margin: 0 19px 0 24px;">1000</p>
+</td>
+<td style="vertical-align:top; width:84px; height:19px; padding:2px; border:solid thin #000000;"><p class="p_Normal" style="text-align: center; margin: 0 19px 0 24px;">986</p>
+</td>
+</tr>
+</table>
+</div>
+<p style="line-height: 1.20; margin: 0 0 0 24px;"><span style="font-size: 10pt; font-family: Arial,Helvetica,sans-serif; color: #000000;">&nbsp;</span></p>
+
+<!--ZOOMSTOP-->
+</div></div>
+<script type="text/javascript">
+
+
+  $(document).ready(function(){
+    $(window).bind('resize', function() {
+      var y = $('#idheader').height(); 
+      $('#idcontent').css('margin-top', y);
+      var par = window.parent;
+      if ($( par ).width() <= $( window ).width()+20) {
+        $('#idheader').css('position', 'relative');
+        $('#idcontent').css('margin-top', 0);
+        $('#idbacktotop').css('display', 'block');
+        $('.hmanchor').css('margin-top', -20);
+	$('.hmanchor').css('padding-top', 20);
+      }
+      else {
+        $('#idheader').css('position', 'fixed');
+        $('#idcontent').css('margin-top', $('#idheader').height());
+        $('#idbacktotop').css('display', 'none');
+        $('.hmanchor').css('margin-top', -y-20);
+	$('.hmanchor').css('padding-top', y+20);
+      }
+    });
+    
+    $(window).resize(); //trigger event for initially small displays
+  });
+
+if ((!parent.hmNavigationFrame) && (parent.location) && (parent.location.href)) { $('.sync-toc').show();$('p.crumbs').hide();}
+
+</script>
+</body>
+</html>

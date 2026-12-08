@@ -1,0 +1,808 @@
+   
+    
+Manual Design Procedure for Columns and Walls with Biaxial Bending (ACI 318-11/14/19) 
+ 
+ 
+ 
+ 
+
+   
+  Version: July-25-2022  
+Manual Design Procedure for Columns and Walls with Biaxial Bending (ACI 318-11/14/19) 
+Biaxial bending of columns occurs when the loading causes bending simultaneously about both principal axes. The 
+commonly encountered case of such loading occurs in corner columns. Corner and other columns exposed to known 
+moments about each axis simultaneously should be designed for biaxial bending and axial load. 
+A uniaxial interaction diagram defines the load-moment strength along a single plane of a section under an axial load 
+P and a uniaxial moment M. The biaxial bending resistance of an axially loaded column can be represented 
+schematically as a surface formed by a series of uniaxial interaction curves drawn radially from the P axis. Data for 
+these intermediate curves are obtained by varying the angle o f the neutral axis (for assumed strain configurations) 
+with respect to the major axes. 
+The difficulty associated with the determination of the strength of reinforced columns subjected to combined axial 
+load and biaxial bending is primarily an arithmetic one. The bending resistance of an axially loaded column about a 
+particular skewed axis is  determined through iterations involving simple but lengthy calculations. These extensive 
+calculations are compounded when optimization of the reinforcement or cross -section is sought. 
+This example demonstrate s the determination of a column section capacity (Pn, Mnx and Mny) required to resist the 
+following factored load and moments: P u = 1200 kips, M ux = 300 kip -ft, and M uy = 125 kip -ft utilizing the most 
+commonly used approximate manual design procedures and the exact design procedure. The following approximate 
+procedures are discussed in this example: 
+1. Bresler Reciprocal Load Method 
+2. Bresler Load Contour Method 
+3. PCA Load Contour Method 
+Figure 1 shows the reinforced concrete square column cross section under consideration. The calculated approximate 
+values are compared with the exact hand calculated values and automated results obtained from  the spColumn 
+engineering software program from StructurePoint formerly the PCA engineering Software Group . The steps to 
+develop the three-dimensional failure surface (3D interaction diagram) using spColumn is shown in detail as well. 
+ 
+Figure 1 – Reinforced Concrete Column Cross-Section  
+
+   
+  Version: July-25-2022  
+Contents 
+Solution – Manual Design Procedure ............................................................................................................................ 3 
+1. Bresler Reciprocal Load Method ............................................................................................................................. 7 
+1.1. Theory ............................................................................................................................................................... 7 
+1.2. Calculations ....................................................................................................................................................... 8 
+2. Bresler Load Contour Method ................................................................................................................................ 10 
+2.1. Theory ............................................................................................................................................................. 10 
+2.2. Calculations ..................................................................................................................................................... 11 
+3. PCA Load Contour Method ................................................................................................................................... 13 
+3.1. Theory ............................................................................................................................................................. 13 
+3.2. Calculations ..................................................................................................................................................... 17 
+4. Exact Biaxial Bending-Axial Interaction Method .................................................................................................. 19 
+4.1. Theory ............................................................................................................................................................. 19 
+4.2. Calculations ..................................................................................................................................................... 19 
+5. Column Biaxial Bending Interaction Diagram – spColumn Software ................................................................... 22 
+6. Summary and Comparison of Results .................................................................................................................... 36 
+7. Conclusions & Observations .................................................................................................................................. 37 
+ 
+  
+  
+ 
+   
+1 
+  
+Code 
+Building Code Requirements for Structural Concrete (ACI 318-11) and Commentary (ACI 318R-11) 
+Building Code Requirements for Structural Concrete (ACI 318-14) and Commentary (ACI 318R-14) 
+Building Code Requirements for Structural Concrete (ACI 318-19) and Commentary (ACI 318R-19) 
+References 
+• Notes on ACI 318 -11 Building Code Requirements for Structural Concrete, Twelfth Edition, 2013 Portland 
+Cement Association, Example 7.8 (this reference will be referred as “PCA Notes” in the rest of this document) 
+• spColumn Engineering Software Program Manual v10.00, STRUCTUREPOINT, 2021 
+• “Biaxial Bending Interaction Diagrams for Square Reinforced Concrete Column Design (ACI 318 -19)” Design 
+Example, STRUCTUREPOINT, 2022 
+• “Biaxial Bending Interaction Diagrams for Rectangular Reinforced Concrete Column Design (ACI 318 -19)” 
+Design Example, STRUCTUREPOINT, 2022 
+• “Biaxial Bending Interaction Diagrams for C-Shaped Concrete Core Wall Design (ACI 318-19)” Design Example, 
+STRUCTUREPOINT, 2022 
+• “Biaxial Bending Interaction Diagrams for Spiral Reinforced Circular Concrete Column Design (ACI 318 -19)” 
+Design Example, STRUCTUREPOINT, 2022 
+• Pannell, F. N., “The Design of Biaxially Loaded Columns by Ultimate Load Methods,” Magazine of Concrete 
+Research, London, July 1960, pp. 103-104. 
+• Pannell, F. N., “Failure Surfaces for Members in Compression and Biaxial Bending,” ACI Journal, Proceedings 
+Vol. 60, January 1963, pp. 129-140. 
+• Bresler, Boris, “Design Criteria for Reinforced Columns under Axial Load and Biaxial Bending,” ACI Journal, 
+Proceedings Vol. 57, November 1960, pp. 481-490, discussion pp. 1621-1638. 
+• Furlong, Richard W., “Ultimate Strength of Square Columns under Biaxially Eccentric Loads,” ACI Journal, 
+Proceedings Vol. 58, March 1961, pp. 1129-1140. 
+• Meek, J. L., “Ultimate Strength of Columns with Biaxially Eccentric Loads,” ACI Journal, Proceedings Vol., 60, 
+August 1963, pp. 1053-1064. 
+• Aas-Jakobsen, A., “Biaxial Eccentricities in Ultimate Load Design,” ACI Journal, Proceedings Vol. 61, March 
+1964, pp. 293-315. 
+• Ramamurthy, L. N., “Investigation of the Ultimate Strength of Square and Rectangular Columns under Biaxially 
+Eccentric Loads,” Symposium on Reinforced Concrete Columns, American Concrete Institute, Detroit, MI, 1966, 
+pp. 263-298. 
+   
+2 
+  
+• Capacity of Reinforced Rectangular Columns Subject to Biaxial Bending , Publication EB011D, Portland Cement 
+Association, Skokie, IL, 1966. 
+• Biaxial and Uniaxial Capacity of Rectangular Columns , Publication EB031D, Portland Cement Association, 
+Skokie, IL, 1967. 
+ 
+Design Data 
+fc’ = 5000 psi 
+fy = 60000 psi 
+Cover = 2.0 in. 
+Reinforcement = 4 #11 
+Column dimensions and reinforcement locations are shown in Figure 2. 
+ 
+Figure 2 – Reinforced Concrete Column Cross-Section and Reinforcement Locations 
+  
+
+   
+3 
+  
+Solution – Manual Design Procedure  
+The nominal strength of a section under biaxial bending and compression is a function of three variables P n, Mnx and 
+Mny which may be expressed in terms of an axial load acting at eccentricities ex = Mny/Pn and ey = Mnx/Pn as shown in 
+Figure 3. A failure surface may be described as a surface produced by plotting the failure load P n as a function of its 
+eccentricities ex and ey, or of its associated bending moments M ny and Mnx. Three types of failure surfaces have been 
+defined. The basic surface S 1 is defined by a function which is dependent upon the variables P n, ex and ey, as shown 
+in Figure 4(a). a reciprocal surface can be derived from S 1 in which the reciprocal of the nominal axial load P n is 
+employed to produce the surface S 2 (1/Pn, ex, ey) as illustrated in Figure 4(b). the third type of failure surface, shown 
+in Figure 4(c), is obtained by relating the nominal axial load Pn to the moments Mnx and Mny to produce surface S3 (Pn, 
+Mnx, M ny). Failure surface S 3 is the three -dimensional extension of the uniaxial interaction diagram previously 
+described. A number of investigators  have made approximations for both the S 2 and S 3 failure surfaces for use in 
+design and analysis. An explanation of these methods used in current practice  is given below. 
+ 
+Figure 3 – Notation for Biaxial Loading 
+ 
+ 
+Figure 4 – Failure Surfaces 
+ 
+  
+
+   
+4 
+  
+The following outlines the approximate manual design procedure proposed by the reference to estimate the capacity 
+of column or wall sections subjected to combined axial load and biaxial bending moments. The procedure is comprised 
+of four key steps where the fourth step covers the approximate biaxial methods.  
+STEP A) Choose the value of β at 0.65 or use Figures 7-15 and 7-16 in Chapter 7 in PCA Notes to make an estimate. 
+ 
+Figure 5 – Sample of Figure 7-15 (Biaxial Design Constants - 4 Bar Arrangement) 
+For this example, assume β = 0.65 and compression-controlled behavior 
+0.65=
+ PCA Notes (Chapter 7 Eq. 17) 
+The minimum required strengths equal to: 
+_
+1200 1846 kips0.65un req PP = = =
+ 
+_
+300 461.5 kip-ft0.65uxnx req MM = = =
+ 
+_
+125 192.3 kip-ft0.65uyny req MM  ==
+ 
+STEP B) If Mny_req/Mnx_req is greater than b/h, use Eq. (17) in Chapter 7 in PCA Notes to calculate an approximate 
+equivalent uniaxial moment strength Mnoy_req. If Mny_req /Mnx_req is less than b/h, use Eq. (20) in Chapter 7 
+in PCA Notes to calculate an approximate equivalent uniaxial moment strength Mnox_req. 
+
+   
+5 
+  
+_ _ _
+1
+nx req ny req noy req
+bM M M h  −  + 
+ PCA Notes (Chapter 7 Eq. 17) 
+_ _ _
+1
+nx req ny req nox req
+hM M M b  −+    
+ PCA Notes (Chapter 7 Eq. 20) 
+_
+_
+192.3 240.42 1.00461.5 24ny reqnx reqM bMh = =  = =
+→ Use Eq. 20 
+_
+24 1 0.65461.5 192.3 565.1 kip-ft24 0.65nox reqM − +   = 
+ PCA Notes (Chapter 7 Eq. 20) 
+STEP C) Design the section using any suitable approximate or exact m ethod for uniaxial bending with axial load to 
+provide an axial load strength Pn_req and an equivalent uniaxial moment strength M noy_req or Mnox_req.  
+In this example, the exact calculations of column strength for uniaxial bending with axial load is used . 
+Complete details about this procedure is provided  in “Interaction Diagram - Tied Reinforced Concrete 
+Column Design Strength (ACI 318-19)” design example. Using the same procedure explained in the design 
+example (Summarized in Figure 6), a 24 in. square column with 4 #11 bars provides the following capacities: 
+Pn = 1846 = Pn_req 
+Mnox = 682.8 kip-ft > Mnox_req = 565.1 kip-ft 
+∴ The section is adequate with this reinforcement for (P n_req, Mnox_req). 
+ 
+  
+   
+6 
+  
+ 
+ 
+ 
+Figure 6 – Column Section Capacity Interaction Diagram (spColumn) 
+ 
+STEP D) Verify the suitability of the chosen section by any one of the following four methods: 
+1. Bresler Reciprocal Load Method. 
+2. Bresler Load Contour Method. 
+3. PCA Load Contour Method. 
+4. Exact Biaxial Bending-Axial Interaction Method.  
+
+   
+7 
+  
+1. Bresler Reciprocal Load Method 
+1.1. Theory 
+This method approximates the ordinate 1/Pn on the surface S2 (1/Pn, ex, ey) by a corresponding ordinate 1/Pn′ on 
+the plane S′ 2 (1/ Pn′, ex, ey), which is defined by the characteristic points A, B and C, as indicated in Figure 7. 
+For any particular cross -section, the value P o (corresponding to point C) is the load strength under pure axial 
+compression; P ox (corresponding to point B) and P oy (corresponding to point A) are the load strengths under 
+uniaxial eccentricities ey and ex, respectively. Each point on the true surface is approximated by a different plane; 
+therefore, the entire surface is approximated using an infinite number of planes.  
+ 
+Figure 7 – Reciprocal Load Method 
+The general expression for axial load strength for any values of e x and ey is as follows: 
+1
+1 1 1n
+ox oy o
+P
+P P P
+=
++−
+ PCA Notes (Chapter 7 Eq. 7) 
+where 
+Pox = Maximum uniaxial load strength of the column with a moment of M nx_req = Pn_req x ey 
+Poy = Maximum uniaxial load strength of the column with a moment of M ny_req = Pn_req x ex 
+Po = Maximum axial load strength with no applied moments 
+This equation is simple in form and the variables are easily determined. Axial load strengths P o, Pox, and Poy are 
+determined using the method presented  in “Interaction Diagram - Tied Reinforced Concrete Column Design 
+
+   
+8 
+  
+Strength (ACI 318-19)” design example. Experimental results have shown the above equation to be reasonably 
+accurate when flexure does not govern design. The equation should only be used when: 
+'0.1n c gP f A  
+ PCA Notes (Chapter 7 Eq. 8) 
+1.2. Calculations 
+Check if flexure does not govern design: 
+'0.1n c gP f A  
+ PCA Notes (Chapter 7 Eq. 8) 
+( )
+'1846 kip 0.1 0.1 5000 24 24 288 kipn c gP f A=    =    =
+  (O.K.) 
+Po, Pox, and Poy need to be determined to use this method: 
+( )
+'0.85o c g st y stP f A A f A=   − + 
+  
+( ) ( )0.85 5000 24 24 4 1.56 60000 4 1.56 2796 kipoP =    −  +   =
+ 
+Pox is the uniaxial load strength when only Mnx_req acts on the column. As shown in Figure 8, for Mnx_req = 461.5 
+kip-ft, Pox equals to 2241 kip. 
+ 
+Figure 8 – Column Uniaxial Interaction Diagram (Pnox and Mnx_req) 
+Similarly, P oy is the uniaxial load strength when only M ny_req acts on the column. As shown in Figure 9, for 
+Mny_req = 192.3 kip-ft, Poy equals to 2579.5 kip. 
+
+   
+9 
+  
+ 
+Figure 9 – Column Uniaxial Interaction Diagram (Pnoy and Mny_req) 
+Note that both Pox (2241 kip) and Poy (2579.5 kip) are greater than the balanced axial force (1049.2 kip), so that 
+the section is compression-controlled.  
+Using the values above, the axial load strength equals to: 
+1
+1 1 1n
+ox oy o
+P
+P P P
+=
++−
+ PCA Notes (Chapter 7 Eq. 7) 
+1 2100.0 kip > 1846 kip1 1 1
+2241.0 2579.5 2796.0
+nnPP= = =
++−
+ (O.K.) 
+  
+
+   
+10 
+  
+2. Bresler Load Contour Method 
+2.1. Theory 
+In this method, the surface S 3 (Pn, Mnx, Mny) is approximated by a family of curves corresponding to constant 
+values of Pn. These curves, as illustrated in Figure 10, may be regarded as “load contours”.  
+ 
+Figure 10 – Bresler Load Contours for Constant Pn on Failure Surface S3 
+The general expression for these curves can be approximated by a nondimensional interaction equation of the 
+form: 
+1.0
+nynx
+nox noy
+MM
+MM
+
+ +=  
+ PCA Notes (Chapter 7 Eq. 9) 
+where 
+Mnx = The nominal biaxial moment strength in the direction of x axis  
+Mny = The nominal biaxial moment strength in the direction of y axis  
+Mnox = The nominal uniaxial moment strength about the x-axis 
+Mnoy = The nominal uniaxial moment strength about the y-axis 
+Note that (Mnx and M ny) are the vectorial equivalent of the nominal uniaxial moment M n. The values of the 
+exponents α and β are a function of the amount, distribution and location of reinforcement, the dimensions of 
+
+   
+11 
+  
+the column, and the strength and elastic properties of the steel and concrete. Bresler indicates that it is reasonably 
+accurate to assume that α = β; therefore, the previous equation becomes (shown graphically in Figure 11): 
+1.0
+nynx
+nox noy
+MM
+MM
+
+ +=  
+ PCA Notes (Chapter 7 Eq. 10) 
+ 
+Figure 11 – Interaction Curves for Bresler Load Contour Method 
+When using the previous equation or figure, it is still necessary to determine the α value for the cross -section 
+being designed. Bresler indicated that, typically, α varied from 1.15 to 1.55, with a value of 1.5 being reasonably 
+accurate for most square and rectangular sections having uniformly distributed reinforcement.  
+With α set at unity, the interaction equation becomes linear: 
+1.0
+nynx
+nox noy
+MM
+MM +=
+ PCA Notes (Chapter 7 Eq. 11) 
+The previous equation would always yield conservative results since it underestimates the column 
+capacity, especially for high axial loads or low percentages of reinforcement. It should only be used 
+when: 
+'0.1n c gP f A  
+ PCA Notes (Chapter 7 Eq. 12) 
+2.2. Calculations 
+The reference conservatively selected α = 1.0 due to a lack of available data. Check if flexure does not govern 
+design: 
+'0.1n c gP f A  
+ PCA Notes (Chapter 7 Eq. 12) 
+( )
+'1846 kip 0.1 0.1 5000 24 24 288 kipn c gP f A=    =    =
+ (No Good) 
+
+   
+12 
+  
+Although 
+'0.1n c gP f A   , t he reference decided to carry out the necessary calculations for illustration 
+purposes.  
+Since the section is symmetrical: 
+682.8 kip-ftnox noyMM ==
+(Figure 6) 
+Using the interaction equation becomes linear: 
+1.0
+nynx
+nox noy
+MM
+MM +=
+ PCA Notes (Chapter 7 Eq. 11) 
+ 
+__ 461.5 192.3 0.96 1.0682.8 682.8nx req ny req ny nxnox noy nox noyM M M MM M M M+ = + =  = +  (O.K.) 
+ 
+  
+   
+13 
+  
+3. PCA Load Contour Method 
+3.1. Theory 
+The PCA approach described below was developed as an extension of the Bresler Load Contour Method. The 
+Bresler interaction equation was chosen as the most viable method in terms of accuracy, practicality, and 
+simplification potential. 
+A typical Bresler load contour for a certain Pn is shown in the following Figure 12. In the PCA method, point B 
+is defined such that the nominal biaxial moment strengths M nx and Mny at this point are in the same ratio as the 
+uniaxial moment strengths Mnox and Mnoy. Therefore, at point B (Mnx / Mny = Mnox / Mnoy). 
+ 
+Figure 12 – Load Contour of Failure Surface S3 along Plane of Constant Pn 
+When the load contour of Figure 12 is nondimensionalized, it takes the form shown in Figure 13, and the point 
+B will have x and y coordinates of β. When the bending resistance is plotted in terms of the dimensionless 
+parameters Pn/Po, Mnx/Mnox, Mny/Mnoy (the latter two designated as the relative moments), the generated failure 
+surface S4 (P n/Po, M nx/Mnox, M ny/Mnoy) assumes the typical shape shown in Figure 14. The advantage of 
+expressing the behavior in relative terms is that the contours of the surface ( Figure 13) - i.e., the intersection 
+formed by planes of constant P n/Po and the surface  - can be considered for design purposes to be symmetrical 
+about the vertical plane bisecting the two coordinate planes. Even for sections that are rectangular or have 
+unequal reinforcement on the two adjacent faces, this approximation yields values sufficien tly accurate for 
+design. 
+ 
+Figure 13 – Nondimensional Load Contour at Constant Pn 
+
+   
+14 
+  
+ 
+Figure 14 – Nondimensional Load Contour at Constant Pn 
+The reference obtained t he relationship between α from Eq. (10) and β by substituting the coordinates of point 
+B from Figure 11 into Eq. (10), and solving for α in terms of β. This yields: 
+log 0.5
+log =
+ 
+Thus, Eq. (10) may be written as: 
+log 0.5log 0.5
+loglog
+1.0
+nynx
+nox noy
+MM
+MM
+
+    +=  
+ PCA Notes (Chapter 7 Eq. 14) 
+For design convenience, a plot of the curves generated by Eq. (14) for nine values of β are given in Figure 15. 
+Note that when β = 0.5, its lower limit, Eq. (14) is a straight line joining the points at which the relative moments 
+equal 1.0 along the coordinate planes. When β = 1.0, its upper limit, Eq. (14) is two lines, each of which is 
+parallel to one of the coordinate planes. 
+ 
+Figure 15 – Biaxial Moment Strength Relationship 
+
+   
+15 
+  
+β is dependent primarily on the ratio Pn/Po and to a lesser, though still significant extent, on the bar arrangement, 
+the reinforcement index ω and the strength of the reinforcement as shown in Figure 16. 
+ 
+Figure 16 – Biaxial Design Constants 
+Rapid and easy convergence to a satisfactory section can be achieved by approximating the curves in Figure 15 
+by two straight lines intersecting at the 45 ° line, as shown in Figure 17. 
+ 
+Figure 17 – Bilinear Approximation of Nondimensionalized Load Contour  
+
+   
+16 
+  
+By simple geometry, it can be shown that the equation of the upper lines is:  
+1 1.0  for   ny ny noynx
+nox noy nx nox
+M M MM
+M M M M
+
+
+ − + = 
+ PCA Notes (Chapter 7 Eq. 15) 
+which can be restated for design convenience as follows: 
+1   noynx ny noy
+nox
+MM M MM   −  + = 
+ PCA Notes (Chapter 7 Eq. 16) 
+For rectangular sections with reinforcement equally distributed on all faces, Eq. (16) can be approximated by:  
+1   nx ny noybM M Mh  −  +  
+ PCA Notes (Chapter 7 Eq. 17) 
+The equation of the lower line of Figure 17 is: 
+1 1.0  for   ny ny noynx
+nox noy nx nox
+M M MM
+M M M M
+
+
+ −+  = 
+ PCA Notes (Chapter 7 Eq. 18) 
+1   noxnx ny nox
+noy
+MM M M M   −+   =  
+ PCA Notes (Chapter 7 Eq. 19) 
+For rectangular sections with reinforcement equally distributed on all faces, 
+1   nx ny nox hM M M b  −+     
+ PCA Notes (Chapter 7 Eq. 20) 
+In design Eqs. (17) and (20), the ratio b/h or h/b must be chosen and the value of β must be assumed. For lightly 
+loaded columns, β will generally vary from 0.55 to about 0.70. Hence, a value of 0.65 for β is generally a good 
+initial choice in a biaxial bending analysis. 
+  
+   
+17 
+  
+3.2. Calculations 
+Po, Mnox, Mnoy and β need to be determined to use this method: 
+( )
+'0.85o c g st y stP f A A f A=   − + 
+  
+( ) ( )0.85 5000 24 24 4 1.56 60000 4 1.56 2796 kipoP =    −  +   =
+ 
+Since the section is symmetrical: 
+682.8 kip-ftnox noyMM ==
+(Figure 6) 
+β can be determined using Po, ρg and the biaxial design constants figure: 
+1846 0.662796noPP ==
+ 
+'
+0.011 60000 0.135000gy c ff  = = =
+, where 
+4 1.56 0.01124 24stg Abh = = =  
+β = 0.66 (Figure 18): 
+ 
+Figure 18 – Biaxial Design Constants (4 Bar Arrangement) 
+  
+
+   
+18 
+  
+Using the accurate equation (equation 14): 
+log 0.5log 0.5
+loglog
+1.0
+nynx
+nox noy
+MM
+MM
+
+    +=  
+ PCA Notes (Chapter 7 Eq. 14) 
+log 0.5 log 0.5log 0.5 log 0.5
+log loglog log__nx req ny req ny nx
+nox noy nox noy
+M M M M
+M M M M
+
+                            +  +                 
+ 
+log 0.5 log 0.5
+log 0.66 log 0.66461.5 192.3 0.52 0.12 0.64 1.0682.8 682.8
+   
+   
+       + = + =       
+ (O.K.) 
+Using bilinear approximation (Eqs. 15 and 18): 
+_
+_
+192.3 682.80.42 1.00461.5 682.8ny req noynx req noxMMMM = =  = =
+ 
+∴ Eq. 18 should be used 
+1 1.0  for   ny ny noynx
+nox noy nx nox
+M M MM
+M M M M
+
+
+ −+  = 
+ PCA Notes (Chapter 7 Eq. 18) 
+__ 11nx req ny req ny nx
+nox noy nox noy
+M M M M
+M M M M
+
+
+   −−+   +       
+ 
+461.5 192.3 1 0.66 0.676 0.145 0.82 1.0682.8 682.8 0.66 −+  = + = 
+ (O.K.) 
+  
+   
+19 
+  
+4. Exact Biaxial Bending-Axial Interaction Method 
+4.1. Theory 
+In a reinforced concrete column, the exact calculations of section capacity (axial force biaxial moment strengths) 
+involves a trial-and-error process for calculating the neutral axis depth and angle α. The steps to calculate biaxial 
+flexural strength of a rectangular reinforced concrete column for a given nominal axial strength are as follows: 
+1. Assuming a value for the angle of the neutral axis (α) and the neutral axis depth (c) and calculating the 
+strain values in each reinforcement layer 
+2. Calculating the forces values in the concrete (
+cC )and reinforcement layers (
+siF )  
+3.  Calculating Pn, Mnx and Mny using the following equations 
+n c sP C F=+ 
+  
+10
+122
+n
+nx c si i c
+i
+hhM C y F y =
+=
+   =  − +  −        
+ 
+10
+122
+n
+cny c si i
+i
+bbM C x F x =
+=
+   =  − +  −        
+ 
+The procedure above should be repeated until the calculated 
+nP  is equal to the given 
+nP .  
+The difficulty associated with the determination of the strength of reinforced columns subjected to combined 
+axial load and biaxial bending is primarily an arithmetic one. The bending resistance of an axially loaded column 
+about a particular skewed axis is determined through iterations involving simple but lengthy calculations. These 
+extensive calculations are compounded when optimization of the reinforcement or cross -section is sought. 
+4.2. Calculations 
+Figure 19 summarizes the exact calculations procedure to determine column section capacity subjected to axial 
+load and biaxial bending moments. This procedure is illustrated in detail in several design examples published 
+by StructurePoint: 
+• Biaxial Bending Interaction Diagrams for Square Reinforced Concrete Column Design (ACI 318 -19) 
+• Biaxial Bending Interaction Diagrams for Rectangular Reinforced Concrete Column Design (ACI 318 -19) 
+• Biaxial Bending Interaction Diagrams for C-Shaped Concrete Core Wall Design (ACI 318-19) 
+• Biaxial Bending Interaction Diagrams for Spiral Reinforced Circular Concrete Column Design (ACI 318 -
+19) 
+ 
+   
+20 
+  
+ 
+Figure 19 – Column Biaxial Bending – Axial Interaction Exact Method. 
+ 
+
+   
+21 
+  
+Following the procedure described above: 
+25.11in.c=
+ 
+25.24 =
+ 
+_1846 kipn c s n reqP C F P= + = =
+ (O.K.) 
+_
+1
+608 kip-ft 461.5 kip-ft22
+n
+nx c si i nx req c
+i
+hhM C y F y M
+=
+   =  − +  − =  =       
+ (O.K.) 
+_
+1
+245.4 kip-ft 192.3 kip-ft22
+n
+cny c si i ny req
+i
+bbM C x F x M
+=
+   =  − +  − =  =       
+ (O.K.) 
+ 
+  
+   
+22 
+  
+5. Column Biaxial Bending Interaction Diagram – spColumn Software 
+spColumn is a StructurePoint software program that performs the analysis and design of reinforced concrete 
+sections subjected to axial force combined with uniaxial or biaxial bending. Using the provisions of the Strength 
+Design Method and Unified Design Provisions , slenderness considerations are used for moment magnification 
+due to second order effect (P-Delta) for sway and non-sway frames.  
+For biaxial runs, the values of maximum compressive axial load capacity and maximum tensile load capacity are 
+computed. These two values set the range within which the moment capacities are computed for a predetermined 
+number of axial load values. For each  level of axial load, the section is rotated in 10 -degree increments from 0 
+degrees to 360 degrees and the M x and My moment capacities are computed. Thus, for each level of axial load, 
+an Mx-My contour is developed. Repeating this for the entire range of a xial loads, the three -dimensional failure 
+surface is computed. A three-dimensional visualization of the resulting entire nominal and factored failure surface 
+is provided to support enhanced understanding of the section capacity. 
+The “biaxial” feature allows the user to investigate the P -M interaction diagrams, the M x-My moment contour 
+plots, as well as the 3D failure surface for even the most irregular column and shear wall sections quickly, simply, 
+and accurately. 
+For this column section, we ran in investigation mode with “biaxial” option for “Run Axis” using the ACI 318 -
+19. 
+   
+23 
+  
+ 
+Figure 20 – spColumn Interface 
+
+   
+24 
+  
+ 
+Figure 21 – spColumn Model Editor 
+
+   
+25 
+  
+ 
+Figure 22 – Defining Loads / Modes (spColumn) 
+  
+
+   
+26 
+  
+ 
+Figure 23 – Column Section Mnx-Mny Contour at Pn = 1846 kip (spColumn) 
+  
+(461.5, 192.3) 
+(565.1, 0.0) 
+Nominal Biaxial Load 
+Equivalent Uniaxial Load 
+   
+27 
+  
+
+   
+28 
+  
+
+   
+29 
+  
+
+   
+30 
+  
+Capacity reduction factors set to 1.0 in spColumn input for illustration purposes  
+   
+31 
+  
+
+   
+32 
+  
+
+   
+33 
+  
+
+   
+34 
+  
+
+   
+35 
+  
+ 
+  
+
+   
+36 
+  
+6. Summary and Comparison of Results 
+Figure 24 shows Mx-My contour generated by spColumn (exact solution). The approximate results obtained by 
+Bresler Load Contour Method and PCA Load Contour Method are superimposed for comparison. There is very 
+good agreement between the spColumn solution and the PCA curve while the Bresler curve yields straight 
+segments given the conservative assumption of (α = 1.0). 
+The nominal biaxial load (P n, Mnx, Mny) is represented by Point 1 shown in the diagram. It is located inside all 
+three curves indicating the column section is adequate according to all methods. Point 2 represents the equivalent 
+uniaxial strength (Pn, Mnox). 
+ 
+Figure 24 – Column Section Mnx-Mny Contour at Pn = 1846 kip (spColumn Diagrams Module)  
+
+   
+37 
+  
+7. Conclusions & Observations 
+The analysis of the reinforced concrete section performed by spColumn conforms to the provisions of the Strength 
+Design Method and Unified Design Provisions with all conditions of strength satisfying the applicable conditions 
+of equilibrium and strain compatibility. 
+ 
+In most building design calculations, such as the examples shown for flat plate or flat slab concrete floor systems, 
+all building columns may be subjected to biaxial bending ( Mx and M y) due to lateral effects and unbalanc ed 
+moments from both directions of analysis. This require s an investigation of the column P -Mx-My interaction 
+diagram (3D failure surface) in two directions simultaneously (axial force interaction with biaxial bending).  
+ 
+This example shows a detailed comparison between exact hand solution, spColumn software results and the most 
+commonly used approximate methods needed to design reinforced concrete column subjected to a combined axial 
+force and biaxial bending moments . The approximate methods provide conservative solution in most cases and 
+require tedious calculations to obtain the equivalent uniaxial capacities and other parameters. Additionally, 
+performing exact solution manually to design column section subjected to a combined axial force and biaxial 
+bending moments is tedious and challenging for engineers and the use of a computer aid can save time and 
+eliminate errors. StucturePoint’s spColumn program can, quickly, simply and accurately design and generate the 
+three-dimensional failure surface (interaction diagram) for all commonly encountered column, beam  or wall 
+sections in addition to highly complex and irregular cross-sections. 
+ 
+   
+38 
+  
+ 
+Figure 25 – Interaction Diagram in Two Directions (Biaxial) (spColumn)  
+
+   
+39 
+  
+The spColumn “Diagrams” module  is a powerful tool especially for investigating interaction diagrams (failure 
+surfaces) for column s and walls  sections subjected to a combined axial force and biaxial bending moment s. Th e 
+module allows the user to view and analyze 2D interaction diagrams and contours along with 3D failure surfaces in a 
+multi viewport environment. Figure 26 shows three views of: 
+1. P-M interaction diagram cut at angle of 23º 
+2. Mx-My interaction diagram cut at axial load of 1846.0 kip in compression 
+3. A 3D failure surface (interaction diagram) showing the points calculated in this example. 
+Figure 27 and Figure 28 show 3D visualization of failure surface with a horizontal and vertical plane cut, respectively. 
+   
+40 
+  
+ 
+Figure 26 – Diagrams Module (spColumn) 
+
+   
+41 
+  
+ 
+Figure 27 – 3D Visualization of Failure Surface with a Horizontal Plane Cut at P = 1846.0 kip (spColumn) 
+
+   
+42 
+  
+ 
+Figure 28 – 3D Visualization of Failure Surface with a Vertical Plane Cut at 23º (spColumn) 
+
+   
+43 
+  
+ 
+Figure 29 – 3D Visualization of Failure Surface with a Vertical Plane Cut at 0º (spColumn) 

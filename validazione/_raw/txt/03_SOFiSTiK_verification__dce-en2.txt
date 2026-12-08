@@ -1,0 +1,236 @@
+Benchmark Example No. 2
+Design of a Rectangular CS for Bending
+SOFiSTiK| 2026
+VERiFiCATiON
+DCE-EN2 Design of a Rectangular CS for Bending
+VERiFiCATiON Manual, Service Pack 2026-6 Build 29
+Copyright © 2026 by SOFiSTiK AG, Nuremberg, Germany.
+SOFiSTiK AG
+HQ Nuremberg Office Garching
+Flataustraße 14 Parkring 2
+90411 N¨urnberg 85748 Garching bei M ¨unchen
+Germany Germany
+T +49 (0)911 39901-0 T +49 (0)89 315878-0
+F +49(0)911 397904 F +49 (0)89 315878-23
+info@sofistik.com
+www.sofistik.com
+This manual is protected by copyright laws. No part of it may be translated, copied or reproduced, in any form or by
+any means, without written permission from SOFiSTiK AG. SOFiSTiK reserves the right to modify or to release
+new editions of this manual.
+The manual and the program have been thoroughly checked for errors. However, SOFiSTiK does not claim that
+either one is completely error free. Errors and omissions are corrected as soon as they are detected.
+The user of the program is solely responsible for the applications. We strongly encourage the user to test the
+correctness of all calculations at least by random sampling.
+Front Cover
+© Autobahn GmbH des Bundes| Photo: Christoph Seelbach
+Design of a Rectangular CS for Bending
+Overview
+Design Code Family(s): DIN
+Design Code(s): DIN EN 1992-1-1
+Module(s): AQB
+Input file(s): rectangular bending.dat
+1 Problem Description
+The problem consists of a rectangular section, as shown in Fig. 1. The cross-section is designed for an
+ultimate momentMEd and the required reinforcement is determined.
+MEd
+As1
+As2
+b
+d d 2h
+Figure 1: Problem Description
+2 Reference Solution
+This example is concerned with the design of doubly reinforced sections for ULS, subject to pure flexure,
+such as beams. The content of this problem is covered by the following parts of DIN EN 1992-1-1:2004
+[1]:
+• Design stress-strain curves for concrete and reinforcement (Section 3.1.7,3.2.7)
+• Basic assumptions for section design (Section 6.1)
+• Reinforcement (Section 9.3.1.1,9.2.1.1)
+εc
+εs1
+εs2
+σs1d
+σs2d
+σcd
+z
+Fc
+Fs2d
+Fs1d
+
+zs2
+d2
+zs1
+d1
+d
+As1
+As2
+Figure 2: Stress and Strain Distributions in the Design of Doubly Reinforced Cross-sections
+In doubly reinforced rectangular beams, the conditions in the cross-section at the ultimate limit state, are
+assumed to be as shown in Fig. 2. The design stress-strain diagram for reinforcing steel considered
+in this example, consists of an inclined top branch, as presented in Fig. 3 and as defined in DIN EN
+1992-1-1:2004 [1] (Section3.2.7).
+SOFiSTiK 2026| Benchmark No. 2 3
+Design of a Rectangular CS for Bending
+A
+B
+ A
+B
+Idealised
+Design
+ƒyk
+ƒtk,c =525N/mm2
+ε
+εd =25 0/00
+ƒyd =ƒyk/γs
+σ
+Figure 3: Idealised and Design Stress-Strain Diagram for Reinforcing Steel
+3 Model and Results
+The rectangular cross- section, with properties as defined in Table 1, is to be designed, with respect to
+DIN EN 1992-1-1:2004 (German National Annex) [1], [2], to carry an ultimate moment of135kNm. The
+calculation steps with different design methods [3] [4] [5] are presented below and the results are given
+in Table 2. Here, it has to be mentioned that these standard methods employed in order to calculate the
+reinforcement are approximate, and therefore deviations often occur.
+Table 1: Model Properties
+Material Properties Geometric Properties Loading
+C20/25 h =40.0cm M Ed =135kNm
+B500A d =35.0cm
+d2 =5.0cm
+b =25cm
+Table 2: Results
+SOF . General Chart [3] ω−Table [3] kd−Table [3]
+As1 [cm2/m] 10.73 10 .73 10 .77 10 .79
+As2 [cm2/m] 2.47 2 .47 2 .52 2 .43
+4 Benchmark No. 2| SOFiSTiK 2026
+Design of a Rectangular CS for Bending
+4 Design Process 1
+Design with respect to DIN EN 1992-1-1:2004 (NA) [1] [2]:2
+Material:
+Concrete: γc =1.50 (NDP) 2.4.2.4: (1), Tab. 2.1DE: Partial
+factors for materials
+Steel: γs =1.15
+ƒck =20 MP Tab. 3.1: Strength for concrete
+ƒcd =cc·ƒck/γc =0.85·20/1.5 =11.33 MP 3.1.6: (1)P , Eq. (3.15):cc =0.85 con-
+sidering long term effects
+ƒyk =500 MP 3.2.2: (3)P: yield strength ƒyk = 500
+MPƒyd =ƒyk/γs =500/1.15 =434.78 MP 3.2.7: (2), Fig. 3.8
+Design Load:
+NEd =0
+MEds =MEd−NEd·zs1 =135 kNm
+Design with respect to General Design Chart Bending with axial
+force for rectangular cross-sections:
+μEds =
+MEds
+b·d2·ƒcd =
+135·10−3
+0.25·0.352·11.33 =0.389
+μEds >μ Eds,m =0.296 5.4: (NA.5): Linear elastic analysis
+ξ = height of comression zone /d ≤
+0.45 forC12/15−C50/60→ compression reinforcement required
+from design chart forμEds,m =0.296 andd2/d =0.143 : Tab. 9.1 [3]: General Chart for up to
+C50/60 - Section with compression re-
+inforcement
+εs1 =4.30·10−3 ; εs2 =−2.35·10−3 ; ζ =z/d =0.813
+forεs1 =4.30·10−3→σs1d =436.8MP
+forεs2 =−2.35·10−3→σs1d =−434.9MP
+MEds,m =μEds,m·b·d2·ƒcd =102.7kNm
+ΔMEds =MEds−MEds,m =135−102.7 =32.3kNm
+As1 =
+1
+σs1d
+·
+MEds,m
+ζ·d
++
+ΔMEds
+d−d2
++NEd
+
+=10.73 cm2
+As2 =
+1
+|σs2d|
+·
+ΔMEds
+d−d2
+=2.47 cm2
+Design with respect to ω− (or μs− )Table for rectangular cross-
+sections:
+μEds =
+MEds
+b·d2·ƒcd =
+135·10−3
+0.25·0.352·11.33 =0.389 5.4: (NA.5): Linear elastic analysis
+ξ = height of comression zone /d ≤
+0.45 forC12/15−C50/60Because the internal force determination is done on the basis of a linear
+1The tools used in the design process are based on steel stress-strain diagrams, as
+defined in [1] 3.2.7:(2), Fig. 3.8, which can be seen in Fig. 3.
+2The sections mentioned in the margins refer to DIN EN 1992-1-1:2004 (German Na-
+tional Annex) [1], [2], unless otherwise specified.
+SOFiSTiK 2026| Benchmark No. 2 5
+Design of a Rectangular CS for Bending
+elastic calculation, thenξm =0.45 is chosen. Referring to the design
+table with compression reinforcement and ford2/d =0.15:Tab. 9.2 [3]:ω−Table for up toC50/60
+- Rectangular section with compression
+reinforcement ω1 =0.4726; ω1 =0.1104
+As1 =
+1
+ƒyd
+· (ω1·b·d·ƒcd +NEd) =10.77 cm2
+As2 =
+ƒcd
+ƒyd
+· (ω2·b·d) =2.52 cm2
+Design with respect to kd− Design Table for rectangular cross-
+sections:
+kd =
+d
+p
+MEds/b
+=
+35
+p
+135/0.25
+=1.51
+Tab. 9.3 [3]: kd−Table for up to
+C50/60 - Rectangular section with
+compression reinforcement Not able to read values fromkd−table for simply reinforced rectangular
+cross-sections
+→ compression reinforcement is required5.4: (NA.5): Linear elastic analysis
+ξ = height of comression zone /d ≤
+0.45 forC12/15−C50/60 Because the internal force determination is done on the basis of a lin-
+ear elastic calculation, then ξm = 0.45 is chosen. Referring to the
+kd−table with compression reinforcement:
+ks1 =2.740; ks2 =0.575
+(interpolated values forkd =1.51)
+ρ1 =1.021; ρ2 =1.097
+(interpolated values ford2/d =0.143 andks1 =2.740)
+As1 =ρ1·ks1·
+MEds
+d
++
+NEd
+σs1d
+=10.79 cm2
+As2 =ρ2·ks2·
+MEds
+d
+=2.43 cm2
+6 Benchmark No. 2| SOFiSTiK 2026
+Design of a Rectangular CS for Bending
+5 Conclusion
+This example shows the calculation of the required reinforcement for a rectangular beam cross-section
+under bending. Various different reference solutions are employed in order to compare the SOFiSTiK
+results to. It has been shown that the results are reproduced with excellent accuracy.
+6 Literature
+[1] DIN EN 1992-1-1/NA: Eurocode 2: Design of concrete structures, Part 1-1/NA: General rules and
+rules for buildings - German version EN 1992-1-1:2005 (D), Nationaler Anhang Deutschland - Stand
+Februar 2010. CEN. 2010.
+[2] F . Fingerloos, J. Hegger, and K. Zilch. DIN EN 1992-1-1 Bemessung und Konstruktion von
+Stahlbeton- und Spannbetontragwerken - T eil 1-1: Allgemeine Bemessungsregeln und Regeln f ¨ur
+den Hochbau. BVPI, DBV, ISB, VBI. Ernst & Sohn, Beuth, 2012.
+[3] K. Holschemacher, T. M ¨uller, and F . Lobisch. Bemessungshilfsmittel f ¨ur Betonbauteile nach Eu-
+rocode 2 Bauingenieure . 3rd. Ernst & Sohn, 2012.
+[4] Beispiele zur Bemessung nach Eurocode 2 - Band 1: Hochbau . Ernst & Sohn. Deutschen Beton-
+und Bautechnik-Verein E.V. 2011.
+[5] R. S. Narayanan and A. W. Beeby. Designers’ Guide to EN 1992-1-1 and EN 1992-1-2 - Eurocode
+2: Design of Concrete Structures . Thomas Telford, 2005.
+SOFiSTiK 2026| Benchmark No. 2 7
