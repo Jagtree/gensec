@@ -252,6 +252,7 @@ class GenericSection:
         # Must precede meshing: ``_material_index`` (called per fiber
         # during the mesh walk) unpacks the normalized 2-tuples.
         self._normalize_bulk_zones()
+        self._build_zone_regions()
 
         # ---- Mesh ----
         if self.mesh_method == "grid":
@@ -333,12 +334,14 @@ class GenericSection:
                 if clipped.is_empty or clipped.area < 1e-10:
                     continue
 
-                centroid = clipped.centroid
-                xc_list.append(centroid.x)
-                yc_list.append(centroid.y)
-                area_list.append(clipped.area)
-                mat_list.append(self._material_index(centroid.x,
-                                                     centroid.y))
+                # R-54 (Phase 44 L-9): one fibre per zone the cell
+                # covers, with the area and centroid of its part.
+                for piece, mi in self._split_by_zone(clipped):
+                    centroid = piece.centroid
+                    xc_list.append(centroid.x)
+                    yc_list.append(centroid.y)
+                    area_list.append(piece.area)
+                    mat_list.append(mi)
 
         self.x_fibers = np.array(xc_list, dtype=float)
         self.y_fibers = np.array(yc_list, dtype=float)
@@ -414,10 +417,22 @@ class GenericSection:
             if area < 1e-10:
                 continue
 
-            xc_list.append(cx)
-            yc_list.append(cy)
-            area_list.append(area)
-            mat_list.append(self._material_index(cx, cy))
+            # R-54 (Phase 44 L-9): a triangle that straddles a zone
+            # boundary is split there; one wholly inside keeps its
+            # vertex-mean centroid and its exact area.
+            pieces = self._split_by_zone(Polygon(v))
+            if len(pieces) == 1:
+                xc_list.append(cx)
+                yc_list.append(cy)
+                area_list.append(area)
+                mat_list.append(pieces[0][1])
+                continue
+            for piece, mi in pieces:
+                centroid = piece.centroid
+                xc_list.append(centroid.x)
+                yc_list.append(centroid.y)
+                area_list.append(piece.area)
+                mat_list.append(mi)
 
         self.x_fibers = np.array(xc_list, dtype=float)
         self.y_fibers = np.array(yc_list, dtype=float)
@@ -619,6 +634,58 @@ class GenericSection:
             f"zone reference must be a zone name (str) or a zone "
             f"index (int), got {ref!r}."
         )
+
+    def _build_zone_regions(self):
+        r"""
+        The region each material owns, as a polygon (Phase 44 L-9).
+
+        Zone :math:`k` owns its polygon minus every zone listed before
+        it (the precedence of :meth:`_material_index`); the base owns
+        what no zone claims.  The regions partition the outline, so the
+        fibres cut from them carry each zone's exact area
+        (REVIEW_02 R-54, decision D3-bis (a)).  Until Phase 44 a fibre
+        took the material of the zone containing its centroid: a thin
+        zone moved by whole rows of fibres and vanished below half a row.
+        """
+        from shapely.prepared import prep
+        regions = []
+        taken = None
+        for i, (zone_poly, _mat) in enumerate(self.bulk_materials):
+            own = zone_poly if taken is None else zone_poly.difference(taken)
+            taken = zone_poly if taken is None else unary_union([taken,
+                                                                zone_poly])
+            if not own.is_empty:
+                regions.append((own, prep(own), i + 1))
+        if regions:
+            base = self.polygon.difference(taken)
+            if not base.is_empty:
+                regions.append((base, prep(base), 0))
+        self._zone_regions = regions
+
+    def _split_by_zone(self, piece):
+        r"""
+        *piece* (a cell or triangle already inside the outline) split
+        by the zone regions: ``[(geometry, material index), ...]``.
+
+        A piece wholly inside one region is returned whole; one that
+        straddles a boundary is cut there, and parts below 1e-10 mm^2
+        are dropped (the same floor the meshers apply to a cell).
+        """
+        regions = getattr(self, "_zone_regions", None)
+        if not regions:
+            return [(piece, 0)]
+        for geom, prepared, mi in regions:
+            if prepared.contains(piece):
+                return [(piece, mi)]
+        out = []
+        for geom, prepared, mi in regions:
+            if not prepared.intersects(piece):
+                continue
+            part = piece.intersection(geom)
+            if part.is_empty or part.area < 1e-10:
+                continue
+            out.append((part, mi))
+        return out
 
     def _material_index(self, x, y):
         r"""

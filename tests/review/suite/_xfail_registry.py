@@ -51,7 +51,6 @@ REPRODUCERS = {
     "test_R37_R45_pass6.py::test_R45_n_my_file_is_labelled_My": "R-45",
     "test_pass10.py::test_R52_pure_axial_overload_is_not_zero_utilisation": "R-52",
     "test_pass11.py::test_R46_bar_declared_by_area_is_drawn_to_scale": "R-46",
-    "test_pass12.py::test_R54_thin_zone_keeps_its_area": "R-54",
     "test_pass12.py::test_R57_documented_bare_yaml_invocation_runs": "R-57",
     "test_pass7.py::test_R34_dump_shows_the_tendon_stress_after_an_interval": "R-34",
     "test_pass8.py::test_R46_polar_figure_draws_the_computed_curvatures": "R-46",
