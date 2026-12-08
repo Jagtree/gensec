@@ -31,7 +31,7 @@ materials:
     eps_cu2: -0.003
     fct: 0.0
     Ec: 0.0
-  s: {type: steel, fyk: 420.0, gamma_s: 1.0, Es: 200000.0, eps_su: 0.05,
+  s: {type: steel, fyk: 420.0, gamma_s: 1.0, Es: 200000.0, eps_su: 0.05, eps_uk: 0.05,
       k_hardening: 1.0, works_in_compression: true}
 """
 

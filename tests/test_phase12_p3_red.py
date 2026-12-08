@@ -112,6 +112,7 @@ materials:
     Es: 200000.0
     k_hardening: 1.0
     eps_su: 0.01
+    eps_uk: 0.01
     works_in_compression: true
   strand:
     type: prestressing_steel_ec2
@@ -214,6 +215,7 @@ materials:
     Es: 200000.0
     k_hardening: 1.0
     eps_su: 0.01
+    eps_uk: 0.01
     works_in_compression: true
 
 section:

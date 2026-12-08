@@ -100,7 +100,7 @@ class TestA1_CenteredSectionSymmetry(unittest.TestCase):
                   (-b, -a), (b, -a), (a, -b), (a, b)]
         poly = Polygon(coords)
         conc = Concrete(fck=fck, gamma_c=1.4, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
-        steel = Steel(fyk=fyk, gamma_s=1.15, eps_su=0.075, Es=200000.0, k_hardening=1.0, works_in_compression=True)
+        steel = Steel(fyk=fyk, gamma_s=1.15, eps_su=0.075, Es=200000.0, k_hardening=1.0, works_in_compression=True, eps_uk=0.075)
 
         # Symmetric 8-bar pattern at d = 0.7*a from centre.
         d = a * 0.7
@@ -175,7 +175,7 @@ class TestA1_CenteredSectionSymmetry(unittest.TestCase):
         from gensec.solver import NMDiagram
 
         conc = Concrete(fck=30.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
-        steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
+        steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True, eps_uk=0.01)
         rebars = [
             RebarLayer(y=50,  x=50,  As=314, material=steel, embedded=True),
             RebarLayer(y=50,  x=250, As=314, material=steel, embedded=True),
@@ -208,7 +208,7 @@ class TestB1_SymmetricUniaxialFastPath(unittest.TestCase):
         from gensec.materials import Concrete, Steel
 
         conc = Concrete(fck=30.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
-        steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
+        steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True, eps_uk=0.01)
         rebars = [
             RebarLayer(y=50,  x=50,  As=314, material=steel, embedded=True),
             RebarLayer(y=50,  x=250, As=314, material=steel, embedded=True),
@@ -335,7 +335,7 @@ class TestF1_ZoneAwareRebarSubtraction(unittest.TestCase):
         from gensec.materials import Concrete, Steel
 
         conc = Concrete(fck=30.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
-        steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
+        steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True, eps_uk=0.01)
         rebars = [
             RebarLayer(y=50, x=50, As=314, material=steel, embedded=True),
             RebarLayer(y=550, x=250, As=314, material=steel, embedded=True),
@@ -357,7 +357,7 @@ class TestF1_ZoneAwareRebarSubtraction(unittest.TestCase):
         from gensec.solver import FiberSolver
 
         conc = Concrete(fck=30.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
-        steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
+        steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True, eps_uk=0.01)
         rebars = [RebarLayer(y=50, x=50, As=314, material=steel, embedded=True)]
         sec = RectSection(B=300, H=600, bulk_material=conc,
                           rebars=rebars,
@@ -384,7 +384,7 @@ class TestF1_ZoneAwareRebarSubtraction(unittest.TestCase):
         from gensec.solver import FiberSolver
 
         conc = Concrete(fck=30.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
-        steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
+        steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True, eps_uk=0.01)
         rebars = [
             RebarLayer(y=50,  x=50,  As=314, material=steel, embedded=True),
             RebarLayer(y=50,  x=250, As=314, material=steel, embedded=True),
@@ -883,7 +883,7 @@ class TestB4_AxialLimitRobustness(unittest.TestCase):
         from gensec.materials import Concrete, Steel
         from gensec.solver import FiberSolver, NMDiagram
 
-        steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
+        steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True, eps_uk=0.01)
         As = np.pi / 4 * 20 ** 2
         rb = [
             RebarLayer(y=45,  x=45,  As=As, material=steel, embedded=True),

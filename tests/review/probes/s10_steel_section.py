@@ -9,7 +9,7 @@ import sys, os, warnings
 warnings.simplefilter("ignore")
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'oracles'))
 import numpy as np, gs
-MAT = "plate: {type: steel, fyk: 355.0, gamma_s: 1.0, Es: 210000.0, k_hardening: 1.0, eps_su: 0.05, works_in_compression: true}"
+MAT = "plate: {type: steel, fyk: 355.0, gamma_s: 1.0, Es: 210000.0, k_hardening: 1.0, eps_su: 0.05, eps_uk: 0.05, works_in_compression: true}"
 def Y(shape, params, mesh):
     return f"""
 code: ec2

@@ -99,7 +99,7 @@ class _SLSCaseBase(unittest.TestCase):
     def _build_section():
         conc = Concrete(fck=35.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
         conc.name = "C35"
-        st = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
+        st = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True, eps_uk=0.01)
         st.name = "B450C"
         ps = PrestressingSteel(f_p01d=1391.3, Ep=EP, sigma_ud=1391.3, eps_ud=0.02, works_in_compression=True)
         ps.name = "Y1860"
@@ -604,7 +604,7 @@ class TestHygieneEdits(unittest.TestCase):
     """Require apply_phase7_sls.py to have been applied."""
 
     def test_steel_E_alias(self):
-        s = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
+        s = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True, eps_uk=0.01)
         self.assertEqual(s.E, s.Es)
 
     def test_concrete_E_fail_loud(self):
@@ -624,7 +624,7 @@ class TestHygieneEdits(unittest.TestCase):
         # Finding F0: this call used to die with AttributeError for
         # Steel + Concrete sections.
         c = Concrete(fck=35.0, fct=3.2, Ec=34000.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035)
-        s = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
+        s = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True, eps_uk=0.01)
         sec = RectSection(
             300.0, 500.0, c,
             [RebarLayer(y=50.0, As=628.0, material=s, x=150.0, embedded=True)],

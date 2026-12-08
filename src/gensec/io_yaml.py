@@ -135,14 +135,16 @@ _MATERIAL_BUILDERS = {
     "steel": {
         "cls": Steel,
         "params": ["fyk", "gamma_s", "Es", "k_hardening", "eps_su",
-                    "works_in_compression"],
+                    "works_in_compression", "eps_uk"],
         # Phase 39 / AUD-B-3: until then all six were dataclass
         # defaults and 'type: steel' alone loaded as a Eurocode bar.
+        # Phase 44 L-2 (R-11): eps_uk, the end of the hardening line.
         "required": ["fyk", "gamma_s", "Es", "k_hardening", "eps_su",
-                     "works_in_compression"],
+                     "works_in_compression", "eps_uk"],
         "why": ("they are the constants of the elastic-plastic law -- "
-                "f_yd = fyk / gamma_s, the modulus, the hardening ratio, "
-                "the ultimate strain and whether the bar carries "
+                "f_yd = fyk / gamma_s, the modulus, the hardening ratio "
+                "k reached at eps_uk, the design ultimate strain eps_su "
+                "where the law is cut, and whether the bar carries "
                 "compression"),
     },
     "tabulated": {

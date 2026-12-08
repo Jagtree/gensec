@@ -313,7 +313,7 @@ class TestR6CrushingEdgePerZone:
                 "c_top": dict(conc, eps_cu2=eps_cu_top),
                 "s": {"type": "steel", "fyk": 450.0, "gamma_s": 1.15,
                       "Es": 200000.0, "k_hardening": 1.0, "eps_su": 0.05,
-                      "works_in_compression": True},
+                      "works_in_compression": True, "eps_uk": 0.05},
             },
             "section": {
                 "shape": "rect", "params": {"B": 300, "H": 500},

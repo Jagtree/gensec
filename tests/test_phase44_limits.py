@@ -21,7 +21,7 @@ from gensec.materials.tabulated import TabulatedMaterial
 from gensec.solver.integrator import FiberSolver
 
 STEEL = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.08,
-              eps_su=0.01, works_in_compression=True)
+              eps_su=0.01, works_in_compression=True, eps_uk=0.01)
 STRAND = PrestressingSteel(f_p01d=1391.3, Ep=195000.0, eps_ud=0.0315,
                            sigma_ud=1488.0, works_in_compression=False)
 TAB = TabulatedMaterial([-0.01, 0.0, 0.01], [-300.0, 0.0, 300.0])

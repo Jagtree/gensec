@@ -79,7 +79,7 @@ def _lin(E, name):
 
 
 def _steel():
-    return Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
+    return Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True, eps_uk=0.01)
 
 
 def _concrete(name="C45"):
@@ -580,7 +580,7 @@ code: ec2
 materials:
   c1: {type: concrete_ec2_gen1, enable_tension: false, class: 'C45/55', ls: F, loadtype: slow, TypeConc: R, NA: French, time: 28, fck_age: 28}
   c2: {type: concrete_ec2_gen1, enable_tension: false, class: 'C30/37', ls: F, loadtype: slow, TypeConc: R, NA: French, time: 28, fck_age: 28}
-  s:  {type: steel, fyk: 450, gamma_s: 1.15, Es: 200000.0, k_hardening: 1.0, eps_su: 0.01, works_in_compression: true}
+  s:  {type: steel, fyk: 450, gamma_s: 1.15, Es: 200000.0, k_hardening: 1.0, eps_su: 0.01, eps_uk: 0.01, works_in_compression: true}
 section:
   shape: rect
   params: {B: 600, H: 1400}

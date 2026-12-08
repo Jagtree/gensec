@@ -61,7 +61,7 @@ from gensec.solver.section_state import (
 def _rc_section(n_fibers_y=20):
     """300x500 RC section, 4 corner bars (no tendons)."""
     concrete = Concrete(fck=25.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
-    steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
+    steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True, eps_uk=0.01)
     As = np.pi / 4 * 16 ** 2
     rebars = [
         RebarLayer(y=45,  x=45,  As=As, material=steel, embedded=True),
@@ -172,7 +172,7 @@ class TestCapacityHash(unittest.TestCase):
             "             fct=0.0, Ec=0.0)\n"
             "s = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0,\n"
             "          k_hardening=1.0, eps_su=0.01,\n"
-            "          works_in_compression=True)\n"
+            "          works_in_compression=True, eps_uk=0.01)\n"
             "sec = GenericSection(\n"
             "    polygon=Polygon([(0.,0.),(300.,0.),(300.,600.),"
             "(0.,600.)]),\n"

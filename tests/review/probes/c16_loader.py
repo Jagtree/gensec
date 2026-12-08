@@ -95,7 +95,7 @@ QS = QY[:QY.index("construction_history:")] + "combinations:\n  - name: S\n    s
 expect("staged combination: action at stage a, eps_override at stage b on the same tendon -> accepted (R-56: counted twice)", QS, "runs")
 QS2 = QS.replace("      - name: b\n        components: []\n", "      - name: b\n        components: []\n        prestress_actions: [{ref: P1, P_kN: -1300.0}]\n")
 expect("staged combination: the cancelling action by ref at stage b is refused (R-56)", QS2)
-expect("materials entry not a mapping -> AttributeError instead of a message (note N7)", m(VY, "  steel: {type: steel, fyk: 500.0, gamma_s: 1.15, Es: 200000.0, k_hardening: 1.0, eps_su: 0.01, works_in_compression: true}", "  steel: 5"), "raises:AttributeError")
+expect("materials entry not a mapping -> AttributeError instead of a message (note N7)", m(VY, "  steel: {type: steel, fyk: 500.0, gamma_s: 1.15, Es: 200000.0, k_hardening: 1.0, eps_su: 0.01, eps_uk: 0.01, works_in_compression: true}", "  steel: 5"), "raises:AttributeError")
 expect("envelope member not a mapping -> TypeError instead of a message (note N7)", VY + "envelopes:\n  - name: E\n    members:\n      - 5\n", "raises:TypeError")
 # envelopes
 expect("envelope member with both ref and inline components", VY + "envelopes:\n  - name: E\n    members:\n      - {ref: G, N_kN: 1.0}\n")

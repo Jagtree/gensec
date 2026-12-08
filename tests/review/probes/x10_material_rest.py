@@ -18,7 +18,7 @@ from gensec.solver.timeline_run import run_sls
 def numpy_vs_compiled():
     out = []
     for lab, y, pick in (("v16 steel/concrete", V.Y, None), ("strand", X1.YT, None)):
-        d = gs.load(y.replace("k_hardening: 1.0, eps_su: 0.01", "k_hardening: 1.08, eps_su: 0.05"))
+        d = gs.load(y.replace("k_hardening: 1.0, eps_su: 0.01, eps_uk: 0.01", "k_hardening: 1.08, eps_su: 0.05, eps_uk: 0.05"))
         for name, m in d["materials"].items():
             e = np.linspace(getattr(m, "eps_min", -0.004) * 1.2, getattr(m, "eps_max", 0.05) * 1.2, 4001)
             mod = SM if type(m).__module__.endswith("steel") else CM
@@ -32,7 +32,7 @@ def numpy_vs_compiled():
     return out
 if __name__ == "__main__":
     for r in numpy_vs_compiled(): print("(a) %-8s %-18s numba %s | max |sigma_numpy - sigma_compiled| = %s MPa | tangent diff = %s" % r)
-    d = gs.load(V.Y.replace("k_hardening: 1.0, eps_su: 0.01", "k_hardening: 1.08, eps_su: 0.05")); st = d["materials"]["steel"]
+    d = gs.load(V.Y.replace("k_hardening: 1.0, eps_su: 0.01, eps_uk: 0.01", "k_hardening: 1.08, eps_su: 0.05, eps_uk: 0.05")); st = d["materials"]["steel"]
     print("    steel sigma(0.02) =", round(float(st.stress(0.02)), 3), "| hand 447.75 (hardening to eps_su) | eps_su, ftd:", st.eps_su, round(st.ftd, 3))
     ps = gs.load(X1.YT)["materials"]["strand"]
     print("    strand sigma(5e-3) =", float(ps.stress(5e-3)), "| compression -5e-3 (works_in_compression false):", float(ps.stress(-5e-3)), "| array:", np.asarray(ps.stress_array(np.array([-5e-3, 5e-3]))).tolist())

@@ -148,7 +148,7 @@ def _shared_material_section():
     """
     conc = Concrete(fck=45.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)      # real, non-linear law
     conc.name = "C45"
-    steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
+    steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True, eps_uk=0.01)
     steel.name = "B450C"
 
     outline = Polygon([(0.0, 0.0), (300.0, 0.0),
@@ -176,7 +176,7 @@ def _distinct_material_section():
     """
     conc = Concrete(fck=45.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
     conc.name = "C45"
-    steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
+    steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True, eps_uk=0.01)
     steel.name = "B450C"
     return GenericSection(
         polygon=Polygon([(0.0, 0.0), (300.0, 0.0),
@@ -562,12 +562,13 @@ from gensec.solver.section_state import geometry_signature
 # Phase 42 H-2 (R-0): declared since Phase 39 (no default); values = the former defaults.
 conc = Concrete(fck=45.0, gamma_c=1.5,
                 long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0); conc.name = "C45"
-steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True); steel.name = "B450C"
+steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True, eps_uk=0.01); steel.name = "B450C"
 sec = GenericSection(
     polygon=Polygon([(0.0, 0.0), (300.0, 0.0), (300.0, 600.0), (0.0, 600.0)]),
     bulk_material=conc,
-    rebars=[RebarLayer(y=50.0, As=628.0, material=steel, x=150.0)],
-    mesh_size=25.0)
+    rebars=[RebarLayer(y=50.0, As=628.0, material=steel, x=150.0,
+                       embedded=True)],
+    mesh_size=25.0, mesh_method='grid')
 sig = geometry_signature(sec)
 print(hash(sig))
 """

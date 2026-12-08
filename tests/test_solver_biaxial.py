@@ -28,7 +28,7 @@ class BiaxialTestBase(unittest.TestCase):
         self.Es = 200000.0
         self.eps_yd = self.fyd / self.Es
         self.concrete = Concrete(fck=25.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
-        self.steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
+        self.steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True, eps_uk=0.01)
         A_bar = np.pi / 4 * 20**2
         self.sec = RectSection(
             B=300, H=600, bulk_material=self.concrete,
@@ -232,7 +232,7 @@ class TestAsymmetricSection(unittest.TestCase):
 
     def setUp(self):
         concrete = Concrete(fck=25.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
-        steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
+        steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True, eps_uk=0.01)
         A_bar = np.pi / 4 * 20**2
         # Asymmetric: 3 bars on x=40, 1 bar on x=260
         self.sec = RectSection(

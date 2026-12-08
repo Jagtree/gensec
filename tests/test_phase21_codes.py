@@ -215,7 +215,7 @@ materials:
           long_term_reduction_factor: 0.85, n_parabola: 2.0,
           eps_c2: -0.002, eps_cu2: -0.003, fct: 0.0, Ec: 0.0{mat_code}}}
   bar:  {{type: steel, fyk: 420.0, gamma_s: 1.0, Es: 200000.0,
-          k_hardening: 1.0, eps_su: 0.01, works_in_compression: true}}
+          k_hardening: 1.0, eps_su: 0.01, eps_uk: 0.01, works_in_compression: true}}
 section:
   B: 300
   H: 600

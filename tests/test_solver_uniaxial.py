@@ -21,7 +21,7 @@ class TestPureAxial(unittest.TestCase):
         self.fyd = 450.0 / 1.15
         As = 3 * np.pi / 4 * 16**2
         concrete = Concrete(fck=25.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
-        steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
+        steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True, eps_uk=0.01)
         rb = [RebarLayer(y=40, As=As, material=steel, n_bars=3, diameter=16, embedded=True),
               RebarLayer(y=460, As=As, material=steel, n_bars=3, diameter=16, embedded=True)]
         self.sec = RectSection(B=300, H=500, bulk_material=concrete,
@@ -58,7 +58,7 @@ class TestSimpleBending(unittest.TestCase):
         Mrd_ana = As * fyd * (d - 0.8 * x / 2)
 
         concrete = Concrete(fck=25.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
-        steel_t = Steel(fyk=450.0, works_in_compression=False, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01)
+        steel_t = Steel(fyk=450.0, works_in_compression=False, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, eps_uk=0.01)
         rb = [RebarLayer(y=H - d, As=As, material=steel_t,
                          n_bars=n_bars, diameter=diameter, embedded=True)]
         sec = RectSection(B=B, H=H, bulk_material=concrete,
@@ -83,7 +83,7 @@ class TestRoundTrip(unittest.TestCase):
 
     def setUp(self):
         concrete = Concrete(fck=25.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
-        steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
+        steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True, eps_uk=0.01)
         rb = [RebarLayer(y=40, As=942.5, material=steel, embedded=True),
               RebarLayer(y=560, As=942.5, material=steel, embedded=True)]
         self.sec = RectSection(B=300, H=600, bulk_material=concrete,
@@ -103,7 +103,7 @@ class TestSymmetry(unittest.TestCase):
 
     def test_symmetric_diagram(self):
         concrete = Concrete(fck=25.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
-        steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
+        steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True, eps_uk=0.01)
         rb = [RebarLayer(y=40, As=942.5, material=steel, embedded=True),
               RebarLayer(y=560, As=942.5, material=steel, embedded=True)]
         sec = RectSection(B=300, H=600, bulk_material=concrete,
@@ -127,7 +127,7 @@ class TestDetailedFiberState(unittest.TestCase):
         self.fyd = 450.0 / 1.15
         self.Es = 200000.0
         self.eps_yd = self.fyd / self.Es
-        steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
+        steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True, eps_uk=0.01)
         rb = [RebarLayer(y=40, As=942.5, material=steel, embedded=True),
               RebarLayer(y=560, As=942.5, material=steel, embedded=True)]
         self.sec = RectSection(B=300, H=600, bulk_material=concrete,
@@ -193,7 +193,7 @@ class TestHighStrengthConcreteSolver(unittest.TestCase):
     def test_nm_diagram_generates(self):
         from gensec.materials import concrete_from_ec2
         c70 = concrete_from_ec2(fck=70, ls='F', loadtype='slow', TypeConc='R', NA='French', time=28, enable_tension=False, fck_age=28)
-        steel = Steel(fyk=500.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
+        steel = Steel(fyk=500.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True, eps_uk=0.01)
         As = 4 * np.pi / 4 * 25**2
         rb = [RebarLayer(y=50, As=As, material=steel, embedded=True),
               RebarLayer(y=550, As=As, material=steel, embedded=True)]
@@ -210,7 +210,7 @@ class TestHighStrengthConcreteSolver(unittest.TestCase):
     def test_inverse_converges(self):
         from gensec.materials import concrete_from_ec2
         c70 = concrete_from_ec2(fck=70, ls='F', loadtype='slow', TypeConc='R', NA='French', time=28, enable_tension=False, fck_age=28)
-        steel = Steel(fyk=500.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
+        steel = Steel(fyk=500.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True, eps_uk=0.01)
         As = 4 * np.pi / 4 * 25**2
         rb = [RebarLayer(y=50, As=As, material=steel, embedded=True),
               RebarLayer(y=550, As=As, material=steel, embedded=True)]
@@ -234,7 +234,7 @@ class TestSolverRobustness(unittest.TestCase):
 
     def setUp(self):
         concrete = Concrete(fck=25.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
-        steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
+        steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True, eps_uk=0.01)
         A20 = np.pi / 4 * 20**2
         rb = [RebarLayer(y=40, As=3 * A20, material=steel, embedded=True),
               RebarLayer(y=560, As=3 * A20, material=steel, embedded=True)]
@@ -277,7 +277,7 @@ class TestEmbeddedBarSubtraction(unittest.TestCase):
         self.concrete = Concrete(fck=25.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
         self.fcd = 0.85 * 25.0 / 1.5
         self.fyd = 450.0 / 1.15
-        self.steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
+        self.steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True, eps_uk=0.01)
 
     def test_pure_compression_embedded(self):
         """N_Rd = fcd*B*H + (fyd-fcd)*As for embedded bars."""
@@ -361,7 +361,7 @@ class TestSignConventions(unittest.TestCase):
 
     def setUp(self):
         self.c = Concrete(fck=25.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
-        self.s = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
+        self.s = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True, eps_uk=0.01)
         A20 = np.pi / 4 * 20**2
         rb = [RebarLayer(y=40, As=3 * A20, material=self.s, embedded=True),
               RebarLayer(y=560, As=3 * A20, material=self.s, embedded=True)]
@@ -408,7 +408,7 @@ class TestMomentCurvature(unittest.TestCase):
 
     def setUp(self):
         concrete = Concrete(fck=25.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
-        steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
+        steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True, eps_uk=0.01)
         A20 = np.pi / 4 * 20**2
         rb = [RebarLayer(y=40, As=3 * A20, material=steel, embedded=True),
               RebarLayer(y=560, As=3 * A20, material=steel, embedded=True)]

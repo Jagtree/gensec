@@ -152,7 +152,7 @@ def _reference_section():
     conc = Concrete(fck=35.0, gamma_c=1.5,
                     long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
     conc.name = "C35svc"
-    steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
+    steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True, eps_uk=0.01)
     steel.name = "B450C"
     xr, yr = B / 2.0, H / 2.0
     rebars = [RebarLayer(y=Y1, As=AS, material=steel, x=xr, embedded=True),
@@ -498,7 +498,7 @@ class TestCompositeEnteringZone(unittest.TestCase):
         self.top = _service_law(30.0, AGE, "topping")
         self.e_pre = float(_ec2_at(45.0, AGE).ecm)
         self.e_top = float(_ec2_at(30.0, AGE).ecm)
-        steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
+        steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True, eps_uk=0.01)
         steel.name = "B450C"
         rebars = [RebarLayer(y=60.0, As=2400.0, material=steel,
                              x=self.xr, embedded=True),

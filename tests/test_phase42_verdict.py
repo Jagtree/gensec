@@ -57,7 +57,7 @@ def _materials():
                  n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0,
                  Ec=0.0)
     s = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0,
-              eps_su=0.01, works_in_compression=True)
+              eps_su=0.01, works_in_compression=True, eps_uk=0.01)
     return c, s
 
 

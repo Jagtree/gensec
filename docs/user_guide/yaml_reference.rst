@@ -260,13 +260,24 @@ Reinforcing steel
      steel_1:
        type: steel
        fyk: 450.0               # characteristic yield strength [MPa]
-       gamma_s: 1.15            # partial safety factor (default 1.15)
-       Es: 200000               # Young's modulus [MPa] (default 200000)
-       k_hardening: 1.0         # ft/fy ratio (default 1.0 = perfectly plastic)
-       eps_su: 0.01             # ultimate strain (default 0.01)
+       gamma_s: 1.15            # partial safety factor
+       Es: 200000               # Young's modulus [MPa]
+       k_hardening: 1.0         # k = ft/fy, reached at eps_uk (1.0 = perfectly plastic)
+       eps_su: 0.01             # design ultimate strain eps_ud: the law is cut here
+       eps_uk: 0.01             # strain at maximum load: end of the hardening line
        works_in_compression: true  # if false, σ = 0 for ε < 0
 
-Only ``fyk`` is required.
+Every key is **required** (until Phase 39 all had defaults; ``eps_uk``
+since Phase 44).  The top branch is the line from
+:math:`(\varepsilon_{yd}, f_{yd})` to :math:`(\varepsilon_{uk},
+k\,f_{yk}/\gamma_s)`, cut at ``eps_su``: EN 1992-1-1 §3.2.7(2)a, Fig. 3.8.
+For class C bars under EN 1992-1-1 (:math:`k = 1.15`,
+:math:`\varepsilon_{uk} = 7.5\,\%`, :math:`\varepsilon_{ud} =
+0.9\,\varepsilon_{uk}`) write ``k_hardening: 1.15``, ``eps_uk: 0.075``,
+``eps_su: 0.0675``: the stress at ``eps_su`` is then 443.97 MPa for
+B450C.  ``eps_uk: <eps_su>`` draws the line to :math:`k f_{yd}` at
+``eps_su`` itself (the law of Phases 39-43).  ``eps_uk`` may not be
+below ``eps_su``.
 
 
 Structural steel (EN 10025-2)

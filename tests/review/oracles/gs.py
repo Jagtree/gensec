@@ -51,6 +51,7 @@ materials:
     Es: {Es}
     k_hardening: {k}
     eps_su: {esu}
+    eps_uk: {euk}
     works_in_compression: true
 section:
   B: {B}
@@ -67,7 +68,8 @@ demands:
 
 def rect_yaml(B, H, layers, *, code="ec2", fck=25.0, gc=1.5, acc=0.85, n=2.0,
               ec2=-0.002, ecu=-0.0035, fyk=450.0, gs=1.15, Es=200000.0,
-              k=1.0, esu=0.0675, nfy=100, nfx=1, demands=None, embedded=None):
+              k=1.0, esu=0.0675, nfy=100, nfx=1, demands=None, embedded=None,
+              euk=None):
     """layers: list of (y, As_total, [x positions]) -> one rebar per x."""
     rb = []
     for (y, As, xs) in layers:
@@ -81,6 +83,10 @@ def rect_yaml(B, H, layers, *, code="ec2", fck=25.0, gc=1.5, acc=0.85, n=2.0,
                    for nm, N, Mx, My in dm)
     return RECT_YAML.format(code=code, fck=fck, gc=gc, acc=acc, n=n, ec2=ec2,
                             ecu=ecu, fyk=fyk, gs=gs, Es=Es, k=k, esu=esu,
+                            # Phase 44 L-2 (input adaptation): eps_uk is
+                            # required; None writes eps_su, the law of
+                            # Phases 39-43.
+                            euk=esu if euk is None else euk,
                             B=B, H=H, nfy=nfy, nfx=nfx, rebars="\n".join(rb),
                             demands=ds)
 

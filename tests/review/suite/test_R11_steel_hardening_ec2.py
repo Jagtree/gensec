@@ -11,7 +11,8 @@ import gs
 
 
 def test_inclined_branch_stress_at_eps_ud():
-    y = gs.rect_yaml(300.0, 500.0, [(40, 600.0, [150])], k=1.15, esu=0.0675)
+    y = gs.rect_yaml(300.0, 500.0, [(40, 600.0, [150])], k=1.15, esu=0.0675,
+                     euk=0.075)   # eps_uk of class C, as the docstring states
     steel = gs.load(y)["section"].rebars[0].material
     fyd = 450 / 1.15
     eyd = fyd / 200000.0

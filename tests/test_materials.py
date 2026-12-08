@@ -218,7 +218,7 @@ class TestSteelStressStrain(unittest.TestCase):
 
     def setUp(self):
         self.s = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0,
-                       k_hardening=1.0, works_in_compression=True, eps_su=0.01)
+                       k_hardening=1.0, works_in_compression=True, eps_su=0.01, eps_uk=0.01)
         self.fyd = 450.0 / 1.15
         self.eps_yd = self.fyd / 200000.0
 
@@ -252,14 +252,14 @@ class TestSteelStressStrain(unittest.TestCase):
         self.assertAlmostEqual(self.s.stress(-0.02), 0.0)
 
     def test_tension_only(self):
-        s_t = Steel(fyk=450.0, works_in_compression=False, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01)
+        s_t = Steel(fyk=450.0, works_in_compression=False, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, eps_uk=0.01)
         self.assertAlmostEqual(s_t.stress(-0.005), 0.0)
         self.assertAlmostEqual(s_t.stress(-self.eps_yd), 0.0)
         self.assertGreater(s_t.stress(self.eps_yd), 0.0)
 
     def test_hardening(self):
         s_h = Steel(fyk=450.0, gamma_s=1.15, k_hardening=1.15,
-                    eps_su=0.05, Es=200000.0, works_in_compression=True)
+                    eps_su=0.05, Es=200000.0, works_in_compression=True, eps_uk=0.05)
         fyd = 450.0 / 1.15
         ftd = fyd * 1.15
         # At eps_su, should be at ftd
@@ -272,7 +272,7 @@ class TestSteelStressStrain(unittest.TestCase):
     def test_eps_limits(self):
         self.assertEqual(self.s.eps_min, -0.01)
         self.assertEqual(self.s.eps_max, 0.01)
-        s_t = Steel(fyk=450.0, works_in_compression=False, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01)
+        s_t = Steel(fyk=450.0, works_in_compression=False, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, eps_uk=0.01)
         self.assertEqual(s_t.eps_min, 0.0)
 
     def test_stress_array_matches_scalar(self):
@@ -374,19 +374,19 @@ class TestEN10025Bridge(unittest.TestCase):
     """Tests for steel_from_en10025."""
 
     def test_s355_thin(self):
-        s = steel_from_en10025(grade='S355', t=10, young=200000.0, gamma_s=1.0, eps_su=0.05)
+        s = steel_from_en10025(grade='S355', t=10, young=200000.0, gamma_s=1.0, eps_su=0.05, eps_uk=0.05)
         self.assertEqual(s.fyk, 355)
 
     def test_s355_thick(self):
-        s = steel_from_en10025(grade='S355', t=20, young=200000.0, gamma_s=1.0, eps_su=0.05)
+        s = steel_from_en10025(grade='S355', t=20, young=200000.0, gamma_s=1.0, eps_su=0.05, eps_uk=0.05)
         self.assertEqual(s.fyk, 345)  # thickness-dependent
 
     def test_s235(self):
-        s = steel_from_en10025(grade='S235', t=50, young=200000.0, gamma_s=1.0, eps_su=0.05)
+        s = steel_from_en10025(grade='S235', t=50, young=200000.0, gamma_s=1.0, eps_su=0.05, eps_uk=0.05)
         self.assertEqual(s.fyk, 215)
 
     def test_hardening_ratio(self):
-        s = steel_from_en10025(grade='S355', t=10, young=200000.0, gamma_s=1.0, eps_su=0.05)
+        s = steel_from_en10025(grade='S355', t=10, young=200000.0, gamma_s=1.0, eps_su=0.05, eps_uk=0.05)
         self.assertAlmostEqual(s.k_hardening, 470 / 355, places=3)
 
 

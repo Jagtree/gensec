@@ -66,6 +66,7 @@ materials:
     gamma_s: 1.15
     k_hardening: 1.0
     eps_su: 0.01
+    eps_uk: 0.01
     works_in_compression: true
 
 section:
@@ -369,7 +370,7 @@ def _named_section(mesh=40.0):
     b, h = 400.0, 800.0
     conc = concrete_from_class("C35/45", ls="S", loadtype='slow', TypeConc='R', NA='French', time=28, enable_tension=False, fck_age=28)
     conc.name = "C35/45-deck"
-    st = Steel(fyk=450.0, Es=200000.0, gamma_s=1.15, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
+    st = Steel(fyk=450.0, Es=200000.0, gamma_s=1.15, k_hardening=1.0, eps_su=0.01, works_in_compression=True, eps_uk=0.01)
     st.name = "B450C-top"
     ps = prestress_from_ec2(f_p01k=1600.0, f_pk=1860.0, eps_uk=0.035,
                             Ep=195000.0, ls='F', NA='EC2', eps_ud_factor=0.9, diagram='horizontal', works_in_compression=True)
@@ -502,7 +503,7 @@ class TestSweepEnvelope:
         """
         b, h = 400.0, 600.0
         conc = concrete_from_class("C35/45", ls="S", loadtype='slow', TypeConc='R', NA='French', time=28, enable_tension=False, fck_age=28)
-        st = Steel(fyk=450.0, Es=200000.0, gamma_s=1.15, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
+        st = Steel(fyk=450.0, Es=200000.0, gamma_s=1.15, k_hardening=1.0, eps_su=0.01, works_in_compression=True, eps_uk=0.01)
         sec = GenericSection(
             polygon=Polygon([(0, 0), (b, 0), (b, h), (0, h)]),
             bulk_material=conc,

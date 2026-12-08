@@ -31,7 +31,7 @@ if __name__ == "__main__":
         nm = NMDiagram(sv).generate(n_points=60); N = np.asarray(nm["N"], float)
         print(f"(1) {lab}: N(plane 0) = {n0:.2f} kN | N(plane +5e-4) = {n1:.2f} kN | domain N in [{np.nanmin(N)/1e3:.1f}, {np.nanmax(N)/1e3:.1f}] kN")
     print("    hand with b = -5e-4: -1115.63 ; 0.00 ; N_min = -2550.0")
-    y2 = V13.Y(5.858e-4, -100.0, 0.0).replace("demands:", "  rebars:\n    - {name: R1, x: 150, y: 450, As: 500.0, material: steel, parent: base, embedded: true}\n    - {name: R2, x: 150, y: 450, As: 500.0, material: steel, embedded: true}\ndemands:").replace("materials:\n", "materials:\n  steel: {type: steel, fyk: 500.0, gamma_s: 1.15, Es: 200000.0, k_hardening: 1.0, eps_su: 0.01, works_in_compression: true}\n")
+    y2 = V13.Y(5.858e-4, -100.0, 0.0).replace("demands:", "  rebars:\n    - {name: R1, x: 150, y: 450, As: 500.0, material: steel, parent: base, embedded: true}\n    - {name: R2, x: 150, y: 450, As: 500.0, material: steel, embedded: true}\ndemands:").replace("materials:\n", "materials:\n  steel: {type: steel, fyk: 500.0, gamma_s: 1.15, Es: 200000.0, k_hardening: 1.0, eps_su: 0.01, eps_uk: 0.01, works_in_compression: true}\n")
     d2 = T(gs.load, y2)
     if isinstance(d2, str): print("(2)", d2)
     else:

@@ -227,6 +227,7 @@ materials:
     gamma_s: 1.15
     k_hardening: 1.0
     eps_su: 0.01
+    eps_uk: 0.01
     works_in_compression: true
 
 section:

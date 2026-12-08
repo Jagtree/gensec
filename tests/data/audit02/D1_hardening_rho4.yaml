@@ -25,6 +25,7 @@ materials:
     Es: 200000.0
     k_hardening: 1.15
     eps_su: 0.0675
+    eps_uk: 0.0675
     works_in_compression: true
 section:
   shape: rect

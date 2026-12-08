@@ -26,7 +26,7 @@ transparently.
 """
 
 import numpy as np
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from .base import Material, ReferenceModulus
 from ..tolerances import limit_upper
 
@@ -160,10 +160,21 @@ class Steel(Material):
             \mathrm{sign}(\varepsilon)\!\left[f_{yd}
                 + (f_{td}-f_{yd})
                 \dfrac{|\varepsilon|-\varepsilon_{yd}}
-                      {\varepsilon_{su}-\varepsilon_{yd}}\right]
+                      {\varepsilon_{uk}-\varepsilon_{yd}}\right]
                 & \varepsilon_{yd} < |\varepsilon| \le \varepsilon_{su} \\
             0 & |\varepsilon| > \varepsilon_{su}
         \end{cases}
+
+    with :math:`f_{td} = k\,f_{yd}`.  The top branch is the line from
+    :math:`(\varepsilon_{yd}, f_{yd})` to :math:`(\varepsilon_{uk},
+    k\,f_{yk}/\gamma_s)`, cut at :math:`\varepsilon_{su}`: EN 1992-1-1
+    §3.2.7(2)a, Fig. 3.8, where :math:`\varepsilon_{su}` is the design
+    ultimate strain :math:`\varepsilon_{ud}` (REVIEW_02 R-11, Phase 44
+    L-2).  Until Phase 44 the line ended at :math:`(\varepsilon_{su},
+    k f_{yd})`, which overstated the stress at :math:`\varepsilon_{ud}`
+    whenever :math:`\varepsilon_{ud} < \varepsilon_{uk}` (+1.4 % for
+    class C: 450.0 instead of 443.97 MPa).  The strain limits are the
+    closed band of :func:`~gensec.tolerances.limit_upper` (R-55, L-1).
 
     Parameters
     ----------
@@ -174,11 +185,18 @@ class Steel(Material):
     Es : float
         Young's modulus [MPa].
     k_hardening : float
-        :math:`f_t/f_y` ratio (1.0 is perfectly plastic).
+        :math:`k = f_t/f_y`, the ratio reached at
+        :math:`\varepsilon_{uk}` (1.0 is perfectly plastic).
     eps_su : float
-        Ultimate strain.
+        Design ultimate strain :math:`\varepsilon_{ud}`, where the law is
+        cut (EN 1992-1-1 recommends :math:`0.9\,\varepsilon_{uk}`).
     works_in_compression : bool
         If False, compressive stress is zero.
+    eps_uk : float
+        Characteristic strain at maximum load, :math:`\varepsilon_{uk}
+        \ge \varepsilon_{su}`: the end of the hardening line.  Required,
+        keyword-only (Phase 44, L-2).  ``eps_uk = eps_su`` reproduces the
+        law of Phases 39-43.
 
     Every field is **required**.  Until Phase 39 all six carried
     defaults (450 MPa, 1.15, 200 000 MPa, 1.0, 0.01, True), so a
@@ -202,6 +220,9 @@ class Steel(Material):
     k_hardening: float
     eps_su: float
     works_in_compression: bool
+    # Phase 44 L-2 (R-11): keyword-only, so the positional order of the
+    # six fields above is unchanged.
+    eps_uk: float = field(kw_only=True)
 
     def reference_modulus(self):
         r"""
@@ -257,6 +278,12 @@ class Steel(Material):
                 f"Steel.eps_su = {self.eps_su!r} is not above eps_yd = "
                 f"f_yd / E_s = {self.eps_yd!r}: the bar would rupture "
                 f"before it yields")
+        if not (self.eps_uk >= self.eps_su):
+            defects.append(
+                f"Steel.eps_uk = {self.eps_uk!r} is below eps_su = "
+                f"{self.eps_su!r}: the hardening line ends at eps_uk and is "
+                f"cut at eps_su (the design ultimate strain), which cannot "
+                f"lie beyond it")
         if defects:
             raise ValueError("\n".join(f"  - {d}" for d in defects))
         self._publish_cut()
@@ -273,7 +300,8 @@ class Steel(Material):
         at the end of the band, so the compiled kernels (whose signature
         is fixed) draw the same line.
         """
-        self.E_hard = (self.ftd - self.fyd) / (self.eps_su - self.eps_yd)
+        # R-11 (L-2): the line ends at (eps_uk, k f_yd), not at eps_su.
+        self.E_hard = (self.ftd - self.fyd) / (self.eps_uk - self.eps_yd)
         self._eps_cut = limit_upper(self.eps_su)
         self._f_cut = self.fyd + self.E_hard * (self._eps_cut - self.eps_yd)
 

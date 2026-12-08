@@ -1219,7 +1219,7 @@ def _sls_staged(rec: Recorder) -> None:
     conc = Concrete(fck=35.0, gamma_c=1.5,
                     long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
     conc.name = "C35svc"
-    steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
+    steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True, eps_uk=0.01)
     steel.name = "B450C"
     xr, yr = _SLS_B / 2.0, _SLS_H / 2.0
     rebars = [RebarLayer(y=_SLS_Y1, As=_SLS_AS, material=steel, x=xr, embedded=True),
@@ -1470,7 +1470,7 @@ def _sls_nl_section():
     conc = Concrete(fck=35.0, gamma_c=1.5,
                     long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
     conc.name = "C35svc"
-    steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
+    steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True, eps_uk=0.01)
     steel.name = "B450C"
     xr, yr = _SLS_B / 2.0, _SLS_H / 2.0
     rebars = [RebarLayer(y=_SLS_Y1, As=_SLS_AS, material=steel, x=xr, embedded=True),
@@ -1676,7 +1676,7 @@ def _dec_section():
 
     conc = Concrete(fck=35.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
     conc.name = "C35"
-    st = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
+    st = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True, eps_uk=0.01)
     st.name = "B450C"
     ps = PrestressingSteel(f_p01d=1391.3, Ep=_DEC_EP, sigma_ud=1391.3, eps_ud=0.02, works_in_compression=True)
     ps.name = "Y1860"
@@ -3904,7 +3904,7 @@ def _c5_section():
     topping = Concrete(fck=_C5_FCK_TOPPING, gamma_c=1.5,
                        long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
     topping.name = "c_topping"
-    st = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
+    st = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True, eps_uk=0.01)
     st.name = "steel"
     # Through the EC2 bridge, not the bare container: the intrinsic
     # relaxation is a function of mu = sigma_pi / f_pk, and a tendon
@@ -4134,7 +4134,7 @@ def _mz_section():
     topping = Concrete(fck=_MZ_FCK_TOP, gamma_c=1.5,
                        long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
     topping.name = "C30"
-    st = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
+    st = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True, eps_uk=0.01)
     st.name = "B450C"
     ps = PrestressingSteel(f_p01d=1391.3, Ep=_DEC_EP, sigma_ud=1391.3, eps_ud=0.02, works_in_compression=True)
     ps.name = "Y1860"
@@ -4567,7 +4567,7 @@ def _yaml_sls_doc(sls_block, *, second_combination=True):
                           "eps_cu2": -0.0035, "fct": 0.0, "Ec": 0.0},
             "steel": {"type": "steel", "fyk": 450.0, "gamma_s": 1.15,
                       "Es": 200000.0, "k_hardening": 1.0,
-                      "eps_su": 0.01, "works_in_compression": True},
+                      "eps_su": 0.01, "works_in_compression": True, "eps_uk": 0.01},
         },
         "section": {
             "shape": "rect",

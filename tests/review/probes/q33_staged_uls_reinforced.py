@@ -13,7 +13,7 @@ import numpy as np, gs, q30_staged_uls as Q
 from gensec.solver.timeline import ConstructionTimeline
 from gensec.solver.section_state import StagedDomainManager
 As, fyd, Es, esu = 4 * np.pi * 100.0, 450 / 1.15, 200000.0, 0.01
-Y = Q.Y.replace("  c2: ", "  steel: {type: steel, fyk: 450.0, gamma_s: 1.15, Es: 200000.0, k_hardening: 1.0, eps_su: 0.01, works_in_compression: true}\n  c2: ", 1)
+Y = Q.Y.replace("  c2: ", "  steel: {type: steel, fyk: 450.0, gamma_s: 1.15, Es: 200000.0, k_hardening: 1.0, eps_su: 0.01, eps_uk: 0.01, works_in_compression: true}\n  c2: ", 1)
 Y = Y.replace("  material_zones:", "  rebars:\n    - {name: A1, x: 50, y: 50, diameter: 20, material: steel, embedded: true}\n    - {name: A2, x: 117, y: 50, diameter: 20, material: steel, embedded: true}\n    - {name: A3, x: 183, y: 50, diameter: 20, material: steel, embedded: true}\n    - {name: A4, x: 250, y: 50, diameter: 20, material: steel, embedded: true}\n  material_zones:", 1)
 def reference(d0):
     ys, dA, top = Q.ys, Q.dA, Q.top; pts = []

@@ -27,9 +27,9 @@ def check(name, m, lo, hi, n=4001):
     dt = abs(ta[i_] - fd[i_]) / max(np.max(np.abs(fd[ok])), 1.0)
     print(f"{name:42s} scalar vs array stress {np.max(np.abs(sa - ss)):.1e} MPa | scalar vs array tangent {np.max(np.abs(ta - ts)):.1e} | tangent vs central difference (away from corners) {dt:.1e} at eps = {e[i_]:.5f} (tangent {ta[i_]:.1f}, difference {fd[i_]:.1f}) | eps_min {m.eps_min:.5f} eps_max {m.eps_max:.5f}")
     return e, sa, ta
-check("Steel, no hardening, compression", Steel(450.0, 1.15, 200000.0, 1.0, 0.0675, True), -0.08, 0.08)
-check("Steel, k = 1.15, compression", Steel(450.0, 1.15, 200000.0, 1.15, 0.0675, True), -0.08, 0.08)
-e, s, t = check("Steel, k = 1.15, no compression", Steel(450.0, 1.15, 200000.0, 1.15, 0.0675, False), -0.08, 0.08)
+check("Steel, no hardening, compression", Steel(450.0, 1.15, 200000.0, 1.0, 0.0675, True, eps_uk=0.0675), -0.08, 0.08)
+check("Steel, k = 1.15, compression", Steel(450.0, 1.15, 200000.0, 1.15, 0.0675, True, eps_uk=0.0675), -0.08, 0.08)
+e, s, t = check("Steel, k = 1.15, no compression", Steel(450.0, 1.15, 200000.0, 1.15, 0.0675, False, eps_uk=0.0675), -0.08, 0.08)
 print("    no-compression steel: stress at -1 permil =", float(s[np.argmin(abs(e + 0.001))]), "| beyond eps_su (+70 permil):", float(s[np.argmin(abs(e - 0.07))]))
 check("PrestressingSteel inclined", PrestressingSteel(1391.3, 1589.0, 0.0315, 195000.0, False), -0.01, 0.04)
 check("PrestressingSteel horizontal", PrestressingSteel(1391.3, 1391.3, 0.0315, 195000.0, False), -0.01, 0.04)

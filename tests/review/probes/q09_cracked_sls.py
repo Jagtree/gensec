@@ -42,7 +42,7 @@ Y = """
 code: ec2
 materials:
   conc: {type: concrete_ec2_gen1, enable_tension: false, fck: 30, ls: F, loadtype: slow, TypeConc: R, NA: French, time: 28, fck_age: 28}
-  steel: {type: steel, fyk: 500.0, gamma_s: 1.15, Es: 200000.0, k_hardening: 1.0, eps_su: 0.01, works_in_compression: true}
+  steel: {type: steel, fyk: 500.0, gamma_s: 1.15, Es: 200000.0, k_hardening: 1.0, eps_su: 0.01, eps_uk: 0.01, works_in_compression: true}
 section:
   B: 300
   H: 500

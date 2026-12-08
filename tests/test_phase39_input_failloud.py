@@ -460,6 +460,9 @@ def _steel(**over):
     kw = dict(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0,
               eps_su=0.01, works_in_compression=True)
     kw.update(over)
+    # Phase 44 L-2: eps_uk declared; eps_uk = eps_su is the law of
+    # Phases 39-43 (the line ends where the law is cut).
+    kw.setdefault("eps_uk", kw["eps_su"])
     return Steel(**kw)
 
 

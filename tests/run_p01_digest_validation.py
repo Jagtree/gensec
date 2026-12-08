@@ -247,7 +247,7 @@ def _rc_section(fck: float = 45.0, mesh: float = 40.0):
     """
     from shapely.geometry import Polygon
     conc = Concrete(fck=fck, gamma_c=1.5, fct=3.8, Ec=36283.0, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035)
-    steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
+    steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True, eps_uk=0.01)
     poly = Polygon([(0.0, 0.0), (400.0, 0.0), (400.0, 700.0),
                     (0.0, 700.0)])
     rebars = [
@@ -328,7 +328,7 @@ def axis_b1() -> Axis:
     Axis
     """
     conc = Concrete(fck=45.0, gamma_c=1.5, fct=3.8, Ec=36283.0, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035)
-    steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
+    steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True, eps_uk=0.01)
     ok = (conc.content_token() == ref_material(conc)
           and steel.content_token() == ref_material(steel)
           and len(conc.content_token()) == DIGEST_SIZE)
@@ -370,7 +370,7 @@ def axis_b2() -> Axis:
     splits_gamma = (Concrete(fck=45.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0).content_token()
                     != Concrete(fck=45.0, gamma_c=1.0, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0).content_token())
     splits_class = (Concrete(fck=45.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0).content_token()
-                    != Steel(fyk=45.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True).content_token())
+                    != Steel(fyk=45.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True, eps_uk=0.01).content_token())
 
     ok = (merges_name and merges_copy and splits_fck
           and splits_gamma and splits_class)
@@ -532,14 +532,15 @@ from gensec.solver.section_state import (
 conc = Concrete(fck=45.0, gamma_c=1.5, fct=3.8, Ec=36283.0,
                 long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035)
 conc.name = "whatever-{seed}"
-steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
+steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True, eps_uk=0.01)
 poly = Polygon([(0.,0.), (400.,0.), (400.,700.), (0.,700.)])
-rebars = [RebarLayer(x=50.,  y=50.,  As=452.4, material=steel),
-          RebarLayer(x=350., y=50.,  As=452.4, material=steel),
-          RebarLayer(x=50.,  y=650., As=452.4, material=steel),
-          RebarLayer(x=350., y=650., As=452.4, material=steel)]
+rebars = [RebarLayer(x=50.,  y=50.,  As=452.4, material=steel, embedded=True),
+          RebarLayer(x=350., y=50.,  As=452.4, material=steel, embedded=True),
+          RebarLayer(x=50.,  y=650., As=452.4, material=steel, embedded=True),
+          RebarLayer(x=350., y=650., As=452.4, material=steel, embedded=True)]
 sec = GenericSection(polygon=poly, bulk_material=conc,
-                     rebars=rebars, mesh_size=40.0)
+                     rebars=rebars, mesh_size=40.0,
+                     mesh_method='grid')
 
 gsig = geometry_signature(sec)
 tokens = [r.material.content_token() for r in sec.rebars]

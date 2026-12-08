@@ -91,6 +91,7 @@ materials:
     gamma_s: 1.15
     Es: 200000.0
     eps_su: 0.05
+    eps_uk: 0.05
     k_hardening: 1.0
 
 section:

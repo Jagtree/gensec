@@ -95,7 +95,7 @@ materials:
   conc: {type: concrete_ec2_gen1, enable_tension: false, class: 'C25/30', ls: F, loadtype: slow, TypeConc: R, NA: French, time: 28, fck_age: 28}
   # Phase 42 H-2 (R-0): Es, k_hardening, eps_su, works_in_compression are
   # declared since Phase 39; the values are the former defaults.
-  steel: {type: steel, fyk: 450, gamma_s: 1.15, Es: 200000, k_hardening: 1.0, eps_su: 0.01, works_in_compression: true}
+  steel: {type: steel, fyk: 450, gamma_s: 1.15, Es: 200000, k_hardening: 1.0, eps_su: 0.01, eps_uk: 0.01, works_in_compression: true}
 
 section:
   shape: rect

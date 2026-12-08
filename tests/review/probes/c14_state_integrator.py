@@ -185,7 +185,7 @@ def rebar_lim():
     sv = FiberSolver(gs.load(Ycr)["section"])
     return [(m.eps_min, m.eps_max) for m, _i in sv._bulk_groups], sv.strains_within_limits(0.0, -6e-5, 0.0)
 case(P, "strains_within_limits, tension-capable concrete, bar strain 0.012 > eps_su 0.01 at chi = -6e-5: False (bulk limits shown)", rebar_lim, lambda r: r[1] is False)
-Y22r = C22.Y.replace("  material_zones:", "  rebars:\n    - {name: T1, x: 150, y: 700, diameter: 20, material: s, embedded: true}\n  material_zones:").replace("materials:\n", "materials:\n  s: {type: steel, fyk: 450.0, gamma_s: 1.15, Es: 200000.0, k_hardening: 1.0, eps_su: 0.01, works_in_compression: true}\n", 1)
+Y22r = C22.Y.replace("  material_zones:", "  rebars:\n    - {name: T1, x: 150, y: 700, diameter: 20, material: s, embedded: true}\n  material_zones:").replace("materials:\n", "materials:\n  s: {type: steel, fyk: 450.0, gamma_s: 1.15, Es: 200000.0, k_hardening: 1.0, eps_su: 0.01, eps_uk: 0.01, works_in_compression: true}\n", 1)
 sec22r = gs.load(Y22r)["section"]
 mgr22r = StagedDomainManager(sec22r, biaxial=False)
 case(P, "resolve_stages: a bar anchored in the topping while the topping is not cast -> refused", lambda: mgr22r.resolve_stages([{"name": "a"}], initially_inactive=[1]), "raises:ValueError")

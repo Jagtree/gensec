@@ -209,7 +209,7 @@ def concrete_from_class(conc_class, ls, loadtype, TypeConc, NA, time, *,
     )
 
 
-def steel_from_en10025(*, grade, t, young, gamma_s, eps_su):
+def steel_from_en10025(*, grade, t, young, gamma_s, eps_su, eps_uk):
     r"""
     Create a GenSec :class:`Steel` from EN 10025-2 properties.
 
@@ -227,7 +227,11 @@ def steel_from_en10025(*, grade, t, young, gamma_s, eps_su):
     gamma_s : float
         Partial factor on the steel (EN 1993 calls it gamma_M0).
     eps_su : float
-        Ultimate strain.
+        Design ultimate strain, where the law is cut.
+    eps_uk : float
+        Strain at which the tensile strength :math:`f_u` is reached, the
+        end of the hardening line (Phase 44 L-2, R-11);
+        ``eps_uk >= eps_su``.
 
     Every argument is keyword-only and **required** (Phase 39): the
     grade, the thickness band, the modulus, the partial factor and the
@@ -252,6 +256,7 @@ def steel_from_en10025(*, grade, t, young, gamma_s, eps_su):
         k_hardening=en.f_uk / en.f_yk if en.f_yk > 0 else 1.0,
         eps_su=eps_su,
         works_in_compression=True,
+        eps_uk=eps_uk,
     )
     s.en10025 = en
     return s

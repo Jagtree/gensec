@@ -144,7 +144,7 @@ _DOC = {
                 "NA": "French", "time": 28, "fck_age": 28},
         "B450C": {"type": "steel", "fyk": 450.0, "gamma_s": 1.15,
                   "Es": 200000.0, "k_hardening": 1.0, "eps_su": 0.01,
-                  "works_in_compression": True},
+                  "works_in_compression": True, "eps_uk": 0.01},
     },
     "section": {
         "B": 300, "H": 500, "bulk_material": "C25",

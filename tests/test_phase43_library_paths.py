@@ -58,7 +58,7 @@ _COLUMN = textwrap.dedent("""\
              long_term_reduction_factor: 0.85, n_parabola: 2.0,
              eps_c2: -0.002, eps_cu2: -0.0035, fct: 0.0, Ec: 0.0}
       steel: {type: steel, fyk: 450, gamma_s: 1.15, Es: 200000,
-              k_hardening: 1.0, eps_su: 0.01, works_in_compression: true}
+              k_hardening: 1.0, eps_su: 0.01, eps_uk: 0.01, works_in_compression: true}
     section:
       B: 300
       H: 300

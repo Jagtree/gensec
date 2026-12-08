@@ -73,7 +73,7 @@ case(P, "two-zone interval before the topping is cast: base creeps, topping plac
 
 # ---- rebar not embedded / inactive skipped in the AAEM element list -------------------------------------
 Yreb = Y0.replace("  tendons:\n", "  rebars:\n    - {name: Rx, y: 40, x: 150, As: 500, material: bs, embedded: false}\n  tendons:\n").replace(
-    "materials:\n", "materials:\n  bs: {type: steel, fyk: 450.0, gamma_s: 1.15, Es: 200000.0, k_hardening: 1.0, eps_su: 0.01, works_in_compression: true}\n")
+    "materials:\n", "materials:\n  bs: {type: steel, fyk: 450.0, gamma_s: 1.15, Es: 200000.0, k_hardening: 1.0, eps_su: 0.01, eps_uk: 0.01, works_in_compression: true}\n")
 case(P, "interval with a non-embedded rebar: rebar skipped by the AAEM element list (runs)", lambda: len(run(Yreb).losses_trace), lambda r: r >= 1)
 
 # ---- fault injection: guards the loader / timeline cannot reach -----------------------------------------

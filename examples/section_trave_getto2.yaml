@@ -99,6 +99,7 @@ materials:
     Es: 210000.0                 # [MPa] NTC 2018 11.3.4.x
     k_hardening: 1.0             # elastic - perfectly plastic
     eps_su: 0.0675               # 0.9 * eps_uk, eps_uk = 7.5 %
+    eps_uk: 0.075                # strain at maximum load (class C)
     works_in_compression: true
 
 section:

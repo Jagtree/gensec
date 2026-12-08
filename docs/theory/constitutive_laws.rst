@@ -171,7 +171,7 @@ Reinforcing steel — elastic-plastic with hardening
        \mathrm{sign}(\varepsilon)\!\left[f_{yd}
            + (f_{td} - f_{yd})\,
            \dfrac{|\varepsilon| - \varepsilon_{yd}}
-                 {\varepsilon_{su} - \varepsilon_{yd}}\right]
+                 {\varepsilon_{uk} - \varepsilon_{yd}}\right]
            & \varepsilon_{yd} < |\varepsilon| \le \varepsilon_{su}
            \\[4pt]
        0
@@ -182,9 +182,21 @@ where:
 
 - :math:`f_{yd} = f_{yk}/\gamma_s` is the design yield strength,
 - :math:`f_{td} = k \cdot f_{yd}` with :math:`k =` ``k_hardening``
-  (ratio :math:`f_t/f_y`; 1.0 = perfectly plastic),
+  (ratio :math:`f_t/f_y`, reached at :math:`\varepsilon_{uk}`; 1.0 =
+  perfectly plastic),
 - :math:`\varepsilon_{yd} = f_{yd}/E_s` is the yield strain,
-- :math:`\varepsilon_{su}` is the ultimate strain.
+- :math:`\varepsilon_{uk}` (``eps_uk``) is the strain at maximum load,
+  the end of the hardening line,
+- :math:`\varepsilon_{su}` (``eps_su``) is the design ultimate strain
+  :math:`\varepsilon_{ud} \le \varepsilon_{uk}`, where the law is cut.
+
+This is EN 1992-1-1 §3.2.7(2)a, Fig. 3.8: the inclined branch runs to
+:math:`(\varepsilon_{uk}, k f_{yk}/\gamma_s)` and is cut at
+:math:`\varepsilon_{ud}` (REVIEW_02 R-11, Phase 44 L-2; until then the
+line ended at :math:`(\varepsilon_{su}, k f_{yd})`, +1.4 % on the stress
+at :math:`\varepsilon_{ud}` for class C).  A strain *at* a limit -- within
+the closed band of :func:`gensec.tolerances.limit_upper` -- carries the
+law's value; beyond the band the law returns zero (R-55, Phase 44 L-1).
 
 The law is **symmetric in tension and compression** by default.  Set
 ``works_in_compression = False`` to suppress compressive stress
@@ -202,7 +214,7 @@ Tangent modulus (steel)
            & |\varepsilon| \le \varepsilon_{yd}
            \\[4pt]
        \dfrac{f_{td} - f_{yd}}
-             {\varepsilon_{su} - \varepsilon_{yd}}
+             {\varepsilon_{uk} - \varepsilon_{yd}}
            & \varepsilon_{yd} < |\varepsilon| \le \varepsilon_{su}
            \\[4pt]
        0

@@ -106,6 +106,7 @@ materials:
     Es: 200000             # Young's modulus [MPa]          (default 200000)
     k_hardening: 1.0       # ft/fy ratio; 1.0 = elastic-perfectly-plastic
     eps_su: 0.075          # ultimate strain                (default 0.01)
+    eps_uk: 0.075
     works_in_compression: true   # false for FRP / tension-only materials
 
   # ----------------------------------------------------------------
