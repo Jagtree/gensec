@@ -30,7 +30,7 @@ if __name__ == "__main__":
     print("(3) inspect:", {k: (round(v, 4) if isinstance(v, float) else v) for k, v in (p or {}).items() if not isinstance(v, (list, dict))}, "| other fields:", [k for k in ins.model_dump() if k != "properties"])
     y4 = X2.Y("")
     y4 = y4.replace("envelopes:\n", "")
-    for kind, kw in (("nm", {}), ("nm_y", {}), ("section", {}), ("mxmy", {"N_kN": -800.0}), ("mchi", {"N_kN": -800.0}), ("polar", {"N_kN": -800.0}), ("surface", {}), ("bogus", {})):
+    for kind, kw in (("nm", {}), ("nm_y", {}), ("section", {}), ("mxmy", {"N_kN": -800.0, "Mx_kNm": 0.0, "My_kNm": 0.0}), ("mchi", {"N_kN": -800.0, "Mx_kNm": 0.0, "My_kNm": 0.0}), ("polar", {"N_kN": -800.0, "Mx_kNm": 0.0, "My_kNm": 0.0}), ("surface", {}), ("bogus", {})):
         try:
             im = api.render_plot(kind, yaml_text=y4, **kw); raw = base64.b64decode(im.data_base64)
             print(f"(4) {kind:8s}: {len(raw)} bytes, PNG header {raw[:4] == bytes([0x89, 0x50, 0x4E, 0x47])}")

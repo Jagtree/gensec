@@ -255,6 +255,7 @@ section:
       Ap: 700
       eps_pe: 0.0060
       bonded: true
+      embedded: true
 """
 
 

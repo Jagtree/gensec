@@ -8,7 +8,7 @@ import numpy as np, gs, yaml
 from ref_rc import Conc, Steel, RectRC
 SRC = "examples/example_strand_only_slab.yaml"
 def run(Ms, N=763.8, nx=1, n_points="200"):
-    d = yaml.safe_load(open(SRC)); d["demands"] = [{"name": f"T{k}", "N_kN": N, "Mx_kNm": -float(m)} for k, m in enumerate(Ms)]
+    d = yaml.safe_load(open(SRC)); d["demands"] = [{"name": f"T{k}", "N_kN": N, "Mx_kNm": -float(m), "My_kNm": 0.0} for k, m in enumerate(Ms)]
     for k in ("combinations", "envelopes", "construction_history"): d.pop(k, None)
     d["section"]["n_fibers_x"] = nx
     d.setdefault("output", {}).update({"generate_mx_my": False, "generate_3d_surface": False, "generate_moment_curvature": False})

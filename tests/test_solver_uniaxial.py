@@ -22,8 +22,8 @@ class TestPureAxial(unittest.TestCase):
         As = 3 * np.pi / 4 * 16**2
         concrete = Concrete(fck=25.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
         steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
-        rb = [RebarLayer(y=40, As=As, material=steel, n_bars=3, diameter=16),
-              RebarLayer(y=460, As=As, material=steel, n_bars=3, diameter=16)]
+        rb = [RebarLayer(y=40, As=As, material=steel, n_bars=3, diameter=16, embedded=True),
+              RebarLayer(y=460, As=As, material=steel, n_bars=3, diameter=16, embedded=True)]
         self.sec = RectSection(B=300, H=500, bulk_material=concrete,
                                rebars=rb, n_fibers_y=200, n_fibers_x=1)
         self.nm = NMDiagram(FiberSolver(self.sec)).generate(500)
@@ -60,7 +60,7 @@ class TestSimpleBending(unittest.TestCase):
         concrete = Concrete(fck=25.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
         steel_t = Steel(fyk=450.0, works_in_compression=False, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01)
         rb = [RebarLayer(y=H - d, As=As, material=steel_t,
-                         n_bars=n_bars, diameter=diameter)]
+                         n_bars=n_bars, diameter=diameter, embedded=True)]
         sec = RectSection(B=B, H=H, bulk_material=concrete,
                           rebars=rb, n_fibers_y=200, n_fibers_x=1)
         nm = NMDiagram(FiberSolver(sec)).generate(500)
@@ -84,8 +84,8 @@ class TestRoundTrip(unittest.TestCase):
     def setUp(self):
         concrete = Concrete(fck=25.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
         steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
-        rb = [RebarLayer(y=40, As=942.5, material=steel),
-              RebarLayer(y=560, As=942.5, material=steel)]
+        rb = [RebarLayer(y=40, As=942.5, material=steel, embedded=True),
+              RebarLayer(y=560, As=942.5, material=steel, embedded=True)]
         self.sec = RectSection(B=300, H=600, bulk_material=concrete,
                                rebars=rb, n_fibers_y=200, n_fibers_x=1)
         self.sv = FiberSolver(self.sec)
@@ -104,8 +104,8 @@ class TestSymmetry(unittest.TestCase):
     def test_symmetric_diagram(self):
         concrete = Concrete(fck=25.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
         steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
-        rb = [RebarLayer(y=40, As=942.5, material=steel),
-              RebarLayer(y=560, As=942.5, material=steel)]
+        rb = [RebarLayer(y=40, As=942.5, material=steel, embedded=True),
+              RebarLayer(y=560, As=942.5, material=steel, embedded=True)]
         sec = RectSection(B=300, H=600, bulk_material=concrete,
                           rebars=rb, n_fibers_y=200, n_fibers_x=1)
         nm = NMDiagram(FiberSolver(sec)).generate(500)
@@ -128,8 +128,8 @@ class TestDetailedFiberState(unittest.TestCase):
         self.Es = 200000.0
         self.eps_yd = self.fyd / self.Es
         steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
-        rb = [RebarLayer(y=40, As=942.5, material=steel),
-              RebarLayer(y=560, As=942.5, material=steel)]
+        rb = [RebarLayer(y=40, As=942.5, material=steel, embedded=True),
+              RebarLayer(y=560, As=942.5, material=steel, embedded=True)]
         self.sec = RectSection(B=300, H=600, bulk_material=concrete,
                                rebars=rb, n_fibers_y=200, n_fibers_x=1)
         self.sv = FiberSolver(self.sec)
@@ -195,8 +195,8 @@ class TestHighStrengthConcreteSolver(unittest.TestCase):
         c70 = concrete_from_ec2(fck=70, ls='F', loadtype='slow', TypeConc='R', NA='French', time=28, enable_tension=False, fck_age=28)
         steel = Steel(fyk=500.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
         As = 4 * np.pi / 4 * 25**2
-        rb = [RebarLayer(y=50, As=As, material=steel),
-              RebarLayer(y=550, As=As, material=steel)]
+        rb = [RebarLayer(y=50, As=As, material=steel, embedded=True),
+              RebarLayer(y=550, As=As, material=steel, embedded=True)]
         sec = RectSection(B=400, H=600, bulk_material=c70,
                           rebars=rb, n_fibers_y=200, n_fibers_x=1)
         nm = NMDiagram(FiberSolver(sec)).generate(400)
@@ -212,8 +212,8 @@ class TestHighStrengthConcreteSolver(unittest.TestCase):
         c70 = concrete_from_ec2(fck=70, ls='F', loadtype='slow', TypeConc='R', NA='French', time=28, enable_tension=False, fck_age=28)
         steel = Steel(fyk=500.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
         As = 4 * np.pi / 4 * 25**2
-        rb = [RebarLayer(y=50, As=As, material=steel),
-              RebarLayer(y=550, As=As, material=steel)]
+        rb = [RebarLayer(y=50, As=As, material=steel, embedded=True),
+              RebarLayer(y=550, As=As, material=steel, embedded=True)]
         sec = RectSection(B=400, H=600, bulk_material=c70,
                           rebars=rb, n_fibers_y=200, n_fibers_x=1)
         sv = FiberSolver(sec)
@@ -236,8 +236,8 @@ class TestSolverRobustness(unittest.TestCase):
         concrete = Concrete(fck=25.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
         steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
         A20 = np.pi / 4 * 20**2
-        rb = [RebarLayer(y=40, As=3 * A20, material=steel),
-              RebarLayer(y=560, As=3 * A20, material=steel)]
+        rb = [RebarLayer(y=40, As=3 * A20, material=steel, embedded=True),
+              RebarLayer(y=560, As=3 * A20, material=steel, embedded=True)]
         self.sec = RectSection(B=300, H=600, bulk_material=concrete,
                                rebars=rb, n_fibers_y=200, n_fibers_x=1)
         self.sv = FiberSolver(self.sec)
@@ -363,8 +363,8 @@ class TestSignConventions(unittest.TestCase):
         self.c = Concrete(fck=25.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
         self.s = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
         A20 = np.pi / 4 * 20**2
-        rb = [RebarLayer(y=40, As=3 * A20, material=self.s),
-              RebarLayer(y=560, As=3 * A20, material=self.s)]
+        rb = [RebarLayer(y=40, As=3 * A20, material=self.s, embedded=True),
+              RebarLayer(y=560, As=3 * A20, material=self.s, embedded=True)]
         self.sec = RectSection(B=300, H=600, bulk_material=self.c,
                                rebars=rb, n_fibers_y=100, n_fibers_x=1)
         self.sv = FiberSolver(self.sec)
@@ -410,8 +410,8 @@ class TestMomentCurvature(unittest.TestCase):
         concrete = Concrete(fck=25.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
         steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
         A20 = np.pi / 4 * 20**2
-        rb = [RebarLayer(y=40, As=3 * A20, material=steel),
-              RebarLayer(y=560, As=3 * A20, material=steel)]
+        rb = [RebarLayer(y=40, As=3 * A20, material=steel, embedded=True),
+              RebarLayer(y=560, As=3 * A20, material=steel, embedded=True)]
         self.sec = RectSection(B=300, H=600, bulk_material=concrete,
                                rebars=rb, n_fibers_y=100, n_fibers_x=1)
         self.sv = FiberSolver(self.sec)

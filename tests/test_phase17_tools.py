@@ -66,7 +66,7 @@ class TestClosedVocabulary:
         so the misspelling did not merely fail to help -- it removed the
         guard.
         """
-        m = EC2RheologicalModel(fck=30.0)
+        m = EC2RheologicalModel(fck=30.0, cement_class="N", RH=70.0, relaxation_class=2)
         with pytest.raises(UnknownQuantity):
             m.domain("f_ctm_typo")
 
@@ -74,14 +74,14 @@ class TestClosedVocabulary:
         r"""``fctm`` is the *property* name; ``f_ctm`` is the quantity
         name.  The two vocabularies are separate and neither may leak
         into the other by accident."""
-        m = EC2RheologicalModel(fck=30.0)
+        m = EC2RheologicalModel(fck=30.0, cement_class="N", RH=70.0, relaxation_class=2)
         with pytest.raises(UnknownQuantity):
             m.domain("fctm")
 
     def test_states_and_domain_source_share_the_gate(self):
         r"""A guard on one entry point only is a guard with a door next
         to it."""
-        m = EC2RheologicalModel(fck=30.0)
+        m = EC2RheologicalModel(fck=30.0, cement_class="N", RH=70.0, relaxation_class=2)
         with pytest.raises(UnknownQuantity):
             m.states("f_ctm_typo", 5.0)
         with pytest.raises(UnknownQuantity):
@@ -93,7 +93,7 @@ class TestClosedVocabulary:
         third-party provider would have to restate its own method names,
         and a vocabulary that is expensive to extend gets routed
         around."""
-        m = EC2RheologicalModel(fck=30.0)
+        m = EC2RheologicalModel(fck=30.0, cement_class="N", RH=70.0, relaxation_class=2)
         assert m.domain("E_c") is None
         assert m.domain("J") is None
 
@@ -120,7 +120,7 @@ class TestDeclaredDomainMatchesTheImplementation:
 
         On the Phase 16 tree this returned ``(3.0, inf)``.
         """
-        m = EC2RheologicalModel(fck=30.0)
+        m = EC2RheologicalModel(fck=30.0, cement_class="N", RH=70.0, relaxation_class=2)
         assert m.domain("f_ctm") is None
         assert m.states("f_ctm", 0.5)
 
@@ -129,7 +129,7 @@ class TestDeclaredDomainMatchesTheImplementation:
         below three days as a deliberate marker, because
         :math:`f_{ck}(t) = f_{cm}(t) - 8` of §3.1.2(6) goes negative
         there.  Removing this one would be the opposite defect."""
-        m = EC2RheologicalModel(fck=30.0)
+        m = EC2RheologicalModel(fck=30.0, cement_class="N", RH=70.0, relaxation_class=2)
         assert m.domain("f_ck") == (3.0, math.inf)
         assert m.domain("f_cm") == (3.0, math.inf)
         assert not m.states("f_ck", 0.5)

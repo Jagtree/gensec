@@ -103,10 +103,10 @@ class _SLSCaseBase(unittest.TestCase):
         st.name = "B450C"
         ps = PrestressingSteel(f_p01d=1391.3, Ep=EP, sigma_ud=1391.3, eps_ud=0.02, works_in_compression=True)
         ps.name = "Y1860"
-        reb = [RebarLayer(y=Y_S1, As=AS1, material=st, x=XR),
-               RebarLayer(y=Y_S2, As=AS2, material=st, x=XR)]
+        reb = [RebarLayer(y=Y_S1, As=AS1, material=st, x=XR, embedded=True),
+               RebarLayer(y=Y_S2, As=AS2, material=st, x=XR, embedded=True)]
         ten = [Tendon(y=Y_T, Ap=AP, material=ps, x=XR,
-                      eps_pe=EPS_PE, name="T1")]
+                      eps_pe=EPS_PE, name="T1", embedded=True, bonded=True)]
         return RectSection(B, H, conc, reb, n_fibers_y=N_FIB_Y,
                            tendons=ten)
 
@@ -627,7 +627,7 @@ class TestHygieneEdits(unittest.TestCase):
         s = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
         sec = RectSection(
             300.0, 500.0, c,
-            [RebarLayer(y=50.0, As=628.0, material=s, x=150.0)],
+            [RebarLayer(y=50.0, As=628.0, material=s, x=150.0, embedded=True)],
             n_fibers_y=50)
         p = sec.compute_ideal_properties()
         A_ref = 300.0 * 500.0 + (200000.0 / 34000.0 - 1.0) * 628.0
@@ -636,4 +636,4 @@ class TestHygieneEdits(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-# GENSEC-COMPLETE phase=39 utc=2026-11-01T18:33:10Z sha256=416191b5127534d7255370e45bf2d5a606cc0ff9a14a8a2de6e88f86beaa3076 body_lines=638
+# GENSEC-COMPLETE phase=44 utc=2026-12-08T15:14:12Z sha256=29c0c927e9a98d2ff3bda406364664e2762f4ac69abb557db2be9b123f8dc755 body_lines=638

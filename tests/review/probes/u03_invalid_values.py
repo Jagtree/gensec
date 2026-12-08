@@ -22,7 +22,7 @@ CASES = {
  "n_fibers_y = 1":                ("n_fibers_y: 250", "n_fibers_y: 1"),
  "demand N = .nan":               ("N_kN: 0.0", "N_kN: .nan"),
  "long_term factor 2.0":          ("long_term_reduction_factor: 0.85", "long_term_reduction_factor: 2.0"),
-}
+Mx_kNm: 0.0, My_kNm: 0.0}
 for lab, (a, b) in CASES.items():
     assert a in base, lab
     y = base.replace(a, b, 1)

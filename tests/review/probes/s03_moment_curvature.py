@@ -35,12 +35,12 @@ section:
   bulk_material: conc
   n_fibers_y: 250
   rebars:
-    - {name: A1, x: 50,  y: 50, diameter: 20, material: steel}
-    - {name: A2, x: 117, y: 50, diameter: 20, material: steel}
-    - {name: A3, x: 183, y: 50, diameter: 20, material: steel}
-    - {name: A4, x: 250, y: 50, diameter: 20, material: steel}
+    - {name: A1, x: 50,  y: 50, diameter: 20, material: steel, embedded: true}
+    - {name: A2, x: 117, y: 50, diameter: 20, material: steel, embedded: true}
+    - {name: A3, x: 183, y: 50, diameter: 20, material: steel, embedded: true}
+    - {name: A4, x: 250, y: 50, diameter: 20, material: steel, embedded: true}
 demands:
-  - {name: D, N_kN: 0.0, Mx_kNm: -100.0}
+  - {name: D, N_kN: 0.0, Mx_kNm: -100.0, My_kNm: 0.0}
 """
 if __name__ == "__main__":
     res0, ctx = gs.verify(Y, n_points=60)

@@ -12,7 +12,7 @@ with contextlib.redirect_stdout(io.StringIO()):
 from gensec.solver.timeline import ConstructionTimeline
 def interval_case(declared):
     y = (Q.Y % {"wic": "false"}).replace("relaxation_reduction: 0.8", "relaxation_reduction: 0.0" + ("" if declared is None else f"\n    declared: {declared}"))
-    y = y.replace("  - {name: G, N_kN: -1.0, Mx_kNm: 0.0}", "  - {name: G, N_kN: -1.0, Mx_kNm: 0.0}\n  - {name: QQ, N_kN: -500.0, Mx_kNm: 0.0}")
+    y = y.replace("  - {name: G, N_kN: -1.0, Mx_kNm: 0.0, My_kNm: 0.0}", "  - {name: G, N_kN: -1.0, Mx_kNm: 0.0, My_kNm: 0.0}\n  - {name: QQ, N_kN: -500.0, Mx_kNm: 0.0, My_kNm: 0.0}")
     a = y.index("  - interval:"); b = y.index("  - point:  t1")
     y = y[:a] + "  - interval:\n      days: 100\n      losses:\n        base: {model: rheo, age: 28, curing: 3}\n  - load:   {demand: QQ}\n  - interval:\n      days: 9900\n      losses:\n        base: {model: rheo}\n" + y[b:]
     y = y.replace("history_factors: {G: 1.0}", "history_factors: {G: 1.0, QQ: 1.0}")

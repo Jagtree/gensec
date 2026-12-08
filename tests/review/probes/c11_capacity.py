@@ -132,7 +132,7 @@ def qhull_fail():
 case(P, "[fault] Qhull failure: generate_mx_my -> NaN, slice_mx_my_at_N -> None, eta_demand -> inf", qhull_fail, lambda r: r[0] is True and r[1] is None and r[2] == float("inf"))
 case(P, "eta_demand of a zero moment demand -> eta from the axial check only (runs)", lambda: nmg.eta_demand(-500e3, 0.0, 0.0), "runs")
 case(P, "_ductility_at_direction on a plain concrete section (no yield strain) -> None",
-     lambda: (lambda g: g._ductility_at_direction(0.0, 0.0, 50))(gs.verify(S.Y.split("  rebars:")[0] + "demands:\n  - {name: D, N_kN: -100.0, Mx_kNm: 0.0}\n", n_points=20)[1]["nm_gen"]), lambda r: r is None)
+     lambda: (lambda g: g._ductility_at_direction(0.0, 0.0, 50))(gs.verify(S.Y.split("  rebars:")[0] + "demands:\n  - {name: D, N_kN: -100.0, Mx_kNm: 0.0, My_kNm: 0.0}\n", n_points=20)[1]["nm_gen"]), lambda r: r is None)
 def nodir():
     o = nmg._all_lx, nmg._all_ly
     nmg._all_lx, nmg._all_ly = np.zeros(3), np.zeros(3)

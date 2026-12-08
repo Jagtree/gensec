@@ -64,10 +64,10 @@ def _rc_section(n_fibers_y=20):
     steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
     As = np.pi / 4 * 16 ** 2
     rebars = [
-        RebarLayer(y=45,  x=45,  As=As, material=steel),
-        RebarLayer(y=45,  x=255, As=As, material=steel),
-        RebarLayer(y=455, x=45,  As=As, material=steel),
-        RebarLayer(y=455, x=255, As=As, material=steel),
+        RebarLayer(y=45,  x=45,  As=As, material=steel, embedded=True),
+        RebarLayer(y=45,  x=255, As=As, material=steel, embedded=True),
+        RebarLayer(y=455, x=45,  As=As, material=steel, embedded=True),
+        RebarLayer(y=455, x=255, As=As, material=steel, embedded=True),
     ]
     return RectSection(300, 500, concrete, rebars, n_fibers_y=n_fibers_y)
 
@@ -178,8 +178,8 @@ class TestCapacityHash(unittest.TestCase):
             "(0.,600.)]),\n"
             "    bulk_material=c,\n"
             "    rebars=[RebarLayer(y=50., As=628., material=s,"
-            " x=150.)],\n"
-            "    mesh_size=25.)\n"
+            " x=150., embedded=True)],\n"
+            "    mesh_size=25., mesh_method='grid')\n"
             "print(geometry_digest(sec).hex())\n"
         )
         outs = []

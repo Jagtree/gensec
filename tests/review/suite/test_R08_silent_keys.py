@@ -32,8 +32,8 @@ def test_tendon_without_prestrain_is_refused():
 
 def test_rebar_misspelt_key_is_refused():
     y = gs.rect_yaml(300.0, 500.0, [(40, 600.0, [150])])
-    assert "material: s}" in y
-    assert _refused(y.replace("material: s}", "material: s, embeded: false}"))
+    assert "material: s, embedded: true}" in y
+    assert _refused(y.replace("material: s, embedded: true}", "material: s, embedded: true, embeded: false}"))
 
 
 def test_demand_without_axial_force_is_refused():

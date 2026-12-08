@@ -74,13 +74,13 @@ section:
   bulk_material: conc
   n_fibers_y: 120
   rebars:
-    - {y: 60, x: 60,  As: 314, material: rebar_steel}
-    - {y: 60, x: 340, As: 314, material: rebar_steel}
+    - {y: 60, x: 60,  As: 314, material: rebar_steel, embedded: true}
+    - {y: 60, x: 340, As: 314, material: rebar_steel, embedded: true}
   tendons:
     - {name: P1, y: 120, x: 140, material: ps_strand, Ap: 700,
-       eps_pe: 0.0065, bonded: true}
+       eps_pe: 0.0065, bonded: true, embedded: true}
     - {name: P2, y: 120, x: 260, material: ps_strand, Ap: 700,
-       eps_pe: 0.0065, bonded: true}
+       eps_pe: 0.0065, bonded: true, embedded: true}
 
 demands:
   - {name: G1, N_kN: -200.0, Mx_kNm: -150.0, My_kNm: 0.0}
@@ -380,8 +380,8 @@ def _named_section(mesh=40.0):
     sec = GenericSection(
         polygon=Polygon([(0, 0), (b, 0), (b, h), (0, h)]),
         bulk_material=conc,
-        rebars=[RebarLayer(y=h - 60.0, As=804.0, material=st, x=b / 2)],
-        tendons=[t], mesh_size=mesh)
+        rebars=[RebarLayer(y=h - 60.0, As=804.0, material=st, x=b / 2, embedded=True)],
+        tendons=[t], mesh_size=mesh, mesh_method="grid")
     return sec, conc, st, ps
 
 
@@ -448,7 +448,7 @@ def _strand_only_slab(mesh=25.0):
             for i, x in enumerate((150., 350., 600., 850., 1050.))]
     return GenericSection(
         polygon=Polygon([(0, 0), (b, 0), (b, h), (0, h)]),
-        bulk_material=conc, rebars=[], tendons=tend, mesh_size=mesh)
+        bulk_material=conc, rebars=[], tendons=tend, mesh_size=mesh, mesh_method="grid")
 
 
 class TestSweepEnvelope:
@@ -506,8 +506,8 @@ class TestSweepEnvelope:
         sec = GenericSection(
             polygon=Polygon([(0, 0), (b, 0), (b, h), (0, h)]),
             bulk_material=conc,
-            rebars=[RebarLayer(y=60.0, As=804.0, material=st, x=b / 2)],
-            tendons=[], mesh_size=40.0)
+            rebars=[RebarLayer(y=60.0, As=804.0, material=st, x=b / 2, embedded=True)],
+            tendons=[], mesh_size=40.0, mesh_method="grid")
         nm = NMDiagram(FiberSolver(sec))
         emg, exg, _emb, _exb = nm._collect_strain_limits()
         assert exg == pytest.approx(max(conc.eps_max, st.eps_max))

@@ -65,7 +65,7 @@ AC, U = 600 * 1400.0, 2 * 2000.0    # h0 = 420 mm
 
 @pytest.fixture
 def ec2():
-    return EC2RheologicalModel(fck=35, cement_class="N", RH=70).with_geometry(
+    return EC2RheologicalModel(fck=35, cement_class="N", RH=70, relaxation_class=2).with_geometry(
         A_c=AC, u=U)
 
 
@@ -87,7 +87,7 @@ def pt_beam():
                name="T1")
     sec = GenericSection(polygon=Polygon([(0, 0), (b, 0), (b, h), (0, h)]),
                          bulk_material=conc, rebars=[], tendons=[t],
-                         mesh_size=30.0)
+                         mesh_size=30.0, mesh_method="grid")
     st = StagedDomainManager(sec, biaxial=False).initial_state()
     return sec, st
 
@@ -108,7 +108,7 @@ class TestAgeingCoefficient:
     @pytest.mark.parametrize("fck", [25, 45, 60])
     def test_chi_moves_with_the_concrete(self, fck):
         """A hard-coded 0.8 would not move.  This one does."""
-        m = EC2RheologicalModel(fck=fck, RH=70).with_geometry(A_c=AC, u=U)
+        m = EC2RheologicalModel(fck=fck, RH=70, cement_class="N", relaxation_class=2).with_geometry(A_c=AC, u=U)
         chi = aging_coefficient(m, INF, 28.0, n_steps=200)
         assert 0.74 <= chi <= 0.87
         # Phase 43: the lump value is the provider slot, not a solver constant.
@@ -183,7 +183,7 @@ class TestEC2Provider:
         enforcing that they agree.  F1/F2 are closed; the fork is gone.
         This test is the enforcement: E_c(t) IS fben2.ecm, at every age."""
         from gensec.materials.ec2_properties import fben2
-        m = EC2RheologicalModel(fck=35, cement_class="N").with_geometry(
+        m = EC2RheologicalModel(fck=35, cement_class="N", RH=70.0, relaxation_class=2).with_geometry(
             A_c=AC, u=U)
         for t in (3.0, 7.0, 28.0, 90.0, 365.0):
             p = fben2(fck=35.0, ls="S", loadtype="slow", TypeConc="N",
@@ -196,7 +196,7 @@ class TestEC2Provider:
     def test_nothing_eurocode_is_stored_on_the_provider(self):
         """A value copied at construction is a value frozen at
         construction.  The provider must hold NO Eurocode number."""
-        m = EC2RheologicalModel(fck=35, cement_class="N")
+        m = EC2RheologicalModel(fck=35, cement_class="N", RH=70.0, relaxation_class=2)
         stored = set(vars(m))
         assert not stored & {"fcm", "Ecm28", "s_cem", "_memo", "_p28"}
 
@@ -206,7 +206,7 @@ class TestEC2Provider:
 
     def test_unbound_geometry_raises(self):
         with pytest.raises(ValueError, match="unbound"):
-            EC2RheologicalModel(fck=35).phi(INF, 28.0)
+            EC2RheologicalModel(fck=35, cement_class="N", RH=70.0, relaxation_class=2).phi(INF, 28.0)
 
     def test_unbound_steel_raises(self, ec2):
         with pytest.raises(ValueError, match="f_pk"):
@@ -279,7 +279,7 @@ class TestSectionalAAEM:
 
     def _run(self, pt_beam, chi="lump"):
         sec, st = pt_beam
-        prov = EC2RheologicalModel(fck=35, cement_class="N", RH=70)
+        prov = EC2RheologicalModel(fck=35, cement_class="N", RH=70, relaxation_class=2)
         return sec, st, prov, compute_interval_losses(
             sec, st, models={0: LossModel(provider=prov, relaxation_reduction=0.8, n_steps=100, chi=chi)},
             demand=(0.0, -800e6, 0.0), zone_ages_t0={0: 28.0},
@@ -335,7 +335,7 @@ class TestEmissionTheorem:
     def test_the_tendons_prestrain_moves_by_exactly_its_relaxation(
             self, pt_beam):
         sec, st = pt_beam
-        prov = EC2RheologicalModel(fck=35, RH=70)
+        prov = EC2RheologicalModel(fck=35, RH=70, cement_class="N", relaxation_class=2)
         r = compute_interval_losses(
             sec, st, models={0: LossModel(provider=prov, chi="lump", relaxation_reduction=0.8, n_steps=100)},
             demand=(0.0, -800e6, 0.0), zone_ages_t0={0: 28.0},
@@ -349,7 +349,7 @@ class TestEmissionTheorem:
     def test_creep_and_shrinkage_travel_through_the_plane_not_the_steel(
             self, pt_beam):
         sec, st = pt_beam
-        prov = EC2RheologicalModel(fck=35, RH=70)
+        prov = EC2RheologicalModel(fck=35, RH=70, cement_class="N", relaxation_class=2)
         r = compute_interval_losses(
             sec, st, models={0: LossModel(provider=prov, chi="lump", relaxation_reduction=0.8, n_steps=100)},
             demand=(0.0, -800e6, 0.0), zone_ages_t0={0: 28.0},
@@ -366,12 +366,12 @@ class TestNullAndSign:
         sec = GenericSection(
             polygon=Polygon([(0, 0), (b, 0), (b, h), (0, h)]),
             bulk_material=concrete_from_class("C35/45", ls="S", loadtype='slow', TypeConc='R', NA='French', time=28, enable_tension=False, fck_age=28),
-            rebars=[], tendons=[], mesh_size=50.0)
+            rebars=[], tendons=[], mesh_size=50.0, mesh_method="grid")
         return sec, StagedDomainManager(sec, biaxial=False).initial_state()
 
     def _free(self, plain):
         sec, st = plain
-        prov = EC2RheologicalModel(fck=35, RH=70)
+        prov = EC2RheologicalModel(fck=35, RH=70, cement_class="N", relaxation_class=2)
         return compute_interval_losses(
             sec, st, models={0: LossModel(provider=prov, chi="lump", relaxation_reduction=0.8, n_steps=100)},
             demand=(0.0, 0.0, 0.0), zone_ages_t0={0: 28.0},
@@ -404,7 +404,7 @@ class TestBoltzmannSuperposition:
 
     def test_the_step_by_step_converges_on_the_AAEM(self, pt_beam):
         sec, st = pt_beam
-        prov = EC2RheologicalModel(fck=35, RH=70)
+        prov = EC2RheologicalModel(fck=35, RH=70, cement_class="N", relaxation_class=2)
         common = dict(demand=(0.0, -800e6, 0.0), zone_ages_t0={0: 28.0},
                       zone_ages_t={0: INF}, zone_curing_ages={0: 7.0},
                       tendon_ages_t0={"T1": 0.0}, interval_days=INF - 28.0)
@@ -425,7 +425,7 @@ class TestBoltzmannSuperposition:
         """Relaxation is a function of the TOTAL time under load.  Summed
         cumulatively across sub-steps it would be charged N times."""
         sec, st = pt_beam
-        prov = EC2RheologicalModel(fck=35, RH=70)
+        prov = EC2RheologicalModel(fck=35, RH=70, cement_class="N", relaxation_class=2)
         common = dict(demand=(0.0, -800e6, 0.0), zone_ages_t0={0: 28.0},
                       zone_ages_t={0: INF}, zone_curing_ages={0: 7.0},
                       tendon_ages_t0={"T1": 0.0}, interval_days=INF - 28.0)
@@ -446,7 +446,7 @@ class TestGuards:
 
     def test_a_sub_quantum_step_raises(self, pt_beam):
         sec, st = pt_beam
-        prov = EC2RheologicalModel(fck=35, RH=70)
+        prov = EC2RheologicalModel(fck=35, RH=70, cement_class="N", relaxation_class=2)
         with pytest.raises(ValueError, match="QUANT_EPS"):
             expand_losses(
                 sec, st,
@@ -458,7 +458,7 @@ class TestGuards:
 
     def test_non_linear_creep_raises(self, pt_beam):
         sec, st = pt_beam
-        prov = EC2RheologicalModel(fck=35, RH=70)
+        prov = EC2RheologicalModel(fck=35, RH=70, cement_class="N", relaxation_class=2)
         with pytest.raises(ValueError, match="linear-viscoelasticity"):
             compute_interval_losses(
                 sec, st, models={0: LossModel(provider=prov, chi="lump", relaxation_reduction=0.8, n_steps=100)},
@@ -474,7 +474,7 @@ class TestGuards:
         bonded = np.asarray(st.bonded).copy()
         bonded[-1] = False
         st_ub = dataclasses.replace(st, bonded=bonded)
-        prov = EC2RheologicalModel(fck=35, RH=70)
+        prov = EC2RheologicalModel(fck=35, RH=70, cement_class="N", relaxation_class=2)
         with pytest.raises(NotImplementedError, match="member-average"):
             compute_interval_losses(
                 sec, st_ub, models={0: LossModel(provider=prov, chi="lump", relaxation_reduction=0.8, n_steps=100)},
@@ -483,7 +483,7 @@ class TestGuards:
                 tendon_ages={"T1": INF})
 
     def test_a_malformed_LossModel_raises(self):
-        prov = EC2RheologicalModel(fck=35).with_geometry(A_c=AC, u=U)
+        prov = EC2RheologicalModel(fck=35, cement_class="N", RH=70.0, relaxation_class=2).with_geometry(A_c=AC, u=U)
         with pytest.raises(ValueError, match="chi must be"):
             LossModel(provider=prov, relaxation_reduction=0.8, n_steps=100, chi="rigorous")
         with pytest.raises(ValueError, match="relaxation_reduction"):
@@ -757,14 +757,14 @@ class TestStressedNotGrouted:
         ps = prestress_from_ec2(f_p01k=1600.0, f_pk=1860.0, eps_uk=0.035,
                                 Ep=195000.0, ls='F', NA='EC2', eps_ud_factor=0.9, diagram='horizontal', works_in_compression=True)
         t = Tendon(y=850.0, x=b / 2, Ap=600.0, material=ps,
-                   eps_pe=900.0 / 195000.0, name="P1")
+                   eps_pe=900.0 / 195000.0, name="P1", embedded=True, bonded=True)
         sec = GenericSection(
             polygon=Polygon([(0, 0), (b, 0), (b, h), (0, h)]),
             bulk_material=conc, rebars=[], tendons=[t], mesh_size=50.0,
             bulk_materials=[(Polygon([(0, 800), (b, 800), (b, h), (0, h)]),
-                             conc, "deck")])
+                             conc, "deck")], mesh_method="grid")
         lm = {"rheo": LossModel(provider=EC2RheologicalModel(
-            fck=35.0, cement_class="N", RH=70.0), chi="lump", relaxation_reduction=0.8, n_steps=100)}
+            fck=35.0, cement_class="N", RH=70.0, relaxation_class=2), chi="lump", relaxation_reduction=0.8, n_steps=100)}
         base = {"model": "rheo", "age": 28, "curing": 3}
         tl = ConstructionTimeline.from_block([
             {"stress": {"tendons": ["P1"], "sigma_p0": 900.0}},
@@ -789,12 +789,12 @@ class TestStressedNotGrouted:
         ps = prestress_from_ec2(f_p01k=1600.0, f_pk=1860.0, eps_uk=0.035,
                                 Ep=195000.0, ls='F', NA='EC2', eps_ud_factor=0.9, diagram='horizontal', works_in_compression=True)
         t = Tendon(y=850.0, x=b / 2, Ap=600.0, material=ps,
-                   eps_pe=900.0 / 195000.0, name="P1")
+                   eps_pe=900.0 / 195000.0, name="P1", embedded=True, bonded=True)
         sec = GenericSection(
             polygon=Polygon([(0, 0), (b, 0), (b, h), (0, h)]),
             bulk_material=conc, rebars=[], tendons=[t], mesh_size=50.0,
             bulk_materials=[(Polygon([(0, 800), (b, 800), (b, h), (0, h)]),
-                             conc, "deck")])
+                             conc, "deck")], mesh_method="grid")
         tl = ConstructionTimeline.from_block([
             {"stress": {"tendons": ["P1"], "sigma_p0": 900.0}},
             {"cast": {"zone": "deck", "datum": "auto"}},
@@ -907,7 +907,7 @@ class TestGroutOfAPretensionedTendon:
             polygon=Polygon([(0, 0), (b, 0), (b, h), (0, h)]),
             bulk_material=conc, rebars=[], tendons=[t], mesh_size=50.0,
             bulk_materials=[(Polygon([(0, 600), (b, 600), (b, h), (0, h)]),
-                             conc, "topping")])
+                             conc, "topping")], mesh_method="grid")
 
     def test_the_classification_FLIPS_with_the_event_order(
             self, pretensioned):

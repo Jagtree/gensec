@@ -33,7 +33,7 @@ section:
   bulk_material: c
   n_fibers_y: 50
   rebars:
-    - {{y: 40, x: 150, As: 600, material: s}}
+    - {{y: 40, x: 150, As: 600, material: s, embedded: true}}
 demands:
   - {{name: D, N_kN: 0, Mx_kNm: 10, My_kNm: 0}}
 """

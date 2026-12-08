@@ -32,14 +32,14 @@ def relax_ref(cls,rho,mu,t_h):                                           # (3.28
     return 1.98*rho*np.exp(8.0*mu)*(t_h/1000)**(0.75*(1-mu))*1e-5
 worst={"phi":0,"ecd":0,"eca":0}
 for fck,cem,RH,(Ac,u),t0,t in itertools.product((25,45,70),("S","N","R"),(50,80),((240000,2000),(60000,1600)),(3,28,90),(365,36500)):
-    m=EC2RheologicalModel(fck,cement_class=cem,RH=RH,A_c=Ac,u=u); h0=2*Ac/u
+    m=EC2RheologicalModel(fck,cement_class=cem,RH=RH,A_c=Ac,u=u, relaxation_class=2); h0=2*Ac/u
     assert abs(m.h0-h0)<1e-9
     for nm,got,ref in (("phi",m.phi_ec2(t,t0),phi_ref(fck,cem,RH,h0,t,t0)),("ecd",abs(m.eps_cd(t,t0)),ecd_ref(fck,cem,RH,h0,t,t0)),("eca",abs(m.eps_ca(t)),eca_ref(fck,t))):
         r=abs(got/ref-1)
         if r>worst[nm]: worst[nm]=r; wcase=(nm,fck,cem,RH,h0,t0,t,got,ref)
         if r>0.005: print("MISMATCH",nm,dict(fck=fck,cem=cem,RH=RH,h0=h0,t0=t0,t=t),"gensec=%.5g ref=%.5g ratio=%.4f"%(got,ref,got/ref))
 print("max relative deviation:",worst)
-m=EC2RheologicalModel(45,cement_class="N",RH=70,A_c=240000,u=2000)
+m=EC2RheologicalModel(45,cement_class="N",RH=70,A_c=240000,u=2000, relaxation_class=2)
 for cls,rho in ((1,8.0),(2,2.5),(3,4.0)):
     ms=m.with_steel(1860.0,relaxation_class=cls)
     for mu in (0.6,0.7,0.8):

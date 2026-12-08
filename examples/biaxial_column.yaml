@@ -41,14 +41,14 @@ section:
   n_fibers_y: 40
   n_fibers_x: 20
   rebars:
-    - {y: 45,  x: 45,  As: 314.16, material: B450C, n_bars: 1, diameter: 20}
-    - {y: 45,  x: 355, As: 314.16, material: B450C, n_bars: 1, diameter: 20}
-    - {y: 555, x: 45,  As: 314.16, material: B450C, n_bars: 1, diameter: 20}
-    - {y: 555, x: 355, As: 314.16, material: B450C, n_bars: 1, diameter: 20}
-    - {y: 45,  x: 200, As: 201.06, material: B450C, n_bars: 1, diameter: 16}
-    - {y: 555, x: 200, As: 201.06, material: B450C, n_bars: 1, diameter: 16}
-    - {y: 300, x: 45,  As: 201.06, material: B450C, n_bars: 1, diameter: 16}
-    - {y: 300, x: 355, As: 201.06, material: B450C, n_bars: 1, diameter: 16}
+    - {y: 45,  x: 45,  As: 314.16, material: B450C, n_bars: 1, diameter: 20, embedded: true}
+    - {y: 45,  x: 355, As: 314.16, material: B450C, n_bars: 1, diameter: 20, embedded: true}
+    - {y: 555, x: 45,  As: 314.16, material: B450C, n_bars: 1, diameter: 20, embedded: true}
+    - {y: 555, x: 355, As: 314.16, material: B450C, n_bars: 1, diameter: 20, embedded: true}
+    - {y: 45,  x: 200, As: 201.06, material: B450C, n_bars: 1, diameter: 16, embedded: true}
+    - {y: 555, x: 200, As: 201.06, material: B450C, n_bars: 1, diameter: 16, embedded: true}
+    - {y: 300, x: 45,  As: 201.06, material: B450C, n_bars: 1, diameter: 16, embedded: true}
+    - {y: 300, x: 355, As: 201.06, material: B450C, n_bars: 1, diameter: 16, embedded: true}
 
 demands:
   - name: Gravity

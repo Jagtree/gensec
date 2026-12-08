@@ -85,15 +85,15 @@ section:
   n_fibers_y: 240
 
   rebars:
-    - {y: 1140, x:  60, As: 314, material: rebar_steel}
-    - {y: 1140, x: 340, As: 314, material: rebar_steel}
+    - {y: 1140, x:  60, As: 314, material: rebar_steel, embedded: true}
+    - {y: 1140, x: 340, As: 314, material: rebar_steel, embedded: true}
 
   # Three tendons in the bottom third, 50 mm apart.  y is measured from
   # the section's own origin; the centroid sits at 600.
   tendons:
-    - {name: P1, y: 150, x: 200, Ap: 1500, material: strand, eps_pe: 0.0, bonded: true}
-    - {name: P2, y: 200, x: 200, Ap: 1500, material: strand, eps_pe: 0.0, bonded: true}
-    - {name: P3, y: 250, x: 200, Ap: 1500, material: strand, eps_pe: 0.0, bonded: true}
+    - {name: P1, y: 150, x: 200, Ap: 1500, material: strand, eps_pe: 0.0, bonded: true, embedded: true}
+    - {name: P2, y: 200, x: 200, Ap: 1500, material: strand, eps_pe: 0.0, bonded: true, embedded: true}
+    - {name: P3, y: 250, x: 200, Ap: 1500, material: strand, eps_pe: 0.0, bonded: true, embedded: true}
 
 demands:
   - {name: G1, N_kN: -420, Mx_kNm: -640, My_kNm: 0.0}    # girder on its bearings

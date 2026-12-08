@@ -113,7 +113,7 @@ def _composite(rebars=(), tendons=(), zone_name="topping",
         rebars=list(rebars),
         tendons=list(tendons),
         bulk_materials=[(box(0, 1200, 600, 1400), c2, zone_name)],
-        mesh_size=mesh, n_grid_x=6, n_grid_y=14,
+        mesh_size=mesh, n_grid_x=6, n_grid_y=14, mesh_method="grid",
     )
 
 
@@ -139,7 +139,7 @@ class TestZoneNaming(unittest.TestCase):
         sec = GenericSection(
             polygon=rect_poly(600, 1400), bulk_material=c1, rebars=[],
             bulk_materials=[(box(0, 1200, 600, 1400), c2)],
-            mesh_size=100, n_grid_x=6, n_grid_y=14)
+            mesh_size=100, n_grid_x=6, n_grid_y=14, mesh_method="grid")
         self.assertEqual(sec.zone_names, ["base", "zone_1"])
 
     def test_three_tuple_none_auto_names(self):
@@ -147,7 +147,7 @@ class TestZoneNaming(unittest.TestCase):
         sec = GenericSection(
             polygon=rect_poly(600, 1400), bulk_material=c1, rebars=[],
             bulk_materials=[(box(0, 1200, 600, 1400), c2, None)],
-            mesh_size=100, n_grid_x=6, n_grid_y=14)
+            mesh_size=100, n_grid_x=6, n_grid_y=14, mesh_method="grid")
         self.assertEqual(sec.zone_names, ["base", "zone_1"])
 
     def test_reserved_base_name_rejected(self):
@@ -171,7 +171,7 @@ class TestZoneNaming(unittest.TestCase):
                 bulk_materials=[
                     (box(0, 1200, 600, 1300), c2, "top"),
                     (box(0, 1300, 600, 1400), c2, "top")],
-                mesh_size=100, n_grid_x=6, n_grid_y=14)
+                mesh_size=100, n_grid_x=6, n_grid_y=14, mesh_method="grid")
 
     def test_zone_index_resolution(self):
         sec = _composite()
@@ -199,21 +199,21 @@ class TestZoneNaming(unittest.TestCase):
 class TestTendonParent(unittest.TestCase):
 
     def test_system_field_removed(self):
-        t = Tendon(y=100.0, material=_ps(), Ap=1000.0, eps_pe=6e-3)
+        t = Tendon(y=100.0, material=_ps(), Ap=1000.0, eps_pe=6e-3, embedded=True, bonded=True)
         self.assertFalse(hasattr(t, "system"))
         with self.assertRaises(TypeError):
             Tendon(y=100.0, material=_ps(), Ap=1000.0,
-                   eps_pe=6e-3, system="pre")
+                   eps_pe=6e-3, system="pre", embedded=True, bonded=True)
 
     def test_parent_override_requires_non_embedded(self):
         t = Tendon(y=100.0, x=300.0, material=_ps(), Ap=1000.0,
-                   eps_pe=6e-3, parent="topping")   # embedded default
+                   eps_pe=6e-3, parent="topping", embedded=True, bonded=True)   # embedded default
         with self.assertRaisesRegex(ValueError, "embedded=False"):
             _composite(tendons=[t])
 
     def test_parent_override_resolves_for_non_embedded(self):
         t = Tendon(y=100.0, x=300.0, material=_ps(), Ap=1000.0,
-                   eps_pe=6e-3, parent="topping", embedded=False)
+                   eps_pe=6e-3, parent="topping", embedded=False, bonded=True)
         sec = _composite(tendons=[t])
         # Geometric zone is 0 (y=100 is in the precast); the staging
         # parent is overridden to the topping — the physics
@@ -223,7 +223,7 @@ class TestTendonParent(unittest.TestCase):
 
     def test_default_parent_is_geometric(self):
         t = Tendon(y=1300.0, x=300.0, material=_ps(), Ap=1000.0,
-                   eps_pe=6e-3)
+                   eps_pe=6e-3, embedded=True, bonded=True)
         sec = _composite(tendons=[t])
         self.assertEqual(int(sec.staging_parent_tendon[0]), 1)
 
@@ -329,9 +329,9 @@ class TestResolveStages(unittest.TestCase):
     def setUp(self):
         st = _steel()
         self.reb_bot = RebarLayer(x=60.0, y=60.0, As=800.0,
-                                  material=st)
+                                  material=st, embedded=True)
         self.reb_top = RebarLayer(x=60.0, y=1340.0, As=400.0,
-                                  material=st)
+                                  material=st, embedded=True)
         self.sec = _composite(rebars=[self.reb_bot, self.reb_top],
                               linear=False)
         self.mgr = StagedDomainManager(self.sec, biaxial=False,
@@ -406,7 +406,7 @@ class TestResolveStages(unittest.TestCase):
             polygon=rect_poly(600, 1400), bulk_material=c1, rebars=[],
             bulk_materials=[(box(0, 0, 600, 1200), c2, "web"),
                             (box(0, 1200, 600, 1400), c2, "top")],
-            mesh_size=100, n_grid_x=6, n_grid_y=14)
+            mesh_size=100, n_grid_x=6, n_grid_y=14, mesh_method="grid")
         mgr = StagedDomainManager(sec, biaxial=False,
                                   gen_kwargs={"n_points": 20})
         stages = [
@@ -592,10 +592,11 @@ section:
       material: c2
       name: topping
   rebars:
-    - {x: 60,  y: 60,   As: 800, material: s, name: B1}
-    - {x: 540, y: 1340, As: 400, material: s, name: T1}
+    - {x: 60,  y: 60,   As: 800, material: s, name: B1, embedded: true}
+    - {x: 540, y: 1340, As: 400, material: s, name: T1, embedded: true}
+  mesh_method: grid
 demands:
-  - {name: G, N_kN: -100, Mx_kNm: -50}
+  - {name: G, N_kN: -100, Mx_kNm: -50, My_kNm: 0.0}
 """
 
     @staticmethod
@@ -638,7 +639,7 @@ combinations:
             "  rebars:",
             "  tendons:\n"
             "    - {y: 100, x: 300, material: s, Ap: 1000,"
-            " eps_pe: 0.006, system: pre}\n"
+            " eps_pe: 0.006, system: pre, embedded: true}\n"
             "  rebars:")
         with self.assertRaisesRegex(ValueError, "retired"):
             self._load(text)
@@ -695,7 +696,7 @@ class TestSlsBoundary(unittest.TestCase):
     def _staged_input(self, state):
         from gensec.solver.sls import verify_sls_staged
         sec = _composite(rebars=[RebarLayer(x=60.0, y=60.0, As=800.0,
-                                            material=_steel())],
+                                            material=_steel(), embedded=True)],
                          linear=False)
         # D3 rule: concrete SLS moduli are explicit -- by material
         # name here, which is the broadcast sugar of the slot-key

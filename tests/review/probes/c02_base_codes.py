@@ -26,13 +26,13 @@ class RM(B.ReferenceModulusRule):
     def E_c(self, material): return 30000.0
 case(P, "ReferenceModulusRule empty source refused", lambda: RM(""), "raises")
 case(P, "ReferenceModulusRule repr", lambda: repr(RM("EN 1992-1-1 Table 3.1", reference_age=28.0)), lambda r: "Table 3.1" in r)
-m = R.EC2RheologicalModel(fck=40.0, cement_class="N", RH=70.0, A_c=90000.0, u=1200.0)
-m2 = R.EC2RheologicalModel(fck=40.0, cement_class="N", RH=70.0, A_c=90000.0, u=1200.0); m2._domain = {"phi": (0.0, 100.0)}
+m = R.EC2RheologicalModel(fck=40.0, cement_class="N", RH=70.0, A_c=90000.0, u=1200.0, relaxation_class=2)
+m2 = R.EC2RheologicalModel(fck=40.0, cement_class="N", RH=70.0, A_c=90000.0, u=1200.0, relaxation_class=2); m2._domain = {"phi": (0.0, 100.0)}
 case(P, "instance domain override read by domain()", lambda: m2.domain("phi"), ("eq", (0.0, 100.0), None))
 case(P, "domain_source of an instance override", lambda: m2.domain_source("phi"), "runs")
 case(P, "DEFECT R-48 addendum: phi outside the instance domain is NOT refused (value returned)", lambda: m2.phi(1000.0, 28.0), lambda r: np.isfinite(r))
 case(P, "_check_quantity of a method name passes", lambda: m._check_quantity("phi"), "runs")
-m3 = R.EC2RheologicalModel(fck=40.0, cement_class="N", RH=70.0, A_c=90000.0, u=1200.0); m3._domain = {"zz_custom": (0.0, 1.0)}
+m3 = R.EC2RheologicalModel(fck=40.0, cement_class="N", RH=70.0, A_c=90000.0, u=1200.0, relaxation_class=2); m3._domain = {"zz_custom": (0.0, 1.0)}
 case(P, "_check_quantity of an instance-declared quantity passes", lambda: m3._check_quantity("zz_custom"), "runs")
 md = m.with_declared(linearity_limit=B.DeclaredRule(25.0, source="s", domain=(0.0, 1e4)))
 case(P, "states() true under a covering declared rule", lambda: md.states("linearity_limit", 100.0), lambda r: r is True)
@@ -63,7 +63,7 @@ case(P, "_fck_of a material without fck -> None", lambda: C.NormativeCode._fck_o
 case(P, "_fck_of a non-numeric fck -> None", lambda: C.NormativeCode._fck_of(type("M", (), {"fck": "abc"})()), lambda r: r is None)
 nofck = type("M", (), {"fck": None})()
 case(P, "EC2 reference_modulus without fck refused", lambda: C.EC2Code().reference_modulus(nofck), "raises")
-case(P, "EC2 rheological_model without fck refused", lambda: C.EC2Code().rheological_model(nofck, RH=70.0, A_c=9e4, u=1200.0), "raises")
+case(P, "EC2 rheological_model without fck refused", lambda: C.EC2Code().rheological_model(nofck, RH=70.0, A_c=9e4, u=1200.0, cement_class="N", relaxation_class=2), "raises")
 case(P, "ACI reference_modulus without fck refused", lambda: C.ACI318Code().reference_modulus(nofck), "raises")
 case(P, "register_code without key refused", lambda: C.register_code(type("K", (MinCode,), {"key": ""})()), "raises")
 ec2 = C.EC2Code()
@@ -80,7 +80,7 @@ case(P, "CodeReferenceModulus: declared zero modulus not used", lambda: C.CodeRe
 save(P)
 case(P, "linearity_limit below the provider domain (age 1 d < 3 d) refused (OutOfDeclaredDomain)", lambda: m.linearity_limit(1.0), "raises:OutOfDeclaredDomain")
 case(P, "_check_quantity of a class attribute that is not a listed quantity", lambda: m._check_quantity("with_steel"), "runs")
-m4 = R.EC2RheologicalModel(fck=40.0, cement_class="N", RH=70.0, A_c=90000.0, u=1200.0); m4._domain_source = {"f_ck": "test report 12"}
+m4 = R.EC2RheologicalModel(fck=40.0, cement_class="N", RH=70.0, A_c=90000.0, u=1200.0, relaxation_class=2); m4._domain_source = {"f_ck": "test report 12"}
 case(P, "domain_source of an instance citation", lambda: m4.domain_source("f_ck"), ("eq", "test report 12", None))
 case(P, "register_code of a key already registered refused", lambda: C.register_code(C.EC2Code()), "raises")
 case(P, "compression_pivot_of a material built outside the loader (no code) -> None", lambda: C.compression_pivot_of(CM.Concrete(fck=30.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)), lambda r: r[0] is None)

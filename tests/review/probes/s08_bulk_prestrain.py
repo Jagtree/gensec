@@ -22,16 +22,16 @@ section:
   n_fibers_y: 100
   prestrain: %s
   rebars:
-    - {name: A1, x: 50,  y: 50, diameter: 20, material: steel}
-    - {name: A2, x: 117, y: 50, diameter: 20, material: steel}
-    - {name: A3, x: 183, y: 50, diameter: 20, material: steel}
-    - {name: A4, x: 250, y: 50, diameter: 20, material: steel}
-    - {name: B1, x: 50,  y: 450, diameter: 20, material: steel}
-    - {name: B2, x: 117, y: 450, diameter: 20, material: steel}
-    - {name: B3, x: 183, y: 450, diameter: 20, material: steel}
-    - {name: B4, x: 250, y: 450, diameter: 20, material: steel}
+    - {name: A1, x: 50,  y: 50, diameter: 20, material: steel, embedded: true}
+    - {name: A2, x: 117, y: 50, diameter: 20, material: steel, embedded: true}
+    - {name: A3, x: 183, y: 50, diameter: 20, material: steel, embedded: true}
+    - {name: A4, x: 250, y: 50, diameter: 20, material: steel, embedded: true}
+    - {name: B1, x: 50,  y: 450, diameter: 20, material: steel, embedded: true}
+    - {name: B2, x: 117, y: 450, diameter: 20, material: steel, embedded: true}
+    - {name: B3, x: 183, y: 450, diameter: 20, material: steel, embedded: true}
+    - {name: B4, x: 250, y: 450, diameter: 20, material: steel, embedded: true}
 demands:
-  - {name: G, N_kN: 0.0, Mx_kNm: 0.0}
+  - {name: G, N_kN: 0.0, Mx_kNm: 0.0, My_kNm: 0.0}
 combinations:
   - name: S
     components: [{ref: G, factor: 1.0}]

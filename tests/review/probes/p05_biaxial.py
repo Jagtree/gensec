@@ -11,7 +11,7 @@ fcd=0.85*30/1.5; fyd=450/1.15
 xy=[(50,50),(200,50),(350,50),(50,300),(350,300),(50,550),(200,550),(350,550)]
 st=Steel(fyd,eps_ud=0.0675)
 ref=RectRCBiax(B,H,Conc(fcd),[(x,y,A1,st) for x,y in xy],embedded=True,nx=240,ny=240)
-rb="\n".join(f"    - {{y: {y}, x: {x}, As: {A1!r}, material: s}}" for x,y in xy)
+rb="\n".join(f"    - {{y: {y}, x: {x}, As: {A1!r}, material: s, embedded: true}}" for x,y in xy)
 def yaml(nf,dem):
     y=gs.rect_yaml(B,H,[],fck=30.0,nfy=nf,nfx=nf*2//3,demands=dem)
     return y.replace("  rebars:\n","  rebars:\n"+rb+"\n")

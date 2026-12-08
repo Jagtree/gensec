@@ -64,10 +64,10 @@ def _materials():
 def _biaxial():
     c, s = _materials()
     As = np.pi / 4 * 16 ** 2
-    rb = [RebarLayer(y=45, x=45, As=As, material=s),
-          RebarLayer(y=45, x=255, As=As, material=s),
-          RebarLayer(y=455, x=45, As=As, material=s),
-          RebarLayer(y=455, x=255, As=As, material=s)]
+    rb = [RebarLayer(y=45, x=45, As=As, material=s, embedded=True),
+          RebarLayer(y=45, x=255, As=As, material=s, embedded=True),
+          RebarLayer(y=455, x=45, As=As, material=s, embedded=True),
+          RebarLayer(y=455, x=255, As=As, material=s, embedded=True)]
     sec = RectSection(B=300, H=500, bulk_material=c, rebars=rb,
                       n_fibers_y=30, n_fibers_x=15)
     nm = NMDiagram(FiberSolver(sec))
@@ -76,8 +76,8 @@ def _biaxial():
 
 def _uniaxial():
     c, s = _materials()
-    rb = [RebarLayer(y=40, As=942.5, material=s),
-          RebarLayer(y=560, As=942.5, material=s)]
+    rb = [RebarLayer(y=40, As=942.5, material=s, embedded=True),
+          RebarLayer(y=560, As=942.5, material=s, embedded=True)]
     sec = RectSection(B=300, H=600, bulk_material=c, rebars=rb,
                       n_fibers_y=120, n_fibers_x=1)
     nm = NMDiagram(FiberSolver(sec))

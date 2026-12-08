@@ -23,7 +23,7 @@ def chi_ref(t0, T, n=600):
     R = sum(dR); phi = E(t0) * J(t[-1], t0) - 1.0
     return E(t0) / (E(t0) - R) - 1.0 / phi, R, phi
 def gensec_chi(t0, T):
-    y = (Q.Y % {"wic": "false"}).replace("chi: lump", "chi: from_J").replace("days: 10000", f"days: {T}").replace("{model: rheo, age: 28,", "{model: rheo, age: %d," % t0)
+    y = (Q.Y % {"wic": "false"}).replace("chi: lump", "chi: from_J\n    n_steps: 100").replace("days: 10000", f"days: {T}").replace("{model: rheo, age: 28,", "{model: rheo, age: %d," % t0)
     d = gs.load(y); sec = d["section"]
     ddb = {x['name']: {'N': x.get('N', 0.0), 'Mx': x.get('Mx', 0.0), 'My': x.get('My', 0.0)} for x in d['demands']}
     tl = ConstructionTimeline.from_block(d['construction_history'], losses_models=d.get('losses_models'), zone_rheology=d.get('zone_rheology'))

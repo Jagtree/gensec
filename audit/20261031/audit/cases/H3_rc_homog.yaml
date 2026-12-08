@@ -9,5 +9,6 @@ section:
   bulk_material: c
   mesh_size: 10
   rebars:
-    - {x: 150, y: 50, As: 1500.0, material: s}
-    - {x: 150, y: 450, As: 600.0, material: s}
+    - {x: 150, y: 50, As: 1500.0, material: s, embedded: true}
+    - {x: 150, y: 450, As: 600.0, material: s, embedded: true}
+  mesh_method: grid

@@ -154,13 +154,13 @@ def _bench():
     poly = Polygon([(0.0, 0.0), (B, 0.0), (B, H), (0.0, H)])
     top = Polygon([(0.0, H - HT), (B, H - HT), (B, H), (0.0, H)])
     xr, yr = B / 2.0, H / 2.0
-    reb = [RebarLayer(y=50.0, As=AS_, material=st, x=xr),
-           RebarLayer(y=H - 50.0, As=AS_, material=st, x=xr)]
+    reb = [RebarLayer(y=50.0, As=AS_, material=st, x=xr, embedded=True),
+           RebarLayer(y=H - 50.0, As=AS_, material=st, x=xr, embedded=True)]
     ten = [Tendon(y=100.0, Ap=AP_, material=ps, x=xr,
-                  eps_pe=EPS_PE, name="T1")]
+                  eps_pe=EPS_PE, name="T1", embedded=True, bonded=True)]
     section = GenericSection(poly, base, reb, tendons=ten,
                              bulk_materials=[(top, topping, "topping")],
-                             n_grid_y=60)
+                             n_grid_y=60, mesh_size=10.0, mesh_method="grid")
     moduli = {"C45": _service_law(FCK_BASE), "C30": _service_law(FCK_TOP)}
     return section, xr, yr, moduli
 
@@ -576,8 +576,8 @@ def test_a_single_zone_section_keeps_the_number_it_always_had():
     st = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
     st.name = "B450C"
     poly = Polygon([(0.0, 0.0), (300.0, 0.0), (300.0, 600.0), (0.0, 600.0)])
-    reb = [RebarLayer(y=50.0, As=800.0, material=st, x=150.0)]
-    section = GenericSection(poly, conc, reb, n_grid_y=40)
+    reb = [RebarLayer(y=50.0, As=800.0, material=st, x=150.0, embedded=True)]
+    section = GenericSection(poly, conc, reb, n_grid_y=40, mesh_size=10.0, mesh_method="grid")
     state = SectionState(0, _np.ones(1, dtype=bool), _np.ones(1, dtype=bool),
                          _np.zeros(1, dtype=float), bulk_eps_init=0.0,
                          label="s")
@@ -591,4 +591,4 @@ def test_a_single_zone_section_keeps_the_number_it_always_had():
     assert len(recs) == 1
     assert recs[0]["name"] == "concrete_compression[base]"
     assert recs[0]["limit_MPa"] == pytest.approx(21.0)
-# GENSEC-COMPLETE phase=40 utc=2026-11-02T00:03:45Z sha256=dba397d52012d33bdb39657fbe219efc7996fb639835588a9e8a0d4b349b2836 body_lines=593
+# GENSEC-COMPLETE phase=44 utc=2026-12-08T15:14:12Z sha256=703e4b38bbb7dbf6efff2c94787353de63bed98ff9ab771e40a140353510a63a body_lines=593

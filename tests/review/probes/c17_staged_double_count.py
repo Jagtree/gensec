@@ -29,7 +29,7 @@ for k, y in V.items():
     print(k, "| verified", r.get("verified"), "| stages (name, cumulative N kN, eta_norm, eta_norm_beta):", [(s["name"], s["cumulative"]["N_kN"], s.get("eta_norm"), s.get("eta_norm_beta")) for s in r["stages"]])
 print("--- eccentric strand at y = 60 (Ap 1000), action P = 585 kN at a, eps_override 0.003 at b (585 MPa), G = (-1 kN, Mx)")
 for mx in (60.0, -60.0):
-    b2 = base.replace("{name: P1, y: 150, x: 150,", "{name: P1, y: 60, x: 150,").replace("  - {name: G, N_kN: -1.0, Mx_kNm: 0.0}", f"  - {{name: G, N_kN: -1.0, Mx_kNm: {mx}}}")
+    b2 = base.replace("{name: P1, y: 150, x: 150,", "{name: P1, y: 60, x: 150,").replace("  - {name: G, N_kN: -1.0, Mx_kNm: 0.0, My_kNm: 0.0}", f"  - {{name: G, N_kN: -1.0, Mx_kNm: {mx}}}")
     def cb(a_act):
         return b2 + ("combinations:\n  - name: S\n    stages:\n      - name: a\n        components: [{ref: G, factor: 1.0}]\n" + (f"        prestress_actions: [{a_act}]\n" if a_act else "")
                      + "      - name: b\n        components: []\n        section_ops: {eps_override: {P1: 0.003}}\n")

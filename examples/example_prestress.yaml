@@ -73,8 +73,8 @@ section:
   n_fibers_y: 200
 
   rebars:
-    - {y: 60,  x: 60,  As: 314, material: rebar_steel}
-    - {y: 60,  x: 340, As: 314, material: rebar_steel}
+    - {y: 60,  x: 60,  As: 314, material: rebar_steel, embedded: true}
+    - {y: 60,  x: 340, As: 314, material: rebar_steel, embedded: true}
 
   # Prestressing tendons (Phase 1: bonded).
   tendons:
@@ -84,3 +84,4 @@ section:
       Ap: 1400        # mm^2  (e.g. 10 strands * 140 mm^2)
       eps_pe: 0.0065  # effective prestrain after losses (tension +)
       bonded: true    # Phase 1 supports bonded only
+      embedded: true

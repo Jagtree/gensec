@@ -151,13 +151,13 @@ _DOC = {
         "n_fibers_y": 20, "n_fibers_x": 1,
         "rebars": [
             {"x": 30, "y": 30, "As": 201.06, "material": "B450C",
-             "n_bars": 1, "diameter": 8},
+             "n_bars": 1, "diameter": 8, "embedded": True},
             {"x": 270, "y": 30, "As": 201.06, "material": "B450C",
-             "n_bars": 1, "diameter": 8},
+             "n_bars": 1, "diameter": 8, "embedded": True},
             {"x": 30, "y": 470, "As": 201.06, "material": "B450C",
-             "n_bars": 1, "diameter": 8},
+             "n_bars": 1, "diameter": 8, "embedded": True},
             {"x": 270, "y": 470, "As": 201.06, "material": "B450C",
-             "n_bars": 1, "diameter": 8},
+             "n_bars": 1, "diameter": 8, "embedded": True},
         ],
     },
     "output": {

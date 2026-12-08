@@ -62,8 +62,8 @@ def _ec2_section():
     steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
     As = np.pi / 4 * 16 ** 2
     rb = [
-        RebarLayer(y=45,  As=3 * As, material=steel),
-        RebarLayer(y=455, As=3 * As, material=steel),
+        RebarLayer(y=45,  As=3 * As, material=steel, embedded=True),
+        RebarLayer(y=455, As=3 * As, material=steel, embedded=True),
     ]
     return RectSection(B=300, H=500, bulk_material=concrete,
                        rebars=rb, n_fibers_y=100, n_fibers_x=1)
@@ -77,8 +77,8 @@ def _plain_section():
     steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
     As = np.pi / 4 * 16 ** 2
     rb = [
-        RebarLayer(y=45,  As=As, material=steel),
-        RebarLayer(y=455, As=As, material=steel),
+        RebarLayer(y=45,  As=As, material=steel, embedded=True),
+        RebarLayer(y=455, As=As, material=steel, embedded=True),
     ]
     return RectSection(B=300, H=500, bulk_material=concrete,
                        rebars=rb, n_fibers_y=60, n_fibers_x=1)
@@ -90,10 +90,10 @@ def _biaxial_section():
     steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
     As = np.pi / 4 * 20 ** 2
     rb = [
-        RebarLayer(y=45,  x=45,  As=As, material=steel),
-        RebarLayer(y=45,  x=255, As=As, material=steel),
-        RebarLayer(y=455, x=45,  As=As, material=steel),
-        RebarLayer(y=455, x=255, As=As, material=steel),
+        RebarLayer(y=45,  x=45,  As=As, material=steel, embedded=True),
+        RebarLayer(y=45,  x=255, As=As, material=steel, embedded=True),
+        RebarLayer(y=455, x=45,  As=As, material=steel, embedded=True),
+        RebarLayer(y=455, x=255, As=As, material=steel, embedded=True),
     ]
     return RectSection(B=300, H=500, bulk_material=concrete,
                        rebars=rb, n_fibers_y=30, n_fibers_x=15)

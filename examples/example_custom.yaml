@@ -53,12 +53,12 @@ section:
   mesh_size: 12
   mesh_method: grid
   rebars:
-    - {y: 40,  x: 40,  As: 490.87, material: steel_1, diameter: 25}
-    - {y: 40,  x: 200, As: 490.87, material: steel_1, diameter: 25}
-    - {y: 40,  x: 360, As: 490.87, material: steel_1, diameter: 25}
-    - {y: 660, x: 40,  As: 490.87, material: steel_1, diameter: 25}
-    - {y: 660, x: 200, As: 490.87, material: steel_1, diameter: 25}
-    - {y: 660, x: 360, As: 490.87, material: steel_1, diameter: 25}
+    - {y: 40,  x: 40,  As: 490.87, material: steel_1, diameter: 25, embedded: true}
+    - {y: 40,  x: 200, As: 490.87, material: steel_1, diameter: 25, embedded: true}
+    - {y: 40,  x: 360, As: 490.87, material: steel_1, diameter: 25, embedded: true}
+    - {y: 660, x: 40,  As: 490.87, material: steel_1, diameter: 25, embedded: true}
+    - {y: 660, x: 200, As: 490.87, material: steel_1, diameter: 25, embedded: true}
+    - {y: 660, x: 360, As: 490.87, material: steel_1, diameter: 25, embedded: true}
 
 demands:
   - name: ULS_1

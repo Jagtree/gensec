@@ -159,9 +159,9 @@ def _shared_material_section():
     sec = GenericSection(
         polygon=outline,
         bulk_material=conc,
-        rebars=[RebarLayer(y=50.0, As=628.0, material=steel, x=150.0)],
+        rebars=[RebarLayer(y=50.0, As=628.0, material=steel, x=150.0, embedded=True)],
         mesh_size=25.0,
-        bulk_materials=[(topping, conc, "topping")],
+        bulk_materials=[(topping, conc, "topping")], mesh_method="grid",
     )
     return sec, conc, steel
 
@@ -182,8 +182,8 @@ def _distinct_material_section():
         polygon=Polygon([(0.0, 0.0), (300.0, 0.0),
                          (300.0, 600.0), (0.0, 600.0)]),
         bulk_material=conc,
-        rebars=[RebarLayer(y=50.0, As=628.0, material=steel, x=150.0)],
-        mesh_size=25.0,
+        rebars=[RebarLayer(y=50.0, As=628.0, material=steel, x=150.0, embedded=True)],
+        mesh_size=25.0, mesh_method="grid",
     )
 
 

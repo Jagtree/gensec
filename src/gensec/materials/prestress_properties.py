@@ -226,18 +226,19 @@ class fbpren:
     eps_uk : float
         Characteristic strain at maximum force :math:`\varepsilon_{uk}`
         (positive, dimensionless).
-    Ep : float, optional
-        Modulus of elasticity [MPa].  Default 195000 (EN 1992-1-1
-        §3.3.6(3) nominal value for strand; use 205000 for wires and
-        bars).
-    ls : str, optional
-        Limit state: ``'F'``, ``'A'`` or ``'S'``.  Default ``'F'``.
-    NA : str, optional
-        National Annex.  Default ``'EC2'`` (recommended values).
-    eps_ud_factor : float, optional
+    Ep : float
+        Modulus of elasticity [MPa] (EN 1992-1-1 §3.3.6(3): 195000 for
+        strand, 205000 for wires and bars).  Required (A-6, Phase 44:
+        until then 195000 by default).
+    ls : str
+        Limit state: ``'F'``, ``'A'`` or ``'S'``.  Required (A-6, Phase
+        44: until then ``'F'`` by default).
+    NA : str
+        National Annex.  Required (A-6, Phase 44: until then ``'EC2'``).
+    eps_ud_factor : float
         Factor applied to :math:`\varepsilon_{uk}` to obtain the
         design ultimate strain :math:`\varepsilon_{ud}`.  EN 1992-1-1
-        §3.3.6(7) recommends 0.9.  Default 0.9.
+        §3.3.6(7) recommends 0.9.  Required (A-6, Phase 44).
     gamma_s_override : float or None, optional
         Explicit :math:`\gamma_S`, bypassing the limit-state table.
         Default ``None``.
@@ -275,9 +276,9 @@ class fbpren:
         :meth:`~gensec.materials.rheology.EC2RheologicalModel.with_steel`:
         when not ``None`` it overrides, for this tendon, the class of the
         zone's rheological provider.  When ``None`` the provider's own
-        class applies -- the ``relaxation_class`` of the zone's
-        ``losses_models`` entry, or, if that entry declares none, the
-        provider's constructor default (class 2).
+        class applies -- the ``relaxation_class`` the zone's
+        ``losses_models`` entry declares (required since Phase 44, A-6;
+        until then the provider's constructor default, class 2).
         :func:`~gensec.materials.ec2_bridge.prestress_from_ec2` and the
         YAML ``prestressing_steel_ec2`` material do **not** set it, so
         through those routes the class is always the zone's, never the
@@ -295,7 +296,8 @@ class fbpren:
 
     Examples
     --------
-    >>> ps = fbpren(f_p01k=1600.0, f_pk=1860.0, eps_uk=0.035)
+    >>> ps = fbpren(f_p01k=1600.0, f_pk=1860.0, eps_uk=0.035, Ep=195000.0,
+    ...             ls='F', NA='EC2', eps_ud_factor=0.9)
     >>> round(ps.f_p01d, 1)
     1391.3
     >>> round(ps.f_pd, 1)
@@ -304,8 +306,7 @@ class fbpren:
     0.0315
     """
 
-    def __init__(self, f_p01k, f_pk, eps_uk, Ep=195000.0,
-                 ls='F', NA='EC2', eps_ud_factor=0.9,
+    def __init__(self, f_p01k, f_pk, eps_uk, Ep, ls, NA, eps_ud_factor,
                  gamma_s_override=None,
                  relaxation_class=None, rho_1000=None):
         self.f_p01k = float(f_p01k)

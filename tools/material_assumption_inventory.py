@@ -241,6 +241,19 @@ class _Walker(ast.NodeVisitor):
     def _is_none(node):
         return isinstance(node, ast.Constant) and node.value is None
 
+    @staticmethod
+    def _is_required_field(node):
+        r"""A ``field(...)`` with neither ``default`` nor
+        ``default_factory`` (e.g. ``field(kw_only=True)``, Phase 44 A-6):
+        a required field, not a default."""
+        if not isinstance(node, ast.Call):
+            return False
+        f = node.func
+        name = f.id if isinstance(f, ast.Name) else getattr(f, "attr", None)
+        return (name == "field" and not node.args
+                and not any(k.arg in ("default", "default_factory")
+                            for k in node.keywords))
+
     def _defaults_of(self, fn):
         a = fn.args
         pos = a.posonlyargs + a.args
@@ -263,7 +276,8 @@ class _Walker(ast.NodeVisitor):
                     and isinstance(st.target, ast.Name)
                     and st.value is not None
                     and st.target.id in DEFAULT_NAMES
-                    and not self._is_none(st.value)):
+                    and not self._is_none(st.value)
+                    and not self._is_required_field(st.value)):
                 self._add("default", st, f"{node.name}.{st.target.id}")
         self.generic_visit(node)
 

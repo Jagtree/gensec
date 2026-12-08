@@ -31,7 +31,7 @@ import re as _re
 Yuni = _re.sub(r"x: *(50|250),", "x: 2,", Y0.replace("B: 300", "B: 4")).replace("N_kN: -900.0", "N_kN: -12.0").replace("N_kN: -300.0", "N_kN: -4.0")
 case(P, "staged combination on a uniaxial section (no 3-D domain): staged manager built on N-M kwargs, run completes", lambda: (lambda r: (r[0], "Done" in r[1]))(cmd(["run", "{IN}", "--output-dir", "{D}/out", "--n-points", "30"], Yuni)), ("eq", (0, True), 0))
 Ya = S.Y + "combinations:\n  - name: C1\n    components: [{ref: D, factor: 1.0}]\n"
-Ya = Ya.replace("  - {name: D, N_kN: 0.0, Mx_kNm: -100.0}", "  - {name: D, N_kN: 0.0, Mx_kNm: -100.0}\n  - {name: BIG, N_kN: -90000.0, Mx_kNm: 0.0}")
+Ya = Ya.replace("  - {name: D, N_kN: 0.0, Mx_kNm: -100.0, My_kNm: 0.0}", "  - {name: D, N_kN: 0.0, Mx_kNm: -100.0, My_kNm: 0.0}\n  - {name: BIG, N_kN: -90000.0, Mx_kNm: 0.0, My_kNm: 0.0}")
 def analyze_eta():
     rc, out, d = cmd(["analyze", "{IN}", "--output-dir", "{D}/out", "--eta"], Ya)
     return rc, "NOT CONVERGED" in out, "NO CONV" in out, out.count("η =")
@@ -68,7 +68,7 @@ def explicit_levels():
     def ly(p):
         d = o(p); d.setdefault("output_options", {}); d["output_options"].update(n_levels_mode="explicit", n_levels_values=[-200.0, 0.0], generate_mx_my=True); return d
     CLI.load_yaml = ly
-    try: return inproc(S.Y.replace("  - {name: D, N_kN: 0.0, Mx_kNm: -100.0}", "  - {name: D, N_kN: 0.0, Mx_kNm: -100.0}"))
+    try: return inproc(S.Y.replace("  - {name: D, N_kN: 0.0, Mx_kNm: -100.0, My_kNm: 0.0}", "  - {name: D, N_kN: 0.0, Mx_kNm: -100.0, My_kNm: 0.0}"))
     finally: CLI.load_yaml = o
 case(P, "[fault] explicit N levels injected after loading (the loader refuses n_levels_values, R-53): levels used", explicit_levels, lambda r: r[0] == "exit 0")
 case(P, "_print_analysis_table with no results prints nothing", lambda: CLI._print_analysis_table("T", []), lambda r: r is None)

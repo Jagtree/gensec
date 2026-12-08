@@ -103,14 +103,15 @@ section:
   bulk_material: conc
   mesh_size: 20
   rebars:
-    - {x: 40,  y: 40,  As: 400, material: steel, name: A1}
-    - {x: 260, y: 40,  As: 400, material: steel, name: A2}
-    - {x: 40,  y: 460, As: 400, material: steel, name: B1}
-    - {x: 260, y: 460, As: 400, material: steel, name: B2}
+    - {x: 40,  y: 40,  As: 400, material: steel, name: A1, embedded: true}
+    - {x: 260, y: 40,  As: 400, material: steel, name: A2, embedded: true}
+    - {x: 40,  y: 460, As: 400, material: steel, name: B1, embedded: true}
+    - {x: 260, y: 460, As: 400, material: steel, name: B2, embedded: true}
+  mesh_method: grid
 
 demands:
-  - {name: G, N_kN: -500, Mx_kNm: 20}
-  - {name: E, Mx_kNm: 70}
+  - {name: G, N_kN: -500, Mx_kNm: 20, My_kNm: 0.0}
+  - {name: E, Mx_kNm: 70, My_kNm: 0.0}
 
 combinations:
   - name: staged-build

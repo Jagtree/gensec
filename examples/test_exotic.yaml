@@ -80,22 +80,22 @@ section:
     # If both As and diameter are given, As takes precedence.
     # If only diameter is given, As = n_bars * pi/4 * d^2.
     # x is required for biaxial sections.
-    - {y: 445,    x: 70.1,   diameter: 30, material: B450C}
-    - {y: 70.1,   x: 445,    diameter: 30, material: B450C}
-    - {y: 331.2,  x: 176.4,  diameter: 26, material: B450C}
-    - {y: 186.8,  x: 328.3,  diameter: 26, material: B450C}
-    - {y: 186.8,  x: -328.3, diameter: 26, material: B450C}
-    - {y: 331.2,  x: -176.4, diameter: 26, material: B450C}
-    - {y: 70.1,   x: -445,   diameter: 30, material: B450C}
-    - {y: 445,    x: -70.1,  diameter: 30, material: B450C}
-    - {y: -445,   x: -70.1,  diameter: 30, material: B450C}
-    - {y: -70.1,  x: -445,   diameter: 30, material: B450C}
-    - {y: -331.2, x: -176.4, diameter: 26, material: B450C}
-    - {y: -186.8, x: -328.3, diameter: 26, material: B450C}
-    - {y: -186.8, x: 328.3,  diameter: 26, material: B450C}
-    - {y: -331.2, x: 176.4,  diameter: 26, material: B450C}
-    - {y: -70.1,  x: 445,    diameter: 30, material: B450C}
-    - {y: -445,   x: 70.1,   diameter: 30, material: B450C}
+    - {y: 445,    x: 70.1,   diameter: 30, material: B450C, embedded: true}
+    - {y: 70.1,   x: 445,    diameter: 30, material: B450C, embedded: true}
+    - {y: 331.2,  x: 176.4,  diameter: 26, material: B450C, embedded: true}
+    - {y: 186.8,  x: 328.3,  diameter: 26, material: B450C, embedded: true}
+    - {y: 186.8,  x: -328.3, diameter: 26, material: B450C, embedded: true}
+    - {y: 331.2,  x: -176.4, diameter: 26, material: B450C, embedded: true}
+    - {y: 70.1,   x: -445,   diameter: 30, material: B450C, embedded: true}
+    - {y: 445,    x: -70.1,  diameter: 30, material: B450C, embedded: true}
+    - {y: -445,   x: -70.1,  diameter: 30, material: B450C, embedded: true}
+    - {y: -70.1,  x: -445,   diameter: 30, material: B450C, embedded: true}
+    - {y: -331.2, x: -176.4, diameter: 26, material: B450C, embedded: true}
+    - {y: -186.8, x: -328.3, diameter: 26, material: B450C, embedded: true}
+    - {y: -186.8, x: 328.3,  diameter: 26, material: B450C, embedded: true}
+    - {y: -331.2, x: 176.4,  diameter: 26, material: B450C, embedded: true}
+    - {y: -70.1,  x: 445,    diameter: 30, material: B450C, embedded: true}
+    - {y: -445,   x: 70.1,   diameter: 30, material: B450C, embedded: true}
 
 
 # ================================================================

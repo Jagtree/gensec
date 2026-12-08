@@ -126,7 +126,7 @@ def test_centroidal_axial_equilibrium(Ec, Ep):
     sec = RectSection(B=B, H=H, bulk_material=bulk, rebars=[],
                       n_fibers_y=200,
                       tendons=[Tendon(y=H / 2, x=B / 2, material=ps,
-                                      Ap=Ap, eps_pe=eps_pe)])
+                                      Ap=Ap, eps_pe=eps_pe, embedded=True, bonded=True)])
     solver = FiberSolver(sec)
 
     eps0 = -3e-4
@@ -167,7 +167,7 @@ def test_eccentric_moment(Ec, Ep):
     sec = RectSection(B=B, H=H, bulk_material=bulk, rebars=[],
                       n_fibers_y=400,
                       tendons=[Tendon(y=yt, x=xt, material=ps,
-                                      Ap=Ap, eps_pe=eps_pe)])
+                                      Ap=Ap, eps_pe=eps_pe, embedded=True, bonded=True)])
     solver = FiberSolver(sec)
 
     eps0, chi_x = -3e-4, 5e-7
@@ -206,7 +206,7 @@ def test_analytical_tangent_matches_fd(Ec, Ep):
     sec = RectSection(B=B, H=H, bulk_material=bulk, rebars=[],
                       n_fibers_y=120,
                       tendons=[Tendon(y=120.0, x=B / 2, material=ps,
-                                      Ap=1400.0, eps_pe=0.0065)])
+                                      Ap=1400.0, eps_pe=0.0065, embedded=True, bonded=True)])
     solver = FiberSolver(sec)
     x0 = np.array([0.001, 1e-6, 2e-7])
 
@@ -253,7 +253,7 @@ def test_equilibrium_and_sls_invariant():
     sec = RectSection(B=B, H=H, bulk_material=c, rebars=[],
                       n_fibers_y=160,
                       tendons=[Tendon(y=120.0, x=B / 2, material=ps,
-                                      Ap=1400.0, eps_pe=0.0065)])
+                                      Ap=1400.0, eps_pe=0.0065, embedded=True, bonded=True)])
     solver = FiberSolver(sec)
 
     res = solver.solve_equilibrium(N_target=-1.5e6, Mx_target=300e6,
@@ -294,14 +294,14 @@ def test_tendon_guards():
     # bonded=True; its not-yet-grouted state is a per-stage mask in
     # SectionState, not a Tendon(bonded=False).)
     with pytest.raises(ValueError):
-        Tendon(y=100.0, material=ps, Ap=1400.0, bonded=False)
+        Tendon(y=100.0, material=ps, Ap=1400.0, bonded=False, eps_pe=0.0, embedded=True)
 
     # Zero/absent area is an error.
     with pytest.raises(ValueError):
-        Tendon(y=100.0, material=ps, Ap=0.0)
+        Tendon(y=100.0, material=ps, Ap=0.0, eps_pe=0.0, embedded=True, bonded=True)
 
     # Area from strand count.
-    t = Tendon(y=100.0, material=ps, n_strands=10, area_strand=140.0)
+    t = Tendon(y=100.0, material=ps, n_strands=10, area_strand=140.0, eps_pe=0.0, embedded=True, bonded=True)
     assert t.Ap == pytest.approx(1400.0)
     # The element carries the effective prestrain as ``eps_pe`` (here the
     # default, since none was passed).  ``eps_init`` is the engine/bulk

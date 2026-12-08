@@ -323,7 +323,7 @@ class TestR6CrushingEdgePerZone:
                     "params": {"exterior": [[0, 300], [300, 300],
                                             [300, 500], [0, 500]]}}],
                 "rebars": [{"x": 150, "y": 50, "As": 1500.0,
-                            "material": "s"}],
+                            "material": "s", "embedded": True}], "mesh_method": "grid",
             },
         }
 

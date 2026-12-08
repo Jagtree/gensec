@@ -24,7 +24,7 @@ section:
   tendons:
     - {name: S1, y: 150, x: 150, Ap: 1000, material: strand, eps_pe: 0.005, bonded: true, embedded: true}
 demands:
-  - {name: G, N_kN: -1.0, Mx_kNm: 0.0}
+  - {name: G, N_kN: -1.0, Mx_kNm: 0.0, My_kNm: 0.0}
 combinations:
   - name: S
     components: [{ref: G, factor: 1.0}]

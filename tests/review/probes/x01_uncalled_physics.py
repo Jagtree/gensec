@@ -27,9 +27,9 @@ section:
   bulk_material: conc
   n_fibers_y: 60
   tendons:
-    - {name: P1, y: 150, x: 150, Ap: 1000, material: strand, eps_pe: 0.006, bonded: true}
+    - {name: P1, y: 150, x: 150, Ap: 1000, material: strand, eps_pe: 0.006, bonded: true, embedded: true}
 demands:
-  - {name: G, N_kN: -1.0, Mx_kNm: 0.0}
+  - {name: G, N_kN: -1.0, Mx_kNm: 0.0, My_kNm: 0.0}
 """
 def transfer():
     sec = gs.load(YT)["section"]; r = solve_pretension_transfer(sec)

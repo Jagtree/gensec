@@ -25,14 +25,15 @@ section:
   params: {{B: 300, H: 500}}
   bulk_material: conc
   mesh_size: 10
+  mesh_method: grid
   material_zones:
     - shape: custom
       params: {{exterior: [[0, 400], [300, 400], [300, 500], [0, 500]]}}
       material: ctop
       name: topping
 demands:
-  - {{name: G1, N_kN: -1020.0, Mx_kNm: 51.0}}
-  - {{name: Q, N_kN: {N3}, Mx_kNm: {M3}}}
+  - {{name: G1, N_kN: -1020.0, Mx_kNm: 51.0, My_kNm: 0.0}}
+  - {{name: Q, N_kN: {N3}, Mx_kNm: {M3}, My_kNm: 0.0}}
 combinations:
   - name: S
     stages:

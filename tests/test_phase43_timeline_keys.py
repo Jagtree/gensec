@@ -82,7 +82,7 @@ def test_disjoint_outline_is_refused():
     with pytest.raises(ValueError, match="disjoint"):
         GenericSection(polygon=MultiPolygon([box(0, 0, 300, 200),
                                              box(0, 300, 300, 400)]),
-                       bulk_material=conc, rebars=[], mesh_size=10.0)
+                       bulk_material=conc, rebars=[], mesh_size=10.0, mesh_method="grid")
 
 
 @pytest.mark.parametrize("old, new, key", [

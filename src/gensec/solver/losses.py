@@ -229,12 +229,11 @@ class LossModel:
             deferred by ``7_0-GENSEC_PHASE5_PRIMER.md`` §13.  The knob
             is the honest interim: a number the engineer sets, not a
             constant buried inside a formula.
-    n_steps : int, optional
+    n_steps : int or None
         Log-grid resolution of the Volterra inversion, read only with
-        ``chi='from_J'``.  Default 100 (:math:`\chi` converged to
-        :math:`1.4\times 10^{-4}`): a numerical resolution, not a
-        physical or normative parameter, and the review's oracle O-24
-        relies on it (Phase 43, measured).
+        ``chi='from_J'``, where it is required (A-6, Phase 44: until
+        then 100 by default; at 100 :math:`\chi` converges to
+        :math:`1.4\times 10^{-4}`).  ``None`` with any other ``chi``.
     steps : sequence of float, optional
         Opt-in step-by-step integration: intermediate **ages** [days]
         subdividing the interval, each sub-step its own AAEM solve on
@@ -255,7 +254,7 @@ class LossModel:
     provider: RheologicalModel
     chi: Union[str, float]
     relaxation_reduction: float
-    n_steps: int = 100
+    n_steps: Optional[int] = None
     steps: Optional[Sequence[float]] = None
     name: str = ""
 
@@ -265,6 +264,14 @@ class LossModel:
                 f"LossModel '{self.name}': provider must be a "
                 f"RheologicalModel, got {type(self.provider).__name__}."
             )
+        if self.chi == "from_J":
+            # A-6 (Phase 44): the resolution is declared where it is read.
+            if self.n_steps is None or int(self.n_steps) < 1:
+                raise ValueError(
+                    f"LossModel '{self.name}': chi 'from_J' needs "
+                    f"'n_steps' (a positive integer: the log-grid "
+                    f"resolution of the Volterra inversion), got "
+                    f"{self.n_steps!r}.")
         if isinstance(self.chi, str):
             if self.chi not in ("lump", "from_J"):
                 raise ValueError(

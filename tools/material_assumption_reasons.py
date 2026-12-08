@@ -97,10 +97,6 @@ REASONS = {
     'default|src/gensec/materials/base.py|relaxation_function.n_steps':
         'Numerical resolution of the integration grid, not a physical or '
         'normative parameter.',
-    'default|src/gensec/solver/losses.py|LossModel.n_steps':
-        'Numerical resolution (read only with chi from_J).  Kept: the '
-        'review oracle O-24 uses chi from_J without it (Phase 43, '
-        'measured).',
     # The (5.46) closed form: an independent check, never the engine.
     'default|src/gensec/materials/rheology.py|ec2_5106_closed_form.chi':
         'The closed form of EN 1992-1-1 (5.46) with that expression\'s own '
@@ -108,29 +104,12 @@ REASONS = {
         'The review imports it with this default.',
     'default|src/gensec/materials/rheology.py|ec2_5106_closed_form.k_r':
         'As ec2_5106_closed_form.chi: the second 0.8 of (5.46).',
-    # Library defaults the YAML contract refuses, kept for library
-    # callers: the review's oracles construct these objects without them
-    # (Phase 43, measured) and are not edited.  DEBT, to close when the
-    # oracles are revised (roadmap 02 Phase 49).
-    'default|src/gensec/materials/rheology.py|__init__.RH':
-        'DEBT: EC2RheologicalModel default.  YAML losses_models requires '
-        'RH (DECLARATIONS_REQUIRED, R-9); review probes and oracle O-03 '
-        'construct the provider without it.',
-    'default|src/gensec/materials/rheology.py|__init__.cement_class':
-        'DEBT: as __init__.RH (cement_class is in DECLARATIONS_REQUIRED).',
-    'default|src/gensec/materials/rheology.py|__init__.relaxation_class':
-        'DEBT: no document of the review suite declares it, so it is '
-        'neither required in YAML nor removable here (Phase 43, '
-        'measured; for ratification).',
-    'default|src/gensec/materials/prestress_properties.py|__init__.NA':
-        'DEBT: fbpren default.  The YAML prestressing_steel_ec2 material '
-        'requires NA; oracle O-21 (test_O14_O23) calls fbpren without it.',
-    'default|src/gensec/materials/prestress_properties.py|__init__.ls':
-        'DEBT: as __init__.NA (fbpren; YAML requires ls).',
-    'default|src/gensec/materials/prestress_properties.py|__init__.Ep':
-        'DEBT: as __init__.NA (fbpren; YAML requires Ep or a class).',
-    'default|src/gensec/materials/prestress_properties.py|__init__.eps_ud_factor':
-        'DEBT: as __init__.NA (fbpren; YAML requires eps_ud_factor).',
+    # Phase 44 (A-6): the library defaults registered DEBT in Phase 43
+    # (EC2RheologicalModel RH / cement_class / relaxation_class, fbpren
+    # NA / ls / Ep / eps_ud_factor, RebarLayer.embedded, Tendon eps_pe /
+    # embedded / bonded, GenericSection mesh_size / mesh_method,
+    # LossModel.n_steps) are removed: the constructors require them.
+    # What remains are placeholders resolved in __post_init__.
     'default|src/gensec/geometry/fiber.py|RebarLayer.As':
         'Placeholder resolved in __post_init__ from diameter and refused '
         'if still <= 0; the YAML loader requires a positive As or '
@@ -139,23 +118,5 @@ REASONS = {
         'Placeholder resolved in __post_init__ from area_strand and '
         'refused if still <= 0; the YAML loader requires a positive Ap or '
         'area_strand (R-8, Phase 43).',
-    'default|src/gensec/geometry/fiber.py|RebarLayer.embedded':
-        'DEBT: the review oracles write bars without embedded; the YAML '
-        'loader keeps it optional (Phase 43, for ratification) and types '
-        'it.',
-    'default|src/gensec/geometry/fiber.py|Tendon.embedded':
-        'DEBT: as RebarLayer.embedded.',
-    'default|src/gensec/geometry/fiber.py|Tendon.eps_pe':
-        'Library default only: the YAML loader requires eps_pe (R-8, '
-        'Phase 43).  DEBT for library callers.',
-    'default|src/gensec/geometry/fiber.py|Tendon.bonded':
-        'Library default only: the YAML loader requires bonded (R-8, '
-        'Phase 43).  DEBT for library callers.',
-    'default|src/gensec/geometry/geometry.py|GenericSection.mesh_size':
-        'Library default only: the YAML loader requires mesh_size for a '
-        'shape section (R-33, Phase 43).  DEBT for library callers.',
-    'default|src/gensec/geometry/geometry.py|GenericSection.mesh_method':
-        'DEBT: review probes used by oracles build shape sections without '
-        'mesh_method; kept optional in YAML (Phase 43, for ratification).',
 }
-# GENSEC-COMPLETE phase=43 utc=2026-12-07T19:22:11Z sha256=897adf09e5c4edc2be4e9ad3ed35cb75eaa388c6775417a7ae50bbf292af7920 body_lines=160
+# GENSEC-COMPLETE phase=44 utc=2026-12-08T15:14:12Z sha256=a098a197d42f04b1077936d24d4159dcb315d20b55da01dc4ba97faf103d4e81 body_lines=121

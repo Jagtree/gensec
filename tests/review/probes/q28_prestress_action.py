@@ -17,14 +17,16 @@ SQ = """  shape: rect
   params: {B: 300, H: 300}
   bulk_material: conc
   mesh_size: 10
+  mesh_method: grid
 """
 TEE = """  shape: custom
   params:
     exterior: [[200, 0], [400, 0], [400, 400], [600, 400], [600, 500], [0, 500], [0, 400], [200, 400]]
   bulk_material: conc
   mesh_size: 10
+  mesh_method: grid
 """
-def yaml_(section, stage2, G="{name: G, N_kN: -1.0, Mx_kNm: 0.0}"):
+def yaml_(section, stage2, G="{name: G, N_kN: -1.0, Mx_kNm: 0.0, My_kNm: 0.0}"):
     return f"""
 code: ec2
 materials:
@@ -32,7 +34,7 @@ materials:
 section:
 {section}demands:
   - {G}
-  - {{name: PN, N_kN: -1400.0, Mx_kNm: 0.0}}
+  - {{name: PN, N_kN: -1400.0, Mx_kNm: 0.0, My_kNm: 0.0}}
 combinations:
   - name: S
     stages:

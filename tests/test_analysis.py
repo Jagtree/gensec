@@ -42,8 +42,8 @@ def _make_rc_section():
     steel.name = "B450C"
 
     rebars = [
-        RebarLayer(y=50.0,  As=942.5, material=steel),
-        RebarLayer(y=550.0, As=942.5, material=steel),
+        RebarLayer(y=50.0,  As=942.5, material=steel, embedded=True),
+        RebarLayer(y=550.0, As=942.5, material=steel, embedded=True),
     ]
     sec = RectSection(B=300, H=600, bulk_material=conc,
                       rebars=rebars, n_fibers_y=60)

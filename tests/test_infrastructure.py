@@ -230,8 +230,8 @@ class TestExport(unittest.TestCase):
     def setUp(self):
         concrete = Concrete(fck=25.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
         steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
-        rb = [RebarLayer(y=40, As=942.5, material=steel),
-              RebarLayer(y=560, As=942.5, material=steel)]
+        rb = [RebarLayer(y=40, As=942.5, material=steel, embedded=True),
+              RebarLayer(y=560, As=942.5, material=steel, embedded=True)]
         sec = RectSection(B=300, H=600, bulk_material=concrete,
                           rebars=rb, n_fibers_y=100, n_fibers_x=1)
         self.sv = FiberSolver(sec)
@@ -341,8 +341,8 @@ class TestDomainChecker2D(unittest.TestCase):
     def setUpClass(cls):
         concrete = Concrete(fck=25.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
         steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
-        rb = [RebarLayer(y=40, As=942.5, material=steel),
-              RebarLayer(y=560, As=942.5, material=steel)]
+        rb = [RebarLayer(y=40, As=942.5, material=steel, embedded=True),
+              RebarLayer(y=560, As=942.5, material=steel, embedded=True)]
         sec = RectSection(B=300, H=600, bulk_material=concrete,
                           rebars=rb, n_fibers_y=200, n_fibers_x=1)
         nm = NMDiagram(FiberSolver(sec)).generate(500)
@@ -410,9 +410,9 @@ class TestSectionPlot(unittest.TestCase):
         sec = RectSection(B=300, H=600, bulk_material=concrete,
                           rebars=[
                               RebarLayer(y=40, As=942, material=steel,
-                                         diameter=20),
+                                         diameter=20, embedded=True),
                               RebarLayer(y=560, As=942, material=steel,
-                                         diameter=20),
+                                         diameter=20, embedded=True),
                           ], n_fibers_y=50, n_fibers_x=1)
         fig = plot_section(sec)
         self.assertIsNotNone(fig)
@@ -427,9 +427,9 @@ class TestSectionPlot(unittest.TestCase):
         sec = RectSection(B=300, H=600, bulk_material=concrete,
                           rebars=[
                               RebarLayer(y=40, x=40, As=A20, material=steel,
-                                         diameter=20),
+                                         diameter=20, embedded=True),
                               RebarLayer(y=560, x=260, As=A20, material=steel,
-                                         diameter=20),
+                                         diameter=20, embedded=True),
                           ], n_fibers_y=30, n_fibers_x=15)
         sv = FiberSolver(sec)
         fr = sv.get_fiber_results(-0.001, 5e-6, 2e-6)

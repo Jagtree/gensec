@@ -71,7 +71,7 @@ AC, U = 300.0 * 600.0, 2.0 * (300.0 + 600.0)
 
 @pytest.fixture
 def ec2():
-    return EC2RheologicalModel(fck=30, cement_class="N").with_geometry(
+    return EC2RheologicalModel(fck=30, cement_class="N", RH=70.0, relaxation_class=2).with_geometry(
         A_c=AC, u=U)
 
 
@@ -350,33 +350,33 @@ class _Counting(EC2RheologicalModel):
 class TestGuardOrdering:
 
     def test_a_stress_free_zone_is_never_asked(self):
-        p = _Counting(fck=30, cement_class="N")
+        p = _Counting(fck=30, cement_class="N", RH=70.0, relaxation_class=2)
         _check_linearity(p, "topping", 1.0, 0.0)
         assert p.queries == []
 
     def test_a_wholly_tensile_zone_is_never_asked(self):
-        p = _Counting(fck=30, cement_class="N")
+        p = _Counting(fck=30, cement_class="N", RH=70.0, relaxation_class=2)
         _check_linearity(p, "topping", 1.0, +0.9110)
         assert p.queries == []
 
     def test_a_compressed_zone_is_asked(self):
-        p = _Counting(fck=30, cement_class="N")
+        p = _Counting(fck=30, cement_class="N", RH=70.0, relaxation_class=2)
         with pytest.raises(OutOfDeclaredDomain):
             _check_linearity(p, "topping", 1.0, -0.5)
         assert p.queries == [1.0]
 
     def test_a_compressed_zone_inside_the_domain_passes(self):
-        p = _Counting(fck=30, cement_class="N")
+        p = _Counting(fck=30, cement_class="N", RH=70.0, relaxation_class=2)
         _check_linearity(p, "base", 28.0, -5.0)
         assert p.queries == [28.0]
 
     def test_the_violation_still_raises(self):
-        p = EC2RheologicalModel(fck=30, cement_class="N")
+        p = EC2RheologicalModel(fck=30, cement_class="N", RH=70.0, relaxation_class=2)
         with pytest.raises(ValueError, match="linear-viscoelasticity"):
             _check_linearity(p, "base", 28.0, -20.0)
 
     def test_the_message_names_a_declared_provenance(self):
-        p = EC2RheologicalModel(fck=30, cement_class="N").with_declared(
+        p = EC2RheologicalModel(fck=30, cement_class="N", RH=70.0, relaxation_class=2).with_declared(
             linearity_limit=DeclaredRule(1.0, "project judgement XYZ",
                                          (0.0, 3.0)))
         with pytest.raises(ValueError) as exc:
@@ -385,7 +385,7 @@ class TestGuardOrdering:
         assert "project judgement XYZ" in str(exc.value)
 
     def test_the_message_names_the_norm_when_the_norm_supplied_it(self):
-        p = EC2RheologicalModel(fck=30, cement_class="N")
+        p = EC2RheologicalModel(fck=30, cement_class="N", RH=70.0, relaxation_class=2)
         with pytest.raises(ValueError) as exc:
             _check_linearity(p, "base", 28.0, -20.0)
         assert "EN 1992-1-1" in str(exc.value)
@@ -411,6 +411,7 @@ losses_models:
         value:  1.0
         domain: [0.0, 3.0]
         source: project judgement, outside EN 1992-1-1 3.1.2(5)
+    relaxation_class: 2
 """
 
 YAML_TABLE = """
@@ -428,6 +429,7 @@ losses_models:
         value:  [[0.0, 0.2], [1.0, 0.6], [3.0, 1.4]]
         domain: [0.0, 3.0]
         source: lab campaign 2026-03
+    relaxation_class: 2
 """
 
 YAML_NO_SOURCE = """
@@ -444,6 +446,7 @@ losses_models:
       linearity_limit:
         value:  1.0
         domain: [0.0, 3.0]
+    relaxation_class: 2
 """
 
 

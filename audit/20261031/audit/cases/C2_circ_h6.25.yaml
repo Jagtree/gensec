@@ -10,13 +10,13 @@ section:
   mesh_size: 6.25
   mesh_method: grid
   rebars:
-    - {x: 450.000000, y: 250.000000, As: 314.159265, material: s}
-    - {x: 391.421356, y: 391.421356, As: 314.159265, material: s}
-    - {x: 250.000000, y: 450.000000, As: 314.159265, material: s}
-    - {x: 108.578644, y: 391.421356, As: 314.159265, material: s}
-    - {x: 50.000000, y: 250.000000, As: 314.159265, material: s}
-    - {x: 108.578644, y: 108.578644, As: 314.159265, material: s}
-    - {x: 250.000000, y: 50.000000, As: 314.159265, material: s}
-    - {x: 391.421356, y: 108.578644, As: 314.159265, material: s}
+    - {x: 450.000000, y: 250.000000, As: 314.159265, material: s, embedded: true}
+    - {x: 391.421356, y: 391.421356, As: 314.159265, material: s, embedded: true}
+    - {x: 250.000000, y: 450.000000, As: 314.159265, material: s, embedded: true}
+    - {x: 108.578644, y: 391.421356, As: 314.159265, material: s, embedded: true}
+    - {x: 50.000000, y: 250.000000, As: 314.159265, material: s, embedded: true}
+    - {x: 108.578644, y: 108.578644, As: 314.159265, material: s, embedded: true}
+    - {x: 250.000000, y: 50.000000, As: 314.159265, material: s, embedded: true}
+    - {x: 391.421356, y: 108.578644, As: 314.159265, material: s, embedded: true}
 demands:
   - {name: d1, N_kN: 0, Mx_kNm: -100, My_kNm: 0}

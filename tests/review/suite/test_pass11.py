@@ -28,7 +28,7 @@ def test_R51_disjoint_outline_is_not_cut_in_silence():
     from gensec.geometry.geometry import GenericSection
     conc = gs.load(X.plain(""))["materials"]["conc"]
     try:
-        s = GenericSection(polygon=MultiPolygon([box(0, 0, 300, 200), box(0, 300, 300, 400)]), bulk_material=conc, rebars=[], mesh_size=10.0)
+        s = GenericSection(polygon=MultiPolygon([box(0, 0, 300, 200), box(0, 300, 300, 400)]), bulk_material=conc, rebars=[], mesh_size=10.0, mesh_method="grid")
     except Exception:
         return
     assert s.polygon.area == pytest.approx(90000.0)

@@ -8,3 +8,4 @@ section:
   params: {bf: 800, hf: 150, bw: 300, hw: 550}
   bulk_material: c
   mesh_size: 10
+  mesh_method: grid

@@ -279,7 +279,7 @@ class TestReferenceModulusContract:
         catches the refusal and applies its own Table 3.1 branch.
         """
         c = Concrete(fck=40.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
-        provider = EC2RheologicalModel(fck=40.0, cement_class="N").E_c(28.0)
+        provider = EC2RheologicalModel(fck=40.0, cement_class="N", RH=70.0, relaxation_class=2).E_c(28.0)
         assert EC2ReferenceModulus().E_c(c) == pytest.approx(
             provider, rel=1e-12)
 
@@ -336,7 +336,7 @@ class TestReferenceModulusContract:
         describe different concrete.
         """
         declared = _ec2_concrete(fck=40.0).reference_modulus().value
-        provider = EC2RheologicalModel(fck=40.0, cement_class="N").E_c(28.0)
+        provider = EC2RheologicalModel(fck=40.0, cement_class="N", RH=70.0, relaxation_class=2).E_c(28.0)
         assert declared == pytest.approx(provider, rel=1e-12)
 
     def test_a_silent_material_refuses_loudly(self):
@@ -397,9 +397,9 @@ section:
   tendons:
     # Phase 43 I-1: eps_pe and bonded declared (were the defaults); the
     # timeline stresses and grouts P1.
-    - {name: P1, x: 0.0, y: 120.0, Ap: 1200.0, material: strand, eps_pe: 0.0, bonded: true}
+    - {name: P1, x: 0.0, y: 120.0, Ap: 1200.0, material: strand, eps_pe: 0.0, bonded: true, embedded: true}
 demands:
-  - {name: G1, N_kN: -60, Mx_kNm: -40}
+  - {name: G1, N_kN: -60, Mx_kNm: -40, My_kNm: 0.0}
 construction_history:
   - {load: {demand: G1}}
   - {stress: {tendons: [P1], sigma_p0: 1200.0}}

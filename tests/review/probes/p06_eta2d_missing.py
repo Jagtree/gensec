@@ -5,7 +5,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'oracles'))
 import numpy as np, gs
 B,H=400.,600.; A1=np.pi/4*20**2
 xy=[(50,50),(200,50),(350,50),(50,300),(350,300),(50,550),(200,550),(350,550)]
-rb="\n".join(f"    - {{y: {y}, x: {x}, As: {A1!r}, material: s}}" for x,y in xy)
+rb="\n".join(f"    - {{y: {y}, x: {x}, As: {A1!r}, material: s, embedded: true}}" for x,y in xy)
 Ns=(-4500,-3000,-2000,-1500,-1000,-750,-500,-250,0,200)
 for esu in (0.0675,0.01):
     dem=[(f"D{i}",Nk,100.0,0.0) for i,Nk in enumerate(Ns)]

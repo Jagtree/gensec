@@ -14,7 +14,7 @@ def build(theta,mesh,ms):
     ctr=np.array([B/2,H/2])
     P=(corn-ctr)@R.T+ctr+1000; Q=(xy-ctr)@R.T+ctr+1000
     ext="\n".join(f"      - [{p[0]!r}, {p[1]!r}]" for p in P.tolist())
-    rb="\n".join(f"    - {{y: {q[1]!r}, x: {q[0]!r}, As: {A1!r}, material: s}}" for q in Q.tolist())
+    rb="\n".join(f"    - {{y: {q[1]!r}, x: {q[0]!r}, As: {A1!r}, material: s, embedded: true}}" for q in Q.tolist())
     y=gs.rect_yaml(B,H,[],fck=30.0,esu=0.01)
     a=y.index("section:"); b=y.index("demands:")
     sec=f"section:\n  shape: custom\n  params:\n    exterior:\n{ext}\n  bulk_material: c\n  mesh_size: {ms}\n  mesh_method: {mesh}\n  rebars:\n{rb}\n"

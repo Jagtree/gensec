@@ -44,9 +44,9 @@ section:
   bulk_material: concrete_1
   n_fibers_y: 50
   rebars:
-    - {y: 40,  As: 942.5, material: steel_1, n_bars: 3, diameter: 20}
-    - {y: 300, As: 402.1, material: steel_1, n_bars: 2, diameter: 16}
-    - {y: 560, As: 942.5, material: steel_1, n_bars: 3, diameter: 20}
+    - {y: 40,  As: 942.5, material: steel_1, n_bars: 3, diameter: 20, embedded: true}
+    - {y: 300, As: 402.1, material: steel_1, n_bars: 2, diameter: 16, embedded: true}
+    - {y: 560, As: 942.5, material: steel_1, n_bars: 3, diameter: 20, embedded: true}
 
 demands:
   - name: Gravity

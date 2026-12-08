@@ -155,8 +155,8 @@ def _reference_section():
     steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
     steel.name = "B450C"
     xr, yr = B / 2.0, H / 2.0
-    rebars = [RebarLayer(y=Y1, As=AS, material=steel, x=xr),
-              RebarLayer(y=Y2, As=AS, material=steel, x=xr)]
+    rebars = [RebarLayer(y=Y1, As=AS, material=steel, x=xr, embedded=True),
+              RebarLayer(y=Y2, As=AS, material=steel, x=xr, embedded=True)]
     section = RectSection(B, H, conc, rebars, n_fibers_y=NFY)
     # Phase 30: fct_eff removed from StressLimits.  The law built
     # above already carries fct_eff=p.fctm, which is where the engine
@@ -501,9 +501,9 @@ class TestCompositeEnteringZone(unittest.TestCase):
         steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
         steel.name = "B450C"
         rebars = [RebarLayer(y=60.0, As=2400.0, material=steel,
-                             x=self.xr),
+                             x=self.xr, embedded=True),
                   RebarLayer(y=740.0, As=800.0, material=steel,
-                             x=self.xr)]
+                             x=self.xr, embedded=True)]
         self.sec = GenericSection(
             polygon=rect_poly(self.B2, self.H),
             bulk_material=LinearElastic(E=self.e_pre, name="precast"),
@@ -512,7 +512,7 @@ class TestCompositeEnteringZone(unittest.TestCase):
                              LinearElastic(E=self.e_top,
                                            name="topping"),
                              "topping")],
-            mesh_size=50.0, n_grid_x=8, n_grid_y=20)
+            mesh_size=50.0, n_grid_x=8, n_grid_y=20, mesh_method="grid")
 
     def _state_c(self, idx, active, planes, label):
         return SectionState(
@@ -657,4 +657,4 @@ class TestLinearDeclarationIsTheDiscriminator(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-# GENSEC-COMPLETE phase=40 utc=2026-11-02T00:03:45Z sha256=6e2fd39370208249d2162c36dc549d2c0f9ddf208ceacb56b42b97e412e9612d body_lines=659
+# GENSEC-COMPLETE phase=44 utc=2026-12-08T15:14:12Z sha256=545eecb114ade6d7e3ee75a7099b2b15a0b04196ba426d7a64804bce52933a56 body_lines=659

@@ -44,17 +44,17 @@ section:
   n_fibers_y: 60
   n_fibers_x: 120
   rebars:
-    - {x: 50,  y: 50,   material: B450C, n_bars: 1, diameter: 26}
-    - {x: 50,  y: 150,  material: B450C, n_bars: 1, diameter: 26}
-    - {x: 50,  y: 1160, material: B450C, n_bars: 1, diameter: 20}
-    - {x: 50,  y: 1720, material: B450C, n_bars: 1, diameter: 20}
-    - {x: 50,  y: 1820, material: B450C, n_bars: 1, diameter: 20}
-    - {x: 150, y: 50,   material: B450C, n_bars: 1, diameter: 26}
-    - {x: 250, y: 50,   material: B450C, n_bars: 1, diameter: 26}
-    - {x: 250, y: 150,  material: B450C, n_bars: 1, diameter: 26}
-    - {x: 250, y: 1160, material: B450C, n_bars: 1, diameter: 20}
-    - {x: 250, y: 1720, material: B450C, n_bars: 1, diameter: 20}
-    - {x: 250, y: 1820, material: B450C, n_bars: 1, diameter: 20}
+    - {x: 50,  y: 50,   material: B450C, n_bars: 1, diameter: 26, embedded: true}
+    - {x: 50,  y: 150,  material: B450C, n_bars: 1, diameter: 26, embedded: true}
+    - {x: 50,  y: 1160, material: B450C, n_bars: 1, diameter: 20, embedded: true}
+    - {x: 50,  y: 1720, material: B450C, n_bars: 1, diameter: 20, embedded: true}
+    - {x: 50,  y: 1820, material: B450C, n_bars: 1, diameter: 20, embedded: true}
+    - {x: 150, y: 50,   material: B450C, n_bars: 1, diameter: 26, embedded: true}
+    - {x: 250, y: 50,   material: B450C, n_bars: 1, diameter: 26, embedded: true}
+    - {x: 250, y: 150,  material: B450C, n_bars: 1, diameter: 26, embedded: true}
+    - {x: 250, y: 1160, material: B450C, n_bars: 1, diameter: 20, embedded: true}
+    - {x: 250, y: 1720, material: B450C, n_bars: 1, diameter: 20, embedded: true}
+    - {x: 250, y: 1820, material: B450C, n_bars: 1, diameter: 20, embedded: true}
 
 demands:
   - name: 1

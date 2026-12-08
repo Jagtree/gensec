@@ -28,14 +28,14 @@ def _composite():
         bulk_material=LinearElastic(E=E1, name="precast"), rebars=[],
         bulk_materials=[(box(0, H1, B, H),
                          LinearElastic(E=E2, name="topping"), "topping")],
-        mesh_size=50.0, n_grid_x=8, n_grid_y=20)
+        mesh_size=50.0, n_grid_x=8, n_grid_y=20, mesh_method="grid")
 
 
 def _single():
     return GenericSection(
         polygon=rect_poly(B, H1),
         bulk_material=LinearElastic(E=E1, name="precast"), rebars=[],
-        mesh_size=50.0, n_grid_x=8, n_grid_y=16)
+        mesh_size=50.0, n_grid_x=8, n_grid_y=16, mesh_method="grid")
 
 
 def _state(sec, *, bulk_active=None, bulk_planes=None, idx=0, label=""):

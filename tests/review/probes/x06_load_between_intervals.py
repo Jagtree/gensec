@@ -27,7 +27,7 @@ def reference(sig_c0, Qn, EQ, t0=28.0, tq=128.0, T=10028.0, n=500):
     return l1, dsp - l1, xQ
 def gensec(with_Q):
     y = (Q.Y % {"wic": "false"}).replace("relaxation_reduction: 0.8", "relaxation_reduction: 0.0")
-    y = y.replace("  - {name: G, N_kN: -1.0, Mx_kNm: 0.0}", "  - {name: G, N_kN: -1.0, Mx_kNm: 0.0}\n  - {name: QQ, N_kN: -200.0, Mx_kNm: 0.0}")
+    y = y.replace("  - {name: G, N_kN: -1.0, Mx_kNm: 0.0, My_kNm: 0.0}", "  - {name: G, N_kN: -1.0, Mx_kNm: 0.0, My_kNm: 0.0}\n  - {name: QQ, N_kN: -200.0, Mx_kNm: 0.0, My_kNm: 0.0}")
     a = y.index("  - interval:"); b = y.index("  - point:  t1")
     blk = lambda days, first=True: f"  - interval:\n      days: {days}\n      losses:\n        base: {{model: rheo{', age: 28, curing: 3' if first else ''}}}\n"
     y = y[:a] + blk(100) + ("  - load:   {demand: QQ}\n" if with_Q else "") + blk(9900, False) + y[b:]

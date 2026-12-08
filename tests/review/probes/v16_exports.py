@@ -23,12 +23,12 @@ section:
   n_fibers_y: 100
   n_fibers_x: 60
   rebars:
-    - {name: A1, x: 50,  y: 50, diameter: 20, material: steel}
-    - {name: A2, x: 117, y: 50, diameter: 20, material: steel}
-    - {name: A3, x: 183, y: 50, diameter: 20, material: steel}
-    - {name: A4, x: 250, y: 50, diameter: 20, material: steel}
-    - {name: B1, x: 50,  y: 450, diameter: 20, material: steel}
-    - {name: B2, x: 250, y: 450, diameter: 20, material: steel}
+    - {name: A1, x: 50,  y: 50, diameter: 20, material: steel, embedded: true}
+    - {name: A2, x: 117, y: 50, diameter: 20, material: steel, embedded: true}
+    - {name: A3, x: 183, y: 50, diameter: 20, material: steel, embedded: true}
+    - {name: A4, x: 250, y: 50, diameter: 20, material: steel, embedded: true}
+    - {name: B1, x: 50,  y: 450, diameter: 20, material: steel, embedded: true}
+    - {name: B2, x: 250, y: 450, diameter: 20, material: steel, embedded: true}
 demands:
   - {name: D1, N_kN: -800.0, Mx_kNm: -150.0, My_kNm: 40.0}
   - {name: D2, N_kN: 200.0, Mx_kNm: -60.0, My_kNm: 0.0}

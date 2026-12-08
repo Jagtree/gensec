@@ -24,7 +24,7 @@ def _over_prestressed():
 
 # ---------------------------------------------------------------- reproducers
 def test_R55_zero_demand_on_over_prestressed_section_is_not_verified():
-    y = _over_prestressed().replace("  - {name: G, N_kN: -1.0, Mx_kNm: 0.0}", "  - {name: D0, N_kN: 0.0, Mx_kNm: 0.0}")
+    y = _over_prestressed().replace("  - {name: G, N_kN: -1.0, Mx_kNm: 0.0, My_kNm: 0.0}", "  - {name: D0, N_kN: 0.0, Mx_kNm: 0.0, My_kNm: 0.0}")
     with contextlib.redirect_stdout(io.StringIO()):
         res, ctx = gs.verify(y, n_points=40)
     sv = ctx["nm_gen"].solver

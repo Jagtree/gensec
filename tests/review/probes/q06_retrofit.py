@@ -30,7 +30,7 @@ section:
     - {name: P1, y: 150, x: 150, Ap: 1000, material: strand, eps_pe: 0.0, bonded: true, embedded: true}
     - {name: P2, y: 150, x: 150, Ap: 1000, material: strand, eps_pe: 0.0, bonded: true, embedded: true}
 demands:
-  - {name: G, N_kN: -1.0, Mx_kNm: 0.0}
+  - {name: G, N_kN: -1.0, Mx_kNm: 0.0, My_kNm: 0.0}
 construction_history:
   - retrofit:
       concrete: {eps0: %(eps0)s, chi_x: 0.0, chi_y: 0.0, x_ref: 150.0, y_ref: 150.0, age_days: 10000}

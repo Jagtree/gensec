@@ -93,8 +93,8 @@ def _section():
     conc.name = "C35svc"
     steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
     steel.name = "B450C"
-    rebars = [RebarLayer(y=Y_BOT, As=AS_LAYER, material=steel, x=B / 2.0),
-              RebarLayer(y=Y_TOP, As=AS_LAYER, material=steel, x=B / 2.0)]
+    rebars = [RebarLayer(y=Y_BOT, As=AS_LAYER, material=steel, x=B / 2.0, embedded=True),
+              RebarLayer(y=Y_TOP, As=AS_LAYER, material=steel, x=B / 2.0, embedded=True)]
     return RectSection(B, H, conc, rebars, n_fibers_y=N_FIB_Y)
 
 
@@ -132,7 +132,7 @@ def _datum_solve(moment, *, t=28.0):
                          bulk_active=np.ones(1, dtype=bool), label="datum")
     policy = DatumPolicy(state=state,
                          providers={0: EC2RheologicalModel(fck=FCK,
-                                                           cement_class=CEM)},
+                                                           cement_class=CEM, RH=70.0, relaxation_class=2)},
                          ages={0: float(t)}, casting_zone=None,
                          placeholder=1.0, reference=None)
     modmap = resolve_moduli(section, policy)
@@ -322,7 +322,7 @@ class TestTheJackPullsAgainstATangent(unittest.TestCase):
 
         def _built(bulk):
             tendons = [Tendon(y=y, x=B / 2.0, material=ps, Ap=1500.0,
-                              eps_pe=0.0)
+                              eps_pe=0.0, embedded=True, bonded=True)
                        for y in (150.0, 200.0, 250.0)]
             return RectSection(B, H, bulk, [], n_fibers_y=N_FIB_Y,
                                tendons=tendons)
@@ -342,7 +342,7 @@ class TestTheJackPullsAgainstATangent(unittest.TestCase):
                           bulk_active=np.ones(1, dtype=bool), label="jack")
         policy = DatumPolicy(
             state=st,
-            providers={0: EC2RheologicalModel(fck=FCK, cement_class=CEM)},
+            providers={0: EC2RheologicalModel(fck=FCK, cement_class=CEM, RH=70.0, relaxation_class=2)},
             ages={0: 28.0}, casting_zone=None, placeholder=1.0,
             reference=None)
         got = solve_posttension_sequence(
@@ -376,7 +376,7 @@ class TestRheologyIsNormative(unittest.TestCase):
         is the whole argument for a map that carries a material instead
         of a scalar.
         """
-        prov = EC2RheologicalModel(fck=FCK, cement_class=CEM)
+        prov = EC2RheologicalModel(fck=FCK, cement_class=CEM, RH=70.0, relaxation_class=2)
         laws = {t: prov.service_law(t) for t in (3.0, 7.0, 28.0)}
 
         self.assertLess(laws[3.0].fcm, laws[7.0].fcm)
@@ -412,7 +412,7 @@ class TestRheologyIsNormative(unittest.TestCase):
         declare and is not a typo, so it is not a ``ValueError``: what
         is missing is a law, not a correct input.
         """
-        prov = EC2RheologicalModel(fck=FCK, cement_class=CEM)
+        prov = EC2RheologicalModel(fck=FCK, cement_class=CEM, RH=70.0, relaxation_class=2)
         with self.assertRaises(NotImplementedError):
             prov.service_law(1.0)
         with self.assertRaises(NotImplementedError):
@@ -473,4 +473,4 @@ class TestBelowCrackingNothingMoves(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-# GENSEC-COMPLETE phase=40 utc=2026-11-02T00:03:45Z sha256=d66d5ff129ccc94be6ad72bbaf9b91467a0fa768ddb8ed345b2ffd342db50fdd body_lines=475
+# GENSEC-COMPLETE phase=44 utc=2026-12-08T15:14:12Z sha256=34c214627fc7c20582f2cbfa2afb29cb0895e73ec32e0e444e02e87be7cf8566 body_lines=475

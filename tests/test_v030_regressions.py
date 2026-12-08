@@ -105,17 +105,17 @@ class TestA1_CenteredSectionSymmetry(unittest.TestCase):
         # Symmetric 8-bar pattern at d = 0.7*a from centre.
         d = a * 0.7
         rebars = [
-            RebarLayer(y=+d, x=+d, As=314, material=steel),
-            RebarLayer(y=+d, x=-d, As=314, material=steel),
-            RebarLayer(y=-d, x=+d, As=314, material=steel),
-            RebarLayer(y=-d, x=-d, As=314, material=steel),
-            RebarLayer(y=+d, x=0,  As=314, material=steel),
-            RebarLayer(y=-d, x=0,  As=314, material=steel),
-            RebarLayer(y=0,  x=+d, As=314, material=steel),
-            RebarLayer(y=0,  x=-d, As=314, material=steel),
+            RebarLayer(y=+d, x=+d, As=314, material=steel, embedded=True),
+            RebarLayer(y=+d, x=-d, As=314, material=steel, embedded=True),
+            RebarLayer(y=-d, x=+d, As=314, material=steel, embedded=True),
+            RebarLayer(y=-d, x=-d, As=314, material=steel, embedded=True),
+            RebarLayer(y=+d, x=0,  As=314, material=steel, embedded=True),
+            RebarLayer(y=-d, x=0,  As=314, material=steel, embedded=True),
+            RebarLayer(y=0,  x=+d, As=314, material=steel, embedded=True),
+            RebarLayer(y=0,  x=-d, As=314, material=steel, embedded=True),
         ]
         return GenericSection(polygon=poly, bulk_material=conc,
-                              rebars=rebars, mesh_size=mesh_size)
+                              rebars=rebars, mesh_size=mesh_size, mesh_method="grid")
 
     def _cloud_mirror_max_distance(self, N, M):
         """
@@ -177,10 +177,10 @@ class TestA1_CenteredSectionSymmetry(unittest.TestCase):
         conc = Concrete(fck=30.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
         steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
         rebars = [
-            RebarLayer(y=50,  x=50,  As=314, material=steel),
-            RebarLayer(y=50,  x=250, As=314, material=steel),
-            RebarLayer(y=550, x=50,  As=314, material=steel),
-            RebarLayer(y=550, x=250, As=314, material=steel),
+            RebarLayer(y=50,  x=50,  As=314, material=steel, embedded=True),
+            RebarLayer(y=50,  x=250, As=314, material=steel, embedded=True),
+            RebarLayer(y=550, x=50,  As=314, material=steel, embedded=True),
+            RebarLayer(y=550, x=250, As=314, material=steel, embedded=True),
         ]
         sec = RectSection(B=300, H=600, bulk_material=conc,
                           rebars=rebars,
@@ -210,10 +210,10 @@ class TestB1_SymmetricUniaxialFastPath(unittest.TestCase):
         conc = Concrete(fck=30.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
         steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
         rebars = [
-            RebarLayer(y=50,  x=50,  As=314, material=steel),
-            RebarLayer(y=50,  x=250, As=314, material=steel),
-            RebarLayer(y=550, x=50,  As=314, material=steel),
-            RebarLayer(y=550, x=250, As=314, material=steel),
+            RebarLayer(y=50,  x=50,  As=314, material=steel, embedded=True),
+            RebarLayer(y=50,  x=250, As=314, material=steel, embedded=True),
+            RebarLayer(y=550, x=50,  As=314, material=steel, embedded=True),
+            RebarLayer(y=550, x=250, As=314, material=steel, embedded=True),
         ]
         return RectSection(B=300, H=600, bulk_material=conc,
                            rebars=rebars,
@@ -337,8 +337,8 @@ class TestF1_ZoneAwareRebarSubtraction(unittest.TestCase):
         conc = Concrete(fck=30.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
         steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
         rebars = [
-            RebarLayer(y=50, x=50, As=314, material=steel),
-            RebarLayer(y=550, x=250, As=314, material=steel),
+            RebarLayer(y=50, x=50, As=314, material=steel, embedded=True),
+            RebarLayer(y=550, x=250, As=314, material=steel, embedded=True),
         ]
         sec = RectSection(B=300, H=600, bulk_material=conc,
                           rebars=rebars,
@@ -358,7 +358,7 @@ class TestF1_ZoneAwareRebarSubtraction(unittest.TestCase):
 
         conc = Concrete(fck=30.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
         steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
-        rebars = [RebarLayer(y=50, x=50, As=314, material=steel)]
+        rebars = [RebarLayer(y=50, x=50, As=314, material=steel, embedded=True)]
         sec = RectSection(B=300, H=600, bulk_material=conc,
                           rebars=rebars,
                           n_fibers_y=20, n_fibers_x=10)
@@ -386,10 +386,10 @@ class TestF1_ZoneAwareRebarSubtraction(unittest.TestCase):
         conc = Concrete(fck=30.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
         steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
         rebars = [
-            RebarLayer(y=50,  x=50,  As=314, material=steel),
-            RebarLayer(y=50,  x=250, As=314, material=steel),
-            RebarLayer(y=550, x=50,  As=314, material=steel),
-            RebarLayer(y=550, x=250, As=314, material=steel),
+            RebarLayer(y=50,  x=50,  As=314, material=steel, embedded=True),
+            RebarLayer(y=50,  x=250, As=314, material=steel, embedded=True),
+            RebarLayer(y=550, x=50,  As=314, material=steel, embedded=True),
+            RebarLayer(y=550, x=250, As=314, material=steel, embedded=True),
         ]
         sec = RectSection(B=300, H=600, bulk_material=conc,
                           rebars=rebars,
@@ -886,10 +886,10 @@ class TestB4_AxialLimitRobustness(unittest.TestCase):
         steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
         As = np.pi / 4 * 20 ** 2
         rb = [
-            RebarLayer(y=45,  x=45,  As=As, material=steel),
-            RebarLayer(y=45,  x=255, As=As, material=steel),
-            RebarLayer(y=455, x=45,  As=As, material=steel),
-            RebarLayer(y=455, x=255, As=As, material=steel),
+            RebarLayer(y=45,  x=45,  As=As, material=steel, embedded=True),
+            RebarLayer(y=45,  x=255, As=As, material=steel, embedded=True),
+            RebarLayer(y=455, x=45,  As=As, material=steel, embedded=True),
+            RebarLayer(y=455, x=255, As=As, material=steel, embedded=True),
         ]
         sec = RectSection(B=300, H=500, bulk_material=Concrete(fck=30.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0),
                           rebars=rb, n_fibers_y=30, n_fibers_x=15)

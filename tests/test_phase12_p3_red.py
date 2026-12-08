@@ -128,10 +128,10 @@ section:
   bulk_material: C45
   mesh_size: 40
   rebars:
-    - {name: A1, x: 60,  y: 60,  diameter: 20, material: rebar}
-    - {name: A2, x: 340, y: 60,  diameter: 20, material: rebar}
-    - {name: T1, x: 60,  y: 740, diameter: 16, material: rebar}
-    - {name: T2, x: 340, y: 740, diameter: 16, material: rebar}
+    - {name: A1, x: 60,  y: 60,  diameter: 20, material: rebar, embedded: true}
+    - {name: A2, x: 340, y: 60,  diameter: 20, material: rebar, embedded: true}
+    - {name: T1, x: 60,  y: 740, diameter: 16, material: rebar, embedded: true}
+    - {name: T2, x: 340, y: 740, diameter: 16, material: rebar, embedded: true}
   tendons:
     - name: P1
       x: 200
@@ -140,9 +140,11 @@ section:
       material: strand
       eps_pe: 0.0
       bonded: true
+      embedded: true
+  mesh_method: grid
 
 demands:
-  - {name: G1, N_kN: -80, Mx_kNm: -60}
+  - {name: G1, N_kN: -80, Mx_kNm: -60, My_kNm: 0.0}
 
 losses_models:
   rheo:
@@ -152,6 +154,7 @@ losses_models:
     RH: 70.0
     chi: lump
     relaxation_reduction: 0.8   # Phase 43 I-2: declared, the former default
+    relaxation_class: 2
 
 # The zone's rheological identity, declared once and outside any
 # interval.  Without it the grout -- which happens *before* the first
@@ -225,11 +228,12 @@ section:
       params:
         exterior: [[0, 500], [400, 500], [400, 600], [0, 600]]
   rebars:
-    - {name: A1, x: 60,  y: 60,  diameter: 20, material: rebar}
-    - {name: A2, x: 340, y: 60,  diameter: 20, material: rebar}
+    - {name: A1, x: 60,  y: 60,  diameter: 20, material: rebar, embedded: true}
+    - {name: A2, x: 340, y: 60,  diameter: 20, material: rebar, embedded: true}
+  mesh_method: grid
 
 demands:
-  - {name: G1, N_kN: -60, Mx_kNm: -40}
+  - {name: G1, N_kN: -60, Mx_kNm: -40, My_kNm: 0.0}
 
 # Only the topping declares a rheological model.  The base is active,
 # load-bearing, and modelless: it does not creep, but it keeps its
@@ -242,6 +246,7 @@ losses_models:
     chi: lump
     RH: 70.0                    # Phase 43 I-2: declared, the former defaults
     relaxation_reduction: 0.8
+    relaxation_class: 2
 
 construction_history:
   - load:   {demand: G1}
@@ -295,7 +300,7 @@ class TestF5GroutDatum:
         design_tangent = float(sec.bulk_material.tangent(0.0))
         from gensec.materials.rheology import EC2RheologicalModel
         service = EC2RheologicalModel(fck=45.0,
-                                      cement_class="R").E_c(28.0)
+                                      cement_class="R", RH=70.0, relaxation_class=2).E_c(28.0)
         assert abs(design_tangent / service - 1.0) > 0.10
 
     def test_sigma_p0_read_back_equals_the_jack(self, tmp_path):

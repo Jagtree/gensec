@@ -27,8 +27,9 @@ section:
   params: {exterior: [[0, 0], [300, 0], [300, 200], [100, 200], [100, 500], [0, 500]]}
   bulk_material: conc
   mesh_size: 10
+  mesh_method: grid
 demands:
-  - {name: D, N_kN: -100.0, Mx_kNm: 0.0}
+  - {name: D, N_kN: -100.0, Mx_kNm: 0.0, My_kNm: 0.0}
 """
 if __name__ == "__main__":
     sec = gs.load(Y)["section"]

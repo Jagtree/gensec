@@ -46,18 +46,18 @@ section:
   mesh_size: 25
   mesh_method: grid
   rebars:
-    - {y: 600,  x: 1140, As: 490.87, material: steel_1, diameter: 25}
-    - {y: 870,  x: 1067, As: 490.87, material: steel_1, diameter: 25}
-    - {y: 1067, x: 870,  As: 490.87, material: steel_1, diameter: 25}
-    - {y: 1140, x: 600,  As: 490.87, material: steel_1, diameter: 25}
-    - {y: 1067, x: 330,  As: 490.87, material: steel_1, diameter: 25}
-    - {y: 870,  x: 133,  As: 490.87, material: steel_1, diameter: 25}
-    - {y: 600,  x: 60,   As: 490.87, material: steel_1, diameter: 25}
-    - {y: 330,  x: 133,  As: 490.87, material: steel_1, diameter: 25}
-    - {y: 133,  x: 330,  As: 490.87, material: steel_1, diameter: 25}
-    - {y: 60,   x: 600,  As: 490.87, material: steel_1, diameter: 25}
-    - {y: 133,  x: 870,  As: 490.87, material: steel_1, diameter: 25}
-    - {y: 330,  x: 1067, As: 490.87, material: steel_1, diameter: 25}
+    - {y: 600,  x: 1140, As: 490.87, material: steel_1, diameter: 25, embedded: true}
+    - {y: 870,  x: 1067, As: 490.87, material: steel_1, diameter: 25, embedded: true}
+    - {y: 1067, x: 870,  As: 490.87, material: steel_1, diameter: 25, embedded: true}
+    - {y: 1140, x: 600,  As: 490.87, material: steel_1, diameter: 25, embedded: true}
+    - {y: 1067, x: 330,  As: 490.87, material: steel_1, diameter: 25, embedded: true}
+    - {y: 870,  x: 133,  As: 490.87, material: steel_1, diameter: 25, embedded: true}
+    - {y: 600,  x: 60,   As: 490.87, material: steel_1, diameter: 25, embedded: true}
+    - {y: 330,  x: 133,  As: 490.87, material: steel_1, diameter: 25, embedded: true}
+    - {y: 133,  x: 330,  As: 490.87, material: steel_1, diameter: 25, embedded: true}
+    - {y: 60,   x: 600,  As: 490.87, material: steel_1, diameter: 25, embedded: true}
+    - {y: 133,  x: 870,  As: 490.87, material: steel_1, diameter: 25, embedded: true}
+    - {y: 330,  x: 1067, As: 490.87, material: steel_1, diameter: 25, embedded: true}
 
 demands:
   - name: Gravity
@@ -80,4 +80,4 @@ output:
   generate_moment_curvature: false
   generate_polar_ductility: false
   generate_3d_moment_curvature: false
-# GENSEC-COMPLETE phase=40 utc=2026-11-02T00:03:45Z sha256=a0aeca331fa52d9917ecf3fc2c6bf9a49096659a627f2a39f923619b6239feec body_lines=82
+# GENSEC-COMPLETE phase=44 utc=2026-12-08T15:14:12Z sha256=9d8abbc5776ba9163a6e3e50660bbce9237da894bb3e32113d8533b25ec6a291 body_lines=82

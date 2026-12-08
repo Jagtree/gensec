@@ -27,10 +27,11 @@ losses_models:
     RH: 70.0
     chi: lump
     relaxation_reduction: 0.8
+    relaxation_class: 2
 zone_rheology:
   base: {model: rheo, age: 28, curing: 3}
 demands:
-  - {name: G, N_kN: -1.0, Mx_kNm: 0.0}
+  - {name: G, N_kN: -1.0, Mx_kNm: 0.0, My_kNm: 0.0}
 construction_history:
   - load:   {demand: G}
   - stress: {tendons: [P1], sigma_p0: 1300.0}

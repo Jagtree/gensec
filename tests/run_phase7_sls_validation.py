@@ -109,10 +109,10 @@ def _build_section():
     st.name = "B450C"
     ps = PrestressingSteel(f_p01d=1391.3, Ep=EP, sigma_ud=1391.3, eps_ud=0.02, works_in_compression=True)
     ps.name = "Y1860"
-    reb = [RebarLayer(y=Y_S1, As=AS1, material=st, x=XR),
-           RebarLayer(y=Y_S2, As=AS2, material=st, x=XR)]
+    reb = [RebarLayer(y=Y_S1, As=AS1, material=st, x=XR, embedded=True),
+           RebarLayer(y=Y_S2, As=AS2, material=st, x=XR, embedded=True)]
     ten = [Tendon(y=Y_T, Ap=AP, material=ps, x=XR,
-                  eps_pe=EPS_PE, name="T1")]
+                  eps_pe=EPS_PE, name="T1", embedded=True, bonded=True)]
     return RectSection(B, H, conc, reb, n_fibers_y=N_FIB_Y,
                        tendons=ten)
 
@@ -714,4 +714,4 @@ def main():
 
 if __name__ == "__main__":
     sys.exit(main())
-# GENSEC-COMPLETE phase=39 utc=2026-11-01T18:33:10Z sha256=8e2a5d7c3472e66d7c5fc61d955efb8e0db00d57ecc2093889bae14e445dd1a1 body_lines=716
+# GENSEC-COMPLETE phase=44 utc=2026-12-08T15:14:12Z sha256=535075e736c68ca5b61f01a99f6f6c40a5477dfc4d6210896b39c54089f3c5ad body_lines=716

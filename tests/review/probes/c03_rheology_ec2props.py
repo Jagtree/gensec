@@ -28,8 +28,8 @@ class MatStr:
     def reference_modulus(self): raise NotImplementedError("x")
 case(P, "EC2ReferenceModulus: non-numeric fck -> None", lambda: rm.E_c(MatStr()), lambda r: r is None)
 case(P, "default_reference_modulus()", lambda: type(R.default_reference_modulus()).__name__, ("eq", "EC2ReferenceModulus", None))
-case(P, "EC2RheologicalModel unknown relaxation class refused", lambda: R.EC2RheologicalModel(fck=40.0, relaxation_class=7), "raises")
-m = R.EC2RheologicalModel(fck=40.0, cement_class="N", RH=70.0, A_c=90000.0, u=1200.0)
+case(P, "EC2RheologicalModel unknown relaxation class refused", lambda: R.EC2RheologicalModel(fck=40.0, relaxation_class=7, cement_class="N", RH=70.0), "raises")
+m = R.EC2RheologicalModel(fck=40.0, cement_class="N", RH=70.0, A_c=90000.0, u=1200.0, relaxation_class=2)
 for t in (2.0, 5.0):
     case(P, f"service_law at {t} d (early-age branch)", lambda t=t: type(m.service_law(t)).__name__, "runs")
 case(P, "eps_cd before the end of curing = 0 (no drying yet)", lambda: m.eps_cd(3.0, 7.0), ("eq", 0.0, 0.0))

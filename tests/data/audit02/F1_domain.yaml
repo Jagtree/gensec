@@ -44,3 +44,5 @@ section:
     Ap: 1000.0
     eps_pe: 0.006
     bonded: true
+    embedded: true
+  mesh_method: grid

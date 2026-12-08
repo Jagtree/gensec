@@ -91,8 +91,8 @@ def composite():
         bulk_materials=[(box(0, H1, B, H),
                          LinearElastic(E=E2, name="topping"), "topping")],
         tendons=[Tendon(y=Y_T, Ap=AP, material=_ps(), x=B / 2.0,
-                        eps_pe=EPS_PE, name="T1")],
-        mesh_size=50.0, n_grid_x=8, n_grid_y=40)
+                        eps_pe=EPS_PE, name="T1", embedded=True, bonded=True)],
+        mesh_size=50.0, n_grid_x=8, n_grid_y=40, mesh_method="grid")
 
 
 def composite_plain():
@@ -102,7 +102,7 @@ def composite_plain():
         bulk_material=LinearElastic(E=E1, name="precast"), rebars=[],
         bulk_materials=[(box(0, H1, B, H),
                          LinearElastic(E=E2, name="topping"), "topping")],
-        mesh_size=50.0, n_grid_x=8, n_grid_y=20)
+        mesh_size=50.0, n_grid_x=8, n_grid_y=20, mesh_method="grid")
 
 
 def single_zone():
@@ -111,8 +111,8 @@ def single_zone():
         polygon=rect_poly(B, H1),
         bulk_material=LinearElastic(E=E1, name="precast"), rebars=[],
         tendons=[Tendon(y=Y_T, Ap=AP, material=_ps(), x=B / 2.0,
-                        eps_pe=EPS_PE, name="T1")],
-        mesh_size=50.0, n_grid_x=8, n_grid_y=16)
+                        eps_pe=EPS_PE, name="T1", embedded=True, bonded=True)],
+        mesh_size=50.0, n_grid_x=8, n_grid_y=16, mesh_method="grid")
 
 
 # ==================================================================
@@ -353,4 +353,4 @@ def main():
 
 if __name__ == "__main__":
     raise SystemExit(main())
-# GENSEC-COMPLETE phase=39 utc=2026-11-01T18:33:10Z sha256=40665c04f969de18a2f5f500488a213263a0a9c48abf31c77cd6adba468dc839 body_lines=355
+# GENSEC-COMPLETE phase=44 utc=2026-12-08T15:14:12Z sha256=6fdf1a2daa3afa053786ad698320d14b752a204cfc048854c6e442d1ab979d70 body_lines=355

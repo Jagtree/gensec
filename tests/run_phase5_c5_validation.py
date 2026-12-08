@@ -153,7 +153,7 @@ def section_A():
                         (600 * 1400.0, 2 * 2000.0),
                         (800 * 2000.0, 2 * 2800.0)):
             m = EC2RheologicalModel(fck=fck, cement_class="N",
-                                    RH=70).with_geometry(A_c=Ac, u=u)
+                                    RH=70, relaxation_class=2).with_geometry(A_c=Ac, u=u)
             chi = aging_coefficient(m, INF, 28.0, n_steps=200)
             chis.append(chi)
             print(f"     {fck:3d}  {m.h0:6.0f}   {m.phi(INF, 28.0):9.3f}"
@@ -168,7 +168,7 @@ def section_A():
 
 def section_B():
     print("\n== B. GRID CONVERGENCE of the Volterra inversion ==")
-    m = EC2RheologicalModel(fck=35, RH=70).with_geometry(
+    m = EC2RheologicalModel(fck=35, RH=70, cement_class="N", relaxation_class=2).with_geometry(
         A_c=600 * 1400.0, u=2 * 2000.0)
     ref = aging_coefficient(m, INF, 28.0, n_steps=800)
     for n in (25, 50, 100, 200, 400):
@@ -183,7 +183,7 @@ def section_C():
     print("\n== C. EN 1992-1-1 — two independent assemblies ==")
     Ac, u, fck, cem, RH = 600 * 1400.0, 2 * 2000.0, 35, "N", 70.0
     h0 = 2 * Ac / u
-    m = EC2RheologicalModel(fck=fck, cement_class=cem, RH=RH).with_geometry(
+    m = EC2RheologicalModel(fck=fck, cement_class=cem, RH=RH, relaxation_class=2).with_geometry(
         A_c=Ac, u=u).with_steel(1860.0, relaxation_class=2, rho_1000=2.5)
     for (t, t0) in ((INF, 28.0), (365.0, 7.0), (90.0, 14.0)):
         a = m.phi_ec2(t, t0)
@@ -232,7 +232,7 @@ def section_D():
     print("     not measuring anything.\n")
     Ac, u = 600 * 1400.0, 2 * 2000.0
     a = ACIRheologicalModel(fc_28=35, RH=70).with_geometry(A_c=Ac, u=u)
-    e = EC2RheologicalModel(fck=35, RH=70).with_geometry(A_c=Ac, u=u)
+    e = EC2RheologicalModel(fck=35, RH=70, cement_class="N", relaxation_class=2).with_geometry(A_c=Ac, u=u)
     vs = (Ac / u) / 25.4
     check("ACI phi(inf,28) vs the hand-written ACI 209R",
           close(a.phi(INF, 28.0), aci_phi_hand(35, 70, vs, INF, 28.0), 1e-9),
@@ -271,7 +271,7 @@ def _pt_beam(mesh=25.0, y_t=200.0, sp0=1200.0):
                bonded=True, embedded=True, name="T1")
     sec = GenericSection(polygon=Polygon([(0, 0), (b, 0), (b, h), (0, h)]),
                          bulk_material=conc, rebars=[], tendons=[t],
-                         mesh_size=mesh)
+                         mesh_size=mesh, mesh_method="grid")
     st = StagedDomainManager(sec, biaxial=False).initial_state()
     return sec, st, b, h, y_t
 
@@ -282,7 +282,7 @@ def section_E():
     print("     section) against the closed form, on the one section where")
     print("     the closed form is defined.  Two independent derivations.\n")
     sec, st, b, h, y_t = _pt_beam()
-    prov = EC2RheologicalModel(fck=35, cement_class="N", RH=70)
+    prov = EC2RheologicalModel(fck=35, cement_class="N", RH=70, relaxation_class=2)
     for chi in ("lump", "from_J"):
         r = compute_interval_losses(
             sec, st, models={0: LossModel(provider=prov, relaxation_reduction=0.8, n_steps=100, chi=chi)},
@@ -314,9 +314,9 @@ def section_F():
     conc = concrete_from_class("C35/45", ls="S", loadtype='slow', TypeConc='R', NA='French', time=28, enable_tension=False, fck_age=28)
     sec = GenericSection(polygon=Polygon([(0, 0), (b, 0), (b, h), (0, h)]),
                          bulk_material=conc, rebars=[], tendons=[],
-                         mesh_size=40.0)
+                         mesh_size=40.0, mesh_method="grid")
     st = StagedDomainManager(sec, biaxial=False).initial_state()
-    prov = EC2RheologicalModel(fck=35, RH=70)
+    prov = EC2RheologicalModel(fck=35, RH=70, cement_class="N", relaxation_class=2)
 
     # free shrinkage, no load: the section must shorten freely, no self-stress
     r = compute_interval_losses(
@@ -351,7 +351,7 @@ def section_G():
     print("     else.  Creep and shrinkage are properties of the CONCRETE;")
     print("     they reach the tendon through the section plane.\n")
     sec, st, b, h, y_t = _pt_beam()
-    prov = EC2RheologicalModel(fck=35, RH=70)
+    prov = EC2RheologicalModel(fck=35, RH=70, cement_class="N", relaxation_class=2)
     r = compute_interval_losses(
         sec, st, models={0: LossModel(provider=prov, chi="lump", relaxation_reduction=0.8, n_steps=100)},
         demand=(0.0, -800e6, 0.0), zone_ages_t0={0: 28.0},
@@ -378,7 +378,7 @@ def section_H():
     print("     history is the only thing that converges -- and its limit")
     print("     MEASURES the AAEM's own approximation error.\n")
     sec, st, b, h, y_t = _pt_beam(mesh=30.0)
-    prov = EC2RheologicalModel(fck=35, RH=70)
+    prov = EC2RheologicalModel(fck=35, RH=70, cement_class="N", relaxation_class=2)
     common = dict(demand=(0.0, -800e6, 0.0), zone_ages_t0={0: 28.0},
                   zone_ages_t={0: INF}, zone_curing_ages={0: 7.0},
                   tendon_ages_t0={"T1": 0.0}, interval_days=INF - 28.0)
@@ -408,7 +408,7 @@ def section_H():
 def section_I():
     print("\n== I. THE GUARDS — every one must FIRE ==")
     sec, st, b, h, y_t = _pt_beam(mesh=30.0)
-    prov = EC2RheologicalModel(fck=35, RH=70)
+    prov = EC2RheologicalModel(fck=35, RH=70, cement_class="N", relaxation_class=2)
     common = dict(demand=(0.0, -800e6, 0.0), zone_ages_t0={0: 28.0},
                   zone_ages_t={0: INF}, zone_curing_ages={0: 7.0},
                   tendon_ages_t0={"T1": 0.0}, interval_days=INF - 28.0)
@@ -454,12 +454,12 @@ def section_I():
 
     # the ABC itself
     try:
-        EC2RheologicalModel(fck=35).phi(INF, 28.0)
+        EC2RheologicalModel(fck=35, cement_class="N", RH=70.0, relaxation_class=2).phi(INF, 28.0)
         check("an unbound drying geometry raises", False, "NO RAISE")
     except ValueError as exc:
         check("an unbound drying geometry raises", "unbound" in str(exc))
     try:
-        EC2RheologicalModel(fck=35).with_geometry(
+        EC2RheologicalModel(fck=35, cement_class="N", RH=70.0, relaxation_class=2).with_geometry(
             A_c=1e6, u=4e3).relaxation(INF, 0.7)
         check("an unbound prestressing steel raises", False, "NO RAISE")
     except ValueError as exc:

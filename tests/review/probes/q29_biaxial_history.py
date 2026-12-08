@@ -27,6 +27,7 @@ section:
   params: {{B: {B}, H: {H}}}
   bulk_material: conc
   mesh_size: 10
+  mesh_method: grid
   tendons:
     - {{name: P1, y: {yt}, x: {xt}, Ap: 1000, material: strand, eps_pe: 0.0, bonded: true, embedded: true}}
 demands:

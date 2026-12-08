@@ -106,12 +106,14 @@ section:
       material: grade60
       n_bars: 3
       diameter: 25.4
+      embedded: true
     # 2 #5 bars top, compression face.
     - y: 559
       As: 400.0
       material: grade60
       n_bars: 2
       diameter: 15.9
+      embedded: true
 
 demands:
   # Sagging, the governing direction for this layout.

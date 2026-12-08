@@ -273,10 +273,12 @@ section:
       x: 150.0
       As: 1000.0
       material: s
+      embedded: true
 demands:
   - name: D
     N_kN: 0.0
     Mx_kNm: 100.0
+    My_kNm: 0.0
 """
 
 

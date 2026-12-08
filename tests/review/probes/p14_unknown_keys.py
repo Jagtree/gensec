@@ -42,8 +42,8 @@ run(lambda d:d["section"].update(mesh_sise=5),"section: mesh_sise (typo)")
 run(lambda d:d["section"].update(bulk_prestrain=0.001),"section: bulk_prestrain scalar")
 if base.get("envelopes"):
     m=lambda d:d["envelopes"][0]["members"]
-    run(lambda d:m(d).append({"N_kn":-9000,"Mx_kNm":10}),"envelope member: N_kn typo (inline)",lambda o:o["envelopes"][0]["members"][-1])
-    run(lambda d:m(d).append({"Mx_kNm":10}),"envelope member: N_kN missing (inline)",lambda o:o["envelopes"][0]["members"][-1])
+    run(lambda d:m(d).append({"N_kn":-9000,"Mx_kNm":10, "My_kNm": 0.0}),"envelope member: N_kn typo (inline)",lambda o:o["envelopes"][0]["members"][-1])
+    run(lambda d:m(d).append({"Mx_kNm":10, "My_kNm": 0.0}),"envelope member: N_kN missing (inline)",lambda o:o["envelopes"][0]["members"][-1])
     run(lambda d:m(d)[0].update(factr=2.0),"envelope member: factr typo")
 if base.get("combinations"):
     c=lambda d:d["combinations"][0]

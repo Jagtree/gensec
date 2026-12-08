@@ -74,7 +74,7 @@ def _ecd(fck, cem, RH, h0, t, ts):
 @pytest.mark.parametrize("RH", [50, 80])
 def test_annex_b_creep_and_shrinkage(fck, cem, RH):
     for Ac, u in ((240000.0, 2000.0), (60000.0, 1600.0)):
-        m = EC2RheologicalModel(fck, cement_class=cem, RH=RH, A_c=Ac, u=u)
+        m = EC2RheologicalModel(fck, cement_class=cem, RH=RH, A_c=Ac, u=u, relaxation_class=2)
         h0 = 2 * Ac / u
         for t0 in (3, 28, 90):
             for t in (365, 36500):
@@ -90,7 +90,7 @@ def test_annex_b_creep_and_shrinkage(fck, cem, RH):
                                            (2, 2.5, 0.66, 9.1),
                                            (3, 4.0, 1.98, 8.0)])
 def test_relaxation_3_3_2(cls, rho, c1, c2):
-    m = EC2RheologicalModel(45, cement_class="N", RH=70, A_c=240000, u=2000)
+    m = EC2RheologicalModel(45, cement_class="N", RH=70, A_c=240000, u=2000, relaxation_class=2)
     ms = m.with_steel(1860.0, relaxation_class=cls)
     for mu in (0.6, 0.7, 0.8):
         for t_h in (1000.0, 500000.0):
@@ -149,7 +149,7 @@ def test_rotation_by_30_degrees_rotates_the_domain():
         P = (corn - ctr) @ R.T + ctr + 1000
         Q = (xy - ctr) @ R.T + ctr + 1000
         ext = "\n".join(f"      - [{p[0]!r}, {p[1]!r}]" for p in P.tolist())
-        rb = "\n".join(f"    - {{y: {q[1]!r}, x: {q[0]!r}, As: {A1!r}, material: s}}"
+        rb = "\n".join(f"    - {{y: {q[1]!r}, x: {q[0]!r}, As: {A1!r}, material: s, embedded: true}}"
                        for q in Q.tolist())
         y = gs.rect_yaml(B, H, [], fck=30.0, esu=0.01)
         a, b = y.index("section:"), y.index("demands:")

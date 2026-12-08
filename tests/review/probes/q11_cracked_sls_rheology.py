@@ -8,7 +8,7 @@ from gensec.solver.timeline_run import run_sls
 y = Q.Y % {"moduli": "moduli: {base: %r}" % Q.Ecm}
 y = y.replace("code: ec2\n", "code: ec2\nschema_version: 1\n", 1)
 y = y.replace("demands:\n", """losses_models:
-  rheo: {provider: ec2, fck: 30.0, cement_class: N, RH: 70.0}
+  rheo: {provider: ec2, fck: 30.0, cement_class: N, RH: 70.0, relaxation_class: 2}
 zone_rheology:
   base: {model: rheo, age: 28, curing: 3}
 demands:

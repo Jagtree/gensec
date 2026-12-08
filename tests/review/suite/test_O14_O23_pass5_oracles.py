@@ -47,7 +47,7 @@ section:
   mesh_size: 10
   mesh_method: {method}
 demands:
-  - {{name: D, N_kN: -10.0, Mx_kNm: 0.0}}
+  - {{name: D, N_kN: -10.0, Mx_kNm: 0.0, My_kNm: 0.0}}
 """
     sec = gs.load(y)["section"]; p = compute_section_properties(sec.polygon)
     x = np.asarray(sec.x_fibers, float); yy = np.asarray(sec.y_fibers, float); dA = np.asarray(sec.A_fibers, float)
@@ -75,7 +75,7 @@ def test_O20_concavity_measure():
 def test_O21_prestressing_steel_design_diagram_all_classes():
     from gensec.materials.prestress_properties import PrestressClassData, fbpren
     for cls, d in PrestressClassData.items():
-        m = fbpren(f_p01k=d.f_p01k, f_pk=d.f_pk, eps_uk=d.eps_uk, Ep=d.Ep)
+        m = fbpren(f_p01k=d.f_p01k, f_pk=d.f_pk, eps_uk=d.eps_uk, Ep=d.Ep, ls="F", NA="EC2", eps_ud_factor=0.9)
         fpd = d.f_p01k / 1.15
         assert m.f_p01d == pytest.approx(fpd, rel=1e-9) and m.eps_ud == pytest.approx(0.9 * d.eps_uk)
 

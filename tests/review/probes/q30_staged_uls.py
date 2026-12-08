@@ -36,8 +36,9 @@ section:
       material: c2
       params:
         exterior: [[0, 600], [300, 600], [300, 800], [0, 800]]
+  mesh_method: grid
 demands:
-  - {{name: G1, N_kN: -1477.7, Mx_kNm: 147.77}}
+  - {{name: G1, N_kN: -1477.7, Mx_kNm: 147.77, My_kNm: 0.0}}
 construction_history:
   - load:  {{demand: G1}}
   - cast:  {{zone: topping, datum: auto}}

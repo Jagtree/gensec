@@ -19,6 +19,7 @@ section:
   params: {{B: 600, H: 1400}}
   bulk_material: c1
   mesh_size: 10
+  mesh_method: grid
   material_zones:
     - shape: custom
       params:

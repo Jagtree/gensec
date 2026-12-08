@@ -45,14 +45,14 @@ section:
     # written {y, As, n_bars} without x and were lumped at x = 150,
     # which cost 37 % to 44 % of the My capacity this file verifies
     # biaxial envelopes against.  Same areas, 3 x phi20 and 2 x phi16.
-    - {y: 40,  x: 40,  As: 314.17, material: steel_1}
-    - {y: 40,  x: 150, As: 314.17, material: steel_1}
-    - {y: 40,  x: 260, As: 314.16, material: steel_1}
-    - {y: 300, x: 40,  As: 201.05, material: steel_1}
-    - {y: 300, x: 260, As: 201.05, material: steel_1}
-    - {y: 560, x: 40,  As: 314.17, material: steel_1}
-    - {y: 560, x: 150, As: 314.17, material: steel_1}
-    - {y: 560, x: 260, As: 314.16, material: steel_1}
+    - {y: 40,  x: 40,  As: 314.17, material: steel_1, embedded: true}
+    - {y: 40,  x: 150, As: 314.17, material: steel_1, embedded: true}
+    - {y: 40,  x: 260, As: 314.16, material: steel_1, embedded: true}
+    - {y: 300, x: 40,  As: 201.05, material: steel_1, embedded: true}
+    - {y: 300, x: 260, As: 201.05, material: steel_1, embedded: true}
+    - {y: 560, x: 40,  As: 314.17, material: steel_1, embedded: true}
+    - {y: 560, x: 150, As: 314.17, material: steel_1, embedded: true}
+    - {y: 560, x: 260, As: 314.16, material: steel_1, embedded: true}
 
 demands:
   - name: Gravity

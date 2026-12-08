@@ -235,15 +235,15 @@ section:
   bulk_material: conc
   n_fibers_y: 120
   rebars:
-    - {y: 60, x: 60,  As: 314, material: rebar_steel}
-    - {y: 60, x: 340, As: 314, material: rebar_steel}
+    - {y: 60, x: 60,  As: 314, material: rebar_steel, embedded: true}
+    - {y: 60, x: 340, As: 314, material: rebar_steel, embedded: true}
   tendons:
     - {name: P1, y: 120, x: 140, material: ps_strand, Ap: 700,
-       eps_pe: 0.0065, bonded: true}
+       eps_pe: 0.0065, bonded: true, embedded: true}
     - {name: P2, y: 120, x: 260, material: ps_strand, Ap: 700,
-       eps_pe: 0.0065, bonded: true}
+       eps_pe: 0.0065, bonded: true, embedded: true}
     - {name: P3, y: 220, x: 200, material: ps_strand, Ap: 700,
-       eps_pe: 0.0065, bonded: true}
+       eps_pe: 0.0065, bonded: true, embedded: true}
 
 demands:
   - {name: G1, N_kN: -200.0, Mx_kNm: -150.0, My_kNm: 0.0}
@@ -518,7 +518,7 @@ class TestFlagshipLedger:
         _, res, _ = _resolve(flagship)
         design = float(flagship["section"].bulk_material.tangent(0.0))
         service = EC2RheologicalModel(fck=45.0, cement_class="R",
-                                      RH=70.0).E_c(90.0)
+                                      RH=70.0, relaxation_class=2).E_c(90.0)
         assert service > design * 1.2, "the fixture cannot show the defect"
         (triple,) = list(res.datums.values())
         assert abs(triple[0]) > 0.0, "the datum is not a datum"

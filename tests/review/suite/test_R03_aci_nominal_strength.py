@@ -56,10 +56,10 @@ section:
   bulk_material: c
   n_fibers_y: 100
   rebars:
-    - {y: 51,  x: 51.0,  As: 1020.0, material: s}
-    - {y: 51,  x: 254.0, As: 1020.0, material: s}
-    - {y: 559, x: 51.0,  As: 1020.0, material: s}
-    - {y: 559, x: 254.0, As: 1020.0, material: s}
+    - {y: 51,  x: 51.0,  As: 1020.0, material: s, embedded: true}
+    - {y: 51,  x: 254.0, As: 1020.0, material: s, embedded: true}
+    - {y: 559, x: 51.0,  As: 1020.0, material: s, embedded: true}
+    - {y: 559, x: 254.0, As: 1020.0, material: s, embedded: true}
 demands:
   - {name: Pu, N_kN: -4500.0, Mx_kNm: 0.0, My_kNm: 0.0}
 """

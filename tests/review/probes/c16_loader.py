@@ -50,15 +50,15 @@ expect("declared rule without value", m(QY, "    relaxation_reduction: 0.8", "  
 expect("declared rule table with one pair", m(QY, "    relaxation_reduction: 0.8", "    relaxation_reduction: 0.8\n    declared: {phi: {value: [[28, 2.0]], source: report}}"))
 expect("declared rule table with non-increasing ages", m(QY, "    relaxation_reduction: 0.8", "    relaxation_reduction: 0.8\n    declared: {phi: {value: [[28, 2.0], [7, 2.5]], source: report}}"))
 # section elements
-expect("biaxial section, a rebar layer of several bars without x", m(S.Y, "  rebars:\n", "  n_fibers_x: 20\n  rebars:\n    - {name: L, y: 450, n_bars: 3, diameter: 16, material: steel}\n"))
+expect("biaxial section, a rebar layer of several bars without x", m(S.Y, "  rebars:\n", "  n_fibers_x: 20\n  rebars:\n    - {name: L, y: 450, n_bars: 3, diameter: 16, material: steel, embedded: true}\n"))
 expect("tendon with the retired 'system' key", m(QY, "eps_pe: 0.0, bonded: true, embedded: true}", "eps_pe: 0.0, bonded: true, embedded: true, system: post}"))
 expect("two tendons with the same name", m(QY, "    - {name: P1, y: 150, x: 150, Ap: 1000, material: strand, eps_pe: 0.0, bonded: true, embedded: true}",
                                          "    - {name: P1, y: 150, x: 150, Ap: 1000, material: strand, eps_pe: 0.0, bonded: true, embedded: true}\n    - {name: P1, y: 100, x: 150, Ap: 500, material: strand, eps_pe: 0.0, bonded: true, embedded: true}"))
-expect("rebar and tendon with the same name", m(VY, "    - {name: A4, x: 250, y: 250, diameter: 20, material: steel}", "    - {name: A4, x: 250, y: 250, diameter: 20, material: steel}\n  tendons:\n    - {name: A1, y: 150, x: 150, Ap: 100, material: steel, eps_pe: 0.0, bonded: true, embedded: true}"))
+expect("rebar and tendon with the same name", m(VY, "    - {name: A4, x: 250, y: 250, diameter: 20, material: steel, embedded: true}", "    - {name: A4, x: 250, y: 250, diameter: 20, material: steel, embedded: true}\n  tendons:\n    - {name: A1, y: 150, x: 150, Ap: 100, material: steel, eps_pe: 0.0, bonded: true, embedded: true}"))
 # demands
-expect("demand entry not a mapping", m(VY, "  - {name: Q, N_kN: -300.0, Mx_kNm: 0.0}", "  - 5"))
-expect("demand with both M_kNm and Mx_kNm", m(VY, "  - {name: Q, N_kN: -300.0, Mx_kNm: 0.0}", "  - {name: Q, N_kN: -300.0, Mx_kNm: 0.0, M_kNm: 1.0}"))
-expect("demand without any component", m(VY, "  - {name: Q, N_kN: -300.0, Mx_kNm: 0.0}", "  - {name: Q}"))
+expect("demand entry not a mapping", m(VY, "  - {name: Q, N_kN: -300.0, Mx_kNm: 0.0, My_kNm: 0.0}", "  - 5"))
+expect("demand with both M_kNm and Mx_kNm", m(VY, "  - {name: Q, N_kN: -300.0, Mx_kNm: 0.0, My_kNm: 0.0}", "  - {name: Q, N_kN: -300.0, Mx_kNm: 0.0, M_kNm: 1.0, My_kNm: 0.0}"))
+expect("demand without any component", m(VY, "  - {name: Q, N_kN: -300.0, Mx_kNm: 0.0, My_kNm: 0.0}", "  - {name: Q}"))
 # sls blocks
 expect("sls block not a mapping", m(VY, "    sls:\n      moduli: {base: 30000.0}\n      limits: {kind: characteristic, fyk: 500.0, decompression: false}", "    sls: 5"))
 expect("sls moduli not a mapping", m(VY, "      moduli: {base: 30000.0}", "      moduli: 5"))

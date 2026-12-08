@@ -18,7 +18,7 @@ c1 = s22.bulk_material; c2 = s22.bulk_materials[0][1]
 strand = gs.load(Q.Y % {"wic": "false"})["section"].tendons[0].material
 R = box(0, 0, 300, 800); top = box(0, 600, 300, 800); mid = box(0, 300, 300, 600)
 def G(**kw):
-    a = dict(polygon=R, bulk_material=c1, rebars=[], mesh_size=50.0); a.update(kw); return GenericSection(**a)
+    a = dict(polygon=R, bulk_material=c1, rebars=[], mesh_size=50.0, mesh_method="grid"); a.update(kw); return GenericSection(**a)
 case(P, "polygon of area 5e-9 mm2 refused", lambda: G(polygon=Polygon([(0, 0), (1e-4, 0), (0, 1e-4)]), mesh_size=1e-5), "raises:ValueError")
 case(P, "unknown mesh_method refused", lambda: G(mesh_method="hex"), "raises:ValueError")
 case(P, "zone given as (polygon, material) tuple -> name 'zone_1'", lambda: G(bulk_materials=[(top, c2)]).zone_names, ("eq", ["base", "zone_1"], 0))
@@ -48,7 +48,7 @@ case(P, "[fault] triangle mesh with the 'triangle' package hidden -> ImportError
 case(P, "triangle mesh of a section with a hole: total area = outline - hole (slivers of zero area skipped)",
      lambda: round(float(G(polygon=Polygon([(0, 0), (300, 0), (300, 800), (0, 800)], [[(100, 100), (200, 100), (200, 700), (100, 700)]]), mesh_method="triangle", mesh_size=40.0).A_fibers.sum()), 3), ("eq", 240000.0 - 60000.0, 1e-3))
 case(P, "embedded tendon in the topping declaring parent 'base' -> refused (declared parent contradicts the geometry)",
-     lambda: G(bulk_materials=[(top, c2, "top")], tendons=[Tendon(y=700.0, Ap=500.0, material=strand, x=150.0, eps_pe=0.004, parent="base", name="T")])._resolve_tendon_parents(), "raises:ValueError")
+     lambda: G(bulk_materials=[(top, c2, "top")], tendons=[Tendon(y=700.0, Ap=500.0, material=strand, x=150.0, eps_pe=0.004, parent="base", name="T", embedded=True, bonded=True)])._resolve_tendon_parents(), "raises:ValueError")
 def sliver():
     import triangle as tr
     o = tr.triangulate

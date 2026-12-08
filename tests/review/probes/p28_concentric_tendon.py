@@ -23,9 +23,9 @@ section:
   bulk_material: conc
   n_fibers_y: 60
   tendons:
-    - {name: P1, y: 150, x: 150, Ap: 1000, material: strand, eps_pe: 0.0, bonded: true}
+    - {name: P1, y: 150, x: 150, Ap: 1000, material: strand, eps_pe: 0.0, bonded: true, embedded: true}
 demands:
-  - {name: G, N_kN: -1.0, Mx_kNm: 0.0}
+  - {name: G, N_kN: -1.0, Mx_kNm: 0.0, My_kNm: 0.0}
 construction_history:
   - load:   {demand: G}
   - stress: {tendons: [P1], sigma_p0: 1000.0}

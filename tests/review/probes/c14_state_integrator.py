@@ -146,7 +146,7 @@ def inside():
     sv.axial_reach_at_zero_moment = lambda **k: {"roots": 2, "N_min": -3e6, "N_max": 8e5, "resolution": 1.0, "N_roots": [-1e6], "on_plane_only": False, "state_min": None, "state_max": None}
     return sv._refuse_unattainable_axial({"converged": False, "N": 0.0}, -1.0005e6, 1.0).get("reason")
 case(P, "[fault] unconverged pure-axial solve with a root within 1 % -> reason 'search_failed_inside_reach'", inside, ("eq", "search_failed_inside_reach", 0))
-Yy = S.Y.split("  rebars:")[0].replace("  n_fibers_y: 250", "  n_fibers_y: 1\n  n_fibers_x: 100") + "demands:\n  - {name: D, N_kN: -100.0, Mx_kNm: 0.0}\n"
+Yy = S.Y.split("  rebars:")[0].replace("  n_fibers_y: 250", "  n_fibers_y: 1\n  n_fibers_x: 100") + "demands:\n  - {name: D, N_kN: -100.0, Mx_kNm: 0.0, My_kNm: 0.0}\n"
 def yuni():
     sv = FiberSolver(gs.load(Yy)["section"]); s = sv.solve_equilibrium(-1e8, 0.0, 0.0)
     return sv._is_uniaxial(axis='y'), s["converged"], s.get("reason")
@@ -185,7 +185,7 @@ def rebar_lim():
     sv = FiberSolver(gs.load(Ycr)["section"])
     return [(m.eps_min, m.eps_max) for m, _i in sv._bulk_groups], sv.strains_within_limits(0.0, -6e-5, 0.0)
 case(P, "strains_within_limits, tension-capable concrete, bar strain 0.012 > eps_su 0.01 at chi = -6e-5: False (bulk limits shown)", rebar_lim, lambda r: r[1] is False)
-Y22r = C22.Y.replace("  material_zones:", "  rebars:\n    - {name: T1, x: 150, y: 700, diameter: 20, material: s}\n  material_zones:").replace("materials:\n", "materials:\n  s: {type: steel, fyk: 450.0, gamma_s: 1.15, Es: 200000.0, k_hardening: 1.0, eps_su: 0.01, works_in_compression: true}\n", 1)
+Y22r = C22.Y.replace("  material_zones:", "  rebars:\n    - {name: T1, x: 150, y: 700, diameter: 20, material: s, embedded: true}\n  material_zones:").replace("materials:\n", "materials:\n  s: {type: steel, fyk: 450.0, gamma_s: 1.15, Es: 200000.0, k_hardening: 1.0, eps_su: 0.01, works_in_compression: true}\n", 1)
 sec22r = gs.load(Y22r)["section"]
 mgr22r = StagedDomainManager(sec22r, biaxial=False)
 case(P, "resolve_stages: a bar anchored in the topping while the topping is not cast -> refused", lambda: mgr22r.resolve_stages([{"name": "a"}], initially_inactive=[1]), "raises:ValueError")
@@ -204,7 +204,7 @@ def poly_empty():
     object.__setattr__(s2, "bulk_materials", [(s2.polygon, m) for _p, m in sec22.bulk_materials])
     return materialize_view(s2, SectionState(stage_index=0, active=np.zeros(0, bool), bonded=np.zeros(0, bool), eps_init=np.zeros(0), bulk_active=np.array([True, False])))
 case(P, "[fault] materialize_view where the inactive zone polygon covers the outline (active polygon empty) -> refused", poly_empty, "raises:ValueError")
-Yext = S.Y.replace("    - {name: A4, x: 250, y: 50, diameter: 20, material: steel}", "    - {name: A4, x: 250, y: 50, diameter: 20, material: steel}\n    - {name: E1, x: 150, y: -1500, diameter: 20, material: steel, embedded: false}")
+Yext = S.Y.replace("    - {name: A4, x: 250, y: 50, diameter: 20, material: steel, embedded: true}", "    - {name: A4, x: 250, y: 50, diameter: 20, material: steel, embedded: true}\n    - {name: E1, x: 150, y: -1500, diameter: 20, material: steel, embedded: false}")
 def ext_bar():
     sv = FiberSolver(gs.load(Yext)["section"]); chi = -7e-6; e0 = -0.0035 - chi * (500.0 - sv.y_ref)
     e_bar = e0 + chi * (-1500.0 - sv.y_ref)

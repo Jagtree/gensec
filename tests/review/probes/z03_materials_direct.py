@@ -47,7 +47,7 @@ def slots():
         r["capacity_factor"] = T(lambda: tuple(code.capacity_factor(st)))
         r["axial_cap"] = T(lambda: code.axial_cap(1.0e6) if key not in ("custom", "undeclared") else code.axial_cap())
         r["compression_pivot"] = T(lambda: tuple(code.compression_pivot(conc)))
-        r["rheological_model"] = T(lambda: type(code.rheological_model(conc, RH=70.0, A_c=90000.0, u=1200.0)).__name__)
+        r["rheological_model"] = T(lambda: type(code.rheological_model(conc, RH=70.0, A_c=90000.0, u=1200.0, cement_class="N", relaxation_class=2)).__name__)
         r["capacity_envelope"] = T(lambda: [np.round(np.asarray(x, float), 3).tolist() for x in code.capacity_envelope([-1.0e6], [1.0e8], [0.0], [st])])
         rows[key] = r
     return rows
@@ -71,7 +71,7 @@ if __name__ == "__main__":
     ev = B.encode_value
     print("    encode_value: arrays equal", ev(np.arange(3.0)) == ev(np.arange(3.0)), "| differ", ev(np.arange(3.0)) != ev(np.arange(3.0) + 1e-12), "| set order-free", ev({1.0, 2.0}) == ev({2.0, 1.0}), "| object array:", T(ev, np.array([object()])), "| lambda:", T(ev, lambda x: x), "| function:", type(T(ev, np.sin)).__name__, "| unsupported:", T(ev, object()))
     print("    material tokens: same input equal", d["materials"]["steel"].content_token() == gs.load(V.Y)["materials"]["steel"].content_token(), "| different fyk differ", d["materials"]["steel"].content_token() != gs.load(V.Y.replace("fyk: 500.0", "fyk: 450.0"))["materials"]["steel"].content_token())
-    model = RH.EC2RheologicalModel(fck=40.0, cement_class="N", RH=70.0, A_c=90000.0, u=1200.0)
+    model = RH.EC2RheologicalModel(fck=40.0, cement_class="N", RH=70.0, A_c=90000.0, u=1200.0, relaxation_class=2)
     print("(5) relaxation_function(t = t0):", T(B.relaxation_function, model, 28.0, 28.0), "| n_steps 0:", T(B.relaxation_function, model, 100.0, 28.0, 0), "| t < t0:", T(B.relaxation_function, model, 10.0, 28.0), "| aging t = t0:", T(B.aging_coefficient, model, 28.0, 28.0), "| aging t < t0:", T(B.aging_coefficient, model, 10.0, 28.0))
     print("    model.states('phi', 100):", T(model.states, "phi", 100.0), "| states('banana', 100):", T(model.states, "banana", 100.0), "| check_vocabulary:", T(type(model).check_vocabulary) if isinstance(getattr(type(model), "check_vocabulary", None), (classmethod, type(lambda: 0))) or True else None)
     ws = T(model.with_steel, f_pk=1860.0); print("    with_steel:", type(ws).__name__, getattr(ws, "f_pk", None), "| original untouched:", getattr(model, "f_pk", None))
@@ -79,7 +79,7 @@ if __name__ == "__main__":
     print("    strand in compression (declared to work): sigma(-5e-3) =", float(ps.stress(-5e-3)), "(hand -975.0) | sigma(-0.02) =", round(float(ps.stress(-0.02)), 2), "| array", np.round(np.asarray(ps.stress_array(np.array([-5e-3, -0.02, -0.05]))), 2).tolist(), "| E:", ps.E)
     for fct, Ec in ((3.0, 0.0), (30.0, 30000.0), (-1.0, 30000.0)):
         y = V.Y.replace("fct: 0.0, Ec: 0.0", f"fct: {fct}, Ec: {Ec}"); r = T(gs.load, y); print(f"    concrete fct = {fct}, Ec = {Ec}:", "loads" if isinstance(r, dict) else r)
-    nog = RH.EC2RheologicalModel(fck=40.0, cement_class="N", RH=70.0)
+    nog = RH.EC2RheologicalModel(fck=40.0, cement_class="N", RH=70.0, relaxation_class=2)
     print("    model without geometry: phi ->", T(nog.phi, 1000.0, 28.0), "| eps_cd ->", T(nog.eps_cd, 1000.0, 3.0), "| with_geometry(A_c=0):", T(nog.with_geometry, A_c=0.0, u=1200.0), )
     mu = 1300.0 / 1860.0; hand = 0.66 * 2.5 * np.exp(9.1 * mu) * (1000.0 / 1000.0) ** (0.75 * (1 - mu)) * 1e-5
     print("    relaxation(t, mu) with steel f_pk 1860, class 2, mu = 0.6989, t = 1000 h = 41.667 d: hand (EN 1992-1-1 (3.29)) d_sigma/sigma = %.5f ->" % hand, T(lambda: model.with_steel(f_pk=1860.0).relaxation(1000.0 / 24.0, mu)), "| relaxation without steel bound ->", T(model.relaxation, 41.667, mu))

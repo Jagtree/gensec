@@ -31,7 +31,7 @@ section:
   tendons:
     - {{name: P1, x: 150, y: 150, Ap: 1000, material: strand, eps_pe: 0.005, bonded: {bonded}, embedded: true}}
 demands:
-  - {{name: G, N_kN: -500.0, Mx_kNm: 0.0}}
+  - {{name: G, N_kN: -500.0, Mx_kNm: 0.0, My_kNm: 0.0}}
 combinations:
   - name: S
     stages:

@@ -51,11 +51,11 @@ def build_section():
     poly = box(0, 0, 300, 500)
     conc = Concrete(fck=25, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
     steel = Steel(fyk=450, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
-    A = [RebarLayer(x=40, y=40, As=400.0, material=steel),
-         RebarLayer(x=260, y=40, As=400.0, material=steel)]
-    B = [RebarLayer(x=40, y=460, As=400.0, material=steel),
-         RebarLayer(x=260, y=460, As=400.0, material=steel)]
-    sec = GenericSection(poly, conc, A + B, mesh_size=20)
+    A = [RebarLayer(x=40, y=40, As=400.0, material=steel, embedded=True),
+         RebarLayer(x=260, y=40, As=400.0, material=steel, embedded=True)]
+    B = [RebarLayer(x=40, y=460, As=400.0, material=steel, embedded=True),
+         RebarLayer(x=260, y=460, As=400.0, material=steel, embedded=True)]
+    sec = GenericSection(poly, conc, A + B, mesh_size=20, mesh_method="grid")
     return sec, len(A), len(B)
 
 

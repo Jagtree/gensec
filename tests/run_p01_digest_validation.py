@@ -251,13 +251,13 @@ def _rc_section(fck: float = 45.0, mesh: float = 40.0):
     poly = Polygon([(0.0, 0.0), (400.0, 0.0), (400.0, 700.0),
                     (0.0, 700.0)])
     rebars = [
-        RebarLayer(x=50.0, y=50.0, As=452.4, material=steel),
-        RebarLayer(x=350.0, y=50.0, As=452.4, material=steel),
-        RebarLayer(x=50.0, y=650.0, As=452.4, material=steel),
-        RebarLayer(x=350.0, y=650.0, As=452.4, material=steel),
+        RebarLayer(x=50.0, y=50.0, As=452.4, material=steel, embedded=True),
+        RebarLayer(x=350.0, y=50.0, As=452.4, material=steel, embedded=True),
+        RebarLayer(x=50.0, y=650.0, As=452.4, material=steel, embedded=True),
+        RebarLayer(x=350.0, y=650.0, As=452.4, material=steel, embedded=True),
     ]
     sec = GenericSection(polygon=poly, bulk_material=conc,
-                         rebars=rebars, mesh_size=mesh)
+                         rebars=rebars, mesh_size=mesh, mesh_method="grid")
     return sec, conc, steel
 
 

@@ -783,11 +783,14 @@ class EC2Code(NormativeCode):
                     f"Table 3.1 needs f_ck. Declare f_ck, or supply "
                     f"the modulus directly.",
                     material=type(material).__name__)
-            from .rheology import EC2RheologicalModel
-            # The class is inert at 28 d (beta_cc = 1 for S, N and R:
-            # measured equal to the last digit, Phase 43); it is passed
-            # only because the constructor asks for one.
-            ecm = EC2RheologicalModel(fck=fck, cement_class="N").E_c(28.0)
+            from .rheology import _ec2_at
+            # E_cm(28) of Table 3.1, read at the single source of the EC2
+            # properties.  The cement class is inert at 28 d (beta_cc = 1
+            # for S, N and R: measured equal to the last digit, Phase 43);
+            # it is passed only because the source is keyed on it.  Same
+            # expression as EC2RheologicalModel.E_c(28.0) (A-6, Phase 44:
+            # that constructor no longer defaults RH or the class).
+            ecm = float(_ec2_at(fck, "N", 28.0).ecm)
         return ReferenceModulus(value=float(ecm), reference_age=28.0,
                                 source=self._SOURCE)
 
@@ -855,6 +858,9 @@ class EC2Code(NormativeCode):
         material : Material
         **kwargs
             Forwarded; ``fck`` is filled from the material when absent.
+            Every key of the provider's ``DECLARATIONS_REQUIRED`` is
+            stated by the caller (A-6, Phase 44: until then
+            ``cement_class`` defaulted to ``'N'``).
 
         Returns
         -------
@@ -868,7 +874,14 @@ class EC2Code(NormativeCode):
                 f"{self.title}: no f_ck to build a rheological model "
                 f"from.", subject="rheological model",
                 material=type(material).__name__)
-        params.setdefault("cement_class", "N")
+        missing = [k for k in EC2RheologicalModel.DECLARATIONS_REQUIRED
+                   if k not in params]
+        if missing:
+            raise NormativeChoiceNotDeclared(
+                f"{self.title}: the rheological model needs {missing}, "
+                f"which the caller did not state.",
+                subject="rheological model",
+                material=type(material).__name__)
         return EC2RheologicalModel(**params)
 
 

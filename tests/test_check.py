@@ -49,10 +49,10 @@ def _biaxial_section():
     steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
     As = np.pi / 4 * 16 ** 2
     rb = [
-        RebarLayer(y=45,  x=45,  As=As, material=steel),
-        RebarLayer(y=45,  x=255, As=As, material=steel),
-        RebarLayer(y=455, x=45,  As=As, material=steel),
-        RebarLayer(y=455, x=255, As=As, material=steel),
+        RebarLayer(y=45,  x=45,  As=As, material=steel, embedded=True),
+        RebarLayer(y=45,  x=255, As=As, material=steel, embedded=True),
+        RebarLayer(y=455, x=45,  As=As, material=steel, embedded=True),
+        RebarLayer(y=455, x=255, As=As, material=steel, embedded=True),
     ]
     return RectSection(B=300, H=500, bulk_material=concrete,
                        rebars=rb, n_fibers_y=30, n_fibers_x=15)
@@ -63,8 +63,8 @@ def _uniaxial_section():
     concrete = Concrete(fck=25.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
     steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
     rb = [
-        RebarLayer(y=40,  As=942.5, material=steel),
-        RebarLayer(y=560, As=942.5, material=steel),
+        RebarLayer(y=40,  As=942.5, material=steel, embedded=True),
+        RebarLayer(y=560, As=942.5, material=steel, embedded=True),
     ]
     return RectSection(B=300, H=600, bulk_material=concrete,
                        rebars=rb, n_fibers_y=120, n_fibers_x=1)

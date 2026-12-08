@@ -116,7 +116,7 @@ class TestA1DemandComponents:
             self, tmp_path):
         doc = _read("A1_sign_right_rebar.yaml")
         doc["envelopes"] = [{"name": "env", "members": [
-            {"N_kN": 0.0, "Mx_kNm": 1.0},
+            {"N_kN": 0.0, "Mx_kNm": 1.0, "My_kNm": 0.0},
             {"N_kN": 0.0, "My_knm": 150.0}]}]
         msg = _refusal(doc, tmp_path)
         assert "envelope 'env', member [1]" in msg and "'My_knm'" in msg
@@ -584,7 +584,7 @@ class TestC3BarsWithoutX:
             self, tmp_path):
         doc = _read("A1_sign_right_rebar.yaml")
         doc["section"]["rebars"] = [{"y": 200, "As": 2000.0,
-                                     "material": "s"}]
+                                     "material": "s", "embedded": True}]
         msg = _refusal(doc, tmp_path)
         assert "section.rebars[0]" in msg and "biaxial" in msg
 
@@ -595,7 +595,7 @@ class TestC3BarsWithoutX:
         # sections are isotropic and therefore biaxial.
         from types import SimpleNamespace
         from gensec.io_yaml import _refuse_rebars_without_x
-        spec = {"rebars": [{"y": 40, "As": 1500.0, "material": "s"}]}
+        spec = {"rebars": [{"y": 40, "As": 1500.0, "material": "s", "embedded": True}]}
         _refuse_rebars_without_x(
             spec, SimpleNamespace(n_fibers_x=1, n_fibers_y=50))
         with pytest.raises(ValueError):
@@ -715,7 +715,7 @@ class TestReferencesResolveAtLoad:
 
     def test_a_duplicate_demand_name_is_refused(self, tmp_path):
         doc = self._doc()
-        doc["demands"].append({"name": "My_pos", "N_kN": -1.0})
+        doc["demands"].append({"name": "My_pos", "N_kN": -1.0, "Mx_kNm": 0.0, "My_kNm": 0.0})
         msg = _refusal(doc, tmp_path)
         assert "demand name 'My_pos' is declared more than once" in msg
 

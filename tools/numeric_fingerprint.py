@@ -1222,8 +1222,8 @@ def _sls_staged(rec: Recorder) -> None:
     steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
     steel.name = "B450C"
     xr, yr = _SLS_B / 2.0, _SLS_H / 2.0
-    rebars = [RebarLayer(y=_SLS_Y1, As=_SLS_AS, material=steel, x=xr),
-              RebarLayer(y=_SLS_Y2, As=_SLS_AS, material=steel, x=xr)]
+    rebars = [RebarLayer(y=_SLS_Y1, As=_SLS_AS, material=steel, x=xr, embedded=True),
+              RebarLayer(y=_SLS_Y2, As=_SLS_AS, material=steel, x=xr, embedded=True)]
     section = RectSection(_SLS_B, _SLS_H, conc, rebars,
                           n_fibers_y=_SLS_NFY)
     moduli = {"C35svc": ecm}
@@ -1473,8 +1473,8 @@ def _sls_nl_section():
     steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
     steel.name = "B450C"
     xr, yr = _SLS_B / 2.0, _SLS_H / 2.0
-    rebars = [RebarLayer(y=_SLS_Y1, As=_SLS_AS, material=steel, x=xr),
-              RebarLayer(y=_SLS_Y2, As=_SLS_AS, material=steel, x=xr)]
+    rebars = [RebarLayer(y=_SLS_Y1, As=_SLS_AS, material=steel, x=xr, embedded=True),
+              RebarLayer(y=_SLS_Y2, As=_SLS_AS, material=steel, x=xr, embedded=True)]
     section = RectSection(_SLS_B, _SLS_H, conc, rebars,
                           n_fibers_y=_SLS_NFY)
     # Phase 30: fct_eff is no longer a stress limit; the law above
@@ -1681,10 +1681,10 @@ def _dec_section():
     ps = PrestressingSteel(f_p01d=1391.3, Ep=_DEC_EP, sigma_ud=1391.3, eps_ud=0.02, works_in_compression=True)
     ps.name = "Y1860"
     xr, yr = _DEC_B / 2.0, _DEC_H / 2.0
-    reb = [RebarLayer(y=_DEC_YS1, As=_DEC_AS, material=st, x=xr),
-           RebarLayer(y=_DEC_YS2, As=_DEC_AS, material=st, x=xr)]
+    reb = [RebarLayer(y=_DEC_YS1, As=_DEC_AS, material=st, x=xr, embedded=True),
+           RebarLayer(y=_DEC_YS2, As=_DEC_AS, material=st, x=xr, embedded=True)]
     ten = [Tendon(y=_DEC_YT, Ap=_DEC_AP, material=ps, x=xr,
-                  eps_pe=_DEC_EPS_PE, name="T1")]
+                  eps_pe=_DEC_EPS_PE, name="T1", embedded=True, bonded=True)]
     section = RectSection(_DEC_B, _DEC_H, conc, reb,
                           n_fibers_y=_DEC_NFY, tendons=ten)
     return section, xr, yr
@@ -2668,7 +2668,7 @@ def _retrofit_declaration(rec: Recorder) -> None:
 
     def _section():
         tendons = [Tendon(y=float(yt), x=B / 2.0, material=strand_law,
-                          Ap=AP, eps_pe=0.0) for yt in Y_TENDONS]
+                          Ap=AP, eps_pe=0.0, embedded=True, bonded=True) for yt in Y_TENDONS]
         return RectSection(B=B, H=H, bulk_material=bulk_law, rebars=[],
                            n_fibers_y=N_Y, tendons=tendons)
 
@@ -3268,7 +3268,7 @@ def _nonlinear_increment(rec: Recorder) -> None:
 
     def _section(bulk):
         tendons = [Tendon(y=float(yt), x=B / 2.0, material=strand,
-                          Ap=AP, eps_pe=0.0) for yt in Y_TENDONS]
+                          Ap=AP, eps_pe=0.0, embedded=True, bonded=True) for yt in Y_TENDONS]
         return RectSection(B=B, H=H, bulk_material=bulk, rebars=[],
                            n_fibers_y=N_Y, tendons=tendons)
 
@@ -3915,20 +3915,20 @@ def _c5_section():
     poly = _Poly([(0.0, 0.0), (_C5_B, 0.0), (_C5_B, _C5_H), (0.0, _C5_H)])
     top = _Poly([(0.0, _C5_H - _C5_HT), (_C5_B, _C5_H - _C5_HT),
                  (_C5_B, _C5_H), (0.0, _C5_H)])
-    reb = [RebarLayer(y=60.0, As=_C5_AS_BOT, material=st, x=60.0),
-           RebarLayer(y=60.0, As=_C5_AS_BOT, material=st, x=540.0),
-           RebarLayer(y=1340.0, As=_C5_AS_TOP, material=st, x=60.0),
-           RebarLayer(y=1340.0, As=_C5_AS_TOP, material=st, x=540.0)]
+    reb = [RebarLayer(y=60.0, As=_C5_AS_BOT, material=st, x=60.0, embedded=True),
+           RebarLayer(y=60.0, As=_C5_AS_BOT, material=st, x=540.0, embedded=True),
+           RebarLayer(y=1340.0, As=_C5_AS_TOP, material=st, x=60.0, embedded=True),
+           RebarLayer(y=1340.0, As=_C5_AS_TOP, material=st, x=540.0, embedded=True)]
     ten = [Tendon(y=150.0, Ap=_C5_AP, material=ps, x=300.0,
-                  eps_pe=0.0, name="P1", bonded=True)]
+                  eps_pe=0.0, name="P1", bonded=True, embedded=True)]
     section = GenericSection(poly, precast, reb, tendons=ten,
                              bulk_materials=[(top, topping, "topping")],
-                             n_grid_y=40)
+                             n_grid_y=40, mesh_size=10.0, mesh_method="grid")
 
     raw_models = {
         "rheo_precast": {"provider": "ec2", "fck": _C5_FCK_PRECAST,
                          "cement_class": "R", "RH": 70.0, "chi": "lump",
-                         "relaxation_reduction": 0.8},
+                         "relaxation_reduction": 0.8, "relaxation_class": 2},
         "rheo_topping": {"provider": "ec2", "fck": _C5_FCK_TOPPING,
                          "cement_class": "N", "RH": 70.0, "chi": "lump",
                          # Phase 43 I-2: declared, the former default.
@@ -3942,7 +3942,7 @@ def _c5_section():
                              "value": 1.0, "domain": [0.0, 3.0],
                              "source": ("Bench declaration, outside the "
                                         "validity range of EN 1992-1-1 "
-                                        "3.1.2(5).")}}},
+                                        "3.1.2(5).")}}, "relaxation_class": 2},
     }
     zone_rheology = {
         z: {"model": ("rheo_precast" if z == "base" else "rheo_topping"),
@@ -4142,13 +4142,13 @@ def _mz_section():
     top = _Poly([(0.0, _MZ_H - _MZ_HT), (_MZ_B, _MZ_H - _MZ_HT),
                  (_MZ_B, _MZ_H), (0.0, _MZ_H)])
     xr, yr = _MZ_B / 2.0, _MZ_H / 2.0
-    reb = [RebarLayer(y=50.0, As=_MZ_AS, material=st, x=xr),
-           RebarLayer(y=_MZ_H - 50.0, As=_MZ_AS, material=st, x=xr)]
+    reb = [RebarLayer(y=50.0, As=_MZ_AS, material=st, x=xr, embedded=True),
+           RebarLayer(y=_MZ_H - 50.0, As=_MZ_AS, material=st, x=xr, embedded=True)]
     ten = [Tendon(y=100.0, Ap=_MZ_AP, material=ps, x=xr,
-                  eps_pe=_MZ_EPS_PE, name="T1")]
+                  eps_pe=_MZ_EPS_PE, name="T1", embedded=True, bonded=True)]
     section = GenericSection(poly, base, reb, tendons=ten,
                              bulk_materials=[(top, topping, "topping")],
-                             n_grid_y=60)
+                             n_grid_y=60, mesh_size=10.0, mesh_method="grid")
     return section, xr, yr
 
 
@@ -4582,34 +4582,34 @@ def _yaml_sls_doc(sls_block, *, second_combination=True):
             }],
             "rebars": [
                 {"name": "A1", "x": 60, "y": 60, "diameter": 26,
-                 "material": "steel"},
+                 "material": "steel", "embedded": True},
                 {"name": "A2", "x": 540, "y": 60, "diameter": 26,
-                 "material": "steel"},
+                 "material": "steel", "embedded": True},
                 {"name": "T1", "x": 60, "y": 1340, "diameter": 16,
-                 "material": "steel"},
+                 "material": "steel", "embedded": True},
                 {"name": "T2", "x": 540, "y": 1340, "diameter": 16,
-                 "material": "steel"},
-            ],
+                 "material": "steel", "embedded": True},
+            ], "mesh_method": "grid",
         },
         "losses_models": {
             # Phase 43 I-2: chi / relaxation_reduction declared, the
             # former defaults.
             "rheo_precast": {"provider": "ec2", "fck": 45.0,
                              "cement_class": "N", "RH": 70.0,
-                             "chi": "lump", "relaxation_reduction": 0.8},
+                             "chi": "lump", "relaxation_reduction": 0.8, "relaxation_class": 2},
             "rheo_topping": {"provider": "ec2", "fck": 30.0,
                              "cement_class": "N", "RH": 70.0,
-                             "chi": "lump", "relaxation_reduction": 0.8},
+                             "chi": "lump", "relaxation_reduction": 0.8, "relaxation_class": 2},
         },
         "zone_rheology": {
             "base": {"model": "rheo_precast", "age": 28, "curing": 3},
             "topping": {"model": "rheo_topping", "age": 0, "curing": 3},
         },
         "demands": [
-            {"name": "G1", "N_kN": -300, "Mx_kNm": -220},
+            {"name": "G1", "N_kN": -300, "Mx_kNm": -220, "My_kNm": 0.0},
             # Phase 43 I-1: N_kN declared (was an implicit zero).
-            {"name": "G2", "N_kN": 0.0, "Mx_kNm": -180},
-            {"name": "Q", "N_kN": 0.0, "Mx_kNm": -260},
+            {"name": "G2", "N_kN": 0.0, "Mx_kNm": -180, "My_kNm": 0.0},
+            {"name": "Q", "N_kN": 0.0, "Mx_kNm": -260, "My_kNm": 0.0},
         ],
         "construction_history": [
             {"load": {"demand": "G1"}},
@@ -5092,17 +5092,17 @@ def _yaml_retrofit_doc(retrofit_payload, *, extra_events=()):
             "tendons": [
                 {"name": "P_old", "y": _RF_Y[0], "x": _RF_XREF,
                  "Ap": _RF_AP, "material": "strand", "eps_pe": 0.0,
-                 "bonded": True},
+                 "bonded": True, "embedded": True},
                 {"name": "P_new1", "y": _RF_Y[1], "x": _RF_XREF,
                  "Ap": _RF_AP, "material": "strand", "eps_pe": 0.0,
-                 "bonded": True},
+                 "bonded": True, "embedded": True},
                 {"name": "P_new2", "y": _RF_Y[2], "x": _RF_XREF,
                  "Ap": _RF_AP, "material": "strand", "eps_pe": 0.0,
-                 "bonded": True},
+                 "bonded": True, "embedded": True},
             ],
         },
         # Phase 43 I-1: N_kN declared (was an implicit zero).
-        "demands": [{"name": "Q", "N_kN": 0.0, "Mx_kNm": -300.0}],
+        "demands": [{"name": "Q", "N_kN": 0.0, "Mx_kNm": -300.0, "My_kNm": 0.0}],
         "construction_history": history,
         "combinations": [{"name": "SLS_char", "at": "service",
                           "components": [{"ref": "Q", "factor": 1.0}]}],
@@ -5620,4 +5620,4 @@ def main(argv: List[str]) -> int:
 
 if __name__ == "__main__":
     sys.exit(main(sys.argv[1:]))
-# GENSEC-COMPLETE phase=43 utc=2026-12-07T20:12:49Z sha256=d2acea68e4ad86fefaa73344c8593c0cddcf8dfc6ca4c1431eb00bf09b3992b2 body_lines=5622
+# GENSEC-COMPLETE phase=44 utc=2026-12-08T15:14:12Z sha256=d292c6fcae16cbc378b419abc7e07e0d5ad06bf8c08a9d12f8368c11067c1f64 body_lines=5622

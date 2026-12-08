@@ -22,6 +22,6 @@ for lab, body in (("inside", dict(N_kN=-500, Mx_kNm=80, My_kNm=10)), ("squash x3
     print(f"verify_point [{lab}]: HTTP {r.status_code} {r.text[:200]!r}")
 cp = P("contour")
 for N in (-500, -8500, 5000):
-    r = c.post(cp, json={"yaml_text": U.y, "N_kN": N, "n_angles": 72}); j = r.json() if r.status_code == 200 else {}
+    r = c.post(cp, json={"yaml_text": U.y, "N_kN": N, "n_angles": 72, "Mx_kNm": 0.0, "My_kNm": 0.0}); j = r.json() if r.status_code == 200 else {}
     mx = j.get("Mx_kNm") or j.get("mx_kNm") or []
     print(f"contour N = {N}: HTTP {r.status_code}, keys {list(j.keys())[:8]}, n points {len(mx)}, " + (f"max |Mx| {max(abs(v) for v in mx if v is not None):.1f} kNm" if mx and any(v is not None for v in mx) else r.text[:160]))

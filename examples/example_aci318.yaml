@@ -117,12 +117,12 @@ section:
     # 2 in (51 mm) cover the layers already used in y.  They were
     # written {y, As, n_bars} without x and lumped at the centroid.
     # 3 #8 bars bottom (3 x 510 mm2), 2 in cover to centroid.
-    - {y: 51, x: 51.0,  As: 510.0, material: grade60, diameter: 25.4}
-    - {y: 51, x: 152.5, As: 510.0, material: grade60, diameter: 25.4}
-    - {y: 51, x: 254.0, As: 510.0, material: grade60, diameter: 25.4}
+    - {y: 51, x: 51.0,  As: 510.0, material: grade60, diameter: 25.4, embedded: true}
+    - {y: 51, x: 152.5, As: 510.0, material: grade60, diameter: 25.4, embedded: true}
+    - {y: 51, x: 254.0, As: 510.0, material: grade60, diameter: 25.4, embedded: true}
     # 2 #5 bars top, compression face (2 x 200 mm2).
-    - {y: 559, x: 51.0,  As: 200.0, material: grade60, diameter: 15.9}
-    - {y: 559, x: 254.0, As: 200.0, material: grade60, diameter: 15.9}
+    - {y: 559, x: 51.0,  As: 200.0, material: grade60, diameter: 15.9, embedded: true}
+    - {y: 559, x: 254.0, As: 200.0, material: grade60, diameter: 15.9, embedded: true}
 
 # Phase 39 (AUD-A-1): until this phase both demands were written as
 # 'N', 'Mx', 'My' in N and N.mm.  The loader reads 'N_kN', 'Mx_kNm',

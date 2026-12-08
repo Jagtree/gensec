@@ -17,7 +17,7 @@ XY = [(50, 50), (200, 50), (350, 50), (50, 300), (350, 300),
 
 
 def test_eta_2d_at_n_minus_1500():
-    rb = "\n".join(f"    - {{y: {y}, x: {x}, As: {A1!r}, material: s}}"
+    rb = "\n".join(f"    - {{y: {y}, x: {x}, As: {A1!r}, material: s, embedded: true}}"
                    for x, y in XY)
     y = gs.rect_yaml(400.0, 600.0, [], fck=30.0, nfy=30, nfx=20, esu=0.0675,
                      demands=[("D", -1500.0, 100.0, 0.0)])

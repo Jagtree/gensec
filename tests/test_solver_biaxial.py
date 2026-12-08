@@ -33,10 +33,10 @@ class BiaxialTestBase(unittest.TestCase):
         self.sec = RectSection(
             B=300, H=600, bulk_material=self.concrete,
             rebars=[
-                RebarLayer(y=40, x=40, As=A_bar, material=self.steel),
-                RebarLayer(y=40, x=260, As=A_bar, material=self.steel),
-                RebarLayer(y=560, x=40, As=A_bar, material=self.steel),
-                RebarLayer(y=560, x=260, As=A_bar, material=self.steel),
+                RebarLayer(y=40, x=40, As=A_bar, material=self.steel, embedded=True),
+                RebarLayer(y=40, x=260, As=A_bar, material=self.steel, embedded=True),
+                RebarLayer(y=560, x=40, As=A_bar, material=self.steel, embedded=True),
+                RebarLayer(y=560, x=260, As=A_bar, material=self.steel, embedded=True),
             ],
             n_fibers_y=60, n_fibers_x=30)
         self.sv = FiberSolver(self.sec)
@@ -238,10 +238,10 @@ class TestAsymmetricSection(unittest.TestCase):
         self.sec = RectSection(
             B=300, H=600, bulk_material=concrete,
             rebars=[
-                RebarLayer(y=40, x=40, As=A_bar, material=steel),
-                RebarLayer(y=300, x=40, As=A_bar, material=steel),
-                RebarLayer(y=560, x=40, As=A_bar, material=steel),
-                RebarLayer(y=300, x=260, As=A_bar, material=steel),
+                RebarLayer(y=40, x=40, As=A_bar, material=steel, embedded=True),
+                RebarLayer(y=300, x=40, As=A_bar, material=steel, embedded=True),
+                RebarLayer(y=560, x=40, As=A_bar, material=steel, embedded=True),
+                RebarLayer(y=300, x=260, As=A_bar, material=steel, embedded=True),
             ],
             n_fibers_y=60, n_fibers_x=30)
         self.sv = FiberSolver(self.sec)
@@ -325,10 +325,10 @@ class TestTabulatedBiaxial(BiaxialTestBase):
         sec_tab = RectSection(
             B=300, H=600, bulk_material=self.concrete,
             rebars=[
-                RebarLayer(y=40, x=40, As=A_bar, material=tab),
-                RebarLayer(y=40, x=260, As=A_bar, material=tab),
-                RebarLayer(y=560, x=40, As=A_bar, material=tab),
-                RebarLayer(y=560, x=260, As=A_bar, material=tab),
+                RebarLayer(y=40, x=40, As=A_bar, material=tab, embedded=True),
+                RebarLayer(y=40, x=260, As=A_bar, material=tab, embedded=True),
+                RebarLayer(y=560, x=40, As=A_bar, material=tab, embedded=True),
+                RebarLayer(y=560, x=260, As=A_bar, material=tab, embedded=True),
             ],
             n_fibers_y=60, n_fibers_x=30)
         sv_tab = FiberSolver(sec_tab)

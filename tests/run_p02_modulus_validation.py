@@ -147,9 +147,9 @@ def _steel():
 
 def _rebars(material):
     return [RebarLayer(y=Y_S1, As=AS1, material=material, x=150.0,
-                       name="A1"),
+                       name="A1", embedded=True),
             RebarLayer(y=Y_S2, As=AS2, material=material, x=150.0,
-                       name="A2")]
+                       name="A2", embedded=True)]
 
 
 def _two_zone(shared: bool):
@@ -171,7 +171,7 @@ def _two_zone(shared: bool):
         c1.name = "C45 topping"
     return GenericSection(
         polygon=_outline(), bulk_material=c0, rebars=_rebars(_steel()),
-        mesh_size=MESH, bulk_materials=[(_topping(), c1, "topping")])
+        mesh_size=MESH, bulk_materials=[(_topping(), c1, "topping")], mesh_method="grid")
 
 
 def _hand_substituted(e_base, e_topping, e_steel=ES):
@@ -197,7 +197,7 @@ def _hand_substituted(e_base, e_topping, e_steel=ES):
         mesh_size=MESH,
         bulk_materials=[(_topping(),
                          LinearElastic(E=e_topping, name="hand topping"),
-                         "topping")])
+                         "topping")], mesh_method="grid")
 
 
 def _solve(section):
@@ -365,8 +365,8 @@ def axis_b5():
         polygon=_outline(), bulk_material=conc,
         rebars=_rebars(_steel()),
         tendons=[Tendon(y=Y_T, Ap=AP, material=ps, x=150.0,
-                        eps_pe=0.006, name="P1")],
-        mesh_size=MESH)
+                        eps_pe=0.006, name="P1", embedded=True, bonded=True)],
+        mesh_size=MESH, mesh_method="grid")
     props = sls_transformed_properties(sec, _state(3),
                                        moduli={"C35": E_SINGLE})
 
@@ -408,8 +408,8 @@ def axis_b6():
         polygon=_outline(), bulk_material=conc,
         rebars=_rebars(_steel()),
         tendons=[Tendon(y=Y_T, Ap=AP, material=ps, x=150.0,
-                        eps_pe=0.006, name="P1")],
-        mesh_size=MESH)
+                        eps_pe=0.006, name="P1", embedded=True, bonded=True)],
+        mesh_size=MESH, mesh_method="grid")
     per_elem = {("elem", 0): 100000.0, ("elem", 1): 210000.0,
                 ("tendon", "P1"): 190000.0}
     mm = resolve_moduli(sec, SlsPolicy(),

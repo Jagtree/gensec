@@ -44,14 +44,14 @@ section:
   n_fibers_y: 40
   n_fibers_x: 30
   rebars:
-    - {y: 40,  x: 50,  As: 490.87, material: steel_1, diameter: 25}
-    - {y: 40,  x: 350, As: 490.87, material: steel_1, diameter: 25}
-    - {y: 560, x: 50,  As: 490.87, material: steel_1, diameter: 25}
-    - {y: 560, x: 350, As: 490.87, material: steel_1, diameter: 25}
-    - {y: 40,  x: 200, As: 314.16, material: steel_1, diameter: 20}
-    - {y: 560, x: 200, As: 314.16, material: steel_1, diameter: 20}
-    - {y: 300, x: 50,  As: 314.16, material: steel_1, diameter: 20}
-    - {y: 300, x: 350, As: 314.16, material: steel_1, diameter: 20}
+    - {y: 40,  x: 50,  As: 490.87, material: steel_1, diameter: 25, embedded: true}
+    - {y: 40,  x: 350, As: 490.87, material: steel_1, diameter: 25, embedded: true}
+    - {y: 560, x: 50,  As: 490.87, material: steel_1, diameter: 25, embedded: true}
+    - {y: 560, x: 350, As: 490.87, material: steel_1, diameter: 25, embedded: true}
+    - {y: 40,  x: 200, As: 314.16, material: steel_1, diameter: 20, embedded: true}
+    - {y: 560, x: 200, As: 314.16, material: steel_1, diameter: 20, embedded: true}
+    - {y: 300, x: 50,  As: 314.16, material: steel_1, diameter: 20, embedded: true}
+    - {y: 300, x: 350, As: 314.16, material: steel_1, diameter: 20, embedded: true}
 
 # TODO: investigate mx_chi @  Nm3649, Nm5285, mx_my @N1260, and other things
 

@@ -976,12 +976,18 @@ def load_yaml(filepath):
                 f"smaller than the outline's shorter bounding side "
                 f"({side:.6g} mm): the mesh would not resolve the "
                 f"section across it.")
+        # A-6 (Phase 44): the mesher is declared too; until Phase 44 an
+        # omitted one was 'grid'.
+        if "mesh_method" not in sec_spec:
+            raise ValueError(
+                "section: 'mesh_method' is required for a 'shape' "
+                "section (one of 'grid', 'triangle').")
         section = GenericSection(
             polygon=polygon,
             bulk_material=materials[bulk_name],
             rebars=rebars,
             mesh_size=float(sec_spec["mesh_size"]),
-            mesh_method=sec_spec.get("mesh_method", "grid"),
+            mesh_method=sec_spec["mesh_method"],
             bulk_materials=bulk_materials,
             tendons=tendons,
         )
@@ -1822,6 +1828,10 @@ def _parse_losses_models(block):
         missing = [k for k in ("chi", "relaxation_reduction")
                    + tuple(_RHEO_PROVIDERS[pname].DECLARATIONS_REQUIRED)
                    if k not in spec]
+        # A-6 (Phase 44): the Volterra resolution is read only by
+        # chi: from_J, and there it is declared.
+        if spec.get("chi") == "from_J" and "n_steps" not in spec:
+            missing.append("n_steps")
         if missing:
             raise ValueError(
                 f"losses_models['{name}']: {missing} not declared.  "
@@ -2013,7 +2023,9 @@ def _parse_rebars(sec_spec, materials):
             As=float(rb_spec.get("As", 0)),
             material=materials[mat_name],
             x=float(rb_spec["x"]) if "x" in rb_spec else None,
-            embedded=_typed_bool(rb_spec, "embedded", where, absent=True),
+            # A-6 (Phase 44): declared, as on a tendon.  Until Phase 44 an
+            # omitted 'embedded' meant true.
+            embedded=_typed_bool(rb_spec, "embedded", where),
             n_bars=_positive_int(rb_spec, "n_bars", where),
             diameter=float(rb_spec.get("diameter", 0)),
             name=rb_spec.get("name"),
@@ -2398,7 +2410,8 @@ def _parse_tendons(sec_spec, materials):
             x=float(t_spec["x"]) if "x" in t_spec else None,
             parent=t_spec.get("parent"),
             bonded=_typed_bool(t_spec, "bonded", where),
-            embedded=_typed_bool(t_spec, "embedded", where, absent=True),
+            # A-6 (Phase 44): declared, like 'bonded'.
+            embedded=_typed_bool(t_spec, "embedded", where),
             n_strands=_positive_int(t_spec, "n_strands", where),
             area_strand=float(t_spec.get("area_strand", 0)),
             name=t_spec.get("name"),
@@ -2416,12 +2429,10 @@ def _parse_demand(d_spec):
     ``Mx_kNm`` branch, so ``{N_kN: 0, My_kNm: 150}`` was verified as
     the zero demand.
 
-    A component that is **absent** is a zero action, declared by
-    omission.  That reading is safe only because every other key is
-    refused: once ``Mx_kNM`` or ``N`` cannot load, the only way a
-    component can be missing is that the document applies no such
-    action.  A demand that names no component at all is refused -- it
-    declares nothing.
+    Every component is declared, a zero included (A-6, Phase 44,
+    ratified by the user on 2026-12-07): until Phase 44 an absent
+    moment was a zero action declared by omission.  ``M_kNm`` declares
+    ``Mx_kNm``.
 
     Parameters
     ----------
@@ -2457,18 +2468,26 @@ def _parse_demand(d_spec):
             f"none of them states no action at all.")
     # R-8 (Phase 43): the axial force is declared, a zero included.  It
     # selects the domain level every metric is measured at, so its
-    # omission is not a harmless zero.  An absent moment remains a zero
-    # action (Phase 39): the review's own oracles write uniaxial demands
-    # without My_kNm, and they are not edited to follow the code.
+    # omission is not a harmless zero.  A-6 (Phase 44): so are both
+    # moments -- an omitted component was a zero declared by silence.
     if "N_kN" not in d_spec:
         raise ValueError(
             f"demand {name!r}: 'N_kN' is not declared.  The axial force "
             f"is stated on every demand, 'N_kN: 0' included.")
+    if "Mx_kNm" not in d_spec and "M_kNm" not in d_spec:
+        raise ValueError(
+            f"demand {name!r}: 'Mx_kNm' is not declared (nor its legacy "
+            f"spelling 'M_kNm').  Every moment component is stated, "
+            f"'Mx_kNm: 0' included.")
+    if "My_kNm" not in d_spec:
+        raise ValueError(
+            f"demand {name!r}: 'My_kNm' is not declared.  Every moment "
+            f"component is stated, 'My_kNm: 0' included.")
 
-    N = float(d_spec.get("N_kN", 0.0)) * 1e3
+    N = float(d_spec["N_kN"]) * 1e3
     Mx = float(d_spec["Mx_kNm"] if "Mx_kNm" in d_spec
-               else d_spec.get("M_kNm", 0.0)) * 1e6
-    My = float(d_spec.get("My_kNm", 0.0)) * 1e6
+               else d_spec["M_kNm"]) * 1e6
+    My = float(d_spec["My_kNm"]) * 1e6
 
     return {
         "name": d_spec.get("name", "unnamed"),
@@ -4003,11 +4022,18 @@ def _parse_envelope(e_spec):
                 raise ValueError(
                     f"{where}: inline member without 'N_kN'.  The "
                     f"axial force is stated, 'N_kN: 0' included.")
+            # A-6 (Phase 44): so are both moments.
+            for comp in ("Mx_kNm", "My_kNm"):
+                if comp not in inline:
+                    raise ValueError(
+                        f"{where}: inline member without '{comp}'.  "
+                        f"Every component is stated, '{comp}: 0' "
+                        f"included.")
             # Inline demand.  Keep raw kN/kNm for the engine
             # to convert.
-            member["N_kN"] = float(m_spec.get("N_kN", 0))
-            member["Mx_kNm"] = float(m_spec.get("Mx_kNm", 0))
-            member["My_kNm"] = float(m_spec.get("My_kNm", 0))
+            member["N_kN"] = float(m_spec["N_kN"])
+            member["Mx_kNm"] = float(m_spec["Mx_kNm"])
+            member["My_kNm"] = float(m_spec["My_kNm"])
             member["name"] = m_spec.get("name", f"{name}[{i}]")
 
         if "factor" in m_spec:
@@ -4164,4 +4190,4 @@ _OUTPUT_SWITCHES = frozenset({
     "generate_mx_my", "generate_3d_surface", "generate_moment_curvature",
     "generate_polar_ductility", "generate_3d_moment_curvature",
     "show_rebar_labels"})
-# GENSEC-COMPLETE phase=43 utc=2026-12-07T19:22:10Z sha256=ad76798681bb2ead3f7cfc51d6817015dfef1a3a6bd80aca82f777b59ec43edf body_lines=4166
+# GENSEC-COMPLETE phase=44 utc=2026-12-08T15:14:12Z sha256=ddfef52c1ad05fb23ba5fd56be0934d969a5301e0740499c5366ed6804d3f0fa body_lines=4192

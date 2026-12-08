@@ -5,7 +5,7 @@ import numpy as np, gs
 warnings.simplefilter("ignore")
 B,H=400.,600.; A1=np.pi/4*20**2
 xy=[(50,50),(200,50),(350,50),(50,300),(350,300),(50,550),(200,550),(350,550)]
-rb="\n".join(f"    - {{y: {q[1]!r}, x: {q[0]!r}, As: {A1!r}, material: s}}" for q in xy)
+rb="\n".join(f"    - {{y: {q[1]!r}, x: {q[0]!r}, As: {A1!r}, material: s, embedded: true}}" for q in xy)
 dem=[("Mx_only",-1000.0,100.0,0.0),("My_huge",-1000.0,100.0,2000.0),("My_only",-1000.0,0.0,2000.0)]
 base=gs.rect_yaml(B,H,[],fck=30.0,esu=0.01,demands=dem)
 a=base.index("section:"); b=base.index("demands:")

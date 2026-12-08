@@ -53,7 +53,8 @@ Build a rectangular section the quick way:
 >>> from gensec.materials.steel import Steel
 >>> from shapely.geometry import box
 >>> poly = box(0, 0, 300, 600)
->>> sec = GenericSection(poly, Concrete(fck=25), [], mesh_size=10)
+>>> sec = GenericSection(poly, Concrete(fck=25), [], mesh_size=10,
+...                      mesh_method='grid')
 >>> sec.n_fibers
 1800
 
@@ -63,7 +64,8 @@ Build a circular section with a square hole:
 >>> outer = Point(0, 0).buffer(500, resolution=64)
 >>> hole = box(-100, -100, 100, 100)
 >>> poly = outer.difference(hole)
->>> sec = GenericSection(poly, Concrete(fck=30), [], mesh_size=20)
+>>> sec = GenericSection(poly, Concrete(fck=30), [], mesh_size=20,
+...                      mesh_method='grid')
 """
 
 import numpy as np
@@ -104,13 +106,15 @@ class GenericSection:
         Constitutive law for the bulk (concrete, timber, ...).
     rebars : list of RebarLayer
         Point fibers with their own materials.
-    mesh_size : float, optional
-        Target fiber size [mm]. For grid meshing, this is the cell
+    mesh_size : float
+        Target fiber size [mm].  Required, keyword-only (A-6, Phase 44:
+        until then 10.0 by default). For grid meshing, this is the cell
         side length. For triangular meshing, this controls the
         maximum triangle area :math:`\approx 0.5 \cdot
-        \text{mesh\_size}^2`. Default 10.0.
-    mesh_method : ``'grid'`` or ``'triangle'``, optional
-        Meshing strategy. Default ``'grid'``.
+        \text{mesh\_size}^2`.
+    mesh_method : ``'grid'`` or ``'triangle'``
+        Meshing strategy.  Required, keyword-only (A-6, Phase 44: until
+        then ``'grid'`` by default).
     bulk_materials : list of tuple, optional
         Additional bulk material zones.  Each entry is either
         ``(Polygon, Material)`` or ``(Polygon, Material, name)``.
@@ -202,8 +206,10 @@ class GenericSection:
     polygon: Polygon
     bulk_material: Material
     rebars: List[RebarLayer]
-    mesh_size: float = 10.0
-    mesh_method: Literal["grid", "triangle"] = "grid"
+    # A-6 (Phase 44): declared by every caller, keyword-only so that the
+    # positional order of the fields that follow is unchanged.
+    mesh_size: float = field(kw_only=True)
+    mesh_method: Literal["grid", "triangle"] = field(kw_only=True)
     bulk_materials: List[tuple] = field(default_factory=list)
     n_grid_x: Optional[int] = None
     n_grid_y: Optional[int] = None

@@ -22,16 +22,16 @@ section:
   bulk_material: conc
   n_fibers_y: 100
   rebars:
-    - {{name: A1, x: 50,  y: 50, diameter: 20, material: steel}}
-    - {{name: A2, x: 117, y: 50, diameter: 20, material: steel}}
-    - {{name: A3, x: 183, y: 50, diameter: 20, material: steel}}
-    - {{name: A4, x: 250, y: 50, diameter: 20, material: steel}}
-    - {{name: B1, x: 50,  y: 450, diameter: 20, material: steel}}
-    - {{name: B2, x: 117, y: 450, diameter: 20, material: steel}}
-    - {{name: B3, x: 183, y: 450, diameter: 20, material: steel}}
-    - {{name: B4, x: 250, y: 450, diameter: 20, material: steel}}
+    - {{name: A1, x: 50,  y: 50, diameter: 20, material: steel, embedded: true}}
+    - {{name: A2, x: 117, y: 50, diameter: 20, material: steel, embedded: true}}
+    - {{name: A3, x: 183, y: 50, diameter: 20, material: steel, embedded: true}}
+    - {{name: A4, x: 250, y: 50, diameter: 20, material: steel, embedded: true}}
+    - {{name: B1, x: 50,  y: 450, diameter: 20, material: steel, embedded: true}}
+    - {{name: B2, x: 117, y: 450, diameter: 20, material: steel, embedded: true}}
+    - {{name: B3, x: 183, y: 450, diameter: 20, material: steel, embedded: true}}
+    - {{name: B4, x: 250, y: 450, diameter: 20, material: steel, embedded: true}}
 demands:
-  - {{name: D, N_kN: -100.0, Mx_kNm: 0.0}}
+  - {{name: D, N_kN: -100.0, Mx_kNm: 0.0, My_kNm: 0.0}}
 """
 for lab, code, pv in (("ec2", "ec2", ""), ("custom, no pivot key", "custom", ""), ("custom, pivot none", "custom", ", compression_pivot: none"),
                       ("custom, pivot {eps_c: -0.002, eps_cu: -0.0035}", "custom", ", compression_pivot: {eps_c: -0.002, eps_cu: -0.0035}"),

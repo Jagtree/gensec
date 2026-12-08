@@ -24,8 +24,9 @@ section:
       material: plate
       params:
         exterior: [[75, 0], [225, 0], [225, 10], [75, 10]]
+  mesh_method: grid
 demands:
-  - {name: D, N_kN: 0.0, Mx_kNm: -80.0}
+  - {name: D, N_kN: 0.0, Mx_kNm: -80.0, My_kNm: 0.0}
 """
 if __name__ == "__main__":
     try:

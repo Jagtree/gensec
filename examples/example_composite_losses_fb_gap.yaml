@@ -91,10 +91,10 @@ section:
       params:
         exterior: [[0, 1200], [600, 1200], [600, 1400], [0, 1400]]
   rebars:
-    - {name: A1, x: 60,  y: 60,   diameter: 26, material: steel}
-    - {name: A2, x: 540, y: 60,   diameter: 26, material: steel}
-    - {name: T1, x: 60,  y: 1340, diameter: 16, material: steel}
-    - {name: T2, x: 540, y: 1340, diameter: 16, material: steel}
+    - {name: A1, x: 60,  y: 60,   diameter: 26, material: steel, embedded: true}
+    - {name: A2, x: 540, y: 60,   diameter: 26, material: steel, embedded: true}
+    - {name: T1, x: 60,  y: 1340, diameter: 16, material: steel, embedded: true}
+    - {name: T2, x: 540, y: 1340, diameter: 16, material: steel, embedded: true}
   tendons:
     - name: P1
       x: 300
@@ -103,6 +103,8 @@ section:
       material: strand
       eps_pe: 0.0          # set by the timeline's stress/grout events
       bonded: true
+      embedded: true
+  mesh_method: grid
 
 # ---------------------------------------------------------------------
 #  The rheology.  Nothing here is mechanics: every key is either the
@@ -118,6 +120,7 @@ losses_models:
     RH: 70.0
     chi: lump                # 0.8 — EN 1992-1-1 (5.46).  'from_J' computes it.
     relaxation_reduction: 0.8
+    relaxation_class: 2
   rheo_topping:
     provider: ec2
     relaxation_reduction: 0.8 # assunzione dell'esempio (il default di prima)
@@ -125,6 +128,7 @@ losses_models:
     cement_class: N
     RH: 70.0
     chi: lump
+    relaxation_class: 2
 
 demands:
   - {name: G1, N_kN: -300, Mx_kNm: -220, My_kNm: 0.0}   # precast self-weight

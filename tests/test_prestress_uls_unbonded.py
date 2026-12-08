@@ -184,7 +184,7 @@ class TestBoundaryGuards(unittest.TestCase):
         # Primary enforcement upstream of the solver (Ap>0 clears the
         # area check first, then bonded=False raises).
         with pytest.raises(ValueError):
-            Tendon(y=60.0, Ap=150.0, material=object(), bonded=False)
+            Tendon(y=60.0, Ap=150.0, material=object(), bonded=False, eps_pe=0.0, embedded=True)
 
 
 class TestDemandWalkIntegration(unittest.TestCase):

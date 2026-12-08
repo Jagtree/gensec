@@ -380,7 +380,7 @@ def probe_retrofit_datum(rec: Recorder) -> None:
 
     def _section():
         tendons = [Tendon(y=float(yt), x=B / 2.0, material=strand_law,
-                          Ap=AP, eps_pe=0.0) for yt in Y_TENDONS]
+                          Ap=AP, eps_pe=0.0, embedded=True, bonded=True) for yt in Y_TENDONS]
         return RectSection(B=B, H=H, bulk_material=bulk_law, rebars=[],
                            n_fibers_y=N_Y, tendons=tendons)
 
@@ -503,7 +503,7 @@ def probe_d1c_datum(rec: Recorder) -> None:
 
     def _section():
         tendons = [Tendon(y=float(yt), x=B / 2.0, material=strand_law,
-                          Ap=AP, eps_pe=0.0) for yt in Y_TENDONS]
+                          Ap=AP, eps_pe=0.0, embedded=True, bonded=True) for yt in Y_TENDONS]
         return RectSection(B=B, H=H, bulk_material=bulk_law, rebars=[],
                            n_fibers_y=N_Y, tendons=tendons)
 

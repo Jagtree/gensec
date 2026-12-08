@@ -14,7 +14,8 @@ section:
   bulk_material: c
   mesh_size: 5
   tendons:
-    - {name: T1, x: 150, y: 100, material: ps, Ap: 1000.0, eps_pe: 0.006, bonded: true}
+    - {name: T1, x: 150, y: 100, material: ps, Ap: 1000.0, eps_pe: 0.006, bonded: true, embedded: true}
+  mesh_method: grid
 demands:
   - {name: G, N_kN: 0, Mx_kNm: -300, My_kNm: 0}
 combinations:

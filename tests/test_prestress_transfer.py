@@ -85,7 +85,7 @@ def _build(e):
     strand = LinearElastic(EP)
     eps_p0 = SIGMA_P0 / EP
     tendon = Tendon(y=H / 2.0 + e, Ap=AP, material=strand,
-                    eps_pe=eps_p0, embedded=True)
+                    eps_pe=eps_p0, embedded=True, bonded=True)
     return RectSection(B, H, conc, [], n_fibers_y=N_Y, tendons=[tendon])
 
 

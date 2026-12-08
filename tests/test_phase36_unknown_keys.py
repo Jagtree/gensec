@@ -77,6 +77,7 @@ section:
   params: {B: 300.0, H: 500.0}
   bulk_material: C30
   mesh_size: 50.0
+  mesh_method: grid
 demands:
   - name: G
     N_kN: -100.0

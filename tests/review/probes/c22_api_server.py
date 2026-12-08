@@ -64,7 +64,7 @@ case(P, "_as_list of an array -> floats", lambda: A._as_list(np.array([1, 2])), 
 case(P, "_material_info: material with fck but no fcd -> fck shown as strength", lambda: A._material_info("m", types.SimpleNamespace(fck=30.0)).design_strength_MPa, ("eq", 30.0, 0.0))
 case(P, "_material_info: material carrying an EC2 bundle -> its class name", lambda: A._material_info("m", types.SimpleNamespace(fcd=20.0, ec2=types.SimpleNamespace(name="C30/37"))).cls, ("eq", "C30/37", 0))
 case(P, "_domain_payload of a surface in SI only (N, Mx, My): converted to kN / kNm",
-     lambda: A._domain_payload({"nm_data": {"N_kN": [], "M_kNm": []}, "nm_3d": {"N": np.array([-1e6]), "Mx": np.array([2e6]), "My": np.array([0.0])}}).surface, ("eq", {"N_kN": [-1000.0], "Mx_kNm": [2.0], "My_kNm": [0.0]}, 0))
+     lambda: A._domain_payload({"nm_data": {"N_kN": [], "M_kNm": [], "My_kNm": 0.0}, "nm_3d": {"N": np.array([-1e6]), "Mx": np.array([2e6]), "My": np.array([0.0])}}).surface, ("eq", {"N_kN": [-1000.0], "Mx_kNm": [2.0], "My_kNm": [0.0]}, 0))
 # ---- server ------------------------------------------------------------------------------------------
 app = SV.create_app(enable_cors=True)
 c = TestClient(app, raise_server_exceptions=False)
@@ -77,8 +77,8 @@ def http(path, body, exc):
     A.contour_at_N = boom; A.verify_point = boom
     try: return c.post(path, json=body).status_code
     finally: A.contour_at_N, A.verify_point = oc, ov
-case(P, "[fault] contour endpoint: ValueError -> HTTP 400", lambda: http(cp, {"yaml_text": U.y, "N_kN": -500}, ValueError("bad")), ("eq", 400, 0))
-case(P, "[fault] contour endpoint: other exception -> HTTP 500", lambda: http(cp, {"yaml_text": U.y, "N_kN": -500}, RuntimeError("boom")), ("eq", 500, 0))
+case(P, "[fault] contour endpoint: ValueError -> HTTP 400", lambda: http(cp, {"yaml_text": U.y, "N_kN": -500, "Mx_kNm": 0.0, "My_kNm": 0.0}, ValueError("bad")), ("eq", 400, 0))
+case(P, "[fault] contour endpoint: other exception -> HTTP 500", lambda: http(cp, {"yaml_text": U.y, "N_kN": -500, "Mx_kNm": 0.0, "My_kNm": 0.0}, RuntimeError("boom")), ("eq", 500, 0))
 case(P, "[fault] verify-point endpoint: ValueError -> HTTP 400", lambda: http(vp, {"yaml_text": U.y, "N_kN": -500, "Mx_kNm": 0, "My_kNm": 0}, ValueError("bad")), ("eq", 400, 0))
 case(P, "[fault] verify-point endpoint: other exception -> HTTP 500", lambda: http(vp, {"yaml_text": U.y, "N_kN": -500, "Mx_kNm": 0, "My_kNm": 0}, RuntimeError("boom")), ("eq", 500, 0))
 def no_web():

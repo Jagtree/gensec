@@ -86,7 +86,7 @@ case(P, "interval ages declared only on the interval (no zone_rheology) = same s
 case(P, "no zone_rheology and an interval without age refused", lambda: ops(noZR.replace("base: {model: rheo, age: 28, curing: 3}", "base: {model: rheo, curing: 3}")), "raises:ValueError")
 case(P, "no zone_rheology and an interval age of 0 refused", lambda: ops(noZR.replace("base: {model: rheo, age: 28, curing: 3}", "base: {model: rheo, age: 0, curing: 3}")), "raises:ValueError")
 case(P, "interval age contradicting the zone_rheology age refused", lambda: loss(Y0.replace("      losses:\n        base: {model: rheo, age: 28, curing: 3}", "      losses:\n        base: {model: rheo, age: 40, curing: 3}")), "raises:ValueError")
-two = Y0.replace("losses_models:\n", "losses_models:\n  rheo2:\n    provider: ec2\n    fck: 40.0\n    cement_class: N\n    RH: 50.0\n    chi: lump\n    relaxation_reduction: 0.8\n", 1)
+two = Y0.replace("losses_models:\n", "losses_models:\n  rheo2:\n    provider: ec2\n    fck: 40.0\n    cement_class: N\n    RH: 50.0\n    relaxation_class: 2\n    chi: lump\n    relaxation_reduction: 0.8\n", 1)
 case(P, "interval model differing from the zone_rheology model refused", lambda: loss(two.replace("      losses:\n        base: {model: rheo,", "      losses:\n        base: {model: rheo2,")), "raises:ValueError")
 case(P, "interval naming an undefined loss model refused", lambda: loss(Y0.replace("      losses:\n        base: {model: rheo,", "      losses:\n        base: {model: nope,")), "raises:ValueError")
 case(P, "interval 'losses' empty refused", lambda: loss(Y0.replace("      losses:\n        base: {model: rheo, age: 28, curing: 3}", "      losses: {}")), "raises:ValueError")

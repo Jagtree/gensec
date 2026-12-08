@@ -124,10 +124,11 @@ section:
       params:
         exterior: [[0, 1200], [600, 1200], [600, 1400], [0, 1400]]
   rebars:
-    - {name: A1, x: 60,  y: 60,   diameter: 26, material: steel}
-    - {name: A2, x: 540, y: 60,   diameter: 26, material: steel}
-    - {name: T1, x: 60,  y: 1340, diameter: 16, material: steel}
-    - {name: T2, x: 540, y: 1340, diameter: 16, material: steel}
+    - {name: A1, x: 60,  y: 60,   diameter: 26, material: steel, embedded: true}
+    - {name: A2, x: 540, y: 60,   diameter: 26, material: steel, embedded: true}
+    - {name: T1, x: 60,  y: 1340, diameter: 16, material: steel, embedded: true}
+    - {name: T2, x: 540, y: 1340, diameter: 16, material: steel, embedded: true}
+  mesh_method: grid
 
 # ---------------------------------------------------------------------
 #  The rheological identity of each zone, declared once (P3).  No
@@ -145,6 +146,7 @@ losses_models:
     fck: 45.0
     cement_class: N
     RH: 70.0
+    relaxation_class: 2
   rheo_topping:
     provider: ec2
     chi: lump              # assunzione dell'esempio (il default di prima)
@@ -152,6 +154,7 @@ losses_models:
     fck: 30.0
     cement_class: N
     RH: 70.0
+    relaxation_class: 2
 
 zone_rheology:
   base:    {model: rheo_precast, age: 28, curing: 3}

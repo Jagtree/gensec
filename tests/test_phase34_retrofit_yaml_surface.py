@@ -105,13 +105,13 @@ section:
   n_fibers_y: 240
   tendons:
     - {name: P_old,  y: 150, x: 200, Ap: 1500, material: strand,
-       eps_pe: 0.0, bonded: true}
+       eps_pe: 0.0, bonded: true, embedded: true}
     - {name: P_new1, y: 200, x: 200, Ap: 1500, material: strand,
-       eps_pe: 0.0, bonded: true}
+       eps_pe: 0.0, bonded: true, embedded: true}
     - {name: P_new2, y: 250, x: 200, Ap: 1500, material: strand,
-       eps_pe: 0.0, bonded: true}
+       eps_pe: 0.0, bonded: true, embedded: true}
 demands:
-  - {name: G1, N_kN: -420, Mx_kNm: -640}
+  - {name: G1, N_kN: -420, Mx_kNm: -640, My_kNm: 0.0}
 construction_history:
 """
 
@@ -469,4 +469,4 @@ def test_no_distributed_example_declares_a_retrofit():
         f"distributed example(s) {offenders} now declare a retrofit; "
         f"their fingerprints move for that reason and the ledger must "
         f"say so.")
-# GENSEC-COMPLETE phase=40 utc=2026-11-02T00:03:45Z sha256=126e0fae87458bbbf832a4f2c3a486fd981e93c00bc144fc24d23802ff898109 body_lines=471
+# GENSEC-COMPLETE phase=44 utc=2026-12-08T15:14:12Z sha256=9e18659d8090c9921507f8d2efff2d1d89496d835ea036ca4d33f32062f87385 body_lines=471

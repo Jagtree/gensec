@@ -17,7 +17,7 @@ XY = [(50, 50), (200, 50), (350, 50), (50, 300), (350, 300),
 
 
 def _yaml():
-    rb = "\n".join(f"    - {{y: {y!r}, x: {x!r}, As: {A1!r}, material: s}}"
+    rb = "\n".join(f"    - {{y: {y!r}, x: {x!r}, As: {A1!r}, material: s, embedded: true}}"
                    for x, y in XY)
     base = gs.rect_yaml(B, H, [], fck=30.0, esu=0.01,
                         demands=[("My_only", -1000.0, 0.0, 2000.0)])

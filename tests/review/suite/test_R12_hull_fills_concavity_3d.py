@@ -22,7 +22,7 @@ def test_demand_above_attained_moment_is_not_verified():
     assert m_rd == pytest.approx(126.66, abs=0.03)
     src = open("examples/example_strand_only_slab.yaml").read()
     y = (src[:src.index("demands:")] + "demands:\n"
-         f"  - {{name: D, N_kN: 400, Mx_kNm: {-1.004 * m_rd:.4f}}}\n")
+         f"  - {{name: D, N_kN: 400, Mx_kNm: {-1.004 * m_rd:.4f}, My_kNm: 0.0}}\n")
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         res, ctx = gs.verify(y, n_points=200)

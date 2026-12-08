@@ -39,6 +39,7 @@ section:
     y: 50
     As: 1500.0
     material: s
+    embedded: true
 demands:
 - name: d1
   N_kN: 0

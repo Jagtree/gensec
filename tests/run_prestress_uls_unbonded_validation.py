@@ -159,7 +159,7 @@ def test_boundary_guards():
     # (Ap>0 clears the area check first, then bonded=False raises).
     raised = False
     try:
-        Tendon(y=60.0, Ap=150.0, material=object(), bonded=False)
+        Tendon(y=60.0, Ap=150.0, material=object(), bonded=False, eps_pe=0.0, embedded=True)
     except ValueError:
         raised = True
     assert raised, "Tendon(bonded=False) did not raise"

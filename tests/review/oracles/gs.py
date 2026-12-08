@@ -72,7 +72,9 @@ def rect_yaml(B, H, layers, *, code="ec2", fck=25.0, gc=1.5, acc=0.85, n=2.0,
     rb = []
     for (y, As, xs) in layers:
         for x in xs:
-            e = "" if embedded is None else f", embedded: {str(embedded).lower()}"
+            # Phase 44 A-6 (input adaptation): 'embedded' is required; the
+            # value that was implicit for embedded=None (true) is written.
+            e = f", embedded: {str(True if embedded is None else embedded).lower()}"
             rb.append(f"    - {{y: {y}, x: {x}, As: {As/len(xs)!r}, material: s{e}}}")
     dm = demands or [("D0", 0.0, 0.0, 0.0)]
     ds = "\n".join(f"  - {{name: {nm}, N_kN: {N}, Mx_kNm: {Mx}, My_kNm: {My}}}"

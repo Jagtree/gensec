@@ -114,6 +114,7 @@ section:
       Ap: 700             # mm^2, 5 strands of 140 mm^2
       eps_pe: 0.0060      # effective prestrain after losses (tension +)
       bonded: true
+      embedded: true
 
 #  Demands
 #  --------------------------------------------------------------------

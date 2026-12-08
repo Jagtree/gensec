@@ -10,7 +10,7 @@ from gensec.solver.timeline import ConstructionTimeline
 src = open("examples/example_staged_injection.yaml").read()
 a = src.index("construction_history:")
 head = src[:a].replace("demands:", """losses_models:
-  rheo: {provider: ec2, fck: 40.0, cement_class: N, RH: 70.0, chi: lump, relaxation_reduction: 0.8}
+  rheo: {provider: ec2, fck: 40.0, cement_class: N, RH: 70.0, chi: lump, relaxation_reduction: 0.8, relaxation_class: 2}
 zone_rheology:
   base: {model: rheo, age: 28, curing: 3}
 demands:""", 1)

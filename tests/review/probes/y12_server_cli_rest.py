@@ -20,12 +20,12 @@ def http():
     r = c.post("/api/inspect", json={"yaml_text": "section: [not, a, mapping"}); out.append(("inspect malformed YAML", r.status_code, str(r.json())[:110]))
     r = c.post("/api/inspect", json={"yaml_text": W6.Y.replace("bulk_material: conc", "bulk_material: nope")}); out.append(("inspect unknown material", r.status_code, str(r.json())[:110]))
     r = c.post("/api/analyze", json={"yaml_text": W6.Y.replace("bulk_material: conc", "bulk_material: nope")}); out.append(("analyze unknown material", r.status_code, str(r.json())[:110]))
-    for kind, opt in (("section", {}), ("nm", {}), ("mxmy", {"N_kN": -800.0}), ("mchi", {"N_kN": -800.0}), ("polar", {"N_kN": -800.0}), ("surface", {}), ("bogus", {})):
+    for kind, opt in (("section", {}), ("nm", {}), ("mxmy", {"N_kN": -800.0, "Mx_kNm": 0.0, "My_kNm": 0.0}), ("mchi", {"N_kN": -800.0, "Mx_kNm": 0.0, "My_kNm": 0.0}), ("polar", {"N_kN": -800.0, "Mx_kNm": 0.0, "My_kNm": 0.0}), ("surface", {}), ("bogus", {})):
         r = c.post(f"/api/plot/{kind}", json={"yaml_text": SMALL, "options": opt}); out.append((f"plot {kind}", r.status_code, (r.json().get("mime") if r.status_code == 200 else str(r.json())[:110])))
-    r = c.post("/api/contour", json={"yaml_text": SMALL, "N_kN": -9000.0}); out.append(("contour at N outside the domain", r.status_code, str(r.json())[:140]))
-    r = c.post("/api/verify-point", json={"yaml_text": SMALL, "N_kN": -800.0, "Mx_kNm": float("nan")}) if False else c.post("/api/verify-point", content=json.dumps({"yaml_text": SMALL, "N_kN": -800.0, "Mx_kNm": 1e400}).replace("Infinity", "1e400"), headers={"content-type": "application/json"})
+    r = c.post("/api/contour", json={"yaml_text": SMALL, "N_kN": -9000.0, "Mx_kNm": 0.0, "My_kNm": 0.0}); out.append(("contour at N outside the domain", r.status_code, str(r.json())[:140]))
+    r = c.post("/api/verify-point", json={"yaml_text": SMALL, "N_kN": -800.0, "Mx_kNm": float("nan"), "My_kNm": 0.0}) if False else c.post("/api/verify-point", content=json.dumps({"yaml_text": SMALL, "N_kN": -800.0, "Mx_kNm": 1e400, "My_kNm": 0.0}).replace("Infinity", "1e400"), headers={"content-type": "application/json"})
     out.append(("verify-point Mx = 1e400", r.status_code, str(r.json())[:140]))
-    r = c.post("/api/contour", json={"yaml_text": SMALL, "N_kN": -800.0}); j = r.json(); out.append(("contour at -800", r.status_code, {k: (len(v) if isinstance(v, list) else v) for k, v in j.items()} if r.status_code == 200 else str(j)[:100]))
+    r = c.post("/api/contour", json={"yaml_text": SMALL, "N_kN": -800.0, "Mx_kNm": 0.0, "My_kNm": 0.0}); j = r.json(); out.append(("contour at -800", r.status_code, {k: (len(v) if isinstance(v, list) else v) for k, v in j.items()} if r.status_code == 200 else str(j)[:100]))
     r = c.post("/api/plot/surface", json={"yaml_text": SMALL}); out.append(("plot surface after a contour call", r.status_code, r.json().get("mime") if r.status_code == 200 else str(r.json())[:110]))
     return out
 def cli(args, cwd):

@@ -9,9 +9,10 @@ section:
   bulk_material: c
   mesh_size: 10
   rebars:
-    - {x: 50, y: 50, As: 804.0, material: s}
-    - {x: 350, y: 50, As: 804.0, material: s}
-    - {x: 50, y: 550, As: 804.0, material: s}
-    - {x: 350, y: 550, As: 804.0, material: s}
+    - {x: 50, y: 50, As: 804.0, material: s, embedded: true}
+    - {x: 350, y: 50, As: 804.0, material: s, embedded: true}
+    - {x: 50, y: 550, As: 804.0, material: s, embedded: true}
+    - {x: 350, y: 550, As: 804.0, material: s, embedded: true}
+  mesh_method: grid
 demands:
   - {name: d1, N_kN: -1000, Mx_kNm: 100, My_kNm: 50}

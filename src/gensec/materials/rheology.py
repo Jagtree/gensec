@@ -376,15 +376,18 @@ class EC2RheologicalModel(RheologicalModel):
     ----------
     fck : float
         Characteristic cylinder strength at 28 d [MPa].
-    cement_class : {'R', 'N', 'S'}, optional
-        EN 197 cement class.  Default ``'N'``.
-    RH : float, optional
-        Ambient relative humidity [%].  Default 70.
+    cement_class : {'R', 'N', 'S'}
+        EN 197 cement class.  Required (A-6, Phase 44: until then
+        ``'N'`` by default).
+    RH : float
+        Ambient relative humidity [%].  Required (A-6, Phase 44: until
+        then 70 by default).
     A_c, u : float, optional
         Drying geometry [mm², mm].  Usually bound later by the
         container (:meth:`~_GeometryBound.with_geometry`).
-    relaxation_class : {1, 2, 3}, optional
-        EN 1992-1-1 §3.3.2 class.  Default 2 (low relaxation).
+    relaxation_class : {1, 2, 3}
+        EN 1992-1-1 §3.3.2 class.  Required, keyword-only (A-6, Phase
+        44: until then 2 by default).
     rho_1000 : float, optional
         Relaxation loss at 1000 h and 20 °C, at :math:`\mu = 0.7` [%].
         Default: the class value (8.0 / 2.5 / 4.0).
@@ -399,7 +402,8 @@ class EC2RheologicalModel(RheologicalModel):
 
     Examples
     --------
-    >>> m = EC2RheologicalModel(fck=35, cement_class='N', RH=70)
+    >>> m = EC2RheologicalModel(fck=35, cement_class='N', RH=70,
+    ...                         relaxation_class=2)
     >>> m = m.with_geometry(A_c=600 * 1400, u=2 * (600 + 1400))
     >>> round(m.phi(25550.0, 28.0), 3)              # doctest: +SKIP
     1.717
@@ -416,12 +420,9 @@ class EC2RheologicalModel(RheologicalModel):
     #: EN 1992-1-1 §3.3.2(8): the long-term relaxation reference time [h].
     T_RELAX_MAX_HOURS = 500000.0
 
-    #: Slot (Phase 43, R-9): an input document states these; the
-    #: constructor's own defaults serve library callers only.
-    #: ``relaxation_class`` is not in the set: no document of the
-    #: review's suite declares it and its oracles are not edited
-    #: (measured; recorded for ratification).
-    DECLARATIONS_REQUIRED = ("RH", "cement_class")
+    #: Slot (Phase 43, R-9; A-6, Phase 44): an input document states
+    #: these, and the constructor has no default for any of them.
+    DECLARATIONS_REQUIRED = ("RH", "cement_class", "relaxation_class")
 
     #: Slot (Phase 43, R-9): the ageing coefficient EN 1992-1-1 (5.46)
     #: lumps, served for ``chi: lump``.  Moved here from
@@ -440,8 +441,8 @@ class EC2RheologicalModel(RheologicalModel):
         "A_c", "u", "f_pk",
     )
 
-    def __init__(self, fck, cement_class="N", RH=70.0, A_c=None, u=None,
-                 relaxation_class=2, rho_1000=None, name=""):
+    def __init__(self, fck, cement_class, RH, A_c=None, u=None, *,
+                 relaxation_class, rho_1000=None, name=""):
         cc = str(cement_class).upper()
         if cc not in self._ALPHA_CEM:
             raise ValueError(
@@ -675,7 +676,8 @@ class EC2RheologicalModel(RheologicalModel):
 
         Examples
         --------
-        >>> m = EC2RheologicalModel(fck=30, cement_class="N")
+        >>> m = EC2RheologicalModel(fck=30, cement_class="N", RH=70.0,
+        ...                         relaxation_class=2)
         >>> round(m.linearity_limit(28.0), 3)
         13.5
         >>> m.linearity_limit(1.0)               # doctest: +ELLIPSIS

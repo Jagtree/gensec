@@ -42,7 +42,7 @@ jacking → ``PrestressAction`` load (in the demand).
 """
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Optional, Union
 from ..materials.base import Material
 
@@ -80,8 +80,9 @@ class RebarLayer:
         Horizontal coordinate from left edge [mm]. If ``None``,
         defaults to the section centroid x-coordinate (set during
         section assembly). For uniaxial bending this is irrelevant.
-    embedded : bool, optional
-        If ``True`` (default), the fiber is embedded within the bulk
+    embedded : bool
+        Required, keyword-only (A-6, Phase 44: until then ``True`` by
+        default).  If ``True``, the fiber is embedded within the bulk
         material. The integrator will subtract the bulk material
         contribution at this location to avoid double-counting the
         area. Set to ``False`` for external elements (e.g. external
@@ -108,7 +109,9 @@ class RebarLayer:
     As: float = 0.0
     material: Material = None
     x: Optional[float] = None
-    embedded: bool = True
+    # A-6 (Phase 44): declared by every caller; keyword-only so that the
+    # positional order of the fields that follow is unchanged.
+    embedded: bool = field(kw_only=True)
     n_bars: int = 1
     diameter: float = 0.0
     name: Optional[str] = None
@@ -182,19 +185,21 @@ class Tendon:
     x : float, optional
         Horizontal coordinate from the left edge [mm].  If ``None``,
         defaults to the section x-centroid during section assembly.
-    eps_pe : float, optional
+    eps_pe : float
         Effective prestrain referenced to the unstrained-concrete state
-        (tension positive).  Default 0.0.  For a pre-tensioned strand
+        (tension positive).  Required, keyword-only (A-6, Phase 44: until
+        then 0.0 by default); a tendon at zero prestrain states it.  For a pre-tensioned strand
         this is the jacking strain :math:`\sigma_{p0}/E_p` before
         time-dependent losses.
-    embedded : bool, optional
-        If ``True`` (default), the tendon is inside the bulk and the
+    embedded : bool
+        Required, keyword-only (A-6, Phase 44).  If ``True``, the tendon
+        is inside the bulk and the
         integrator subtracts the displaced-bulk stress at its location
         to avoid double-counting the area.  This is the integrator-level
         flag actually consumed by the solver.
-    bonded : bool, optional
+    bonded : bool
         Architectural flag marking the tendon as a strain-compatible
-        **element**.  Default ``True``.  The current phase supports
+        **element**.  Required, keyword-only (A-6, Phase 44).  The current phase supports
         bonded tendons only; ``bonded=False`` (unbonded/external) is a
         *load*, not an element, and must be modeled as a
         ``PrestressAction`` in the demand layer — so it raises here.
@@ -247,7 +252,7 @@ class Tendon:
     >>> from gensec.materials.steel import PrestressingSteel
     >>> ps = PrestressingSteel(f_p01d=1391.3, Ep=195000.0)
     >>> t = Tendon(y=60.0, Ap=150.0, material=ps,
-    ...            eps_pe=1395.0 / 195000.0)
+    ...            eps_pe=1395.0 / 195000.0, embedded=True, bonded=True)
     >>> round(t.eps_pe, 5)
     0.00715
     """
@@ -256,9 +261,10 @@ class Tendon:
     Ap: float = 0.0
     material: Material = None
     x: Optional[float] = None
-    eps_pe: float = 0.0
-    embedded: bool = True
-    bonded: bool = True
+    # A-6 (Phase 44): declared by every caller, keyword-only.
+    eps_pe: float = field(kw_only=True)
+    embedded: bool = field(kw_only=True)
+    bonded: bool = field(kw_only=True)
     parent: Optional[Union[int, str]] = None
     n_strands: int = 1
     area_strand: float = 0.0

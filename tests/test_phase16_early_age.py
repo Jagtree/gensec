@@ -177,7 +177,7 @@ class TestCompressiveMarkerIsUntouched(unittest.TestCase):
     def test_the_provider_still_refuses_the_linearity_limit(self):
         from gensec.materials.base import OutOfDeclaredDomain
         from gensec.materials.rheology import EC2RheologicalModel
-        m = EC2RheologicalModel(fck=30, cement_class="N")
+        m = EC2RheologicalModel(fck=30, cement_class="N", RH=70.0, relaxation_class=2)
         with pytest.raises(OutOfDeclaredDomain):
             m.linearity_limit(1.0)
 

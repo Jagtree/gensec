@@ -14,7 +14,7 @@ sys.path.insert(0, os.path.dirname(__file__)); sys.path.insert(0, os.path.join(o
 import numpy as np, gs, q01_pretension_sls as P
 from gensec.solver.timeline_run import run_sls
 def run(N, M, extra=""):
-    y = P.Y.replace("- {name: G, N_kN: -1.0, Mx_kNm: 0.0}", "- {name: G, N_kN: %r, Mx_kNm: %r}" % (N, M)).replace("decompression: false", "decompression: true" + extra)
+    y = P.Y.replace("- {name: G, N_kN: -1.0, Mx_kNm: 0.0, My_kNm: 0.0}", "- {name: G, N_kN: %r, Mx_kNm: %r, My_kNm: 0.0}" % (N, M)).replace("decompression: false", "decompression: true" + extra)
     rec = run_sls(gs.load(y), n_points=30, biaxial=False)["combinations"][0]
     r = rec.get("result", rec); r = r if "stages" in r else next(iter(r["points"].values()))
     st = r["stages"][-1]

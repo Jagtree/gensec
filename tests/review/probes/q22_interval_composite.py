@@ -22,14 +22,15 @@ section:
       material: c2
       params:
         exterior: [[0, 600], [300, 600], [300, 800], [0, 800]]
+  mesh_method: grid
 losses_models:
-  r1: {provider: ec2, fck: 45.0, cement_class: N, RH: 70.0, chi: lump, relaxation_reduction: 0.8}
-  r2: {provider: ec2, fck: 30.0, cement_class: N, RH: 70.0, chi: lump, relaxation_reduction: 0.8}
+  r1: {provider: ec2, fck: 45.0, cement_class: N, RH: 70.0, chi: lump, relaxation_reduction: 0.8, relaxation_class: 2}
+  r2: {provider: ec2, fck: 30.0, cement_class: N, RH: 70.0, chi: lump, relaxation_reduction: 0.8, relaxation_class: 2}
 zone_rheology:
   base:    {model: r1, age: 60, curing: 3}
   topping: {model: r2, age: 7, curing: 3}
 demands:
-  - {name: G1, N_kN: -900.0, Mx_kNm: -60.0}
+  - {name: G1, N_kN: -900.0, Mx_kNm: -60.0, My_kNm: 0.0}
 construction_history:
   - load:  {demand: G1}
   - cast:  {zone: topping, datum: auto}

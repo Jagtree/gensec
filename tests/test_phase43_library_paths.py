@@ -66,11 +66,11 @@ _COLUMN = textwrap.dedent("""\
       n_fibers_y: 30
       n_fibers_x: 10
       rebars:
-        - {name: B1, x: 50, y: 50, As: 314, material: steel}
-        - {name: B2, x: 250, y: 250, As: 314, material: steel}
+        - {name: B1, x: 50, y: 50, As: 314, material: steel, embedded: true}
+        - {name: B2, x: 250, y: 250, As: 314, material: steel, embedded: true}
     demands:
-      - {name: G, N_kN: -900.0, Mx_kNm: 0.0}
-      - {name: Q, N_kN: -300.0, Mx_kNm: 0.0}
+      - {name: G, N_kN: -900.0, Mx_kNm: 0.0, My_kNm: 0.0}
+      - {name: Q, N_kN: -300.0, Mx_kNm: 0.0, My_kNm: 0.0}
     combinations:
       - name: S
         stages:

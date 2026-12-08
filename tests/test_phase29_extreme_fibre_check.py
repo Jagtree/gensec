@@ -224,8 +224,8 @@ def _reference_section(nfy=NFY):
     steel = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0, eps_su=0.01, works_in_compression=True)
     steel.name = "B450C"
     xr, yr = B / 2.0, H / 2.0
-    rebars = [RebarLayer(y=Y1, As=AS, material=steel, x=xr),
-              RebarLayer(y=Y2, As=AS, material=steel, x=xr)]
+    rebars = [RebarLayer(y=Y1, As=AS, material=steel, x=xr, embedded=True),
+              RebarLayer(y=Y2, As=AS, material=steel, x=xr, embedded=True)]
     section = RectSection(B, H, conc, rebars, n_fibers_y=nfy)
     # Phase 30: fct_eff removed from StressLimits; the service law
     # built for this bench carries it.
@@ -251,10 +251,10 @@ def _prestressed_section():
     ps = PrestressingSteel(f_p01d=1391.3, Ep=DEP, sigma_ud=1391.3, eps_ud=0.02, works_in_compression=True)
     ps.name = "Y1860"
     xr, yr = DB / 2.0, DH / 2.0
-    reb = [RebarLayer(y=DYS1, As=DAS, material=st, x=xr),
-           RebarLayer(y=DYS2, As=DAS, material=st, x=xr)]
+    reb = [RebarLayer(y=DYS1, As=DAS, material=st, x=xr, embedded=True),
+           RebarLayer(y=DYS2, As=DAS, material=st, x=xr, embedded=True)]
     ten = [Tendon(y=DYT, Ap=DAP, material=ps, x=xr,
-                  eps_pe=DEPS_PE, name="T1")]
+                  eps_pe=DEPS_PE, name="T1", embedded=True, bonded=True)]
     return (RectSection(DB, DH, conc, reb, n_fibers_y=DNFY,
                         tendons=ten), xr, yr)
 
@@ -606,4 +606,4 @@ class TestElementChecksKeepASingleAccounting(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-# GENSEC-COMPLETE phase=40 utc=2026-11-02T00:03:45Z sha256=43a72981a9b48e509fc388b20e213fd4e7805d32df654e0d1efacab17bd6ad0f body_lines=608
+# GENSEC-COMPLETE phase=44 utc=2026-12-08T15:14:12Z sha256=0eb405b16f871a23dced31dca2d6ca787c6a8f294c7e9d4e3f28a6b11827c1b7 body_lines=608

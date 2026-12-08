@@ -93,10 +93,10 @@ section:
   n_fibers_y: 100
 
   rebars:
-    - {name: A1, x: 60,  y: 60,  diameter: 20, material: b450c}
-    - {name: A2, x: 340, y: 60,  diameter: 20, material: b450c}
-    - {name: T1, x: 60,  y: 540, diameter: 16, material: b450c}
-    - {name: T2, x: 340, y: 540, diameter: 16, material: b450c}
+    - {name: A1, x: 60,  y: 60,  diameter: 20, material: b450c, embedded: true}
+    - {name: A2, x: 340, y: 60,  diameter: 20, material: b450c, embedded: true}
+    - {name: T1, x: 60,  y: 540, diameter: 16, material: b450c, embedded: true}
+    - {name: T2, x: 340, y: 540, diameter: 16, material: b450c, embedded: true}
 
   tendons:
     # Deviated external tendon, 150 mm below the soffit.

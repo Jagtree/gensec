@@ -808,8 +808,8 @@ class TestReadFromLedger:
             polygon=Polygon([(0, 0), (600, 0), (600, 800), (0, 800)]),
             bulk_material=concrete,
             rebars=[], mesh_size=80,
-            tendons=[Tendon(x=200.0, y=100.0, Ap=750.0, material=steel),
-                     Tendon(x=400.0, y=100.0, Ap=750.0, material=steel)])
+            tendons=[Tendon(x=200.0, y=100.0, Ap=750.0, material=steel, eps_pe=0.0, embedded=True, bonded=True),
+                     Tendon(x=400.0, y=100.0, Ap=750.0, material=steel, eps_pe=0.0, embedded=True, bonded=True)], mesh_method="grid")
         assert [t.name for t in section.tendons] == [None, None], (
             "the fixture must really carry unnamed tendons")
 

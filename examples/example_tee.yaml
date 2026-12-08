@@ -46,10 +46,10 @@ section:
   mesh_size: 15
   mesh_method: grid
   rebars:
-    - {y: 40,  x: 310, As: 314.16, material: steel_1, n_bars: 2, diameter: 20}
-    - {y: 40,  x: 490, As: 314.16, material: steel_1, n_bars: 2, diameter: 20}
-    - {y: 560, x: 250, As: 628.32, material: steel_1, n_bars: 4, diameter: 20}
-    - {y: 560, x: 550, As: 628.32, material: steel_1, n_bars: 4, diameter: 20}
+    - {y: 40,  x: 310, As: 314.16, material: steel_1, n_bars: 2, diameter: 20, embedded: true}
+    - {y: 40,  x: 490, As: 314.16, material: steel_1, n_bars: 2, diameter: 20, embedded: true}
+    - {y: 560, x: 250, As: 628.32, material: steel_1, n_bars: 4, diameter: 20, embedded: true}
+    - {y: 560, x: 550, As: 628.32, material: steel_1, n_bars: 4, diameter: 20, embedded: true}
 
 demands:
   - name: Gravity

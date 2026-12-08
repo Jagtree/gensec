@@ -61,9 +61,9 @@ def test_rebar_misspelt_key(tmp_path):
 def test_rebar_non_positive_area_is_not_replaced(tmp_path):
     # RebarLayer replaces As <= 0 with the area of the diameter: the
     # loader refuses before it can.
-    line = "    - {y: 40,  x: 40,  As: 314.17, material: steel_1}"
+    line = "    - {y: 40,  x: 40,  As: 314.17, material: steel_1, embedded: true}"
     assert line in RC
-    bad = "    - {y: 40,  x: 40,  As: -5, diameter: 20, material: steel_1}"
+    bad = "    - {y: 40,  x: 40,  As: -5, diameter: 20, material: steel_1, embedded: true}"
     assert "must be positive" in _refusal(tmp_path, RC.replace(line, bad, 1))
 
 
@@ -74,14 +74,14 @@ def test_demand_axial_force_is_required(tmp_path):
     assert "'N_kN'" in msg and "'ZZ'" in msg
 
 
-def test_demand_absent_moment_is_still_a_zero(tmp_path):
-    # Phase 39 rule kept (the review oracles rely on it): an omitted
-    # moment component is a zero action.
-    p = tmp_path / "doc.yaml"
-    p.write_text(RC.replace("demands:\n", "demands:\n  - {name: ZZ, "
-                            "N_kN: -10.0}\n", 1), encoding="utf-8")
-    zz = [d for d in load_yaml(str(p))["demands"] if d["name"] == "ZZ"][0]
-    assert (zz["N"], zz["Mx"], zz["My"]) == (-10e3, 0.0, 0.0)
+def test_demand_absent_moment_is_refused(tmp_path):
+    # Phase 44, A-6: the Phase 39 rule (an omitted moment component is a
+    # zero action) is gone; the omission is refused by name.  The rule
+    # this test used to assert is the debt the user ratified for closure
+    # on 2026-12-07.
+    msg = _refusal(tmp_path, RC.replace("demands:\n", "demands:\n  - {name: "
+                                        "ZZ, N_kN: -10.0}\n", 1))
+    assert "'Mx_kNm'" in msg and "'ZZ'" in msg
 
 
 def test_inline_envelope_member_axial_force_is_required(tmp_path):
@@ -93,15 +93,15 @@ def test_inline_envelope_member_axial_force_is_required(tmp_path):
 # --- I-4 (R-31): impossible geometry and malformed documents ----------
 
 def test_bar_outside_the_outline_is_refused(tmp_path):
-    line = "    - {y: 40,  x: 40,  As: 314.17, material: steel_1}"
+    line = "    - {y: 40,  x: 40,  As: 314.17, material: steel_1, embedded: true}"
     assert line in RC
-    out = "    - {y: 9000,  x: 40,  As: 314.17, material: steel_1}"
+    out = "    - {y: 9000,  x: 40,  As: 314.17, material: steel_1, embedded: true}"
     assert "outside the section outline" in _refusal(
         tmp_path, RC.replace(line, out, 1))
 
 
 def test_bar_outside_declared_not_embedded_loads(tmp_path):
-    line = "    - {y: 40,  x: 40,  As: 314.17, material: steel_1}"
+    line = "    - {y: 40,  x: 40,  As: 314.17, material: steel_1, embedded: true}"
     out = ("    - {y: 9000,  x: 40,  As: 314.17, material: steel_1, "
            "embedded: false}")
     p = tmp_path / "doc.yaml"

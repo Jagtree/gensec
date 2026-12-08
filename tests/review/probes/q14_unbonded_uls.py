@@ -24,7 +24,7 @@ section:
   tendons:
     - {name: U1, y: 150, x: 150, Ap: 1000, material: strand, eps_pe: 0.005, bonded: %(bonded)s, embedded: true}
 demands:
-  - {name: D, N_kN: -100.0, Mx_kNm: 0.0}
+  - {name: D, N_kN: -100.0, Mx_kNm: 0.0, My_kNm: 0.0}
 """
 for bonded in ("false", "true"):
     try:

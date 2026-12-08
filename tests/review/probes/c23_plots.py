@@ -32,7 +32,7 @@ case(P, "colour scale with under 5 % positive range: Blues_r up to 0", lambda: P
 case(P, "colour scale with under 5 % negative range: Reds from 0", lambda: PL._make_color_norm_and_cmap(np.array([-1.0, 50.0, 100.0]))[1], ("eq", "Reds", 0))
 fr = sv.get_fiber_results(-5e-4, -6e-6, 0.0)
 case(P, "_draw_field_panel of the strain field (bulk and bars, in permil)", lambda: fig_ok(lambda: PL._draw_field_panel(plt.subplots()[1], sec, fr, field="eps") or True), lambda r: r is True)
-col = {"N_kN": [0.0, 1.0, 2.0], "M_kNm": [0.0, 1.0, 2.0], "N": [0.0, 1e3, 2e3], "M": [0.0, 1e6, 2e6]}
+col = {"N_kN": [0.0, 1.0, 2.0], "M_kNm": [0.0, 1.0, 2.0], "N": [0.0, 1e3, 2e3], "M": [0.0, 1e6, 2e6], "My_kNm": 0.0}
 case(P, "plot_nm_diagram of collinear points: hull fails, points plotted without hull", lambda: fig_ok(lambda: PL.plot_nm_diagram(col)), lambda r: r is True)
 case(P, "plot_mx_my_diagram of collinear points: hull fails, contour plotted as given", lambda: fig_ok(lambda: PL.plot_mx_my_diagram({"Mx_kNm": [0.0, 1.0, 2.0], "My_kNm": [0.0, 1.0, 2.0], "Mx": [0, 1e6, 2e6], "My": [0, 1e6, 2e6], "N_fixed_kN": 0.0, "N_fixed": 0.0})), lambda r: r is True)
 mc = ctx["nm_gen"].generate_moment_curvature(0.0, n_chi=8)

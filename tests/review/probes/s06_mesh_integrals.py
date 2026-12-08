@@ -21,7 +21,7 @@ section:
   mesh_size: 10
   mesh_method: {method}
 demands:
-  - {{name: D, N_kN: -10.0, Mx_kNm: 0.0}}
+  - {{name: D, N_kN: -10.0, Mx_kNm: 0.0, My_kNm: 0.0}}
 """
         try:
             sec = gs.load(y)["section"]

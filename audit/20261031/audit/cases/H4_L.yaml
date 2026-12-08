@@ -9,3 +9,4 @@ section:
     exterior: [[0,0],[300,0],[300,150],[100,150],[100,500],[0,500]]
   bulk_material: c
   mesh_size: 10
+  mesh_method: grid

@@ -14,11 +14,12 @@ section:
   shape: tee
   params: {{bf: 600, hf: 100, bw: 200, hw: 400}}
   bulk_material: conc
+  mesh_method: grid
 {extra}  rebars:
-    - {{name: A1, x: 250, y: 50, diameter: 25, material: steel}}
-    - {{name: A2, x: 350, y: 50, diameter: 25, material: steel}}
+    - {{name: A1, x: 250, y: 50, diameter: 25, material: steel, embedded: true}}
+    - {{name: A2, x: 350, y: 50, diameter: 25, material: steel, embedded: true}}
 demands:
-  - {{name: D, N_kN: 0.0, Mx_kNm: -100.0}}
+  - {{name: D, N_kN: 0.0, Mx_kNm: -100.0, My_kNm: 0.0}}
 """
 for lab, extra in (("no mesh keys", ""), ("mesh_size: 10", "  mesh_size: 10\n"), ("mesh_size: 50", "  mesh_size: 50\n"), ("mesh_size: 100", "  mesh_size: 100\n")):
     try:

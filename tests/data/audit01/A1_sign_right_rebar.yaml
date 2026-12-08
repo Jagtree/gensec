@@ -13,11 +13,12 @@ section:
   bulk_material: c
   mesh_size: 5
   rebars:
-    - {x: 360, y: 200, As: 2000.0, material: s}
+    - {x: 360, y: 200, As: 2000.0, material: s, embedded: true}
+  mesh_method: grid
 demands:
   - {name: My_pos, N_kN: 0, Mx_kNm: 0, My_kNm: 150}
   - {name: My_neg, N_kN: 0, Mx_kNm: 0, My_kNm: -150}
-  - {name: My_only_key, N_kN: 0, My_kNm: 150}
+  - {name: My_only_key, N_kN: 0, My_kNm: 150, Mx_kNm: 0.0}
 output:
   eta_norm: true
   eta_2D: true

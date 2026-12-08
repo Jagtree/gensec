@@ -108,14 +108,14 @@ def _shared_material_section(named_elements=True):
     st = _steel()
     reb = [
         RebarLayer(y=50.0, As=628.0, material=st, x=150.0,
-                   name="A1" if named_elements else None),
+                   name="A1" if named_elements else None, embedded=True),
         RebarLayer(y=550.0, As=402.0, material=st, x=150.0,
-                   name="A2" if named_elements else None),
+                   name="A2" if named_elements else None, embedded=True),
     ]
     sec = GenericSection(
         polygon=_outline(), bulk_material=conc, rebars=reb,
         mesh_size=25.0,
-        bulk_materials=[(_topping(), conc, "topping")],
+        bulk_materials=[(_topping(), conc, "topping")], mesh_method="grid",
     )
     return sec, conc, st
 
@@ -134,12 +134,12 @@ def _distinct_material_section():
     c1 = Concrete(fck=45.0, gamma_c=1.5, long_term_reduction_factor=0.85, n_parabola=2.0, eps_c2=-0.002, eps_cu2=-0.0035, fct=0.0, Ec=0.0)
     c1.name = "C45 topping"
     st = _steel()
-    reb = [RebarLayer(y=50.0, As=628.0, material=st, x=150.0, name="A1"),
-           RebarLayer(y=550.0, As=402.0, material=st, x=150.0, name="A2")]
+    reb = [RebarLayer(y=50.0, As=628.0, material=st, x=150.0, name="A1", embedded=True),
+           RebarLayer(y=550.0, As=402.0, material=st, x=150.0, name="A2", embedded=True)]
     sec = GenericSection(
         polygon=_outline(), bulk_material=c0, rebars=reb,
         mesh_size=25.0,
-        bulk_materials=[(_topping(), c1, "topping")],
+        bulk_materials=[(_topping(), c1, "topping")], mesh_method="grid",
     )
     return sec, c0, c1, st
 
@@ -161,12 +161,12 @@ def _tendon_section():
     return GenericSection(
         polygon=_outline(), bulk_material=conc,
         rebars=[RebarLayer(y=50.0, As=628.0, material=st, x=150.0,
-                           name="A1"),
+                           name="A1", embedded=True),
                 RebarLayer(y=550.0, As=402.0, material=st, x=150.0,
-                           name="A2")],
+                           name="A2", embedded=True)],
         tendons=[Tendon(y=100.0, Ap=1500.0, material=ps, x=150.0,
-                        eps_pe=0.006, name="P1")],
-        mesh_size=25.0,
+                        eps_pe=0.006, name="P1", embedded=True, bonded=True)],
+        mesh_size=25.0, mesh_method="grid",
     )
 
 

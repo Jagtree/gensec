@@ -222,24 +222,24 @@ section:
   #             eps_override) instead of the union index.  Names
   #             must be unique across the rebars+tendons union set.
   rebars:
-    - {y: 445,    x: 70.1,   diameter: 30, material: B450C, name: N1}
-    - {y: 70.1,   x: 445,    diameter: 30, material: B450C, name: E1}
-    - {y: 331.2,  x: 176.4,  diameter: 26, material: B450C}
-    - {y: 186.8,  x: 328.3,  diameter: 26, material: B450C}
-    - {y: 186.8,  x: -328.3, diameter: 26, material: B450C}
-    - {y: 331.2,  x: -176.4, diameter: 26, material: B450C}
-    - {y: 70.1,   x: -445,   diameter: 30, material: B450C}
-    - {y: 445,    x: -70.1,  diameter: 30, material: B450C}
-    - {y: -445,   x: -70.1,  diameter: 30, material: B450C}
-    - {y: -70.1,  x: -445,   diameter: 30, material: B450C}
-    - {y: -331.2, x: -176.4, diameter: 26, material: B450C}
-    - {y: -186.8, x: -328.3, diameter: 26, material: B450C}
-    - {y: -186.8, x: 328.3,  diameter: 26, material: B450C}
-    - {y: -331.2, x: 176.4,  diameter: 26, material: B450C}
-    - {y: -70.1,  x: 445,    diameter: 30, material: B450C}
-    - {y: -445,   x: 70.1,   diameter: 30, material: B450C}
+    - {y: 445,    x: 70.1,   diameter: 30, material: B450C, name: N1, embedded: true}
+    - {y: 70.1,   x: 445,    diameter: 30, material: B450C, name: E1, embedded: true}
+    - {y: 331.2,  x: 176.4,  diameter: 26, material: B450C, embedded: true}
+    - {y: 186.8,  x: 328.3,  diameter: 26, material: B450C, embedded: true}
+    - {y: 186.8,  x: -328.3, diameter: 26, material: B450C, embedded: true}
+    - {y: 331.2,  x: -176.4, diameter: 26, material: B450C, embedded: true}
+    - {y: 70.1,   x: -445,   diameter: 30, material: B450C, embedded: true}
+    - {y: 445,    x: -70.1,  diameter: 30, material: B450C, embedded: true}
+    - {y: -445,   x: -70.1,  diameter: 30, material: B450C, embedded: true}
+    - {y: -70.1,  x: -445,   diameter: 30, material: B450C, embedded: true}
+    - {y: -331.2, x: -176.4, diameter: 26, material: B450C, embedded: true}
+    - {y: -186.8, x: -328.3, diameter: 26, material: B450C, embedded: true}
+    - {y: -186.8, x: 328.3,  diameter: 26, material: B450C, embedded: true}
+    - {y: -331.2, x: 176.4,  diameter: 26, material: B450C, embedded: true}
+    - {y: -70.1,  x: 445,    diameter: 30, material: B450C, embedded: true}
+    - {y: -445,   x: 70.1,   diameter: 30, material: B450C, embedded: true}
     # n_bars demo: 3 phi 16 lumped in one layer (As computed):
-    # - {y: 0, x: 0, diameter: 16, n_bars: 3, material: B450C}
+    # - {y: 0, x: 0, diameter: 16, n_bars: 3, material: B450C, embedded: true}
 
   # --- Tendons (BONDED prestress elements, Phase 1) -------------------
   # A Tendon is a strain-compatible section element: it enters the
@@ -524,4 +524,4 @@ output:
   # -- API-session knobs (consumed by the api/server layer) --
   # n_points: 400              # uniaxial N-M resolution of the session
   # n_angles_3d_surface: 72    # lazy 3-D surface resolution
-# GENSEC-COMPLETE phase=40 utc=2026-11-02T00:03:45Z sha256=ff7fb6ce58e25ab56377d0b783ec2afde41c9212bb2667abd81e4fba9a8878eb body_lines=526
+# GENSEC-COMPLETE phase=44 utc=2026-12-08T15:14:12Z sha256=816eb57c81fa5913ea4dcb5161d1e735820ed461a12c675c2f3ff21823fa28e7 body_lines=526

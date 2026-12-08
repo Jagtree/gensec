@@ -14,7 +14,7 @@ from gensec.solver import FiberSolver
 def Y(dem):
     y = V.Y.replace("  B: 300\n  H: 500\n", "  B: 10\n  H: 500\n").replace("  n_fibers_y: 100\n  n_fibers_x: 60\n", "  n_fibers_y: 100\n")
     a = y.index("  rebars:"); b = y.index("demands:")
-    y = y[:a] + "  rebars:\n    - {name: A1, x: 5, y: 50, As: 100.0, material: steel}\n    - {name: B1, x: 5, y: 450, As: 100.0, material: steel}\n" + y[b:]
+    y = y[:a] + "  rebars:\n    - {name: A1, x: 5, y: 50, As: 100.0, material: steel, embedded: true}\n    - {name: B1, x: 5, y: 450, As: 100.0, material: steel, embedded: true}\n" + y[b:]
     a = y.index("demands:"); b = y.index("output:")
     y = y[:a] + "demands:\n" + "".join(f"  - {{name: {n}, N_kN: {N}, Mx_kNm: {mx}, My_kNm: {my}}}\n" for n, N, mx, my in dem) + y[b:]
     return y.replace("generate_mx_my: true", "generate_mx_my: false").replace("generate_3d_surface: true", "generate_3d_surface: false").replace("generate_moment_curvature: true", "generate_moment_curvature: false")

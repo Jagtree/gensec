@@ -22,7 +22,7 @@ section:
   rebars:
     - {{name: A1, x: 150, y: 50, As: 2000.0, material: steel, embedded: {emb}}}
 demands:
-  - {{name: D, N_kN: -100.0, Mx_kNm: 0.0}}
+  - {{name: D, N_kN: -100.0, Mx_kNm: 0.0, My_kNm: 0.0}}
 """
 def get(p, *names):
     for n in names:

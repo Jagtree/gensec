@@ -26,14 +26,14 @@ section:
   n_fibers_y: 60
   n_fibers_x: 1
   rebars:
-    - {y: 50, x: 50, As: 314.1592653589793, material: s}
-    - {y: 50, x: 200, As: 314.1592653589793, material: s}
-    - {y: 50, x: 350, As: 314.1592653589793, material: s}
-    - {y: 300, x: 50, As: 314.1592653589793, material: s}
-    - {y: 300, x: 350, As: 314.1592653589793, material: s}
-    - {y: 550, x: 50, As: 314.1592653589793, material: s}
-    - {y: 550, x: 200, As: 314.1592653589793, material: s}
-    - {y: 550, x: 350, As: 314.1592653589793, material: s}
+    - {y: 50, x: 50, As: 314.1592653589793, material: s, embedded: true}
+    - {y: 50, x: 200, As: 314.1592653589793, material: s, embedded: true}
+    - {y: 50, x: 350, As: 314.1592653589793, material: s, embedded: true}
+    - {y: 300, x: 50, As: 314.1592653589793, material: s, embedded: true}
+    - {y: 300, x: 350, As: 314.1592653589793, material: s, embedded: true}
+    - {y: 550, x: 50, As: 314.1592653589793, material: s, embedded: true}
+    - {y: 550, x: 200, As: 314.1592653589793, material: s, embedded: true}
+    - {y: 550, x: 350, As: 314.1592653589793, material: s, embedded: true}
 demands:
   - {name: Mx_only, N_kN: -1000.0, Mx_kNm: 100.0, My_kNm: 0.0}
   - {name: My_huge, N_kN: -1000.0, Mx_kNm: 100.0, My_kNm: 2000.0}

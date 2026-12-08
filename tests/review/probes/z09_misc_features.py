@@ -31,13 +31,13 @@ if __name__ == "__main__":
         nm = NMDiagram(sv).generate(n_points=60); N = np.asarray(nm["N"], float)
         print(f"(1) {lab}: N(plane 0) = {n0:.2f} kN | N(plane +5e-4) = {n1:.2f} kN | domain N in [{np.nanmin(N)/1e3:.1f}, {np.nanmax(N)/1e3:.1f}] kN")
     print("    hand with b = -5e-4: -1115.63 ; 0.00 ; N_min = -2550.0")
-    y2 = V13.Y(5.858e-4, -100.0, 0.0).replace("demands:", "  rebars:\n    - {name: R1, x: 150, y: 450, As: 500.0, material: steel, parent: base}\n    - {name: R2, x: 150, y: 450, As: 500.0, material: steel}\ndemands:").replace("materials:\n", "materials:\n  steel: {type: steel, fyk: 500.0, gamma_s: 1.15, Es: 200000.0, k_hardening: 1.0, eps_su: 0.01, works_in_compression: true}\n")
+    y2 = V13.Y(5.858e-4, -100.0, 0.0).replace("demands:", "  rebars:\n    - {name: R1, x: 150, y: 450, As: 500.0, material: steel, parent: base, embedded: true}\n    - {name: R2, x: 150, y: 450, As: 500.0, material: steel, embedded: true}\ndemands:").replace("materials:\n", "materials:\n  steel: {type: steel, fyk: 500.0, gamma_s: 1.15, Es: 200000.0, k_hardening: 1.0, eps_su: 0.01, works_in_compression: true}\n")
     d2 = T(gs.load, y2)
     if isinstance(d2, str): print("(2)", d2)
     else:
         sec = d2["section"]; print("(2) zone names", sec.zone_names, "| zone_index('topping')", T(sec.zone_index, "topping"), "| zone_index(1)", T(sec.zone_index, 1), "| zone_index(7)", T(sec.zone_index, 7), "| n_zones", sec.n_zones,
               "| rebar parents (R1 declared base at y = 450 inside the topping; R2 geometric):", T(lambda: np.asarray(getattr(sec, "mat_indices_rebar", getattr(sec, "rebar_parents", None))).tolist()), "| material of fibre 0:", T(lambda: type(sec.get_material_for_fiber(0)).__name__))
-    y3 = plain("").replace("  B: 300\n  H: 500\n", "  shape: custom\n  params: {exterior: [[0, 0], [300, 0], [300, 200], [0, 200]], parts: [[[0, 300], [300, 300], [300, 500], [0, 500]]]}\n  mesh_size: 10\n").replace("  n_fibers_y: 100\n  n_fibers_x: 60\n", "")
+    y3 = plain("").replace("  B: 300\n  H: 500\n", "  shape: custom\n  params: {exterior: [[0, 0], [300, 0], [300, 200], [0, 200]], parts: [[[0, 300], [300, 300], [300, 500], [0, 500]]]}\n  mesh_size: 10\n  mesh_method: grid\n").replace("  n_fibers_y: 100\n  n_fibers_x: 60\n", "")
     d3 = T(gs.load, y3); print("(3) two disjoint parts via an unknown key 'parts':", d3 if isinstance(d3, str) else f"loaded, area {d3['section'].polygon.area:.0f} mm2")
     from shapely.geometry import box, MultiPolygon
     from gensec.geometry.geometry import GenericSection

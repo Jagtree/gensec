@@ -20,8 +20,8 @@ def engine_2d():
     s = Steel(fyk=450.0, gamma_s=1.15, Es=200000.0, k_hardening=1.0,
               eps_su=0.01, works_in_compression=True)
     sec = RectSection(B=300, H=600, bulk_material=c,
-                      rebars=[RebarLayer(y=40, As=942.5, material=s),
-                              RebarLayer(y=560, As=942.5, material=s)],
+                      rebars=[RebarLayer(y=40, As=942.5, material=s, embedded=True),
+                              RebarLayer(y=560, As=942.5, material=s, embedded=True)],
                       n_fibers_y=120, n_fibers_x=1)
     nm = NMDiagram(FiberSolver(sec))
     dom = nm.generate(200)

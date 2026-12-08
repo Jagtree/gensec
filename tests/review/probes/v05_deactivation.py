@@ -21,13 +21,13 @@ section:
   bulk_material: conc
   n_fibers_y: 60
   rebars:
-    - {name: A1, x: 50,  y: 50,  diameter: 20, material: steel}
-    - {name: A2, x: 250, y: 50,  diameter: 20, material: steel}
-    - {name: A3, x: 50,  y: 250, diameter: 20, material: steel}
-    - {name: A4, x: 250, y: 250, diameter: 20, material: steel}
+    - {name: A1, x: 50,  y: 50,  diameter: 20, material: steel, embedded: true}
+    - {name: A2, x: 250, y: 50,  diameter: 20, material: steel, embedded: true}
+    - {name: A3, x: 50,  y: 250, diameter: 20, material: steel, embedded: true}
+    - {name: A4, x: 250, y: 250, diameter: 20, material: steel, embedded: true}
 demands:
-  - {name: G, N_kN: -900.0, Mx_kNm: 0.0}
-  - {name: Q, N_kN: -300.0, Mx_kNm: 0.0}
+  - {name: G, N_kN: -900.0, Mx_kNm: 0.0, My_kNm: 0.0}
+  - {name: Q, N_kN: -300.0, Mx_kNm: 0.0, My_kNm: 0.0}
 combinations:
   - name: S
     stages:

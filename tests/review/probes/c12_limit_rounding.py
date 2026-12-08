@@ -62,7 +62,7 @@ for lab, y in (("s03 RC 300x500, 4 phi 20", S.Y), ("v16 reinforced", V.Y), ("300
     print(f"   {lab:42s}: planes {e0.size:6d} | element above eps_max: {int(bad.sum()):5d} | exact (0,0,0) points: {int(zero.sum()):4d} | of those planes, outside the hull of the others: {int((out > 1e-6).sum())} (max {out.max() if out.size else 0:.3g} kN/kNm)")
 print("2. over-prestressed section, demands (N kN, Mx kNm)")
 dem = [(0, 0), (-200, 0), (-200, -50), (-200, 50)]
-yd = Yover.replace("  - {name: G, N_kN: -1.0, Mx_kNm: 0.0}", "\n".join(f"  - {{name: D{i}, N_kN: {n}, Mx_kNm: {m}}}" for i, (n, m) in enumerate(dem)))
+yd = Yover.replace("  - {name: G, N_kN: -1.0, Mx_kNm: 0.0, My_kNm: 0.0}", "\n".join(f"  - {{name: D{i}, N_kN: {n}, Mx_kNm: {m}, My_kNm: 0.0}}" for i, (n, m) in enumerate(dem)))
 with contextlib.redirect_stdout(io.StringIO()):
     res, ctx = gs.verify(yd, n_points=40)
 sv = ctx["nm_gen"].solver

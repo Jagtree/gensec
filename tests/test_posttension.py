@@ -119,7 +119,7 @@ def _section(tendon_ys, x=None):
     bulk = LinearElastic(EC)
     ps = LinearElastic(EP)
     tendons = [Tendon(y=float(yt), x=float(x), material=ps, Ap=AP,
-                      eps_pe=0.0)
+                      eps_pe=0.0, embedded=True, bonded=True)
                for yt in tendon_ys]
     return RectSection(B=B, H=H, bulk_material=bulk, rebars=[],
                        n_fibers_y=N_Y, tendons=tendons)

@@ -142,7 +142,7 @@ def _reference_E(material):
     """
     from gensec.materials.rheology import EC2RheologicalModel
     return EC2RheologicalModel(fck=float(material.fck),
-                               cement_class="N").E_c(28.0)
+                               cement_class="N", RH=70.0, relaxation_class=2).E_c(28.0)
 
 
 def _service_bundle(section, state):

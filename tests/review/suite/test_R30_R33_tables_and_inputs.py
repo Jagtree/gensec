@@ -51,8 +51,9 @@ section:
   shape: tee
   params: {bf: 600, hf: 100, bw: 200, hw: 400}
   bulk_material: conc
+  mesh_method: grid
 demands:
-  - {name: D, N_kN: -10.0, Mx_kNm: 0.0}
+  - {name: D, N_kN: -10.0, Mx_kNm: 0.0, My_kNm: 0.0}
 """
     with pytest.raises(Exception):
         gs.load(y)

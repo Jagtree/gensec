@@ -135,34 +135,34 @@ def _doc(sls_block=None, *, second=True):
             }],
             "rebars": [
                 {"name": "A1", "x": 60, "y": 60, "diameter": 26,
-                 "material": "steel"},
+                 "material": "steel", "embedded": True},
                 {"name": "A2", "x": 540, "y": 60, "diameter": 26,
-                 "material": "steel"},
+                 "material": "steel", "embedded": True},
                 {"name": "T1", "x": 60, "y": 1340, "diameter": 16,
-                 "material": "steel"},
+                 "material": "steel", "embedded": True},
                 {"name": "T2", "x": 540, "y": 1340, "diameter": 16,
-                 "material": "steel"},
-            ],
+                 "material": "steel", "embedded": True},
+            ], "mesh_method": "grid",
         },
         "losses_models": {
             "rheo_precast": {"provider": "ec2", "fck": 45.0,
                              "cement_class": "N", "RH": 70.0,
                              # Phase 43 I-2: declared, the former defaults.
-                             "chi": "lump", "relaxation_reduction": 0.8},
+                             "chi": "lump", "relaxation_reduction": 0.8, "relaxation_class": 2},
             "rheo_topping": {"provider": "ec2", "fck": 30.0,
                              "cement_class": "N", "RH": 70.0,
                              # Phase 43 I-2: declared, the former defaults.
-                             "chi": "lump", "relaxation_reduction": 0.8},
+                             "chi": "lump", "relaxation_reduction": 0.8, "relaxation_class": 2},
         },
         "zone_rheology": {
             "base": {"model": "rheo_precast", "age": 28, "curing": 3},
             "topping": {"model": "rheo_topping", "age": 0, "curing": 3},
         },
         "demands": [
-            {"name": "G1", "N_kN": -300, "Mx_kNm": -220},
+            {"name": "G1", "N_kN": -300, "Mx_kNm": -220, "My_kNm": 0.0},
             # Phase 43 I-1: N_kN is declared (was an implicit zero).
-            {"name": "G2", "N_kN": 0.0, "Mx_kNm": -180},
-            {"name": "Q", "N_kN": 0.0, "Mx_kNm": -260},
+            {"name": "G2", "N_kN": 0.0, "Mx_kNm": -180, "My_kNm": 0.0},
+            {"name": "Q", "N_kN": 0.0, "Mx_kNm": -260, "My_kNm": 0.0},
         ],
         "construction_history": [
             {"load": {"demand": "G1"}},
@@ -563,4 +563,4 @@ def test_no_distributed_example_declares_an_sls_block():
     assert sorted(set(declaring)) == ["section_trave_getto2.yaml",
                                       "section_trave_getto3.yaml"], declaring
     assert len(declaring) == 40, len(declaring)
-# GENSEC-COMPLETE phase=43 utc=2026-12-07T19:22:11Z sha256=95f1b4930d2a884d448ae1797070ecf81ec25dfb36fb8181b4d4f18b06c45933 body_lines=565
+# GENSEC-COMPLETE phase=44 utc=2026-12-08T15:14:12Z sha256=7e3c04ecbb194ee9089d5e35a09a5d31d4fbd9db01143385664bce647549bd2b body_lines=565

@@ -16,7 +16,7 @@ STR_C = "  strand: {type: prestressing_steel_ec2, class: Y1860S7, ls: F, diagram
 STR_N = "  strand: {type: prestressing_steel_ec2, f_p01k: 1600.0, f_pk: 1860.0, eps_uk: 0.035, Ep: 195000.0, ls: F, diagram: inclined, NA: EC2, eps_ud_factor: 0.9, works_in_compression: false}\n"
 def Y(strand, tendon, stage2, eps_pe="0.0"):
     y = V.Y.replace("  steel:", strand + "  steel:")
-    y = y.replace("demands:", f"  tendons:\n    - {{name: T1, x: 150, y: 100, {tendon}, material: strand, eps_pe: {eps_pe}, bonded: true}}\ndemands:")
+    y = y.replace("demands:", f"  tendons:\n    - {{name: T1, x: 150, y: 100, {tendon}, material: strand, eps_pe: {eps_pe}, bonded: true, embedded: true}}\ndemands:")
     y = y.replace("  - {name: D1, N_kN: -800.0, Mx_kNm: -150.0, My_kNm: 40.0}\n  - {name: D2, N_kN: 200.0, Mx_kNm: -60.0, My_kNm: 0.0}", "  - {name: G, N_kN: -300.0, Mx_kNm: -60.0, My_kNm: 0.0}")
     y = y[:y.index("output:")] + f"""combinations:
   - name: S

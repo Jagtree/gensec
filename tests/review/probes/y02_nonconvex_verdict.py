@@ -20,7 +20,7 @@ def gaps(n_points=200):
             if att is not None: rows.append((Nq, side, hm, att, hm - att))
     return rows, float(np.abs(M).max())
 def verdict(Nq, Mq):
-    d = yaml.safe_load(open(SRC)); d["demands"] = [{"name": "T", "N_kN": float(Nq / 1e3), "Mx_kNm": float(Mq / 1e6)}]
+    d = yaml.safe_load(open(SRC)); d["demands"] = [{"name": "T", "N_kN": float(Nq / 1e3), "Mx_kNm": float(Mq / 1e6), "My_kNm": 0.0}]
     for k in ("combinations", "envelopes", "construction_history"): d.pop(k, None)
     d.setdefault("output", {}).update({"generate_mx_my": False, "generate_3d_surface": False, "generate_moment_curvature": False})
     out, js, names, dd = gs.run_cli(yaml.safe_dump(d), extra=("--n-points", "200"))

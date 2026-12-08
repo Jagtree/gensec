@@ -41,9 +41,9 @@ _HEAD = textwrap.dedent("""\
       n_fibers_y: 40
       tendons:
         - {name: P1, y: 150, x: 150, Ap: 1000, material: strand,
-           eps_pe: %(eps_pe)s, bonded: true}
+           eps_pe: %(eps_pe)s, bonded: true, embedded: true}
     demands:
-      - {name: G, N_kN: -1.0, Mx_kNm: 0.0}
+      - {name: G, N_kN: -1.0, Mx_kNm: 0.0, My_kNm: 0.0}
     """)
 
 _GROUT = textwrap.dedent("""\

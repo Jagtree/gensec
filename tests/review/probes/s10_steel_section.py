@@ -20,8 +20,9 @@ section:
   params: {params}
   bulk_material: plate
   mesh_size: {mesh}
+  mesh_method: grid
 demands:
-  - {{name: D, N_kN: 0.0, Mx_kNm: 1.0}}
+  - {{name: D, N_kN: 0.0, Mx_kNm: 1.0, My_kNm: 0.0}}
 """
 def ref_I(N):
     # rigid-plastic: stress +/- fy about a plastic neutral axis at depth y0; strips of the I section

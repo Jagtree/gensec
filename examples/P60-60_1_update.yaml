@@ -43,18 +43,18 @@ section:
   n_fibers_y: 40
   n_fibers_x: 40
   rebars:
-    - {x: 60,  y: 60,  As: 531, material: B450C, n_bars: 1, diameter: 26}
-    - {x: 60,  y: 200, As: 380, material: B450C, n_bars: 1, diameter: 22}
-    - {x: 60,  y: 400, As: 380, material: B450C, n_bars: 1, diameter: 22}
-    - {x: 60,  y: 540, As: 531, material: B450C, n_bars: 1, diameter: 26}
-    - {x: 200, y: 60,  As: 380, material: B450C, n_bars: 1, diameter: 22}
-    - {x: 200, y: 540, As: 380, material: B450C, n_bars: 1, diameter: 22}
-    - {x: 400, y: 60,  As: 380, material: B450C, n_bars: 1, diameter: 22}
-    - {x: 400, y: 540, As: 380, material: B450C, n_bars: 1, diameter: 22}
-    - {x: 540, y: 60,  As: 531, material: B450C, n_bars: 1, diameter: 26}
-    - {x: 540, y: 200, As: 380, material: B450C, n_bars: 1, diameter: 22}
-    - {x: 540, y: 400, As: 380, material: B450C, n_bars: 1, diameter: 22}
-    - {x: 540, y: 540, As: 531, material: B450C, n_bars: 1, diameter: 26}
+    - {x: 60,  y: 60,  As: 531, material: B450C, n_bars: 1, diameter: 26, embedded: true}
+    - {x: 60,  y: 200, As: 380, material: B450C, n_bars: 1, diameter: 22, embedded: true}
+    - {x: 60,  y: 400, As: 380, material: B450C, n_bars: 1, diameter: 22, embedded: true}
+    - {x: 60,  y: 540, As: 531, material: B450C, n_bars: 1, diameter: 26, embedded: true}
+    - {x: 200, y: 60,  As: 380, material: B450C, n_bars: 1, diameter: 22, embedded: true}
+    - {x: 200, y: 540, As: 380, material: B450C, n_bars: 1, diameter: 22, embedded: true}
+    - {x: 400, y: 60,  As: 380, material: B450C, n_bars: 1, diameter: 22, embedded: true}
+    - {x: 400, y: 540, As: 380, material: B450C, n_bars: 1, diameter: 22, embedded: true}
+    - {x: 540, y: 60,  As: 531, material: B450C, n_bars: 1, diameter: 26, embedded: true}
+    - {x: 540, y: 200, As: 380, material: B450C, n_bars: 1, diameter: 22, embedded: true}
+    - {x: 540, y: 400, As: 380, material: B450C, n_bars: 1, diameter: 22, embedded: true}
+    - {x: 540, y: 540, As: 531, material: B450C, n_bars: 1, diameter: 26, embedded: true}
 
 demands:
   - name: 1

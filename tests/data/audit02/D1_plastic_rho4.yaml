@@ -38,10 +38,13 @@ section:
     y: 50
     As: 3000.0
     material: s
+    embedded: true
   - x: 150
     y: 450
     As: 3000.0
     material: s
+    embedded: true
+  mesh_method: grid
 demands:
 - name: d1
   N_kN: -1000

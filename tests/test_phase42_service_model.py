@@ -30,12 +30,12 @@ _DOC = textwrap.dedent("""\
       bulk_material: conc
       n_fibers_y: 250
       rebars:
-        - {name: A1, x: 50,  y: 50, diameter: 20, material: steel}
-        - {name: A2, x: 117, y: 50, diameter: 20, material: steel}
-        - {name: A3, x: 183, y: 50, diameter: 20, material: steel}
-        - {name: A4, x: 250, y: 50, diameter: 20, material: steel}
+        - {name: A1, x: 50,  y: 50, diameter: 20, material: steel, embedded: true}
+        - {name: A2, x: 117, y: 50, diameter: 20, material: steel, embedded: true}
+        - {name: A3, x: 183, y: 50, diameter: 20, material: steel, embedded: true}
+        - {name: A4, x: 250, y: 50, diameter: 20, material: steel, embedded: true}
     demands:
-      - {name: G, N_kN: 0.0, Mx_kNm: -100.0}
+      - {name: G, N_kN: 0.0, Mx_kNm: -100.0, My_kNm: 0.0}
     combinations:
       - name: S
         components: [{ref: G, factor: 1.0}]
