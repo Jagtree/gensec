@@ -17,7 +17,6 @@ REPRODUCERS = {
     "test_R03_aci_nominal_strength.py::test_aci_column_above_phi_pn_max_is_not_verified": "R-3",
     "test_R06_eta2d_available.py::test_eta_2d_at_n_minus_1500": "R-6",
     "test_R07_eta2d_origin_outside.py::test_inside_demand_has_eta_2d_below_one": "R-7",
-    "test_R10_tabulated_yaml.py::test_tabulated_material_loads": "R-10",
     "test_R11_steel_hardening_ec2.py::test_inclined_branch_stress_at_eps_ud": "R-11",
     "test_R12_hull_fills_concavity_3d.py::test_demand_above_attained_moment_is_not_verified": "R-12",
     "test_R14_sls_after_grout.py::test_concrete_keeps_its_precompression_after_grouting": "R-14",

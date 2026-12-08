@@ -5,7 +5,7 @@ import gs
 Y = """
 code: custom
 materials:
-  m: {type: tabulated, strains: [-0.01, 0.01], stresses: [-300.0, 300.0]}
+  m: {type: tabulated, strains: [-0.01, 0.01], stresses: [-300.0, 300.0], compression_pivot: none}
 section:
   B: 300
   H: 500
