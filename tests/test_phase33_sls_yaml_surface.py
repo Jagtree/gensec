@@ -563,4 +563,4 @@ def test_no_distributed_example_declares_an_sls_block():
     assert sorted(set(declaring)) == ["section_trave_getto2.yaml",
                                       "section_trave_getto3.yaml"], declaring
     assert len(declaring) == 40, len(declaring)
-# GENSEC-COMPLETE phase=44 utc=2026-12-08T15:14:12Z sha256=7e3c04ecbb194ee9089d5e35a09a5d31d4fbd9db01143385664bce647549bd2b body_lines=565
+# GENSEC-COMPLETE phase=44 utc=2026-12-08T17:09:14Z sha256=e0e344cad0f3bf7fa95ab9cef77e1940ef0ada2cb1e5ccec32dd54a72ac10a91 body_lines=565

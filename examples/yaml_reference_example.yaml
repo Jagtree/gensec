@@ -525,4 +525,4 @@ output:
   # -- API-session knobs (consumed by the api/server layer) --
   # n_points: 400              # uniaxial N-M resolution of the session
   # n_angles_3d_surface: 72    # lazy 3-D surface resolution
-# GENSEC-COMPLETE phase=44 utc=2026-12-08T15:14:12Z sha256=816eb57c81fa5913ea4dcb5161d1e735820ed461a12c675c2f3ff21823fa28e7 body_lines=526
+# GENSEC-COMPLETE phase=44 utc=2026-12-08T17:09:14Z sha256=e6c25181cde003f46be23f02c7db21ed20f6c556734fbf472ddbc6c89b47c70c body_lines=527

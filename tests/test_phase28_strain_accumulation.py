@@ -657,4 +657,4 @@ class TestLinearDeclarationIsTheDiscriminator(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-# GENSEC-COMPLETE phase=44 utc=2026-12-08T15:14:12Z sha256=545eecb114ade6d7e3ee75a7099b2b15a0b04196ba426d7a64804bce52933a56 body_lines=659
+# GENSEC-COMPLETE phase=44 utc=2026-12-08T17:09:14Z sha256=3e50eaee64624e2bae749fe5ea32bb0fc1e1a69b022b16ea1ab7669257b73ec9 body_lines=659

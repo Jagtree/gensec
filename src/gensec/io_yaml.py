@@ -4192,4 +4192,4 @@ _OUTPUT_SWITCHES = frozenset({
     "generate_mx_my", "generate_3d_surface", "generate_moment_curvature",
     "generate_polar_ductility", "generate_3d_moment_curvature",
     "show_rebar_labels"})
-# GENSEC-COMPLETE phase=44 utc=2026-12-08T15:14:12Z sha256=ddfef52c1ad05fb23ba5fd56be0934d969a5301e0740499c5366ed6804d3f0fa body_lines=4192
+# GENSEC-COMPLETE phase=44 utc=2026-12-08T17:09:14Z sha256=c474bffd1b352e1fe77edae8be84e9369951e89852784b29943f5636171974bc body_lines=4194
