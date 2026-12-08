@@ -57,7 +57,8 @@ from .prestress_properties import fbpren, PrestressClassData
 
 
 def concrete_from_ec2(fck, ls, loadtype, TypeConc, NA, time, *,
-                      fck_age, enable_tension, tension_fct=None):
+                      fck_age, enable_tension, tension_fct=None,
+                      factors=None):
     r"""
     Create a GenSec :class:`Concrete` from EC2 Table 3.1 properties.
 
@@ -105,8 +106,11 @@ def concrete_from_ec2(fck, ls, loadtype, TypeConc, NA, time, *,
     holding the full :class:`fben2` instance for access to all
     EN 1992-1-1 properties (fcm, fctm, Ecm, etc.).
     """
+    # factors: the governing code's own (Phase 44 L-4), with NA None;
+    # None: the annex NA states them (fben2 refuses a mix).
     ec2 = fben2(fck=fck, ls=ls, loadtype=loadtype,
-                TypeConc=TypeConc, NA=NA, time=time, fck_age=fck_age)
+                TypeConc=TypeConc, NA=NA, time=time, fck_age=fck_age,
+                factors=factors)
 
     # Resolve tensile strength from the requested source.
     fct_val = 0.0
@@ -165,6 +169,7 @@ def concrete_from_ec2(fck, ls, loadtype, TypeConc, NA, time, *,
         "alpha_cc": (float(ec2.alpha_cc), ec2.annex_sources["alpha_cc"]),
         "alpha_ct": (float(ec2.alpha_ct), ec2.annex_sources["alpha_ct"]),
         "k_t": (float(ec2.k_t), ec2.annex_sources["k_t"]),
+        "gamma_c": (float(ec2.gamma_c), ec2.annex_sources["gamma_c"]),
     }
     # Phase 42 S-4 (REVIEW_02 R-4): the annex the factors were read
     # from, under a code-neutral name, so that the governing code can
@@ -174,7 +179,8 @@ def concrete_from_ec2(fck, ls, loadtype, TypeConc, NA, time, *,
 
 
 def concrete_from_class(conc_class, ls, loadtype, TypeConc, NA, time, *,
-                        fck_age, enable_tension, tension_fct=None):
+                        fck_age, enable_tension, tension_fct=None,
+                        factors=None):
     r"""
     Create a GenSec :class:`Concrete` from an EC2 class name.
 
@@ -206,6 +212,7 @@ def concrete_from_class(conc_class, ls, loadtype, TypeConc, NA, time, *,
         fck=ConcClassFck[conc_class], ls=ls, loadtype=loadtype,
         TypeConc=TypeConc, NA=NA, time=time, fck_age=fck_age,
         enable_tension=enable_tension, tension_fct=tension_fct,
+        factors=factors,
     )
 
 

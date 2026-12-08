@@ -73,7 +73,9 @@ def test_class_concrete_under_each_code(code, na, refused):
     import yaml
     spec = yaml.safe_load(_class_concrete_doc(code, na))
     if refused:
-        with pytest.raises(ValueError, match="does not adopt it"):
+        # Phase 44 L-4: under ntc18 the annex key is refused before
+        # the admission check (the code states the factors itself).
+        with pytest.raises(ValueError, match="does not adopt it|is not a document of this code"):
             _build_material("c", spec["materials"]["c"], model_code=code)
     else:
         m = _build_material("c", spec["materials"]["c"], model_code=code)

@@ -104,6 +104,25 @@ REASONS = {
         'The review imports it with this default.',
     'default|src/gensec/materials/rheology.py|ec2_5106_closed_form.k_r':
         'As ec2_5106_closed_form.chi: the second 0.8 of (5.46).',
+    # ---- Phase 44 -------------------------------------------------------
+    'clause|src/gensec/materials/codes.py|ntc':
+        'Phase 44 L-4 / L-5 (R-4, R-42): NTC18Code serves the values its '
+        'own text states (alpha_cc 0,85, gamma_c 1,5 of 4.1.2.1.1.1; '
+        'gamma_P 1,0 of 2.6.1), each with the PDF page read.  The module '
+        'is the code registry: naming the code whose slot this is, is '
+        'the slot.',
+    'clause|src/gensec/materials/steel.py|ec2':
+        'Phase 44 L-2 (R-11): the Steel docstring cites EN 1992-1-1 '
+        '3.2.7(2)a / Fig. 3.8 as quoted by REVIEW_02 R-11, to say where '
+        'the shape of the hardening line comes from.  Prose in a '
+        'docstring; the law reads only its declared constants (eps_uk, '
+        'eps_su, k) and names no code in code.',
+    'symbol|src/gensec/materials/ec2_bridge.py|gamma_c':
+        'Phase 44 L-4: factor_sources carries gamma_c with its source, '
+        'beside alpha_cc / alpha_ct / k_t, so the report can print the '
+        'partial factor and the document it came from -- the code\'s '
+        '(law_factors) or the EN table.  Read off the property object; '
+        'nothing is assumed.',
     # Phase 44 (A-6): the library defaults registered DEBT in Phase 43
     # (EC2RheologicalModel RH / cement_class / relaxation_class, fbpren
     # NA / ls / Ep / eps_ud_factor, RebarLayer.embedded, Tendon eps_pe /
@@ -119,4 +138,4 @@ REASONS = {
         'refused if still <= 0; the YAML loader requires a positive Ap or '
         'area_strand (R-8, Phase 43).',
 }
-# GENSEC-COMPLETE phase=44 utc=2026-12-08T15:14:12Z sha256=a098a197d42f04b1077936d24d4159dcb315d20b55da01dc4ba97faf103d4e81 body_lines=121
+# GENSEC-COMPLETE phase=44 utc=2026-12-08T18:38:47Z sha256=d70b7fd86bc6d18f610c88797d21d2b9958712d873e1eb56af3f962c2614e887 body_lines=140

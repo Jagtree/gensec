@@ -321,6 +321,30 @@ class NormativeCode(ABC):
     #: every code.
     gamma_P_values = None
 
+    def law_factors(self, law_type, ls):
+        r"""
+        Slot (Phase 44 L-4, REVIEW_02 R-4): the long-term and partial
+        factors of *law_type* at limit state *ls*, when this code states
+        them itself.
+
+        Returns
+        -------
+        dict or None
+            ``None``: the law takes them from its own route (for the
+            EN 1992-1-1 class concrete, the declared National Annex).
+            Otherwise ``{'alpha_cc': (value, source), 'alpha_ct': (...),
+            'k_t': (value or None, source), 'gamma_c': {ls: (value,
+            source)}}``, and the law refuses an annex beside it.
+
+        Raises
+        ------
+        NormativeChoiceNotDeclared
+            When the code states factors for this law but not for *ls*
+            in this build.
+        """
+        del law_type, ls
+        return None
+
     def __repr__(self):
         return f"<{type(self).__name__} {self.key!r}>"
 
@@ -911,11 +935,44 @@ class NTC18Code(EC2Code):
     #: law with its constants declared (``concrete_ec2_gen1_custom``)
     #: carries no annex and is unaffected.
     national_annexes = frozenset()
-    #: Phase 43 (R-42): NTC 2018's partial factor on prestress has not
-    #: been read in a session (D9, roadmap 02 Phase 44 L-5), so the
-    #: EN 1992-1-1 pair is not inherited: 'gamma_P: favourable' is
-    #: refused under ntc18 until it is; an explicit number is accepted.
-    gamma_P_values = None
+    #: Phase 44 L-5 (R-42): NTC 2018 §2.6.1 (PDF p. 52 of norms/NTC18,
+    #: read in session): "Il coefficiente parziale della precompressione
+    #: si assume pari a gamma_P = 1,0", favourable or not.  The 1,2 of
+    #: §4.1.8.1.1 (PDF p. 253) is for local effects at the anchorages,
+    #: which a section verification does not model.
+    gamma_P_values = {"favourable": 1.0, "unfavourable": 1.0}
+
+    #: Phase 44 L-4 (R-4): NTC 2018's own factors for the class concrete.
+    _READ = ("NTC 2018 (D.M. 17/01/2018, coordinated with the Circolare), "
+             "read in Phase 44 in norms/NTC18, PDF p. 188")
+    _LAW_FACTORS = {
+        "concrete_ec2_gen1": {
+            "alpha_cc": (0.85, _READ + ", §4.1.2.1.1.1 [4.1.3]: 'Il "
+                         "coefficiente alpha_cc e' pari a 0,85'"),
+            "alpha_ct": (1.0, _READ + ", §4.1.2.1.1.2 [4.1.4]: "
+                         "f_ctd = f_ctk / gamma_c, no long-term "
+                         "coefficient"),
+            "k_t": (None, "NTC 2018: a strength determined after 28 "
+                          "days is not covered by the text read in this "
+                          "build"),
+            "gamma_c": {"F": (1.5, _READ + ", §4.1.2.1.1.1: 'Il "
+                                   "coefficiente gamma_c e' pari ad "
+                                   "1,5'")},
+        },
+    }
+
+    def law_factors(self, law_type, ls):
+        r"""NTC 2018's own factors (see :data:`_LAW_FACTORS`); the
+        EN 1992-1-1 annexes are not adopted (:attr:`national_annexes`).
+        Only the persistent/transient limit state ``F`` is stated here:
+        the other values have not been read, and the law refuses them.
+        The 0,80 f_cd of §4.1.2.1.1.1 for cast-in-place plane elements
+        thinner than 50 mm is a property of the member, not of the
+        section: it is not applied (Phase 44 ledger, open point)."""
+        del ls
+        return self._LAW_FACTORS.get(law_type)
+
+
     _GAMMA_SOURCE = ("NTC 2018 §4.1.2.1.1.1 -- coefficienti parziali "
                      "sui materiali allo stato limite ultimo")
     _SOURCE = ("NTC 2018 §11.2.10.3 -- modulo elastico secante del "

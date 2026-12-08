@@ -291,7 +291,7 @@ def _build_material(name, spec, model_code=None):
             f"constitutive shape, not a verification code, and nothing\n"
             f"says a GenSec section is concrete at all.")
 
-    material = _construct_material(name, spec, mat_type)
+    material = _construct_material(name, spec, mat_type, code)
     # AUD-I-1: the law and its constants are validated against the
     # declared code, by the code itself (materials/codes.py).
     defects = code.admission_defects(mat_type, material)
@@ -446,7 +446,7 @@ def _declared(spec, key, name, what, admissible=None):
     return value
 
 
-def _construct_material(name, spec, mat_type):
+def _construct_material(name, spec, mat_type, code=None):
     """
     Build the Material instance itself, unstamped.
 
@@ -459,6 +459,9 @@ def _construct_material(name, spec, mat_type):
     spec : dict
     mat_type : str
         Type name with aliases already resolved.
+    code : NormativeCode or None
+        The governing code, asked for the law's factors when it states
+        them itself (Phase 44 L-4, :meth:`NormativeCode.law_factors`).
 
     Returns
     -------
@@ -557,21 +560,39 @@ def _construct_material(name, spec, mat_type):
         else:
             tension_fct = None
 
+        # Phase 44 L-4 (REVIEW_02 R-4): a code that states the law's
+        # factors itself serves them (slot law_factors); the EN annex
+        # key is then not a declaration this law reads, and is refused.
+        ls = _declared(spec, "ls", name, _LS_WHAT, admissible=_LS_VALUES)
+        factors = (code.law_factors(mat_type, ls)
+                   if code is not None else None)
+        if factors is not None:
+            if "NA" in spec:
+                raise ValueError(
+                    f"material {name!r}: 'NA' = {spec['NA']!r} is declared "
+                    f"under {code.title}, which states the factors of "
+                    f"this law itself (alpha_cc, alpha_ct, gamma_c); an "
+                    f"annex of EN 1992-1-1 is not a document of this "
+                    f"code.  Remove 'NA'.")
+            na = None
+        else:
+            na = _declared(spec, "NA", name, _NA_WHAT)
+
         conc_class = spec.get("class")
         if conc_class:
             return concrete_from_class(
                 conc_class,
-                ls=_declared(spec, "ls", name, _LS_WHAT,
-                             admissible=_LS_VALUES),
+                ls=ls,
                 loadtype=_declared(spec, "loadtype", name, _LOADTYPE_WHAT,
                                    admissible=_LOADTYPE_VALUES),
                 TypeConc=_declared(spec, "TypeConc", name, _TYPECONC_WHAT,
                                    admissible=_TYPECONC_VALUES),
-                NA=_declared(spec, "NA", name, _NA_WHAT),
+                NA=na,
                 time=_declared(spec, "time", name, _TIME_WHAT),
                 fck_age=_declared(spec, "fck_age", name, _FCK_AGE_WHAT),
                 enable_tension=enable_tension,
                 tension_fct=tension_fct,
+                factors=factors,
             )
         fck = spec.get("fck")
         if fck is None:
@@ -581,17 +602,17 @@ def _construct_material(name, spec, mat_type):
             )
         return concrete_from_ec2(
             fck=float(fck),
-            ls=_declared(spec, "ls", name, _LS_WHAT,
-                         admissible=_LS_VALUES),
+            ls=ls,
             loadtype=_declared(spec, "loadtype", name, _LOADTYPE_WHAT,
                            admissible=_LOADTYPE_VALUES),
             TypeConc=_declared(spec, "TypeConc", name, _TYPECONC_WHAT,
                            admissible=_TYPECONC_VALUES),
-            NA=_declared(spec, "NA", name, _NA_WHAT),
+            NA=na,
             time=_declared(spec, "time", name, _TIME_WHAT),
             fck_age=_declared(spec, "fck_age", name, _FCK_AGE_WHAT),
             enable_tension=enable_tension,
             tension_fct=tension_fct,
+            factors=factors,
         )
 
     if mat_type not in _MATERIAL_BUILDERS:
@@ -4192,4 +4213,4 @@ _OUTPUT_SWITCHES = frozenset({
     "generate_mx_my", "generate_3d_surface", "generate_moment_curvature",
     "generate_polar_ductility", "generate_3d_moment_curvature",
     "show_rebar_labels"})
-# GENSEC-COMPLETE phase=44 utc=2026-12-08T17:09:14Z sha256=c474bffd1b352e1fe77edae8be84e9369951e89852784b29943f5636171974bc body_lines=4194
+# GENSEC-COMPLETE phase=44 utc=2026-12-08T18:38:47Z sha256=0f358d66703598f6690c1d04ce838adc4e9205b02d1be3a39ffe4be8217e7988 body_lines=4215

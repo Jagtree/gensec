@@ -247,8 +247,20 @@ field controls which value is used:
 
 .. note::
 
-   Only the **French National Annex** (NF EN 1992-1-1/NA) is implemented.
-   Other national annexes may be added in the future.
+   Under ``code: ec2`` the factors :math:`\alpha_{cc}`, :math:`\alpha_{ct}`
+   and :math:`k_t` come from the declared ``NA`` (``EC2`` recommended
+   values, or ``French``).
+
+   Under ``code: ntc18`` (Phase 44) the class concrete takes NTC 2018's
+   own factors, read in its text (§4.1.2.1.1.1–2): :math:`\alpha_{cc} =
+   0.85`, :math:`\gamma_c = 1.5`, :math:`f_{ctd} = f_{ctk}/\gamma_c`.
+   ``NA`` is **not** declared there (an annex of EN 1992-1-1 is not a
+   document of NTC 2018) and is refused if present.  Only the
+   persistent/transient limit state ``ls: F`` and ``fck_age: 28`` are
+   stated in this build; any other value is refused.  The reduction to
+   :math:`0.80\,f_{cd}` NTC 2018 requires for cast-in-place plane elements
+   thinner than 50 mm is a property of the member and is **not** applied.
+   The ``gamma_P`` keywords resolve to 1.0 (§2.6.1).
 
 
 Reinforcing steel

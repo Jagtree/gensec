@@ -279,6 +279,7 @@ class fben2:
                  NA: str,
                  time: float,
                  fck_age: float,
+                 factors=None,
                  ):
         """Initialise a concrete properties object from :math:`f_{ck}`.
 
@@ -304,6 +305,15 @@ class fben2:
             Concrete age [days].
         fck_age : float
             Age [days] at which ``fck`` is determined.
+        factors : mapping or None
+            The partial and long-term factors stated by the **governing
+            code** when that code is not EN 1992-1-1 with an annex
+            (Phase 44 L-4, REVIEW_02 R-4): ``{'alpha_cc': (value,
+            source), 'alpha_ct': (...), 'k_t': (value or None, source),
+            'gamma_c': {ls: (value, source)}}``, as served by
+            :meth:`~gensec.materials.codes.NormativeCode.law_factors`.
+            With it, ``NA`` must be ``None``: the factors come from one
+            document, not from two.
 
         Every argument after ``fck`` is keyword-only and has no default
         (Phase 39, AUD-B-5): each one selects a value EN 1992-1-1 or its
@@ -323,6 +333,21 @@ class fben2:
                 f"Table 2.1N / §2.4.2.4(2).\n"
                 f"    Admissible: {list(_LS_GAMMA_C)}")
         self.gamma_c = _LS_GAMMA_C[_ls]
+        gamma_src = ("EN 1992-1-1 Table 2.1N / §2.4.2.4(2), limit state "
+                     f"{_ls}")
+        if factors is not None:
+            if NA is not None:
+                raise ValueError(
+                    f"fben2: NA={NA!r} together with the governing "
+                    f"code's own factors.  The factors come from one "
+                    f"document: the code's, or an annex of EN 1992-1-1.")
+            table = factors.get("gamma_c") or {}
+            if _ls not in table:
+                raise ValueError(
+                    f"fben2: the governing code states no gamma_c for "
+                    f"limit state {_ls!r} in this build.\n"
+                    f"    Stated for: {sorted(table)}")
+            self.gamma_c, gamma_src = table[_ls]
         # Time of concrete properties evaluation
         self.time = time  # [days]
         # Neither annex gives alpha_cc / alpha_ct per loading rate; the
@@ -333,12 +358,15 @@ class fben2:
                 f"fben2: loadtype={loadtype!r} is not recognised. It "
                 f"selects the loading rate the strength is evaluated "
                 f"for.\n    Admissible: {list(_LOADTYPES)}")
-        if NA not in _ANNEXES:
+        if factors is not None:
+            annex = factors
+        elif NA not in _ANNEXES:
             raise ValueError(
                 f"fben2: NA={NA!r} is not an implemented National Annex. "
                 f"It selects the nationally determined alpha_cc, alpha_ct "
                 f"and k_t.\n    Admissible: {list(_ANNEXES)}")
-        annex = _ANNEXES[NA]
+        else:
+            annex = _ANNEXES[NA]
         # The strength basis (Phase 40, AUD-B-1).  Until then k_t was
         # keyed on the evaluation age: alpha_cc 0.85 up to 28 d and 1.0
         # just after, so f_cd jumped by +17.6 % between 28 and 28.001 d
@@ -377,7 +405,7 @@ class fben2:
         self.alpha_ct = a_ct * k_t
         #: Where each nationally determined value came from.
         self.annex_sources = {"alpha_cc": a_cc_src, "alpha_ct": a_ct_src,
-                              "k_t": k_src}
+                              "k_t": k_src, "gamma_c": gamma_src}
         # Definition of ciment type (CEM) in concrete, EN 1992-1-1
         # 3.1.2(6).  An unrecognised class used to give s = 0, i.e.
         # beta_cc = 1 at every age: no strength development at all.
