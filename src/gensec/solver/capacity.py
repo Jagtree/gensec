@@ -1399,7 +1399,12 @@ class NMDiagram:
         Na, Mxa, Mya = _integrate_chunked(
             self.solver, all_e0[keep], all_cx[keep], all_cy[keep])
 
+        # Phase 44 L-3: the strain plane of every point, as generate()
+        # already returns them -- a state-dependent capacity factor
+        # (solver.capacity_format) is evaluated per point on its plane.
         return {
+            "eps0": all_e0[keep], "chi_x": all_cx[keep],
+            "chi_y": all_cy[keep],
             "N": Na, "Mx": Mxa, "My": Mya,
             "N_kN": Na / 1e3,
             "Mx_kNm": Mxa / 1e6,
@@ -2212,12 +2217,12 @@ class NMDiagram:
             :math:`\varepsilon_{cr}`, or ``None`` when the material
             declares no cracking information.
         """
-        ec2_obj = getattr(material, 'ec2', None)
-        if ec2_obj is not None:
-            fctm = getattr(ec2_obj, 'fctm', None)
-            ecm = getattr(ec2_obj, 'ecm', None)
-            if fctm is not None and ecm is not None and ecm > 0:
-                return float(fctm) / float(ecm)
+        # Phase 44 L-3 (D8): a code-neutral attribute the material's
+        # bridge attaches (the mean f_ct / E_c of its code's table), not
+        # the code's property bundle.
+        eps_cr = getattr(material, 'mean_cracking_strain', None)
+        if eps_cr is not None and eps_cr > 0:
+            return float(eps_cr)
         eps_ct = getattr(material, 'eps_ct', None)
         if eps_ct is not None and eps_ct > 0:
             return float(eps_ct)
@@ -2256,7 +2261,7 @@ class NMDiagram:
             Threshold per bulk fiber, shape ``(n_fibers,)``.  ``None``
             when **no** zone declares cracking information — the
             honest case, in which no marker is drawn and the diagnosis
-            reports ``no_ec2_properties``.
+            reports ``no_cracking_properties``.
         """
         materials = [sec.bulk_material] + [
             entry[1] for entry in sec.bulk_materials]
@@ -2517,7 +2522,7 @@ class NMDiagram:
                 is restricted to these rows.
             ``cracking_reason`` : str or None
                 ``None`` when cracking is detected, otherwise why it
-                is not: ``'no_ec2_properties'`` (bulk lacks
+                is not: ``'no_cracking_properties'`` (bulk lacks
                 ``fctm``/``Ecm``), ``'no_tension_in_range'`` (the
                 section stays in compression over the scanned
                 range), ``'no_convergence'``, or
@@ -2680,7 +2685,7 @@ class NMDiagram:
         #     scalar is still accepted and broadcasts, which keeps the
         #     single-material call sites unchanged.
         if eps_cr is None:
-            diagnostics["cracking_reason"] = "no_ec2_properties"
+            diagnostics["cracking_reason"] = "no_cracking_properties"
         else:
             eps_cr_arr = np.atleast_1d(np.asarray(eps_cr, dtype=float))
             margin = eb - eps_cr_arr[None, :]

@@ -294,8 +294,7 @@ class LossModel:
         if not 0.0 <= float(self.relaxation_reduction) <= 1.0:
             raise ValueError(
                 f"LossModel '{self.name}': relaxation_reduction must lie "
-                f"in [0, 1] (1.0 = the full intrinsic relaxation, 0.8 = "
-                f"the EN 1992-1-1 lump); got "
+                f"in [0, 1] (1.0 = the full intrinsic relaxation); got "
                 f"{self.relaxation_reduction!r}."
             )
         if self.steps is not None:
@@ -582,12 +581,13 @@ def _tendon_steel(tendon):
         'rho_1000': float or None, 'Ep': float}``.
     """
     mat = tendon.material
-    props = getattr(mat, "ec2", None)
+    # Phase 44 L-3 (D8): code-neutral attributes the material's bridge
+    # attaches, not the code's property bundle.
     Ep = float(getattr(mat, "Ep", 0.0) or getattr(mat, "E", 0.0) or 0.0)
     return {
-        "f_pk": getattr(props, "f_pk", None),
-        "relaxation_class": getattr(props, "relaxation_class", None),
-        "rho_1000": getattr(props, "rho_1000", None),
+        "f_pk": getattr(mat, "f_pk", None),
+        "relaxation_class": getattr(mat, "relaxation_class", None),
+        "rho_1000": getattr(mat, "rho_1000", None),
         "Ep": Ep,
     }
 
@@ -713,12 +713,12 @@ def _point_elements(base_section, state, solver, models, zone_provider,
             if not f_pk:
                 raise ValueError(
                     f"losses: tendon '{name}' carries no characteristic "
-                    f"strength f_pk (its material has no '.ec2' "
-                    f"properties bundle).  The intrinsic relaxation is a "
+                    f"strength f_pk (its material states none).  The "
+                    f"intrinsic relaxation is a "
                     f"function of mu = sigma_pi / f_pk and cannot be "
-                    f"guessed: build the tendon material through "
-                    f"gensec.materials.ec2_bridge.prestress_from_ec2 (or "
-                    f"prestress_from_class), which attaches it."
+                    f"guessed: build the tendon material through a "
+                    f"bridge of its code that states f_pk (the prestress "
+                    f"bridges of gensec.materials attach it)."
                 )
             lm = models[z]
             prov = zone_provider[z].with_steel(

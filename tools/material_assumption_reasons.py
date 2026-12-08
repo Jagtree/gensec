@@ -117,6 +117,11 @@ REASONS = {
         'the shape of the hardening line comes from.  Prose in a '
         'docstring; the law reads only its declared constants (eps_uk, '
         'eps_su, k) and names no code in code.',
+    'symbol|src/gensec/materials/ec2_bridge.py|fctm':
+        'Phase 44 L-3 (D8): the bridge (the module that owns EN 1992-1-1) '
+        'attaches f_ctm / E_cm under the code-neutral name '
+        'mean_cracking_strain, so that solver/ reads no property of the '
+        'code.  Read off the property object; nothing is assumed.',
     'symbol|src/gensec/materials/ec2_bridge.py|gamma_c':
         'Phase 44 L-4: factor_sources carries gamma_c with its source, '
         'beside alpha_cc / alpha_ct / k_t, so the report can print the '
@@ -138,4 +143,4 @@ REASONS = {
         'refused if still <= 0; the YAML loader requires a positive Ap or '
         'area_strand (R-8, Phase 43).',
 }
-# GENSEC-COMPLETE phase=44 utc=2026-12-08T18:38:47Z sha256=d70b7fd86bc6d18f610c88797d21d2b9958712d873e1eb56af3f962c2614e887 body_lines=140
+# GENSEC-COMPLETE phase=44 utc=2026-12-08T20:46:04Z sha256=2d148f80b6266c5fd045b2d7501562c58cf4a5d2c39fa697bb87829b541d81e4 body_lines=145

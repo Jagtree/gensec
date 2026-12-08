@@ -686,8 +686,8 @@ class LoadBetweenJacksNotModelled(NotImplementedError):
             f"between the anchorages, Dsigma_p = E_p*(1/L)*int(De_c dx), "
             f"which is a member quantity.  A sectional model knows only "
             f"the local value, which on the critical section is an upper "
-            f"bound on that mean and therefore unconservative for the "
-            f"sigma_p check of EN 1992-1-1 5.10.3.  GenSec does not model "
+            f"bound on that mean and therefore unconservative for a "
+            f"tendon stress check.  GenSec does not model "
             f"it.  Ways out: grout the tendon(s) before the load, move "
             f"the load outside the stressing sequence (a load before the "
             f"first jack is the initial state, base_N/base_Mx/base_My), "
@@ -2601,4 +2601,4 @@ def grout(
         residual_actions=residual,
         report=report,
     )
-# GENSEC-COMPLETE phase=41 utc=2026-11-07T14:20:16Z sha256=db50cedf83ec2a5f7652748fbd65369a4e430b16cab282e3dfa1c6eb3fcbf529 body_lines=2603
+# GENSEC-COMPLETE phase=44 utc=2026-12-08T20:46:04Z sha256=03cf031b20b92d95fa3939dd172507efb7f27e35eeec174165123250bd1e620f body_lines=2603

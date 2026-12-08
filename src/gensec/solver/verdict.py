@@ -152,10 +152,12 @@ def capacity_format_defects(materials):
             seen.add(id(code))
             defects.append(
                 f"{code.title} reduces the capacity, not the materials "
-                f"({reduction.source}); this build applies no "
-                f"capacity-side factor or cut to the resistance domain, "
-                f"so the domain is the nominal one and no verdict is "
-                f"issued under {code.title}")
+                f"({reduction.source}); the factor and cut are applied "
+                f"to the domain by solver.capacity_format (Phase 44 "
+                f"L-3), but the verdict paths that read the nominal "
+                f"generator (Mx-My contour, attained check, staged and "
+                f"timeline domains) are not routed through it in this "
+                f"build, so no verdict is issued under {code.title}")
     return defects
 
 

@@ -825,7 +825,7 @@ class TestMomentCurvatureDiagnostics(unittest.TestCase):
         self.assertIsNone(self.mc_plain["cracking_chi_pos"])
         self.assertEqual(
             self.mc_plain["diagnostics_pos"]["cracking_reason"],
-            "no_ec2_properties")
+            "no_cracking_properties")   # Phase 44 L-3: the kernel names no code
 
     def test_ec2_section_cracking_reason_none_when_detected(self):
         # Reason is None (success sentinel) when cracking is found.

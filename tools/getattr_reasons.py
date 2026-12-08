@@ -247,20 +247,13 @@ _add({
    "force itself.  Recorded as a duplicate-definition finding rather "
    "than a defect: one fact should have one home, and this fact has "
    "four (integrator.py once, capacity.py three times).",
- "solver/capacity.py:NMDiagram._zone_cracking_strain:ec2#0":
-   "DUCK: a bulk material either carries an EC2 property object or "
-   "does not, and both are supported declarations.  The None default "
-   "is exactly the case N-3 measured: a concrete declared with a bare "
-   "fck has no ec2 object, the cracking strain cannot be resolved, and "
-   "the key reads 'no_ec2_properties'.  So the default here does NOT "
-   "silently substitute a number — it routes to a NAMED refusal, which "
-   "is the behaviour the rest of the project asks for.",
- "solver/capacity.py:NMDiagram._zone_cracking_strain:fctm#0":
-   "DUCK: read off the ec2 object resolved by the site above, with the "
-   "same two-valued outcome and the same named refusal downstream.",
- "solver/capacity.py:NMDiagram._zone_cracking_strain:ecm#0":
-   "DUCK: the modulus half of the eps_cr = f_ctm / E_cm pair, same "
-   "resolution and same refusal as fctm above.",
+ "solver/capacity.py:NMDiagram._zone_cracking_strain:mean_cracking_strain#0":
+   "DUCK (Phase 44 L-3, D8; replaces the reads of the 'ec2' property "
+   "object, its 'fctm' and 'ecm'): a bulk material either carries the "
+   "code-neutral mean cracking strain its code's bridge attaches or "
+   "does not.  None routes to the material's own declared eps_ct and "
+   "then to the named refusal downstream, as before; the kernel no "
+   "longer names the code whose table the value came from.",
  "solver/capacity.py:NMDiagram._zone_cracking_strain:eps_ct#0":
    "OPTIONAL: a material may declare its tensile strain limit "
    "directly, in which case eps_ct is used in preference to the EC2 "
@@ -444,7 +437,7 @@ _unread(
     "silent pass.  Substituting the attribute would be the silent "
     "kind; returning None is what makes the branch reportable.")
 _unread(
-    "solver/losses.py", 8,
+    "solver/losses.py", 7,
     "Loss computation.  Four of the eight read EC2 prestressing-steel "
     "properties off an ec2 bridge and look like the DUCK pattern "
     "already read in capacity.py; that resemblance is a hypothesis to "
@@ -606,4 +599,4 @@ def removed_reason_for(key: str) -> Optional[str]:
     """
     value = REMOVED.get(key)
     return None if value is None else " ".join(value.split())
-# GENSEC-COMPLETE phase=42 utc=2026-11-26T17:40:18Z sha256=518d52b0bf13ad9110effc594502c63a61a1d66b35ac00d75992d88b35d95529 body_lines=608
+# GENSEC-COMPLETE phase=44 utc=2026-12-08T20:46:04Z sha256=3b17a50562f979d4f2a27dccaa1e7079710e6afccbd934cd64ca967b7e0423c0 body_lines=601

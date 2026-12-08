@@ -262,7 +262,7 @@ class TestMarkerAbsence(unittest.TestCase):
             self.assertIsNone(mc[f"cracking_chi_{suffix}"])
             self.assertEqual(
                 (mc[f"diagnostics_{suffix}"] or {}).get("cracking_reason"),
-                "no_ec2_properties")
+                "no_cracking_properties")   # Phase 44 L-3: renamed (D8)
 
     def test_a_zone_with_data_is_not_silenced_by_zone_zero(self):
         r"""

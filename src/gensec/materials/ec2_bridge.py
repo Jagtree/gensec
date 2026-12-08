@@ -162,6 +162,11 @@ def concrete_from_ec2(fck, ls, loadtype, TypeConc, NA, time, *,
     )
     # Attach the full EC2 object for downstream access
     c.ec2 = ec2
+    # Phase 44 L-3 (D8): the one quantity the kernel reads from it, under
+    # a code-neutral name, so that solver/ names no code: the mean
+    # cracking strain f_ctm / E_cm of Table 3.1.
+    c.mean_cracking_strain = (float(ec2.fctm) / float(ec2.ecm)
+                              if ec2.ecm > 0 else None)
     # Phase 41 (M-10): the nationally determined factors and where each
     # came from, in a code-neutral shape the report prints without
     # knowing which document stated them: {name: (value, source)}.
@@ -354,6 +359,11 @@ def prestress_from_ec2(f_p01k, f_pk, eps_uk, Ep, ls, NA,
         works_in_compression=works_in_compression,
     )
     ps.ec2 = ec2
+    # Phase 44 L-3 (D8): what the loss kernel reads, under code-neutral
+    # names (solver/ names no code).
+    ps.f_pk = ec2.f_pk
+    ps.relaxation_class = ec2.relaxation_class
+    ps.rho_1000 = ec2.rho_1000
     return ps
 
 

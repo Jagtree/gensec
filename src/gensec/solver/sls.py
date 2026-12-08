@@ -733,11 +733,11 @@ class DatumPolicy(ModulusPolicy):
             "The zone has no declared rheological model.  It does not "
             "creep -- but it keeps its stiffness, and therefore restrains "
             "the zones that do, which is frequently the governing effect. "
-            "That is mechanics, not code: it holds under EN 1992-1-1, NTC "
-            "2018, ACI 209 or any other. That GenSec refuses instead of "
-            "deriving a modulus is GenSec's own rule (D3, normative "
-            "agnosticism), not a requirement of EN 1992-1-1.  Declare a "
-            "loss model for the zone, or pass its modulus in 'moduli'."
+            "That is mechanics, not code: it holds under any code. "
+            "That GenSec refuses instead of deriving a modulus is "
+            "GenSec's own rule (D3, normative agnosticism), not a "
+            "requirement of a code.  Declare a loss model for the zone, "
+            "or pass its modulus in 'moduli'."
         )
 
 
@@ -3352,4 +3352,4 @@ def verify_sls_staged(base_section, stages, *, moduli=None,
         "verified": bool(all_verified),
         "governing": governing,
     }
-# GENSEC-COMPLETE phase=41 utc=2026-11-07T14:22:40Z sha256=b8c69fe2115cef81ff5a839e4459946493c38edf7abceb4207e5e98e291c8f59 body_lines=3354
+# GENSEC-COMPLETE phase=44 utc=2026-12-08T20:46:04Z sha256=72b707ed14acd6d3b6f46a1bd268f2e61b57b0b594db58176bdc0080fbdd3a50 body_lines=3354
