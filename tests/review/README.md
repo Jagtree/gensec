@@ -54,3 +54,13 @@ written (count of insertions in parentheses):
 | `Ep`, `ls="F"`, `NA="EC2"`, `eps_ud_factor=0.9` on library `fbpren`; `eps_pe=0.0`, `bonded=True` on library `Tendon` | `suite/test_O14_O23_pass5_oracles.py` (O-21), `probes/c20_geometry.py` and the library calls listed above |
 | `n_steps: 100` with `chi: from_J` | `probes/v09_aging_coefficient.py` (O-24) |
 | `compression_pivot: none` on the `code: custom` tabulated material (D0-2) | `suite/test_R10_tabulated_yaml.py` (A6-7; R-10 removed from the registry) |
+
+## Input adaptations of Phase 44, part B
+
+| Item | Key written (value that was implicit) | Files |
+|---|---|---|
+| L-2 (R-11) | `eps_uk` on every `type: steel` and `Steel(...)`, equal to `eps_su` (the law of Phases 39-43: the hardening line ended where it was cut) | `oracles/gs.py` (`rect_yaml(euk=None)` writes `esu`), `probes/R1_exterior.yaml`, `R_eta2d_origin.yaml`, `R_my_legacy_auto.yaml`, `R_my_legacy_nfx1.yaml`, `R_my_triangle.yaml`, `s05_analyze_input.yaml`, `v06_deact_Q*.yaml`, `c01`, `c07`, `c14`, `c16`, `p02`, `q09`, `q33`, `s03`, `s08`, `s09`, `s10`, `u04`, `v05`, `v08`, `v12`, `v16`, `v19`, `z09` (probes); `suite/test_R03_aci_nominal_strength.py`, `test_R04_ntc_class_concrete.py`.  `probes/x10_material_rest.py`: the mutation `k_hardening 1.0 -> 1.08, eps_su 0.01 -> 0.05` carries `eps_uk` along (`0.01 -> 0.05`), the former law |
+| L-2 (R-11) | `euk=0.075` in the reproducer's `rect_yaml` call | `suite/test_R11_steel_hardening_ec2.py`: the class C strain at maximum load its own docstring states (eps_uk = 7.5 %); the expectation (443.97 MPa) is untouched |
+| L-7 (R-30) | `young=200000.0` on `Steel_EN10025_2(...)` (the former default; the class stores it and derives nothing from it) | `probes/c01_materials_small.py`, `probes/s07_tables.py`, `suite/test_R30_R33_tables_and_inputs.py` |
+
+Registry after Phase 44: 51 -> 45 (closed: R-10, R-55, R-11, R-28 x2, R-54).
