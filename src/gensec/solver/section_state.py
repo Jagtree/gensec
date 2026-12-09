@@ -1172,7 +1172,7 @@ class PrestressAction:
         integrator).  An unbonded/external tendon has **no** sectional
         strain: between two contact points (anchorages / deviators) its
         strain is the member-average, governed by the deformation of the
-        whole member (EN 1992-1-1 §5.10.8(2)).  The stress increment from
+        whole member.  The stress increment from
         the effective prestress to the ULS stress is therefore a
         **member quantity GenSec cannot derive sectionally** and is
         supplied as input:
@@ -1183,9 +1183,10 @@ class PrestressAction:
             \sigma_{p,\text{ULS}} = \sigma_{pm,t}
                                     + \Delta\sigma_{p,\text{ULS}},
 
-        with :math:`\Delta\sigma_{p,\text{ULS}}` either the §5.10.8(3)
-        simplified value (recommended :math:`100\ \text{MPa}`, see
-        :func:`~gensec.materials.prestress_properties.delta_sigma_p_uls`)
+        with :math:`\Delta\sigma_{p,\text{ULS}}` either a code's
+        simplified value (see
+        :func:`~gensec.materials.prestress_properties.delta_sigma_p_uls`,
+        which cites its clause)
         or a member-level result computed **outside** the sectional
         solver.  The ULS force
 
@@ -1224,7 +1225,7 @@ class PrestressAction:
             force and lets the optional cap be applied in stress units.
         delta_sigma_p : float
             ULS stress increment :math:`\Delta\sigma_{p,\text{ULS}}`
-            [MPa], tension positive, per EN 1992-1-1 §5.10.8.  **Input**
+            [MPa], tension positive.  **Input**
             -- no member-level computation is performed here (see Notes).
             Must be non-negative.
         x_ref, y_ref : float, optional
@@ -1236,7 +1237,8 @@ class PrestressAction:
             it, the ULS stress is capped and a :class:`UserWarning` is
             emitted -- **never** applied silently.  Default ``None`` (no
             cap; keeping :math:`\sigma_{pm,t}+\Delta\sigma_p\le f_{pd}` is
-            the caller's responsibility, as §5.10.8 does not impose it).
+            the caller's responsibility, as the code's clause does not
+            impose it).
         label : str, optional
         origin : str, optional
             Default ``"prestress_uls_unbonded"``.
@@ -1264,13 +1266,10 @@ class PrestressAction:
         kinematics with no representation in a sectional fiber model.
         Deriving it from a beam analysis is a member-level module, out of
         scope for this tool.  The action carries the **representative**
-        ULS force; the partial factor :math:`\gamma_P` (§5.10.9,
+        ULS force; the partial factor :math:`\gamma_P` (the norm module's
+        ``gamma_P_values``,
         favourable/unfavourable) is a combination-layer choice and is
         **not** applied here.
-
-        References
-        ----------
-        - EN 1992-1-1:2004 §5.10.8, §5.10.9.
 
         Examples
         --------

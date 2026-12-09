@@ -74,13 +74,14 @@ planes), but only the linear case is checkable against the closed form.
 Decision locked at the start of this driver (per the Step-C spec)
 -----------------------------------------------------------------
 **Elastic-shortening sequence fidelity** — the default is the *explicit
-one-pass* debit (EC2 §5.10.5.1 / NTC 2018 §4.1.8.1.4 level, the
+one-pass* debit (the level of a design code's immediate-loss
+clause, cited by its norm module; the
 :math:`(n-1)/2n` mean-debit rule for *n* identical centroidal tendons).
 The *self-consistent / coupled* scheme (``scheme="coupled"``) is
 **opt-in**: it iterates because debiting a tendon reduces its action,
 which reduces the shortening — a second-order feedback worth ~0.3 %
-(quantified by the validator), the very reason EC2 stops at the explicit
-form.  Both fidelity levels live behind one signature; Phase 5
+(quantified by the validator), the very reason a design code stops at
+the explicit form.  Both fidelity levels live behind one signature; Phase 5
 (time-dependent losses) will later realise the *same* code-level
 interface (state → effective prestrain) while staying a conceptually
 separate, interval-triggered operator.
@@ -98,9 +99,8 @@ treatment simply never calls :func:`grout`: the
 
 References
 ----------
-- EN 1992-1-1:2004 §5.10.5.1 (immediate losses — elastic deformation of
-  concrete; sequential post-tensioning).
-- NTC 2018 §4.1.8.1.4 (perdite istantanee per deformazione elastica).
+The design codes' immediate-loss clauses are cited by their norm modules
+(:mod:`gensec.materials.codes`), not here.
 """
 
 import dataclasses
@@ -814,7 +814,7 @@ class PosttensionSequenceResult:
         That is exact when the section is linear elastic and only then,
         and the driver neither checked the premise nor declared it
         (D1c).  Measured on 400 x 1200 with three tendons
-        :math:`A_p = 1500` under the EN 1992-1-1 §3.1.5 service law:
+        :math:`A_p = 1500` under the shipped prestressing-steel service law:
         the final :math:`\sigma_p` was off by **2.2 %**, and the
         elastic-shortening loss, which is what this driver exists to
         produce, by far more.
@@ -1728,7 +1728,7 @@ def solve_posttension_sequence(
         centroid.
     scheme : {"one_pass", "coupled"}, optional
         Elastic-shortening fidelity.  ``"one_pass"`` (default): each
-        event debits once (EC2 §5.10.5.1 level).  ``"coupled"``:
+        event debits once (the level of a code's immediate-loss clause).  ``"coupled"``:
         fixed-point iteration over ``sigma_eff = sigma_p0 - loss``,
         capturing the second-order feedback.
     coupled_tol, coupled_max_iter : float, int, optional
@@ -1773,12 +1773,12 @@ def solve_posttension_sequence(
     section one actually analyses — that local value is an *upper bound*
     on the mean along the member, so debiting it would overstate the loss
     and understate :math:`\sigma_p`.  That is the unconservative
-    direction for the serviceability stress limits of EN 1992-1-1
-    §5.10.3, i.e. wrong in the place where the number is used.
+    direction for the serviceability stress limits a code places on
+    the prestress, i.e. wrong in the place where the number is used.
 
     The elastic-shortening debit **between successive jacks** is kept,
-    and the asymmetry is the point: §5.10.5.1 prescribes that
-    calculation, having already folded the member-level averaging into
+    and the asymmetry is the point: the shipped code's immediate-loss
+    clause (cited by its norm module) prescribes that calculation, having already folded the member-level averaging into
     its :math:`j`-factor.  No clause does the same for an arbitrary
     external load acting mid-sequence, so there is nothing to stand
     behind an analogous debit and GenSec does not invent one.

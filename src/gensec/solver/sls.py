@@ -60,9 +60,8 @@ per the Phase-7 decision sheet:
 - **D6** limits and decompression geometry are normative-agnostic
   primitives (:class:`~gensec.materials.verification_limits.StressLimits`,
   cover distance ``c_dec``).  The coefficients come from the provider
-  of the **declared** code
-  (:func:`~gensec.materials.verification_limits.ec2_stress_limits`
-  for EN 1992-1-1); no code is assumed when none is declared.
+  of the **declared** code (its norm module's stress-limit
+  provider); no code is assumed when none is declared.
 
 Incremental algebra (D2)
 ------------------------
@@ -318,7 +317,7 @@ class ModulusPolicy(ABC):
     with no explicit override is worth.  Splitting them this way is
     what keeps a second resolver from being written for the datum
     (12_0d §6/S1): a new normative rule is a new policy, not a new
-    resolver, and a user supplying an ACI or AASHTO policy needs no
+    resolver, and a user supplying another code's policy needs no
     library change.
 
     A policy that needs more than the section — a construction state,
@@ -377,7 +376,7 @@ class ModulusPolicy(ABC):
         Returning a **material** rather than a modulus is the Phase-27
         change, and the reason is physical: a non-linear law ages in
         more than one constant.  Between three and twenty-eight days a
-        Eurocode concrete moves its stiffness, its mean strength, its
+        concrete under a code's ageing law moves its stiffness, its mean strength, its
         strain at peak and its tensile strength, all independently; a
         single float can carry the first and silently drops the rest,
         and what is dropped is exactly what decides whether a fibre has
@@ -463,10 +462,9 @@ class SlsPolicy(ModulusPolicy):
 
     That second line is the D3 rule itself: the engine never reaches
     into a normative bridge on its own.  The caller computes
-    :math:`E_{cm}(t)` through the appropriate bridge — e.g.
-    ``concrete.ec2.ecm`` from
-    :class:`~gensec.materials.ec2_properties.fben2` with its ``time``
-    argument — and passes it in as a number.
+    :math:`E_{cm}(t)` through the appropriate bridge — the norm
+    module's property object at that age — and passes it in as a
+    number.
     """
 
     def bulk_material(self, slot):
@@ -560,7 +558,7 @@ class DatumPolicy(ModulusPolicy):
     3. the model declares **no time axis at all** and a
        :attr:`reference` rule is supplied: the code's conventional
        modulus at its reference age -- :math:`E_{cm}(28\,\mathrm{d})`
-       under EN 1992-1-1, another number under another code.  This
+       under one code, another number under another code.  This
        branch is reached only when *no* zone of the model declares a
        provider: there is then no age to get wrong, because the
        analysis names one instant.  A model that *has* a time axis and
@@ -679,9 +677,9 @@ class DatumPolicy(ModulusPolicy):
                 f"at a 3-day transfer is the silent normative choice this "
                 f"resolution exists to remove."
             )
-        # The provider's own code writes this law.  A Eurocode provider
-        # returns EN 1992-1-1 (3.14) with f_ctm at the age; an ACI
-        # provider would return ACI's, and a compliance table refuses
+        # The provider's own code writes this law (the provider cites
+        # it) with the tensile strength at the age; another code's
+        # provider returns its own, and a compliance table refuses
         # because it nominates no strength.  Rheology is normative, and
         # so is the law it hands back.
         return prov.service_law(float(t))
@@ -715,7 +713,7 @@ class DatumPolicy(ModulusPolicy):
         message.  The note keeps two things apart that are easy to
         conflate: the **mechanics**, which hold under any code, and
         the **GenSec rule**, which is this project's own and is not a
-        requirement of EN 1992-1-1 or of any other document.
+        requirement of any code or other document.
 
         Parameters
         ----------
@@ -868,7 +866,7 @@ class MaterialMap:
 
         # The reference modulus is *derived*, never declared twice.  It
         # is what a homogenisation ratio and a creep basis are written
-        # on, and EN 1992-1-1 writes both on the secant -- which is why
+        # on, and the shipped code writes both on the secant -- which is why
         # ServiceConcrete.reference_modulus returns E_cm and not its own
         # initial tangent.  Consumers that need a number read here;
         # consumers that need behaviour read the material.
@@ -2360,7 +2358,7 @@ def _zone_candidates(strains, z, region, material):
 
     The strain field is affine over the region, so its own extremes sit
     at **vertices**.  The stress is the law evaluated on that field, and
-    a law is not monotone: EN 1992-1-1 (3.14) peaks at
+    a law is not monotone: the service law of concrete peaks at
     :math:`-\varepsilon_{c1}` and the tension branch drops to zero past
     :math:`\varepsilon_{ct}`.  Wherever the law turns over *inside* the
     strain interval the region spans, that turning point is a candidate
@@ -2462,7 +2460,7 @@ def _extreme_fibre(base_section, strains, zone_materials,
         from the section face.  On a 800 mm web meshed at 50 mm that
         under-reports the extreme-fibre stress by
         :math:`1 - 50/800 = 6.25\,\%` of the bending part, in the
-        **non-conservative** direction: EN 1992-1-1 §7.2 limits
+        **non-conservative** direction: a code's stress limit bounds
         :math:`\sigma_c` at the *extreme fibre*, not at the centroid of
         the last row of fibres.  A fine mesh hides it, which is why it
         survived (Phase-5 finding F6).  The record produced by
@@ -2985,8 +2983,8 @@ def verify_sls_staged(base_section, stages, *, moduli=None,
         # F6: the reported extremes are the TRUE extreme-fibre stresses,
         # from the closed form on the strain field, not the outermost
         # fibre's centroid value (which is inset half a fibre and
-        # under-reports, non-conservatively, the very stress EN 1992-1-1
-        # 7.2 limits).
+        # under-reports, non-conservatively, the very stress a code's
+        # stress limit bounds).
         (_s_min, _at_min,
          _s_max, _at_max) = _extreme_fibre(base_section, strains,
                                            zone_materials,
@@ -3184,7 +3182,7 @@ def verify_sls_staged(base_section, stages, *, moduli=None,
                            "zone": zname,
                            # Who produced the strength, not whether it
                            # complies: GenSec cannot tell an f_ck(t)
-                           # computed under EN 1992-1-1 3.1.2(6) from an
+                           # computed under a code's ageing rule from an
                            # invented number, so the label claims only
                            # what can be known.
                            "provenance": provenance,

@@ -285,13 +285,15 @@ class NMDiagram:
         branches, producing a larger (less conservative) domain
         near :math:`N \approx 0`.
 
-        Per EC2 §6.1 these configurations are valid ULS states.
-        However, many commercial tools only consider **Pivot B**
-        configurations (:math:`\varepsilon_c = \varepsilon_{cu2}`),
-        giving a smaller domain.
+        These planes respect every strain limit, so they are
+        admissible ultimate states; the compression rule that bounds
+        them is the norm module's ``compression_pivot`` slot.  Many
+        commercial tools only consider **Pivot B** configurations
+        (:math:`\varepsilon_c = \varepsilon_{cu2}`), giving a smaller
+        domain.
 
-        Default ``False`` (Pivot B only, matches most commercial
-        tools).  Set to ``True`` for the full EC2 domain.
+        Default ``True`` (the full admissible domain); ``False`` keeps
+        Pivot B only.
 
     Notes
     -----
@@ -589,7 +591,8 @@ class NMDiagram:
                 _line(P_hi, np.linspace(self._exg, emz - o_lo, n),
                       lo, np.full(n, emz - o_lo))
         # Pivot-C fan on the SECTION's bulk depth, one per distinct
-        # code rule (the clause is the code's: EC2Code.compression_pivot).
+        # code rule (the norm module's compression_pivot slot cites
+        # its clause; the kernel does not).
         if self._pivots:
             pts = [(lye * cos_t - lxe * sin_t, off)
                    for lxe, lye, off in extremes]
@@ -1079,7 +1082,7 @@ class NMDiagram:
 
         # Branch 5: bridge — variable compression at one edge,
         # max steel strain at the other.
-        # Only included when include_pivot_a=True (full EC2 domain).
+        # Only included when include_pivot_a=True (full domain).
         if self.include_pivot_a:
             n5 = n // 2
             comp_sweep = np.linspace(0, emb, n5)
@@ -2190,9 +2193,9 @@ class NMDiagram:
 
         Sourcing chain, first hit wins:
 
-        1. the EC2 properties object (``material.ec2``, attached by the
-           ``concrete_ec2_gen1`` builders): :math:`f_{ctm}/E_{cm}`.
-           Kept first because the **mean** values are the appropriate
+        1. the code-neutral ``mean_cracking_strain`` the material's
+           bridge attaches (the mean :math:`f_{ct}/E_c` of its code's
+           table).  Kept first because the **mean** values are the appropriate
            model for the first-cracking serviceability event on the
            uncracked section — independently of whether the *design*
            constitutive law models tension (``enable_tension``);

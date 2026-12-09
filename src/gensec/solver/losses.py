@@ -30,12 +30,14 @@ The engine
 ----------
 A **sectional** AAEM: one 3×3 linear system on the age-adjusted
 transformed section, per interval.  Deliberately *not* the closed form
-of EN 1992-1-1 (5.46): that expression is undefined on a composite
+a design code writes (its rheology provider cites it): that
+expression is undefined on a composite
 section — *which* :math:`A_c`, *which* :math:`I_c`, *which*
 :math:`\varphi`, with two concrete zones of different age, creep and
 shrinkage? — and a composite deck is precisely what Phase 8 exists to
-model.  (5.46) is implemented here as an **independent** cross-check
-(:func:`ec2_5106_closed_form`); on a single-zone, single-tendon section
+model.  That closed form is kept as an **independent** cross-check
+(re-exported below from the rheology provider); on a single-zone,
+single-tendon section
 the two agree to 0.04 %.
 
 Over an interval :math:`[t_0, t]` the external demand is **frozen**
@@ -135,7 +137,7 @@ Fail-loud boundaries
   whole AAEM presume a stress-independent compliance.  The container
   asks the provider for its
   :meth:`~gensec.materials.base.RheologicalModel.linearity_limit` and
-  raises beyond it (EN 1992-1-1 §3.1.4(4): :math:`0.45 f_{ck}`).
+  raises beyond it (the provider cites its clause and value).
 - **Sub-quantum steps.**  A step-by-step integration whose per-step
   strain increment falls below
   :data:`~gensec.solver.section_state.QUANT_EPS` would be silently
@@ -168,7 +170,7 @@ __all__ = [
     "ec2_5106_closed_form",
 ]
 
-# Phase 43 (R-9): the two lumped 0.8 of EN 1992-1-1 (5.46) lived here.
+# Phase 43 (R-9): the two lumped 0.8 of a code's closed form lived here.
 # The ageing coefficient a document lumps is now a provider slot
 # (RheologicalModel.LUMP_CHI, served for chi: 'lump'); the relaxation
 # reduction is declared by the input, with no default.
@@ -201,8 +203,8 @@ class LossModel:
         The AAEM ageing coefficient.  Required (Phase 43, R-9).
 
         - ``'lump'`` — the value the provider's own document lumps
-          (:attr:`RheologicalModel.LUMP_CHI`; 0.8 for the EN 1992-1-1
-          provider, expression (5.46)).  Refused for a provider whose
+          (:attr:`RheologicalModel.LUMP_CHI`; the provider cites its
+          source).  Refused for a provider whose
           document states none.
         - ``'from_J'`` — computed per zone and per interval from the
           provider's own compliance
@@ -210,15 +212,16 @@ class LossModel:
           rigorous AAEM.
         - a float — an explicit value.
 
-        On the EC2 provider the two differ by <0.1 % of the loss: the
-        lump value is an excellent approximation *because it is what
-        EC2's compliance produces*.  That agreement is the free
-        consistency check of the architecture, not a coincidence.
+        On the shipped provider the two differ by <0.1 % of the loss:
+        the lump value is an excellent approximation *because it is
+        what that provider's compliance produces*.  That agreement is
+        the free consistency check of the architecture, not a
+        coincidence.
     relaxation_reduction : float
         Factor applied to the provider's **intrinsic**
         :math:`\Delta\sigma_{pr}`: a tendon that shortens with the
         concrete relaxes less than one held at constant strain.
-        Required (Phase 43, R-9): until then it defaulted to EC2's lump
+        Required (Phase 43, R-9): until then it defaulted to a code's lump
         0.8 in this module.  ``1.0`` disables the reduction.
 
         .. note::
@@ -364,7 +367,7 @@ class IntervalLosses:
     sigma_c_tendon : dict
         ``{tendon_name: sigma_c [MPa]}``, the concrete stress at the
         tendon level at the start of the interval — the
-        :math:`\sigma_{c,QP}` of EN 1992-1-1 (5.46), exposed for the
+        :math:`\sigma_{c,QP}` of the code's closed form, exposed for the
         closed-form cross-check.
     d_sigma_load : numpy.ndarray or None
         Shape ``(n_zones, 3)``: the **elastic** stress-plane increment
@@ -447,8 +450,9 @@ def _check_linearity(provider, zone_name, t0_zone, sigma_c_min):
         return
     if sigma_comp > float(lim):
         # Name where the limit came from.  When an engineer has
-        # declared a rule the number is theirs, not the Eurocode's, and
-        # a message that cites §3.1.4(4) regardless would misattribute
+        # declared a rule the number is theirs, not the code's, and
+        # a message that cites the code's clause regardless would
+        # misattribute
         # it -- the same provenance failure the explain() hook exists
         # to prevent one layer up.
         rule = getattr(provider, "declared", {}).get("linearity_limit")
@@ -563,10 +567,9 @@ def _tendon_steel(tendon):
 
     Uses the ``getattr`` degradation idiom: the constitutive
     :class:`~gensec.materials.steel.PrestressingSteel` carries only the
-    design branch, while :func:`~gensec.materials.ec2_bridge.
-    prestress_from_ec2` attaches the full
-    :class:`~gensec.materials.prestress_properties.fbpren` as ``.ec2``.
-    A tendon built without that bridge simply has no ``f_pk``, and the
+    design branch, while the material's bridge attaches the
+    code-neutral attributes ``f_pk``, ``relaxation_class`` and
+    ``rho_1000``.  A tendon built without that bridge simply has no ``f_pk``, and the
     caller must say so — an intrinsic relaxation is a function of
     :math:`\mu = \sigma_{pi}/f_{pk}` and cannot be guessed.
 
@@ -787,7 +790,7 @@ def compute_interval_losses(base_section, state, *, models, demand,
         effect (an old, fully-crept substrate under a fresh topping).
     demand : tuple of float
         The frozen ``(N, Mx, My)`` [N, N·mm] sustained over the
-        interval — the quasi-permanent action of EN 1992-1-1 (5.46).
+        interval — the quasi-permanent action of the code's closed form.
         The timeline hands its cumulative construction demand, which is
         the same quantity ``_auto_datum`` and ``_reconcile_grout``
         already use.
@@ -1444,7 +1447,3 @@ def _apply_bulk_delta(state, delta):
         return state
     return state.with_bulk_plane_delta({int(z): d[z] for z in nz})
 
-
-# ==================================================================
-#  The independent closed form — EN 1992-1-1 (5.46)
-# ==================================================================

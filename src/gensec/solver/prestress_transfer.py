@@ -104,9 +104,8 @@ prestress model.
 
 References
 ----------
-- EN 1992-1-1:2004 §5.10.5.1 (immediate losses — elastic deformation
-  of concrete).
-- NTC 2018 §4.1.8.1.4 (perdite istantanee per deformazione elastica).
+The design codes' immediate-loss clauses are cited by their norm modules
+(:mod:`gensec.materials.codes`), not here.
 """
 
 from dataclasses import dataclass, field
@@ -513,7 +512,7 @@ def sequential_posttension_loss(
         Default 0.
     scheme : {"one_pass", "coupled"}, optional
         ``"one_pass"`` (default): each step debits once, no
-        re-iteration (EC2 §5.10.5.1 level).  ``"coupled"``:
+        re-iteration (the level of a code's immediate-loss clause).  ``"coupled"``:
         fixed-point iteration capturing the second-order feedback
         (a debit reduces the action, which reduces the shortening).
     coupled_tol, coupled_max_iter : float, int, optional

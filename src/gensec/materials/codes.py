@@ -735,6 +735,21 @@ class EC2Code(NormativeCode):
     derived through the same provider otherwise --- one formula, one
     home.  At the 28-day reference age :math:`\beta_{cc} = 1`, so the
     cement class drops out and choosing one here decides nothing.
+
+    Clauses the solver's options are written against (moved here from
+    the docstrings of ``solver/`` in Phase 45, N-1; the full text of
+    EN 1992-1-1 is not in ``norms/``, so these citations are carried
+    over, not re-read):
+
+    * §5.10.5.1 -- immediate loss by elastic deformation of the concrete
+      in sequential post-tensioning: the level of the ``"one_pass"``
+      scheme of :func:`gensec.solver.posttension.solve_posttension_sequence`
+      and of the pretension transfer.
+    * §5.10.8(2) -- the strain of an unbonded tendon is the member
+      average, not a sectional quantity (the ULS increment is an input,
+      :func:`~gensec.materials.prestress_properties.delta_sigma_p_uls`).
+    * §5.10.3 -- serviceability stress limits on the prestress.
+    * §3.1.5 -- the service law of prestressing steel.
     """
 
     key = "ec2"
@@ -922,6 +937,13 @@ class NTC18Code(EC2Code):
     number under NTC and cites EN 1992-1-1 is not verifiable by the
     engineer signing it.  Subclassing rather than aliasing keeps the
     two apart in every output while keeping one home for the formula.
+
+    Immediate loss by elastic deformation: NTC 2018 §4.1.8.1.2 (PDF
+    p. 141 of ``norms/NTC18``, read in Phase 45) requires the loss by
+    elastic deformation for pre-tensioned members and states no rule for
+    sequential post-tensioning.  Until Phase 45 the solver cited
+    §4.1.8.1.4 for it, which is "Tensioni iniziali nel calcestruzzo"
+    (limits on the initial concrete stress), not a loss clause.
     """
 
     key = "ntc18"

@@ -38,7 +38,7 @@ C1 / T2-D1 (factors + :math:`\gamma_P`)
     declares ``history_factors: {demand_name: gamma}``.  These lower
     directly to the existing per-component ``factor`` slot of
     :meth:`~gensec.solver.check.VerificationEngine.resolve_components`
-    — no new demand summation.  :math:`\gamma_P` (EN 1992-1-1 §5.10.9)
+    — no new demand summation.  :math:`\gamma_P` (the norm module's ``gamma_P_values``)
     surfaces at the **combination** layer as ``gamma_P`` and applies
     **only** to demand-side :class:`~gensec.solver.section_state.PrestressAction`
     emissions (unbonded / external / not-yet-grouted post-tension).  A
@@ -439,9 +439,10 @@ class ConstructionTimeline:
         #: The code's conventional service modulus rule
         #: (:class:`~gensec.materials.base.ReferenceModulusRule`), used
         #: for a datum **only** when the model declares no time axis at
-        #: all.  ``None`` selects the shipped default of this build,
-        #: which is the Eurocode's; a model under another code passes
-        #: its own and no engine code changes.
+        #: all.  ``None`` resolves the rule per material from its
+        #: declared code (no build default since Phase 21); a model
+        #: that wants one rule for all passes it, and no engine code
+        #: changes.
         self.reference_modulus = reference_modulus
         #: The model's normative declaration
         #: (:class:`~gensec.materials.codes.NormativeCode`), read from
@@ -529,14 +530,14 @@ class ConstructionTimeline:
         if self.reference_modulus is not None:
             return self.reference_modulus
         # Resolve per material from its own stamp, so a model that
-        # mixes codes -- a precast beam under EN 1992-1-1 with a
-        # topping under ACI 318-19 -- has each element answered under
+        # mixes codes -- a precast beam under one code with a
+        # topping under another -- has each element answered under
         # the code it was declared with, instead of one rule applied
         # to all of them.
         #
         # There is no fallback below this line.  Until Phase 21 an
         # undeclared model got the build's shipped rule, which was the
-        # Eurocode's: the last surface on which a normative choice
+        # shipped code's: the last surface on which a normative choice
         # happened without being declared.  A material that reaches
         # here with no declaration gets UNDECLARED, which refuses and
         # names the omission -- and the loader refuses earlier still,
@@ -569,7 +570,7 @@ class ConstructionTimeline:
             :func:`gensec.io_yaml.load_yaml`.
         **kwargs
             Forwarded to :meth:`from_block` -- e.g.
-            ``reference_modulus`` for a non-Eurocode build.
+            ``reference_modulus`` for one model-wide rule.
 
         Returns
         -------
@@ -3072,7 +3073,7 @@ def governing_point(per_point_results: Dict[str, dict]) -> dict:
 #  gamma_P provider (C1) — normative-agnostic
 # ---------------------------------------------------------------------------
 
-# Phase 43 (R-42): the EN 1992-1-1 pair that served here as the value of
+# Phase 43 (R-42): the pair of one code that served here as the value of
 # the keyword under every code now lives in the code module
 # (NormativeCode.gamma_P_values); the kernel names no document's factor.
 

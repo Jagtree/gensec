@@ -2791,8 +2791,8 @@ class FiberSolver:
                 ok &= ~_above(s, float(mat.eps_max))
         if pivots and bulk_s:
             # On the SECTION: the code writes the depth as the
-            # cross-section's (EC2Code.compression_pivot cites the
-            # clause; the kernel does not).  Taken per zone, a fully
+            # cross-section's (the norm module's compression_pivot
+            # slot cites the clause; the kernel does not).  Taken per zone, a fully
             # compressed topping slab was held to 3/7 of its own
             # thickness (measured: example_composite_timeline Mx,min
             # -9.4 %).  With zones of different concretes each zone's
