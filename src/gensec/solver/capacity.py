@@ -2910,8 +2910,16 @@ class NMDiagram:
             crack_mask = valid & (margin_max >= 0.0)
             if np.any(crack_mask):
                 k = int(np.argmax(crack_mask))
-                cracking_chi = float(chis[k])
-                cracking_M = float(Ms[k])
+                # Phase 45 G-6: at the threshold, like yield and the
+                # ultimate (the step no longer depends on the window).
+                # eb >= eps_cr  <=>  eb / eps_cr >= 1 (eps_cr > 0; a
+                # zone without cracking data is +inf, ratio 0).
+                def _crack_ratio(eb_, _er, _et):
+                    return (eb_ / eps_cr_arr[None, :]).max(axis=1)
+
+                cracking_chi, cracking_M, _e = self._event_at_limit(
+                    N_fixed, direction, chis, Ms, eps0_arr, valid,
+                    _crack_ratio(eb, er, et), _crack_ratio)
                 # Which zone cracked first is the diagnosis a reader
                 # needs on a composite section: the marker alone does
                 # not say whose concrete it belongs to.
