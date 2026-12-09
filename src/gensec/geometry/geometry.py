@@ -939,6 +939,38 @@ class GenericSection:
         """
         return self._bounds
 
+    @property
+    def is_biaxial(self):
+        r"""
+        Whether the elements of the section span both in-plane axes.
+
+        Phase 45 G-1 (REVIEW_02 R-5): decided by the geometry, not by
+        the mesh counters.  ``n_fibers_x`` is ``-1`` on a triangulated
+        section, so ``n_fibers_x > 1`` classified every ``triangle``
+        mesh as uniaxial and dropped the My of every demand.  The
+        question is whether a bending about y has a lever arm at all:
+        it has one when the integration points -- bulk fibres, bars and
+        tendons together -- are not all on one vertical line, and
+        bending about x has one when they are not all on one horizontal
+        line.  A section that is truly one column of points (a library
+        section built with one fibre column and its bars on it) has no
+        My stiffness or strength, its domain is N-Mx, and a My demand on
+        it stays refused (Phase 42, S-5).
+
+        Returns
+        -------
+        bool
+        """
+        xs = np.concatenate([self.x_fibers, self.x_rebars, self.x_tendons])
+        ys = np.concatenate([self.y_fibers, self.y_rebars, self.y_tendons])
+        if xs.size == 0:
+            return False
+        dx, dy = float(np.ptp(xs)), float(np.ptp(ys))
+        # relative to the section's size: one column of fibre centroids
+        # computed from the same expression is exactly one x
+        tol = 1e-9 * max(dx, dy, 1.0)
+        return dx > tol and dy > tol
+
     # ``GenericSection`` is immutable by contract: the bulk mesh and the
     # element set are fixed for the object's lifetime, so the lazily
     # cached homogenized properties below are valid for as long as the

@@ -157,8 +157,7 @@ def run_timeline(data: dict, *, n_points: int = 40,
     resolution = tl.resolve(section, ddb)
 
     if biaxial is None:
-        biaxial = bool(getattr(section, "n_fibers_x", 1) > 1
-                       and getattr(section, "n_fibers_y", 1) > 1)
+        biaxial = section.is_biaxial      # Phase 45 G-1 (R-5)
 
     solver_diagram = NMDiagram(FiberSolver(section))
     if biaxial:
@@ -550,8 +549,7 @@ def run_sls(data, *, n_points=40, biaxial=None, gamma_P_provider=None):
         resolution = tl.resolve(section, ddb)
 
     if biaxial is None:
-        biaxial = bool(getattr(section, "n_fibers_x", 1) > 1
-                       and getattr(section, "n_fibers_y", 1) > 1)
+        biaxial = section.is_biaxial      # Phase 45 G-1 (R-5)
     gen_kwargs = ({"n_angles": 36, "n_points_per_angle": n_points}
                   if biaxial else {"n_points": n_points})
     mgr = StagedDomainManager(section, biaxial=biaxial,

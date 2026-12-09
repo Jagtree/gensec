@@ -304,12 +304,10 @@ def _run(args):
 
     # --- Solver ---
     solver = FiberSolver(section)
-    # A section is biaxial only when both in-plane extents have
-    # actual mesh resolution.  Using ``n_fibers_x > 1`` alone
-    # misclassified narrow tall walls (1 fiber column, many rows) as
-    # biaxial — they have real extent in y but zero extent in x, and
-    # the resulting Mx-My contour was degenerate.
-    is_biaxial = section.n_fibers_x > 1 and section.n_fibers_y > 1
+    # Phase 45 G-1 (R-5): decided by the geometry of the elements
+    # (GenericSection.is_biaxial), not by the mesh counters, which are
+    # -1 on a triangulated section and dropped its My.
+    is_biaxial = section.is_biaxial
 
     # --- N-Mx diagram (always) ---
     print("\nGenerating N-Mx diagram...")

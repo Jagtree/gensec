@@ -159,7 +159,9 @@ Biaxial bending
 ----------------
 
 For biaxial analysis, assign explicit ``x`` coordinates to rebars and use a
-2-D fiber grid (``n_fibers_x > 1``):
+mesh whose fibres span both axes.  The run builds the 3-D domain whenever
+the section's elements (fibres, bars, tendons) are not all on one line
+(``GenericSection.is_biaxial``), whatever the mesher:
 
 .. code-block:: python
 

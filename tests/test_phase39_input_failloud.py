@@ -592,18 +592,18 @@ class TestC3BarsWithoutX:
         assert "section.rebars[0]" in msg and "biaxial" in msg
 
     def test_a_single_bar_without_x_where_x_is_read_by_nothing(self):
-        # A section with fibres in one direction only (n_fibers_x == 1,
-        # the CLI's criterion for "not biaxial"): x enters no lever arm,
-        # and a single bar without it is admitted.  Legacy B x H
-        # sections are isotropic and therefore biaxial.
+        # A section whose elements do not span both axes (one column of
+        # points): x enters no lever arm, and a single bar without it is
+        # admitted.  Legacy B x H sections are isotropic and therefore
+        # biaxial.  Phase 45 G-1 (R-5): the criterion is the section's
+        # geometry (GenericSection.is_biaxial), no longer n_fibers_x, so
+        # the stub carries that attribute.
         from types import SimpleNamespace
         from gensec.io_yaml import _refuse_rebars_without_x
         spec = {"rebars": [{"y": 40, "As": 1500.0, "material": "s", "embedded": True}]}
-        _refuse_rebars_without_x(
-            spec, SimpleNamespace(n_fibers_x=1, n_fibers_y=50))
+        _refuse_rebars_without_x(spec, SimpleNamespace(is_biaxial=False))
         with pytest.raises(ValueError):
-            _refuse_rebars_without_x(
-                spec, SimpleNamespace(n_fibers_x=30, n_fibers_y=50))
+            _refuse_rebars_without_x(spec, SimpleNamespace(is_biaxial=True))
 
     def test_the_example_distributes_its_bars(self):
         sec = load_yaml(os.path.join(EXAMPLES, "example_input.yaml"))[

@@ -461,7 +461,7 @@ class _Session:
         n_points     = int(opts.get("n_points", 400))
 
         solver    = FiberSolver(section)
-        is_biaxial = int(section.n_fibers_x) > 1
+        is_biaxial = section.is_biaxial      # Phase 45 G-1 (R-5)
 
         nm_gen    = NMDiagram(solver)
         n_points      = int(opts.get("n_points", 400))
@@ -475,11 +475,10 @@ class _Session:
         # about 30 x the capacity as inside and verified, so no status
         # rule could fail it.  The session now verifies against the
         # domain the CLI verifies against: the 3-D surface when the
-        # section has fibres in both directions (the CLI's criterion,
-        # not ``is_biaxial`` above, which only selects plots), the N-Mx
+        # section's elements span both axes (Phase 45 G-1: one criterion
+        # for plots and verdict, GenericSection.is_biaxial), the N-Mx
         # diagram otherwise.
-        verify_biaxial = (int(section.n_fibers_x) > 1
-                          and int(section.n_fibers_y) > 1)
+        verify_biaxial = is_biaxial
         if verify_biaxial:
             domain_data = nm_gen.generate_biaxial(
                 n_angles=36, n_points_per_angle=n_points)

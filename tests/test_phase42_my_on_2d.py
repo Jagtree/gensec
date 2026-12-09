@@ -2,8 +2,9 @@
 
 A section classified uniaxial (triangle mesh, single fibre column) gets an
 N-Mx domain; DomainChecker._make_point used to build (N, Mx) and drop My,
-so a demand at 3.8 times the biaxial capacity was verified.  The 3-D domain
-for such sections is roadmap 02 F45 G-1; until then the demand is refused.
+so a demand at 3.8 times the biaxial capacity was verified.  Phase 45 G-1
+gave triangle meshes their 3-D domain; on a section that is truly one
+column (or one row) of points the demand is still refused.
 """
 import pytest
 

@@ -1169,10 +1169,8 @@ class VerificationEngine:
         if self.domain.ndim == 2 and (self.do_2D or self.do_path_2D):
             import sys
             print("  INFO: eta_2D / eta_path_2D disabled — resistance "
-                  "domain is 2-D (no My data).  Use a biaxial mesh "
-                  "(n_fibers_x > 1 AND n_fibers_y > 1) or a "
-                  "GenericSection with non-degenerate extent in both "
-                  "in-plane directions.",
+                  "domain is 2-D (no My data): the section's "
+                  "elements do not span both in-plane directions.",
                   file=sys.stderr)
             self.do_2D = False
             self.do_path_2D = False
@@ -1357,9 +1355,10 @@ class VerificationEngine:
                     f"a demand with {off_name} = {off / 1e6:.6g} kNm "
                     f"cannot be checked on this resistance domain: it is "
                     f"two-dimensional ({plane}), so {off_name} would be "
-                    f"dropped.  A section classified uniaxial (a triangle "
-                    f"mesh or a single fibre column) has a 2-D domain; a "
-                    f"3-D domain for such sections is roadmap 02 F45 G-1")
+                    f"dropped.  The domain is 2-D when the section's "
+                    f"elements do not span both in-plane axes (one "
+                    f"column or one row of points): there is no lever "
+                    f"arm for {off_name}.")
 
         result = {}
         etas = []          # used for ``verified``

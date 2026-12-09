@@ -108,7 +108,8 @@ contour at constant :math:`N`, and convex-hull demand verification.
 
 Key features exercised:
 
-- 2-D fiber grid (``n_fibers_x > 1``).
+- 2-D fiber grid: the section's elements span both axes, so the domain
+  is 3-D (any mesher, ``grid`` or ``triangle``).
 - ``generate_3d_surface: true`` and ``generate_mx_my: true``.
 - ``generate_moment_curvature: true`` with polar ductility plots.
 - Multiple demands with :math:`M_y \neq 0`.
