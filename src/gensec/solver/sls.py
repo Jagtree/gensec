@@ -3350,4 +3350,4 @@ def verify_sls_staged(base_section, stages, *, moduli=None,
         "verified": bool(all_verified),
         "governing": governing,
     }
-# GENSEC-COMPLETE phase=44 utc=2026-12-08T20:46:04Z sha256=72b707ed14acd6d3b6f46a1bd268f2e61b57b0b594db58176bdc0080fbdd3a50 body_lines=3354
+# GENSEC-COMPLETE phase=45 utc=2026-12-09T16:18:42Z sha256=03f2e7b5705b95cbe566a915cd7781dcae727523f796f3dc6c51d6dec2ba4c2b body_lines=3352
