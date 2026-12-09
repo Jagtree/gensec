@@ -122,6 +122,13 @@ _add({
    "scan's own vocabulary is bulk (crush pivot) and tendon (the "
    "envelope); rebar is absent from the text, present through the "
    "delegate.",
+ "solver/capacity.py:NMDiagram._scan_chi_vectorized":
+   "DELEGATE: the three strain arrays (bulk, rebar, tendon) are built "
+   "by _scan_strains (Phase 45 G-6), which names all three, and the "
+   "ultimate is judged per group by _limit_ratio_by_group "
+   "(element_limit_groups).  Left in the text: the pooled bulk+rebar "
+   "extremes, a reported diagnostic of its own (N-2), and the rebar "
+   "yield, an event of the passive steel.",
  "solver/capacity.py:NMDiagram.generate_polar_curvature":
    "DELEGATE: same shape as generate_mx_my.  Geometric extent comes "
    "from _all_lx/_all_ly (N-16); the limit test comes from the solver.",
@@ -840,4 +847,4 @@ def repaired_reason_for(key: str) -> Optional[str]:
     """
     val = REPAIRED.get(key)
     return None if val is None else " ".join(val.split())
-# GENSEC-COMPLETE phase=45 utc=2026-12-09T16:48:24Z sha256=df8c5a23d170e9b5db161ccd39445c8eb21194a0aba0e68925249a8efb93a1a9 body_lines=842
+# GENSEC-COMPLETE phase=45 utc=2026-12-09T18:25:20Z sha256=2d2f160df294fc33ec4383993b95dae0fd9e810a2864cb708abfb02234656854 body_lines=849

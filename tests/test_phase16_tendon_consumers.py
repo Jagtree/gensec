@@ -279,12 +279,14 @@ class TestUltimateCriterionSeesTheTendon(unittest.TestCase):
 
     def test_the_bound_ultimate_is_where_the_tendon_crosses(self):
         r"""
-        When the strand governs, the reported ultimate is the first grid
-        step at which the tendon's total strain crosses its own limit.
+        When the strand governs, the reported ultimate is the state at
+        which the tendon's total strain reaches its own limit.
 
-        Names the event instead of pinning the number: the assertion is
-        recomputed from the scan's own planes, so it follows the grid
-        and the section rather than a value copied out of a run.
+        Phase 45 G-6 (REVIEW_02 R-29): the event is the state AT the
+        limit, located between grid steps, no longer the first grid step
+        past 0.99 of it; the default curve ends on it (G-5).  Still named
+        rather than pinned: the strand strain is recomputed from the
+        scan's own last plane.
         """
         _view, solver = self._view_with_tight_strand()
         mc = NMDiagram(solver).generate_moment_curvature(
@@ -295,21 +297,13 @@ class TestUltimateCriterionSeesTheTendon(unittest.TestCase):
             f"{self.EPS_UD:.3e}; diagnostics: {mc.get('diagnostics_neg')}"
         )
         chis = np.asarray(mc["chi"], dtype=float)
-        band = self.EPS_UD * 0.99
-        crossing = None
-        for k in np.argsort(np.abs(chis)):
-            if chis[k] >= 0 or not np.isfinite(chis[k]):
-                continue
-            eps0 = _eps0_at(solver, mc, float(chis[k]))
-            et = (solver._tendon_section_strain(eps0, float(chis[k]), 0.0)
-                  + solver._eps_init_tendon)
-            if float(np.max(et)) >= band:
-                crossing = float(chis[k])
-                break
-        assert crossing is not None, "the tendon never crosses its limit"
-        assert chi_u == pytest.approx(crossing, rel=1e-9), (
-            f"the scan reports the hogging ultimate at {chi_u:.6e} but "
-            f"the tendon first crosses {band:.6e} at {crossing:.6e}"
+        assert chis.min() == pytest.approx(chi_u, rel=1e-12)
+        eps0 = _eps0_at(solver, mc, chi_u)
+        et = (solver._tendon_section_strain(eps0, chi_u, 0.0)
+              + solver._eps_init_tendon)
+        assert 0.999 * self.EPS_UD <= float(np.max(et)) < self.EPS_UD, (
+            f"strand strain {float(np.max(et)):.6e} at the reported "
+            f"ultimate {chi_u:.6e}; its limit is {self.EPS_UD:.6e}"
         )
 
 

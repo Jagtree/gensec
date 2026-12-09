@@ -169,10 +169,18 @@ def test_reported_extreme_strains_are_the_ones_the_laws_read(
 
     The reference is rebuilt here from the solver's own offset accessor
     and the fibre coordinates, not read back from the scan.
+
+    Phase 45 G-5: the window is the envelope quotient, passed
+    explicitly.  The default window now ends on the ultimate state,
+    reached by continuation, and a cold re-solve there lands on another
+    plane (the reason the differential test below avoids re-solving).
     """
     solver = FiberSolver(flagship_view)
-    mc = NMDiagram(solver).generate_moment_curvature(
-        N_fixed=0.0, n_chi=60, direction="x")
+    nm = NMDiagram(solver)
+    mc = nm.generate_moment_curvature(
+        N_fixed=0.0, n_chi=60, direction="x",
+        chi_max=nm._chi_max_for_direction(1.0, 0.0, nm._all_lx,
+                                          nm._all_ly)[0])
 
     chis = np.asarray(mc["chi"], dtype=float)
     eps_min = np.asarray(mc["eps_min"], dtype=float)
@@ -260,14 +268,19 @@ def test_ultimate_and_extremes_move_when_the_offset_is_neutralised(
     #: is neutralised -- a 16 % shift, not a rounding difference.
     N_CRUSH = -4.0e6
 
-    with_offset = NMDiagram(solver).generate_moment_curvature(
-        N_fixed=N_CRUSH, n_chi=60, direction="x")
+    # Phase 45 G-5: one explicit window for both runs.  The default one
+    # now ends on the ultimate state, which is what the criteria move.
+    nm = NMDiagram(solver)
+    window = nm._chi_max_for_direction(1.0, 0.0, nm._all_lx,
+                                       nm._all_ly)[0]
+    with_offset = nm.generate_moment_curvature(
+        N_fixed=N_CRUSH, n_chi=60, direction="x", chi_max=window)
 
     monkeypatch.setattr(FiberSolver, "bulk_strain_offset",
                         lambda self, idx=None: 0.0)
     without = NMDiagram(FiberSolver(flagship_view)
                         ).generate_moment_curvature(
-        N_fixed=N_CRUSH, n_chi=60, direction="x")
+        N_fixed=N_CRUSH, n_chi=60, direction="x", chi_max=window)
 
     # the strain planes must be the same: only the criteria changed
     assert np.allclose(np.asarray(with_offset["chi"], dtype=float),

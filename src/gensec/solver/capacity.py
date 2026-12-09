@@ -232,18 +232,28 @@ def _ultimate_by_group(sv, eb, er, et, band=0.99):
     the looser.  The groups and their limits come from
     :meth:`~gensec.solver.integrator.FiberSolver.element_limit_groups`.
     """
+    return _limit_ratio_by_group(sv, eb, er, et) >= band
+
+
+def _limit_ratio_by_group(sv, eb, er, et):
+    r"""
+    Largest ratio of an element's strain to **its own** limit, per
+    point (Phase 45 G-6): 1 is the limit reached.  Same groups and
+    arguments as :func:`_ultimate_by_group`, which is this ratio
+    compared with its band.
+    """
     arrays = {"bulk": eb, "rebar": er, "tendon": et}
-    hit = np.zeros(eb.shape[0], dtype=bool)
+    ratio = np.full(eb.shape[0], -np.inf)
     for kind, idx, emin, emax in sv.element_limit_groups():
         arr = arrays[kind]
         if arr.shape[1] == 0 or len(idx) == 0:
             continue
         sub = arr[:, idx]
         if emin < 0.0:
-            hit |= sub.min(axis=1) <= emin * band
+            ratio = np.maximum(ratio, sub.min(axis=1) / emin)
         if emax > 0.0:
-            hit |= sub.max(axis=1) >= emax * band
-    return hit
+            ratio = np.maximum(ratio, sub.max(axis=1) / emax)
+    return ratio
 
 
 class NMDiagram:
@@ -901,15 +911,12 @@ class NMDiagram:
         if chi_max < 1e-15:
             return None
         ftol = _feas_tol(N_fixed)
+        sgn = float(side)
+        chi_max = float(self._reach(N_fixed, sgn * ct, sgn * st,
+                                    chi_max)[0])
 
-        # N(eps0) is not monotone when a law softens or cracks, so one
-        # Newton start finds one branch: start from each of them -- the
-        # elastic guess, compressed, just below and past cracking, and
-        # in tension -- and keep the best admissible state.
-        starts = [None] + [f * self._emb for f in (0.9, 0.5, 0.1)]
-        if self._exb > 0.0:
-            starts.append(0.5 * self._exb)
-        starts += [f * self._exg for f in (0.01, 0.1, 0.5)]
+        # Keep the best admissible state over every Newton start.
+        starts = self._newton_starts()
 
         def _best(chis):
             cx, cy = chis * ct, chis * st
@@ -1222,6 +1229,83 @@ class NMDiagram:
             return 0.0, span, p_min
         chi_max = (self._exg - self._emb) / span
         return chi_max, span, p_min
+
+    def _newton_starts(self):
+        r"""
+        Starting strains for the solve at fixed :math:`N`.
+
+        :math:`N(\varepsilon_0)` is not monotone when a law softens or
+        cracks, so one Newton start finds one branch: the elastic
+        guess, compressed, and in tension.
+        """
+        starts = [None] + [f * self._emb for f in (0.9, 0.5, 0.1)]
+        if self._exb > 0.0:
+            starts.append(0.5 * self._exb)
+        starts += [f * self._exg for f in (0.01, 0.1, 0.5)]
+        return starts
+
+    def _any_admissible(self, N_fixed, cx, cy):
+        r"""Mask: some start converges at *N_fixed* to an admissible
+        state for each curvature pair ``(cx, cy)``."""
+        ftol = _feas_tol(N_fixed)
+        ok = np.zeros(cx.size, dtype=bool)
+        for e_start in self._newton_starts():
+            init = (None if e_start is None
+                    else np.full(cx.size, float(e_start)))
+            e0, Na, _mx, _my = self._vectorized_solve_N(
+                N_fixed, cx, cy, eps0_init=init, tol=ftol)
+            ok |= ((np.abs(Na - N_fixed) <= ftol)
+                   & self._admissible(e0, cx, cy))
+        return ok
+
+    def _reach(self, N_fixed, cos_t, sin_t, chi0, max_doublings=12):
+        r"""
+        Curvature bound per direction at *N_fixed*, from the states the
+        section actually attains (Phase 45 G-5, REVIEW_02 R-24, R-26).
+
+        :meth:`_chi_max_for_direction` divides the whole strain
+        envelope by the depth of every element, but the strain limits
+        that bind are those of the elements at the extremes of the
+        plane: a no-tension concrete has no tensile limit, and the
+        concrete cover below the last rebar is not held to the steel
+        limit.  That quotient is then below the ultimate curvature
+        (plain 300x800 at -500 kN: 4.4e-6 against 2.9e-5 1/mm;
+        300x500 with steel at d = 450 mm: 2.71e-5 against 2.94e-5).
+
+        Starting from *chi0*, the curvature of each direction is
+        doubled while an admissible state at *N_fixed* still exists
+        there.  The result is the first curvature without one (so the
+        ultimate lies above half of it), or *chi0* when *chi0* has
+        none: a sweep up to it never covers less than up to *chi0*.
+
+        Parameters
+        ----------
+        cos_t, sin_t, chi0 : array_like
+            Direction cosines and starting curvature magnitude [1/mm].
+        max_doublings : int
+            Cap on the growth (factor :math:`2^{12}`), for a direction
+            whose admissible states never end (a no-tension section in
+            pure tension).
+
+        Returns
+        -------
+        numpy.ndarray
+        """
+        cos_t, sin_t, chi = np.broadcast_arrays(
+            np.atleast_1d(np.asarray(cos_t, dtype=float)),
+            np.atleast_1d(np.asarray(sin_t, dtype=float)),
+            np.atleast_1d(np.asarray(chi0, dtype=float)))
+        chi = chi.copy()
+        grow = chi > 1e-15
+        for _ in range(max_doublings):
+            idx = np.flatnonzero(grow)
+            if idx.size == 0:
+                break
+            ok = self._any_admissible(
+                N_fixed, chi[idx] * cos_t[idx], chi[idx] * sin_t[idx])
+            chi[idx[ok]] *= 2.0
+            grow[idx[~ok]] = False
+        return chi
 
     def _compute_angle_params(self, thetas, all_lx, all_ly):
         r"""
@@ -1590,11 +1674,13 @@ class NMDiagram:
         # pivot-A curvature, every sample crushed the concrete under
         # ordinary compression and the contour was empty.
         frac = np.linspace(0.0, 1.0, n_chi + 1) ** 2
-        for theta in thetas:
-            cos_t = np.cos(theta)
-            sin_t = np.sin(theta)
-            chi_max, span, _ = self._chi_max_for_direction(
-                cos_t, sin_t, all_lx, all_ly)
+        # Phase 45 G-5: the bound of each direction from the attained
+        # states (:meth:`_reach`), not the envelope quotient alone.
+        cos_all, sin_all = np.cos(thetas), np.sin(thetas)
+        chi_all = self._reach(N_fixed, cos_all, sin_all, [
+            self._chi_max_for_direction(c, s, all_lx, all_ly)[0]
+            for c, s in zip(cos_all, sin_all)])
+        for cos_t, sin_t, chi_max in zip(cos_all, sin_all, chi_all):
             if chi_max < 1e-15:
                 continue
             chis = chi_max * frac
@@ -2023,7 +2109,8 @@ class NMDiagram:
         span = proj.max() - proj.min()
         if span < 1e-10:
             return None
-        chi_max = (exg - emb) / span
+        chi_max = float(self._reach(N_demand, cos_t, sin_t,
+                                    (exg - emb) / span)[0])
         chis = np.linspace(chi_max / n_chi, chi_max, n_chi)
         cx = chis * cos_t
         cy = chis * sin_t
@@ -2118,23 +2205,13 @@ class NMDiagram:
 
         sec = self.solver.sec
 
-        # Determine chi_max from the strain-limit span bound.
-        #
-        # The ultimate curvature for *any* axial force is bounded above
-        # by the curvature at which the strain difference between the
-        # extreme fibres equals the full admissible strain range
-        # (eps_max_global - eps_min_bulk):
-        #
-        #     chi_u(N) <= (eps_xg - eps_mb) / span(direction)   for all N
-        #
-        # This is the same bound used by :meth:`_chi_max_for_direction`
-        # (and hence by :meth:`generate_mx_my` and the ductility
-        # computation).  The previous fixed heuristic assumed a neutral
-        # axis at ~0.2*depth and was calibrated on concrete crushing
-        # only; it systematically underestimated chi_max in the
-        # tension-controlled regime (low/zero/negative N, lightly
-        # reinforced sections), so the ultimate point fell outside the
-        # scanned window and was reported as ``None``.
+        # Default window (Phase 45 G-5, REVIEW_02 R-26): the envelope
+        # quotient of :meth:`_chi_max_for_direction` grown per sign by
+        # :meth:`_reach` to the first curvature with no admissible
+        # state at N_fixed.  The quotient alone is not an upper bound
+        # of the ultimate curvature: the cover below the last rebar is
+        # not held to the steel limit (300x500, d = 450: 2.71e-5
+        # against chi_u = 2.94e-5), and the ultimate fell outside.
         if chi_max is None:
             cos_t, sin_t = (1.0, 0.0) if direction == 'x' else (0.0, 1.0)
             chi_max, span, _ = self._chi_max_for_direction(
@@ -2149,6 +2226,12 @@ class NMDiagram:
                     f"section has no extent across it (scan limit "
                     f"{chi_max!r}), so no ultimate curvature exists.  "
                     f"Pass chi_max explicitly to scan anyway.")
+            chi_pos, chi_neg = self._reach(
+                N_fixed, [cos_t, -cos_t], [sin_t, -sin_t], chi_max)
+            to_ultimate = True
+        else:
+            chi_pos = chi_neg = chi_max
+            to_ultimate = False
 
         # Cracking strain, resolved **per bulk zone** (F-M1).  See
         # :meth:`_cracking_strain_field` for the sourcing chain and for
@@ -2157,10 +2240,10 @@ class NMDiagram:
         eps_cr = self._cracking_strain_field(sec)
 
         # Scan both positive and negative curvature
-        results_pos = self._scan_chi_vectorized(
-            N_fixed, 0, chi_max, n_chi, direction, eps_cr=eps_cr)
-        results_neg = self._scan_chi_vectorized(
-            N_fixed, 0, -chi_max, n_chi, direction, eps_cr=eps_cr)
+        results_pos = self._scan_window(
+            N_fixed, chi_pos, n_chi, direction, eps_cr, to_ultimate)
+        results_neg = self._scan_window(
+            N_fixed, -chi_neg, n_chi, direction, eps_cr, to_ultimate)
 
         # Merge: negative reversed + positive
         chi_all = np.concatenate([
@@ -2501,6 +2584,131 @@ class NMDiagram:
     # METHOD 1 — _scan_chi_vectorized   (replaces _scan_chi calls)
     # ------------------------------------------------------------------
 
+    def _scan_window(self, N_fixed, chi_end, n_chi, direction, eps_cr,
+                     to_ultimate):
+        r"""
+        Curvature scan from 0 to *chi_end*; with *to_ultimate*, the
+        curve is scanned again up to the ultimate state when one is
+        found inside the window (Phase 45 G-5).
+
+        The default window of :meth:`generate_moment_curvature` ends at
+        the first curvature of :meth:`_reach` with no admissible state,
+        up to twice the ultimate one; past the ultimate a law may carry
+        no stress and the samples there are not states of the section
+        (300x500 RC at N = 0: M = 0 against 197 kNm).  The events are
+        those of the first scan, the ultimate located at the limit
+        (:meth:`_event_at_limit`); the curve, cracking and yield are
+        those of the second, at the full *n_chi* resolution.
+        """
+        r = self._scan_chi_vectorized(N_fixed, 0, chi_end, n_chi,
+                                      direction, eps_cr=eps_cr)
+        u = r["ultimate_chi"]
+        if not to_ultimate or u is None or abs(u) >= abs(chi_end):
+            return r
+        f = self._scan_chi_vectorized(N_fixed, 0, u, n_chi, direction,
+                                      eps_cr=eps_cr)
+        f["ultimate_chi"], f["ultimate_M"] = u, r["ultimate_M"]
+        f["ultimate_eps0"] = r["ultimate_eps0"]
+        f["diagnostics"]["ultimate_reason"] = None
+        # The last sample IS the ultimate state: take the continued one,
+        # a cold Newton there may land on the crushed branch.
+        e0 = np.array([r["ultimate_eps0"]])
+        cc, z = np.array([u]), np.zeros(1)
+        eb, er, _et = self._scan_strains(
+            e0, *((cc, z) if direction == 'x' else (z, cc)))
+        pool = np.concatenate([eb, er], axis=1)
+        f["M"][-1] = r["ultimate_M"]
+        f["eps_min"][-1], f["eps_max"][-1] = pool.min(), pool.max()
+        return f
+
+    def _scan_strains(self, eps0, chi_x, chi_y):
+        r"""
+        Bulk, rebar and tendon strains of the planes
+        ``(eps0, chi_x, chi_y)``, each at the argument its own law
+        reads, shaped ``(n, n_k)``.
+
+        Every criterion on them -- cracking, yield, ultimate -- is a
+        property of the MATERIAL, so the bulk carries the zone's
+        imposed-strain field (``bulk_eps_init`` and the locked-in plane
+        of ``bulk_planes``, asked of the solver as
+        ``strains_within_limits`` does, F-M3); the steel reads the
+        section strain; the tendon carries its own initial strain
+        (N-2).
+        """
+        sv = self.solver
+        eb = (eps0[:, None]
+              + chi_x[:, None] * sv._ly_bulk[None, :]
+              - chi_y[:, None] * sv._lx_bulk[None, :]
+              + sv.bulk_strain_offset())
+        if len(sv.sec.y_rebars) > 0:
+            er = (eps0[:, None]
+                  + chi_x[:, None] * sv._ly_rebar[None, :]
+                  - chi_y[:, None] * sv._lx_rebar[None, :])
+        else:
+            er = np.empty((eps0.size, 0), dtype=np.float64)
+        if sv._has_tendons:
+            et = (eps0[:, None]
+                  + chi_x[:, None] * sv._ly_tendon[None, :]
+                  - chi_y[:, None] * sv._lx_tendon[None, :]
+                  + sv._eps_init_tendon[None, :])
+        else:
+            et = np.empty((eps0.size, 0), dtype=np.float64)
+        return eb, er, et
+
+    def _event_at_limit(self, N_fixed, direction, chis, Ms, eps0, valid,
+                        ratio, ratio_of, n_sub=16, n_pass=3):
+        r"""
+        Curvature and moment at which *ratio* (an element strain over
+        its limit) reaches 1, at *N_fixed* (Phase 45 G-6, REVIEW_02
+        R-29).
+
+        The bracket is the first valid step with ``ratio >= 1`` and the
+        step before it; it is narrowed *n_pass* times by walking *n_sub*
+        states up from its lower end, each Newton started from the
+        state before it (continuation: past a law's limit
+        :math:`N(\varepsilon_0)` has a second, crushed branch, and an
+        elastic start lands on it -- measured on the R-29 section,
+        133 for 197 kNm), a state that does not converge at *N_fixed*
+        counting as past the limit.  The first walk may go past the
+        first step at the limit, up to four scan steps: that step was
+        solved from an elastic start and may itself sit on the crushed
+        branch while the continued state is still below the limit.  The returned state is the last one
+        below the limit, within :math:`(1/(n_{sub}+1))^{n_{pass}}` of a
+        step of it.  The first step is returned as it stands when the
+        step before it is not a valid state below the limit.
+
+        Returns
+        -------
+        (float, float, float) or (None, None, None)
+            Curvature, moment and :math:`\varepsilon_0` of the state.
+        """
+        hit = valid & (ratio >= 1.0)
+        if not np.any(hit):
+            return None, None, None
+        k = int(np.argmax(hit))
+        if k == 0 or not valid[k - 1] or not ratio[k - 1] < 1.0:
+            return float(chis[k]), float(Ms[k]), float(eps0[k])
+        lo, hi, m_lo = float(chis[k - 1]), float(chis[k]), float(Ms[k - 1])
+        e_lo = float(eps0[k - 1])
+        ftol = _feas_tol(N_fixed)
+        z = np.zeros(1)
+        for p in range(n_pass):
+            h = (hi - lo) / (n_sub + 1)
+            n_walk = 4 * (n_sub + 1) if p == 0 else n_sub
+            for c in lo + h * np.arange(1, n_walk + 1):
+                cc = np.array([c])
+                cx, cy = (cc, z) if direction == 'x' else (z, cc)
+                e0, Na, Mx, My = self._vectorized_solve_N(
+                    N_fixed, cx, cy, eps0_init=np.array([e_lo]),
+                    n_iter=20, tol=10.0, delta=1e-7)
+                r = ratio_of(*self._scan_strains(e0, cx, cy))[0]
+                if r >= 1.0 or not abs(Na[0] - N_fixed) <= ftol:
+                    hi = float(c)
+                    break
+                lo, e_lo = float(c), float(e0[0])
+                m_lo = float((Mx if direction == 'x' else My)[0])
+        return lo, m_lo, e_lo
+
     def _scan_chi_vectorized(self, N_fixed, chi_start, chi_end, n_points,
                             direction, eps_cr=None):
         r"""
@@ -2655,38 +2863,11 @@ class NMDiagram:
         # is one home too many.  On a section with no planes the
         # accessor returns the plain scalar and the arithmetic is
         # unchanged.
-        eb = (eps0_arr[:, None]
-            + chi_x_arr[:, None] * sv._ly_bulk[None, :]
-            - chi_y_arr[:, None] * sv._lx_bulk[None, :]
-            + sv.bulk_strain_offset())
-
-        n_rebars = len(sv.sec.y_rebars)
-        if n_rebars > 0:
-            # Rebar: ε_r[k, i] = ε₀[k] + χ_x[k]·ly_r[i] − χ_y[k]·lx_r[i].
-            # No offset: the steel's own law reads the section strain,
-            # and the concrete's imposed field is the concrete's.
-            er = (eps0_arr[:, None]
-                + chi_x_arr[:, None] * sv._ly_rebar[None, :]
-                - chi_y_arr[:, None] * sv._lx_rebar[None, :])
-            # Concatenate for global min/max
-            all_eps = np.concatenate([eb, er], axis=1)
-        else:
-            er = np.empty((n_points, 0), dtype=np.float64)
-            all_eps = eb
-
+        eb, er, et = self._scan_strains(eps0_arr, chi_x_arr, chi_y_arr)
+        n_rebars = er.shape[1]
+        all_eps = np.concatenate([eb, er], axis=1) if n_rebars else eb
         eps_mins = all_eps.min(axis=1)
         eps_maxs = all_eps.max(axis=1)
-
-        # Tendon strain at its own argument (N-2).  Built beside the
-        # pool rather than folded into it: the pooled extremes are a
-        # reported diagnostic with consumers of their own.
-        if sv._has_tendons:
-            et = (eps0_arr[:, None]
-                  + chi_x_arr[:, None] * sv._ly_tendon[None, :]
-                  - chi_y_arr[:, None] * sv._lx_tendon[None, :]
-                  + sv._eps_init_tendon[None, :])
-        else:
-            et = np.empty((n_points, 0), dtype=np.float64)
 
         # --- 6. Vectorized event detection ---
         #
@@ -2751,21 +2932,33 @@ class NMDiagram:
                     diagnostics["cracking_reason"] = "below_threshold"
 
         # 6b. Yield: first step where max |eps_rebar| >= eps_yd_min * 0.99.
+        #     Phase 45 G-6: both events are the state AT the limit,
+        #     located between the last step below it and the first at
+        #     or past it (:meth:`_event_at_limit`), not the first step
+        #     past it: past the steel's or the concrete's limit a law
+        #     may carry no stress, and the moment of that step is not
+        #     the section's (REVIEW_02 R-29: 180.9 for 233.1 kNm).
         if self._eps_yd_min is not None and n_rebars > 0:
-            er_abs_max = np.abs(er).max(axis=1)
-            yield_mask = valid & (er_abs_max >= self._eps_yd_min * 0.99)
-            if np.any(yield_mask):
-                k = int(np.argmax(yield_mask))
-                yield_chi = float(chis[k])
-                yield_M = float(Ms[k])
+            eps_yd = self._eps_yd_min
 
-        # 6c. Ultimate: first step where any strain limit is reached,
-        #     eps_min <= eps_cu * 0.99  or  eps_max >= eps_max_global * 0.99.
-        ult_mask = valid & _ultimate_by_group(sv, eb, er, et)
-        if np.any(ult_mask):
-            k = int(np.argmax(ult_mask))
-            ultimate_chi = float(chis[k])
-            ultimate_M = float(Ms[k])
+            def _yield_ratio(_eb, er_, _et):
+                return np.abs(er_).max(axis=1) / eps_yd
+
+            yield_chi, yield_M, _e = self._event_at_limit(
+                N_fixed, direction, chis, Ms, eps0_arr, valid,
+                _yield_ratio(eb, er, et), _yield_ratio)
+
+        # 6c. Ultimate: first step where an element reaches its own
+        #     limit (:func:`_limit_ratio_by_group`).
+        def _ult_ratio(eb_, er_, et_):
+            return _limit_ratio_by_group(sv, eb_, er_, et_)
+
+        ult_ratio = _ult_ratio(eb, er, et)
+        ultimate_eps0 = None
+        if np.any(valid & (ult_ratio >= 1.0)):
+            ultimate_chi, ultimate_M, ultimate_eps0 = self._event_at_limit(
+                N_fixed, direction, chis, Ms, eps0_arr, valid,
+                ult_ratio, _ult_ratio)
         elif not np.any(valid):
             diagnostics["ultimate_reason"] = "no_convergence"
         else:
@@ -2776,6 +2969,7 @@ class NMDiagram:
             "eps_min": eps_mins, "eps_max": eps_maxs,
             "yield_chi": yield_chi, "yield_M": yield_M,
             "ultimate_chi": ultimate_chi, "ultimate_M": ultimate_M,
+            "ultimate_eps0": ultimate_eps0,
             "cracking_chi": cracking_chi, "cracking_M": cracking_M,
             "diagnostics": diagnostics,
         }
@@ -2882,6 +3076,8 @@ class NMDiagram:
         for i in range(n_angles):
             chi_max_arr[i], _, _ = self._chi_max_for_direction(
                 cos_t[i], sin_t[i], self._all_lx, self._all_ly)
+        # Phase 45 G-5: grown to the attained states (:meth:`_reach`).
+        chi_max_arr = self._reach(N_fixed, cos_t, sin_t, chi_max_arr)
 
         # Fallback for degenerate directions
         chi_max_arr[chi_max_arr < 1e-15] = 1e-4
