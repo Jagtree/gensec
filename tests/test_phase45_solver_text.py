@@ -54,6 +54,8 @@ def _hits():
         lines = src.splitlines()
         for i in sorted(_text_lines(src)):
             s = lines[i - 1].strip()
+            if s.startswith("# GENSEC-COMPLETE"):
+                continue        # a digest: hex can spell anything
             if (CODE.search(s) or CLAUSE.search(s)) \
                     and (name, s) not in ALLOWED:
                 hits.append((name, i, s))
