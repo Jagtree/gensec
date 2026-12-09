@@ -1822,9 +1822,15 @@ class NMDiagram:
         Mya = np.interp(target_angles, angles_hull, hull_My,
                          period=2 * np.pi)
 
+        # Phase 45 G-2: the hull vertices themselves, for the verdicts.
+        # The resampled polygon is inscribed in the hull (its points are
+        # on the hull's edges, its chords inside): on D1_plastic_rho4 at
+        # N = -1000 kN it reaches 605.2 kNm along Mx where a state
+        # attains 610.7, more than the attained check's tolerance.
         return {
             "Mx": Mxa, "My": Mya,
             "Mx_kNm": Mxa / 1e6, "My_kNm": Mya / 1e6,
+            "hull_Mx": pts[hv, 0], "hull_My": pts[hv, 1],
             "N_fixed_kN": N_fixed / 1e3,
             "degenerate": False,
         }

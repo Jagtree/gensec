@@ -933,7 +933,8 @@ class MxMyContour:
     ----------
     mx_my_data : dict
         Output of :meth:`NMDiagram.generate_mx_my`.  Must contain
-        ``Mx`` [N·mm], ``My`` [N·mm].
+        ``Mx`` [N·mm], ``My`` [N·mm]; ``hull_Mx`` / ``hull_My``, when
+        present, are used in their place.
 
     Attributes
     ----------
@@ -943,8 +944,11 @@ class MxMyContour:
     """
 
     def __init__(self, mx_my_data):
-        Mx = mx_my_data["Mx"]
-        My = mx_my_data["My"]
+        # The hull's own vertices when the generator gives them (Phase
+        # 45 G-2): the resampled ``Mx``/``My`` polygon is inscribed in
+        # the hull and under-reads it between its points.
+        Mx = mx_my_data.get("hull_Mx", mx_my_data["Mx"])
+        My = mx_my_data.get("hull_My", mx_my_data["My"])
         self.N_fixed = mx_my_data.get("N_fixed_kN", 0.0) * 1e3
         pts = np.column_stack([Mx, My])
         self.hull = ConvexHull(pts)
@@ -1220,7 +1224,10 @@ class VerificationEngine:
         # Use a coarse key to avoid near-duplicate contours.
         key = round(N_fixed, 0)
         if key not in self._contour_cache:
-            mx_my_data = self.nm_gen.generate_mx_my(
+            # The generator of the ACTIVE domain: the cache is swapped
+            # per stage by _active_domain, and a stage's contour is its
+            # own section's (Phase 45 G-2; it used to be the final one).
+            mx_my_data = self._active_nm.generate_mx_my(
                 N_fixed,
                 n_angles=self.n_angles,
                 n_points_per_angle=self.n_points,
@@ -1423,8 +1430,8 @@ class VerificationEngine:
         ``None`` if an admissible state attains the demand's moment at
         its N, else the reason (Phase 40, AUD-D-2, D0-3 (b)).
 
-        2-D domains only (the non-convex 3-D representation is Phase
-        2bis).  First the domain's own cloud: its points are admissible
+        On a 3-D domain see :meth:`_attained_check_3d`.  On a 2-D
+        one, first the domain's own cloud: its points are admissible
         states (Phase 40, AUD-D-1), so one in the same N slice
         (:data:`gensec.solver.convexity.BAND_FRAC` of the N range) with
         at least the demand's moment on that side settles it.  Else the
@@ -1434,7 +1441,11 @@ class VerificationEngine:
         """
         from .convexity import ATTAINED_MARGIN_FRAC, BAND_FRAC
         dom = self.domain
-        if dom.ndim != 2 or dom.direction is None or self._active_nm is None:
+        if self._active_nm is None:
+            return None
+        if dom.ndim == 3:
+            return self._attained_check_3d(N, Mx, My)
+        if dom.direction is None:
             return None
         M = Mx if dom.direction == 'x' else My
         side = 1 if M >= 0.0 else -1
@@ -1463,6 +1474,45 @@ class VerificationEngine:
                 f"fills in (hull overestimate here at least "
                 f"{100 * (side * M - att) / M_ref:.2f} % of M_ref "
                 f"{M_ref / 1e6:.3f} kNm)")
+
+    def _attained_check_3d(self, N, Mx, My):
+        r"""
+        The attained check on a 3-D domain (Phase 45 G-2, REVIEW_02
+        R-12; D0-3 (c)).
+
+        The domain is read as a stack of N slices: the slice at the
+        demand's N is the Mx-My contour of the admissible states at that
+        N (:meth:`_contour_and_reason`, the contour of ``eta_2D``),
+        convex within the slice, while the stack need not be convex
+        across N.  The 3-D hull fills in a concavity in N (the strand
+        slab of R-12 under tension: the hull verified a demand 0.4 %
+        above the largest moment any state attains there); the slice
+        does not.  A demand whose moment exceeds the slice's radius in
+        its own direction by more than
+        :data:`~gensec.solver.convexity.ATTAINED_MARGIN_FRAC` of that
+        radius (the resolution of the sweep) is not verified.
+        """
+        from .convexity import ATTAINED_MARGIN_FRAC
+        m = float(np.hypot(Mx, My))
+        contour, why = self._contour_and_reason(N)
+        if contour is None:
+            pts = self.domain.hull.points
+            m_ref = float(np.hypot(pts[:, 1], pts[:, 2] / self.domain._v_y
+                                   ).max())
+            if m <= ATTAINED_MARGIN_FRAC * m_ref:
+                return None
+            return (f"not verified: inside the convex hull, but no Mx-My "
+                    f"contour of admissible states exists at N = "
+                    f"{N / 1e3:.3f} kN ({why}); the hull may fill in a "
+                    f"region of the domain no state carries")
+        e = contour.eta_2D(Mx, My)
+        if m == 0.0 or e <= 1.0 + ATTAINED_MARGIN_FRAC:
+            return None
+        return (f"not verified: domain not convex at N = {N / 1e3:.3f} "
+                f"kN -- the admissible states there reach "
+                f"{m / e / 1e6:.3f} kNm in the demand's direction, the "
+                f"demand {m / 1e6:.3f} kNm lies in the region the convex "
+                f"hull fills in (slice eta {e:.4f})")
 
     # ------------------------------------------------------------------
     #  Public: check a single demand
