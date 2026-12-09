@@ -38,7 +38,6 @@ REPRODUCERS = {
     "test_R26_R29_mchi_analyze.py::test_R27_on_demand_eta_of_an_interior_demand": "R-27",
     "test_R30_R33_tables_and_inputs.py::test_R30_S235_between_16_and_40_mm": "R-30",
     "test_R30_R33_tables_and_inputs.py::test_R30_tensile_strength_at_3_mm": "R-30",
-    "test_R37_R45_pass6.py::test_R37_banded_slice_is_not_outside_the_reference_contour": "R-37",
     "test_R37_R45_pass6.py::test_R38_analyze_applies_the_history_of_an_anchored_combination": "R-38",
     "test_R37_R45_pass6.py::test_R39_removing_loaded_bars_does_not_unload_the_section": "R-39",
     "test_R37_R45_pass6.py::test_R41_unloaded_section_has_zero_utilisation": "R-41",

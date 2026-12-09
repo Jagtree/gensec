@@ -40,6 +40,9 @@ from matplotlib.path import Path
 from matplotlib.colors import TwoSlopeNorm
 from scipy.spatial import ConvexHull
 from ._polydraw import draw_polygon
+# The exact N-slice of a 3-D hull lives with the solver (Phase 45 G-3),
+# which uses it for slice_mx_my_at_N as well.
+from ..solver.capacity import hull_slice_at_N as _hull_slice_at_N
 
 # ==================================================================
 #  Section outline helper (used by all section-based plots)
@@ -1013,61 +1016,6 @@ def plot_demand_heatmap(check_results, title=""):
 # ==================================================================
 #  3D resistance surface (N, Mx, My)
 # ==================================================================
-
-def _hull_slice_at_N(hull_pts, simplices, N_level):
-    r"""
-    Intersect hull triangles at a fixed *N* level and return
-    the outer boundary of the resulting 2-D cross-section.
-
-    Uses a 2-D ConvexHull on the intersection points to guarantee
-    a clean, non-self-intersecting contour even when the raw
-    intersection set contains interior duplicates.
-
-    Parameters
-    ----------
-    hull_pts : numpy.ndarray
-        ``(n, 3)`` with columns ``[Mx, My, N]``.
-    simplices : numpy.ndarray
-    N_level : float
-
-    Returns
-    -------
-    numpy.ndarray or None
-        ``(m, 2)`` ordered boundary points ``[Mx, My]``, or ``None``
-        if fewer than 3 intersection points are found.
-    """
-    pts_2d = []
-    for tri in simplices:
-        v = hull_pts[tri]
-        n_vals = v[:, 2]
-        for i in range(3):
-            j = (i + 1) % 3
-            if (n_vals[i] - N_level) * (n_vals[j] - N_level) < 0:
-                t = (N_level - n_vals[i]) / (n_vals[j] - n_vals[i])
-                p = v[i] + t * (v[j] - v[i])
-                pts_2d.append(p[:2])
-            elif abs(n_vals[i] - N_level) < 1e-6:
-                pts_2d.append(v[i, :2].copy())
-    if len(pts_2d) < 3:
-        return None
-
-    pts_2d = np.array(pts_2d)
-
-    # Use 2-D ConvexHull to extract only the outer boundary.
-    # This eliminates interior points and guarantees a clean,
-    # ordered contour.
-    try:
-        h2 = ConvexHull(pts_2d)
-        boundary = pts_2d[h2.vertices]
-    except Exception:
-        # Fallback: sort by angle.
-        cx, cy = pts_2d[:, 0].mean(), pts_2d[:, 1].mean()
-        angles = np.arctan2(pts_2d[:, 1] - cy,
-                            pts_2d[:, 0] - cx)
-        boundary = pts_2d[np.argsort(angles)]
-
-    return boundary
-
 
 def _resample_contour(contour, n_angles, cx=None, cy=None):
     r"""

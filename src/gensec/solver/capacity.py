@@ -38,6 +38,7 @@ iteration, halving the cost compared to a finite-difference Jacobian.
 
 import warnings
 import numpy as np
+from scipy.spatial import ConvexHull, QhullError
 from .integrator import FiberSolver
 
 # --- Equilibrium feasibility guard ---------------------------------
@@ -254,6 +255,50 @@ def _limit_ratio_by_group(sv, eb, er, et):
         if emax > 0.0:
             ratio = np.maximum(ratio, sub.max(axis=1) / emax)
     return ratio
+
+
+def hull_slice_at_N(hull_pts, simplices, N_level):
+    r"""
+    Section of a 3-D convex hull by the plane :math:`N = N_{level}`
+    (Phase 45 G-3: moved here from ``output.plots``, vectorised, and
+    used by :meth:`NMDiagram.slice_mx_my_at_N` as well as by the 3-D
+    plot).
+
+    Every hull edge that crosses the level contributes its intersection
+    point, every vertex on it the vertex itself; the outer boundary of
+    those points is the slice.
+
+    Parameters
+    ----------
+    hull_pts : numpy.ndarray
+        ``(n, 3)`` with columns ``[Mx, My, N]``.
+    simplices : numpy.ndarray
+        ``(m, 3)`` hull triangles.
+    N_level : float
+
+    Returns
+    -------
+    numpy.ndarray or None
+        ``(k, 2)`` boundary points ``[Mx, My]``, counter-clockwise, or
+        ``None`` if fewer than 3 points are found.
+    """
+    v = hull_pts[simplices]                       # (m, 3, 3)
+    w = np.roll(v, -1, axis=1)                     # edge ends
+    na, nb = v[..., 2], w[..., 2]
+    cross = (na - N_level) * (nb - N_level) < 0
+    with np.errstate(divide="ignore", invalid="ignore"):
+        t = (N_level - na) / (nb - na)
+    p = v + t[..., None] * (w - v)
+    on = np.abs(na - N_level) < 1e-6
+    pts_2d = np.concatenate([p[cross][:, :2], v[on][:, :2]])
+    if len(pts_2d) < 3:
+        return None
+    try:
+        return pts_2d[ConvexHull(pts_2d).vertices]
+    except QhullError:
+        cx, cy = pts_2d[:, 0].mean(), pts_2d[:, 1].mean()
+        return pts_2d[np.argsort(np.arctan2(pts_2d[:, 1] - cy,
+                                            pts_2d[:, 0] - cx))]
 
 
 class NMDiagram:
@@ -1845,16 +1890,21 @@ class NMDiagram:
         r"""
         Slice the 3D resistance surface at a fixed N level.
 
-        Instead of re-running the full vectorised Newton solve
-        (as :meth:`generate_mx_my` does), this method filters
-        the existing ``(N, Mx, My)`` point cloud within an
-        adaptive band around ``N_fixed_kN`` and builds a 2-D
-        convex hull of the filtered ``(Mx, My)`` points.
+        Instead of re-running the full vectorised Newton solve (as
+        :meth:`generate_mx_my` does), the convex hull of the existing
+        ``(N, Mx, My)`` point cloud is cut by the plane at
+        ``N_fixed_kN`` (:func:`hull_slice_at_N`).
 
-        Typical cost: **< 1 ms** (array filter + 2-D ConvexHull),
-        versus ~200 ms for a fresh ``generate_mx_my`` call.
-        Designed for the GUI N-slider, where low latency matters
-        more than sub-kN accuracy.
+        Phase 45 G-3 (REVIEW_02 R-37): the slice is exact.  It used to
+        be the 2-D hull of the cloud points within a band of N (5 % of
+        the N range): near the compression limit the band takes in
+        points of lower |N|, whose moments are larger, and the slice
+        overstated the contour by 22 % at N = -2400 kN on a 400 x 600
+        column (review s12).
+
+        Typical cost: a few ms (3-D ConvexHull of the cloud + edge
+        intersections), versus ~200 ms for a fresh ``generate_mx_my``.
+        Designed for the GUI N-slider.
 
         Parameters
         ----------
@@ -1866,50 +1916,28 @@ class NMDiagram:
         n_angles : int, optional
             Angular resolution of the output contour.  Default 72.
         band_kN : float or None, optional
-            Half-width of the N-band used for filtering [kN].
-            If ``None``, set adaptively to 5 %% of the total N range
-            (minimum 10 kN).
+            Ignored since Phase 45 (the slice is exact); kept so that
+            existing callers do not break.
 
         Returns
         -------
         dict or None
-            Same shape as :meth:`generate_mx_my` output
-            (``Mx``, ``My``, ``Mx_kNm``, ``My_kNm``,
-            ``N_fixed_kN``), or ``None`` if fewer than 3 points
-            fall within the band.
-
-        Notes
-        -----
-        The accuracy of the slice depends on the density of the
-        underlying point cloud.  For demand verification (where
-        sub-kN precision matters), use :meth:`generate_mx_my`
-        with the full Newton solver instead.
+            Same shape as :meth:`generate_mx_my` output (``Mx``,
+            ``My``, ``Mx_kNm``, ``My_kNm``, ``hull_Mx``, ``hull_My``,
+            ``N_fixed_kN``), or ``None`` if the plane misses the hull.
         """
-        from scipy.spatial import ConvexHull, QhullError
-
-        N = nm_3d["N_kN"]
-        Mx = nm_3d["Mx_kNm"]
-        My = nm_3d["My_kNm"]
-
-        if band_kN is None:
-            band_kN = max(10.0, (N.max() - N.min()) * 0.05)
-
-        mask = np.abs(N - N_fixed_kN) <= band_kN
-        if mask.sum() < 3:
-            return None
-
-        mx_band = Mx[mask]
-        my_band = My[mask]
-        pts = np.column_stack([mx_band, my_band])
-
+        del band_kN
+        P = np.column_stack([np.asarray(nm_3d["Mx_kNm"], float),
+                             np.asarray(nm_3d["My_kNm"], float),
+                             np.asarray(nm_3d["N_kN"], float)])
         try:
-            hull = ConvexHull(pts)
+            hull3 = ConvexHull(P)
         except QhullError:
             return None
-
-        hv = hull.vertices
-        hull_Mx = pts[hv, 0]
-        hull_My = pts[hv, 1]
+        bnd = hull_slice_at_N(P, hull3.simplices, float(N_fixed_kN))
+        if bnd is None or len(bnd) < 3:
+            return None
+        hull_Mx, hull_My = bnd[:, 0], bnd[:, 1]
 
         # Centroid for angular parameterization.
         cx = hull_Mx.mean()
@@ -1939,6 +1967,7 @@ class NMDiagram:
         return {
             "Mx": Mxa * 1e6, "My": Mya * 1e6,
             "Mx_kNm": Mxa, "My_kNm": Mya,
+            "hull_Mx": bnd[:, 0] * 1e6, "hull_My": bnd[:, 1] * 1e6,
             "N_fixed_kN": float(N_fixed_kN),
         }
 
