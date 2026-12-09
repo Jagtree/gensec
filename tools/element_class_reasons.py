@@ -621,6 +621,8 @@ _add({
  "output/sls_state_plots.py:export_sls_state_plots": "DEFECT (Phase 41 M-3, open for Phase 3 J-3): writes the fibre CSV and the section/state maps of each SLS stage from the stage's fiber_field, which carries bulk and rebars only (verify_sls_staged keeps kind == 'rebar'); the stage's tendons are neither plotted nor exported.",
  "output/state_plots.py:_write_state": "DEFECT (Phase 41 M-3, open for Phase 3 J-3): writes the fibre table and the two figures from get_fiber_results; its 'tendons' entry is neither exported (export_fiber_results_csv reads bulk and rebars) nor drawn (plot_section).",
  "output/state_plots.py:export_demand_state_plots": "DELEGATE: selects the demands and forwards each state to _write_state, where the tendon gap is recorded (DEFECT); it enumerates no element class itself (scanner match on 'show_rebar_labels' and the docstring).",
+ "materials/codes.py:NTC18Code.material_declarations": "SUBJECT: NTC 2018 4.1.2.1.1.1-2 thin cast-in-place plane member, declared on the concrete law (Phase 45 N-2); bars and tendons have no such clause.",
+ "materials/codes.py:NTC18Code.declared_factors": "SUBJECT: the 0,80 member factor on the concrete design strengths (Phase 45 N-2); bars and tendons have no such clause.",
  "materials/codes.py:ACI318Code._constant_defects": "SUBJECT: the ACI 318-19 constants of a concrete law (eps_cu, 22.2.2.1, Phase 39, AUD-I-1); steel and tendon laws carry none to check.",
  "io_yaml.py:_parse_combination": "PARSER: a combination block; 'tendon' appears through prestress action refs.",
  "io_yaml.py:_parse_sls_moduli": "PARSER: the sls.moduli sub-block; the axis is the bulk zone, so no element class is named.",
