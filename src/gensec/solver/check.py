@@ -1208,23 +1208,34 @@ class VerificationEngine:
             ``None`` when the contour cannot be built (degenerate
             geometry at this N level).
         """
+        return self._contour_and_reason(N_fixed)[0]
+
+    def _contour_and_reason(self, N_fixed):
+        r"""
+        ``(contour, None)``, or ``(None, reason)`` when no contour exists
+        at *N_fixed* (Phase 45 G-4, REVIEW_02 R-6: the reason is carried
+        to the result, not dropped behind a ``None``).
+        """
+        from scipy.spatial import QhullError
         # Use a coarse key to avoid near-duplicate contours.
         key = round(N_fixed, 0)
         if key not in self._contour_cache:
-            try:
-                mx_my_data = self.nm_gen.generate_mx_my(
-                    N_fixed,
-                    n_angles=self.n_angles,
-                    n_points_per_angle=self.n_points,
-                    n_chi=self.n_chi,
-                    n_scan=self.n_scan,
-                )
-                self._contour_cache[key] = MxMyContour(mx_my_data)
-            except Exception:
-                # Degenerate contour (collinear points, extreme N,
-                # near-zero moment capacity, …).
-                # Cache None to avoid retrying.
-                self._contour_cache[key] = None
+            mx_my_data = self.nm_gen.generate_mx_my(
+                N_fixed,
+                n_angles=self.n_angles,
+                n_points_per_angle=self.n_points,
+                n_chi=self.n_chi,
+                n_scan=self.n_scan,
+            )
+            if not np.isfinite(np.asarray(mx_my_data["Mx"], float)).all():
+                entry = (None, mx_my_data.get("reason",
+                                              "no admissible contour"))
+            else:
+                try:
+                    entry = (MxMyContour(mx_my_data), None)
+                except QhullError as exc:
+                    entry = (None, f"degenerate contour: {exc}".split("\n")[0])
+            self._contour_cache[key] = entry
         return self._contour_cache[key]
 
     # ------------------------------------------------------------------
@@ -1379,20 +1390,17 @@ class VerificationEngine:
             etas.append(enr)
 
         if self.do_2D:
-            try:
-                contour = self._get_contour(N)
-                if contour is not None:
-                    e2 = contour.eta_2D(Mx, My)
-                    result["eta_2D"] = round(e2, 4)
-                    etas.append(e2)
-                else:
-                    result["eta_2D"] = None
-                    etas.append(None)     # asked for, not computable
-            except Exception as exc:
-                import sys
-                print(f"  WARNING: eta_2D failed at N={N/1e3:.1f} kN:"
-                      f" {exc}", file=sys.stderr)
+            # Phase 45 G-4 (R-6): no contour at this N is "not
+            # computable", said with its reason; the verdict reads it as
+            # not verified (S-1).
+            contour, why = self._contour_and_reason(N)
+            if contour is not None:
+                e2 = contour.eta_2D(Mx, My)
+                result["eta_2D"] = round(e2, 4)
+                etas.append(e2)
+            else:
                 result["eta_2D"] = None
+                result["eta_2D_not_computable"] = why
                 etas.append(None)         # asked for, not computable
 
         result["inside"] = bool(self.domain.is_inside(N, Mx, My))
@@ -1675,7 +1683,7 @@ class VerificationEngine:
                 delta_N_ratio = 0.0
 
             if delta_N_ratio < self.delta_N_tol:
-                contour = self._get_contour(cum_N)
+                contour, why = self._contour_and_reason(cum_N)
                 if contour is not None:
                     ep2 = contour.eta_path_2D(
                         prev_Mx, prev_My, cum_Mx, cum_My)
@@ -1686,9 +1694,8 @@ class VerificationEngine:
                     sr["eta_path_2D"] = None
                     path_etas.append(None)    # not computable: fails
                     sr["warning"] = (
-                        "Mx-My contour degenerate at "
-                        f"N={cum_N/1e3:.1f} kN, "
-                        "eta_path_2D not computable"
+                        f"eta_path_2D not computable at "
+                        f"N={cum_N/1e3:.1f} kN: {why}"
                     )
             else:
                 # Not applicable by definition (the metric is defined

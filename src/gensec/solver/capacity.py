@@ -1582,7 +1582,14 @@ class NMDiagram:
 
         chi_x_parts = []
         chi_y_parts = []
+        dirs = []
 
+        # Phase 45 G-4 (REVIEW_02 R-6): the sweep starts at zero and is
+        # dense near it.  It used to start at (1/n_chi)^0.7 of chi_max
+        # (16 % at n_chi = 14): with a large steel limit chi_max is the
+        # pivot-A curvature, every sample crushed the concrete under
+        # ordinary compression and the contour was empty.
+        frac = np.linspace(0.0, 1.0, n_chi + 1) ** 2
         for theta in thetas:
             cos_t = np.cos(theta)
             sin_t = np.sin(theta)
@@ -1590,21 +1597,21 @@ class NMDiagram:
                 cos_t, sin_t, all_lx, all_ly)
             if chi_max < 1e-15:
                 continue
-            frac = np.linspace(1.0 / n_chi, 1.0, n_chi)
-            chis = chi_max * frac ** 0.7
+            chis = chi_max * frac
             chi_x_parts.append(chis * cos_t)
             chi_y_parts.append(chis * sin_t)
+            dirs.append((cos_t, sin_t, chis))
 
         if len(chi_x_parts) == 0:
             Mxa = np.full(n_angles, np.nan)
             Mya = np.full(n_angles, np.nan)
-            warnings.warn(
-                "generate_mx_my: all curvature directions degenerate.",
-                RuntimeWarning, stacklevel=2)
+            reason = "all curvature directions degenerate"
+            warnings.warn(f"generate_mx_my: {reason}.",
+                          RuntimeWarning, stacklevel=2)
             return {
                 "Mx": Mxa, "My": Mya,
                 "Mx_kNm": Mxa / 1e6, "My_kNm": Mya / 1e6,
-                "N_fixed_kN": N_fixed / 1e3,
+                "N_fixed_kN": N_fixed / 1e3, "reason": reason,
             }
 
         all_chi_x = np.concatenate(chi_x_parts)
@@ -1623,17 +1630,43 @@ class NMDiagram:
         Mx_conv = Mx_arr[conv]
         My_conv = My_arr[conv]
 
+        # Phase 45 G-4: second pass between the largest admissible
+        # sample of each direction and the next one, so that the
+        # contour reaches the ultimate state of that direction and not
+        # the last coarse sample before it.
+        ok = conv.reshape(len(dirs), n_chi + 1)
+        rx, ry = [], []
+        sub = np.linspace(0.0, 1.0, n_chi + 2)[1:-1]
+        for (cos_t, sin_t, chis), row in zip(dirs, ok):
+            k = np.flatnonzero(row)
+            if k.size == 0 or k[-1] == n_chi:
+                continue
+            c = chis[k[-1]] + sub * (chis[k[-1] + 1] - chis[k[-1]])
+            rx.append(c * cos_t)
+            ry.append(c * sin_t)
+        if rx:
+            rcx, rcy = np.concatenate(rx), np.concatenate(ry)
+            e0r, Nr, Mxr, Myr = self._vectorized_solve_N(
+                N_fixed, rcx, rcy, tol=ftol)
+            okr = ((np.abs(Nr - N_fixed) <= ftol)
+                   & self._admissible(e0r, rcx, rcy))
+            Mx_conv = np.concatenate([Mx_conv, Mxr[okr]])
+            My_conv = np.concatenate([My_conv, Myr[okr]])
+
         if len(Mx_conv) < 3:
             Mxa = np.full(n_angles, np.nan)
             Mya = np.full(n_angles, np.nan)
-            warnings.warn(
-                f"generate_mx_my: only {len(Mx_conv)} converged "
-                f"points at N={N_fixed / 1e3:.1f} kN (need >= 3).",
-                RuntimeWarning, stacklevel=2)
+            reason = (f"only {len(Mx_conv)} converged points (admissible "
+                      f"states) at N = {N_fixed / 1e3:.1f} kN (need >= 3): "
+                      f"no state "
+                      f"of the section carries this axial force with a "
+                      f"moment")
+            warnings.warn(f"generate_mx_my: {reason}.",
+                          RuntimeWarning, stacklevel=2)
             return {
                 "Mx": Mxa, "My": Mya,
                 "Mx_kNm": Mxa / 1e6, "My_kNm": Mya / 1e6,
-                "N_fixed_kN": N_fixed / 1e3,
+                "N_fixed_kN": N_fixed / 1e3, "reason": reason,
             }
 
         # Collapsed domain check: the domain degenerates at the axial limits.
@@ -1644,15 +1677,16 @@ class NMDiagram:
         if M_ref > 0 and R < _DOMAIN_DEGEN_FRAC * M_ref:
             Mxa = np.full(n_angles, np.nan)
             Mya = np.full(n_angles, np.nan)
-            warnings.warn(
-                f"generate_mx_my: collapsed domain at "
-                f"N={N_fixed / 1e3:.1f} kN (R={R:.2e} N*mm "
-                f"< {_DOMAIN_DEGEN_FRAC * M_ref:.2e}); "
-                f"M_Rd ≈ 0 at axial limit.",
-                RuntimeWarning, stacklevel=2)
+            reason = (f"collapsed domain at N = {N_fixed / 1e3:.1f} kN "
+                      f"(R = {R:.2e} N*mm < "
+                      f"{_DOMAIN_DEGEN_FRAC * M_ref:.2e}); M_Rd ~ 0 at "
+                      f"the axial limit")
+            warnings.warn(f"generate_mx_my: {reason}.",
+                          RuntimeWarning, stacklevel=2)
             return {"Mx": Mxa, "My": Mya,
                     "Mx_kNm": Mxa / 1e6, "My_kNm": Mya / 1e6,
-                    "N_fixed_kN": N_fixed / 1e3, "degenerate": True}
+                    "N_fixed_kN": N_fixed / 1e3, "degenerate": True,
+                    "reason": reason}
 
         # Build convex hull of converged cloud.
         pts = np.column_stack([Mx_conv, My_conv])
@@ -1661,14 +1695,13 @@ class NMDiagram:
         except QhullError:
             Mxa = np.full(n_angles, np.nan)
             Mya = np.full(n_angles, np.nan)
-            warnings.warn(
-                f"generate_mx_my: degenerate hull at "
-                f"N={N_fixed / 1e3:.1f} kN.",
-                RuntimeWarning, stacklevel=2)
+            reason = f"degenerate hull at N = {N_fixed / 1e3:.1f} kN"
+            warnings.warn(f"generate_mx_my: {reason}.",
+                          RuntimeWarning, stacklevel=2)
             return {
                 "Mx": Mxa, "My": Mya,
                 "Mx_kNm": Mxa / 1e6, "My_kNm": Mya / 1e6,
-                "N_fixed_kN": N_fixed / 1e3,
+                "N_fixed_kN": N_fixed / 1e3, "reason": reason,
             }
 
         # Extract ordered hull boundary (closed polygon).
