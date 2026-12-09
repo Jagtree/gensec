@@ -471,8 +471,6 @@ _add({
 # ======================================================================
 
 _add({
- "solver/check.py:VerificationEngine.__init__":
-   "CONFIG: reads the output flags and stores the two diagram objects.",
  "solver/check.py:VerificationEngine._check_staged":
    "DELEGATE: walks stages and computes eta_path.  Element limits come "
    "from the solver's element_limit_groups, which enumerates all three; "
@@ -562,7 +560,6 @@ _add({
 # ======================================================================
 
 _add({
- "api.py:_Session.build": "ENTRY: builds the session's section and solver and forwards.",
  "api.py:_section_info": "REPORT: serialises the geometry summary; the tendon block is emitted by the timeline dump.",
  "cli.py:_run": "ENTRY: command dispatch. Phase 41 M-3: the R is the output option 'show_rebar_labels' (02aca33) forwarded to the figures; the CLI enumerates no element class itself. The figures it calls draw no tendon: see output/plots.py:plot_section (DEFECT).",
  "cli.py:_print_analysis_table": "REPORT: prints the analysis table; the per-class rows come from the decomposition it is handed.",
@@ -741,6 +738,13 @@ def reason_for(key: str) -> Optional[str]:
 # ======================================================================
 
 REPAIRED: Dict[str, str] = {
+ "api.py:_Session.build [B--, to Phase 44]":
+   "Phase 45 G-1 (R-5): biaxiality is read from GenericSection.is_biaxial, "
+   "no longer from the fibre counters, so the entry point names no bulk "
+   "vocabulary.  Was: ENTRY, builds the session's section and solver.",
+ "solver/check.py:VerificationEngine.__init__ [B--, to Phase 44]":
+   "Phase 45 G-1 (R-5): its 2-D-domain notice no longer names "
+   "n_fibers_x / n_fibers_y.  Was: CONFIG, reads the output flags.",
  "geometry/geometry.py:GenericSection._split_by_zone [B--, Phase 44 9cb9496]":
    "Phase 44 (POST): the prepared zone regions are now passed in by the "
    "mesher (_prepared_regions) instead of read off the section, so the "
@@ -836,4 +840,4 @@ def repaired_reason_for(key: str) -> Optional[str]:
     """
     val = REPAIRED.get(key)
     return None if val is None else " ".join(val.split())
-# GENSEC-COMPLETE phase=45 utc=2026-12-09T16:35:33Z sha256=6206703d5735ffd65b5557318ab9c312d4581e0d3db71be0391a490052ec028d body_lines=838
+# GENSEC-COMPLETE phase=45 utc=2026-12-09T16:48:24Z sha256=df8c5a23d170e9b5db161ccd39445c8eb21194a0aba0e68925249a8efb93a1a9 body_lines=842
