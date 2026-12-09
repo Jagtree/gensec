@@ -64,3 +64,9 @@ written (count of insertions in parentheses):
 | L-7 (R-30) | `young=200000.0` on `Steel_EN10025_2(...)` (the former default; the class stores it and derives nothing from it) | `probes/c01_materials_small.py`, `probes/s07_tables.py`, `suite/test_R30_R33_tables_and_inputs.py` |
 
 Registry after Phase 44: 51 -> 45 (closed: R-10, R-55, R-11, R-28 x2, R-54).
+
+## Input adaptations of Phase 45
+
+| Item | Key written (value that was implicit) | Files |
+|---|---|---|
+| N-2 | `thin_cast_in_place: false` on concrete materials under `code: ntc18` (the member reduction of NTC 2018 §4.1.2.1.1.1–2 was not applied before Phase 45) | `suite/test_R04_ntc_class_concrete.py` (the refusal it meets is still the one of `NA` under ntc18), `probes/p02_materials.py` (ntc18 rows only), `probes/y10_codes_and_base.py` (`per_code("ntc18")` only) |

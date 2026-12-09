@@ -311,7 +311,10 @@ class fben2:
             (Phase 44 L-4, REVIEW_02 R-4): ``{'alpha_cc': (value,
             source), 'alpha_ct': (...), 'k_t': (value or None, source),
             'gamma_c': {ls: (value, source)}}``, as served by
-            :meth:`~gensec.materials.codes.NormativeCode.law_factors`.
+            :meth:`~gensec.materials.codes.NormativeCode.law_factors`,
+            plus ``'member_factor': (value, source)`` when the material's
+            declarations reduce both design strengths (Phase 45 N-2,
+            :meth:`~gensec.materials.codes.NormativeCode.declared_factors`).
             With it, ``NA`` must be ``None``: the factors come from one
             document, not from two.
 
@@ -399,13 +402,20 @@ class fben2:
                                "§3.1.2(4) does not apply")
         a_cc, a_cc_src = annex["alpha_cc"]
         a_ct, a_ct_src = annex["alpha_ct"]
+        # Phase 45 N-2: a factor of the member the governing code states
+        # on both design strengths (slot declared_factors), applied as
+        # k_t is.  Absent from an annex: the annexes state none.
+        k_m, k_m_src = annex.get("member_factor") or (
+            1.0, "no member factor stated by the governing document")
         self.fck_age = fck_age
         self.k_t = k_t
-        self.alpha_cc = a_cc * k_t
-        self.alpha_ct = a_ct * k_t
+        self.k_member = k_m
+        self.alpha_cc = a_cc * k_t * k_m
+        self.alpha_ct = a_ct * k_t * k_m
         #: Where each nationally determined value came from.
         self.annex_sources = {"alpha_cc": a_cc_src, "alpha_ct": a_ct_src,
-                              "k_t": k_src, "gamma_c": gamma_src}
+                              "k_t": k_src, "gamma_c": gamma_src,
+                              "member_factor": k_m_src}
         # Definition of ciment type (CEM) in concrete, EN 1992-1-1
         # 3.1.2(6).  An unrecognised class used to give s = 0, i.e.
         # beta_cc = 1 at every age: no strength development at all.

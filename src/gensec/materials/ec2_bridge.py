@@ -176,6 +176,11 @@ def concrete_from_ec2(fck, ls, loadtype, TypeConc, NA, time, *,
         "k_t": (float(ec2.k_t), ec2.annex_sources["k_t"]),
         "gamma_c": (float(ec2.gamma_c), ec2.annex_sources["gamma_c"]),
     }
+    # Phase 45 N-2: alpha_cc / alpha_ct above include it, as they
+    # include k_t; listed only where a document states one.
+    if ec2.k_member != 1.0:
+        c.factor_sources["member_factor"] = (
+            float(ec2.k_member), ec2.annex_sources["member_factor"])
     # Phase 42 S-4 (REVIEW_02 R-4): the annex the factors were read
     # from, under a code-neutral name, so that the governing code can
     # say whether it adopts it (NormativeCode.national_annexes).

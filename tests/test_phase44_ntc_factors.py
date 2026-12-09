@@ -25,6 +25,8 @@ CLASS = {"type": "concrete_ec2_gen1", "class": "C25/30", "ls": "F",
 
 def _mat(code, **over):
     spec = dict(CLASS)
+    if code == "ntc18":           # Phase 45 N-2: under ntc18 the member is declared (not thin)
+        spec["thin_cast_in_place"] = False
     spec.update(over)
     spec = {k: v for k, v in spec.items() if v is not None}
     return _build_material("c", spec, code)

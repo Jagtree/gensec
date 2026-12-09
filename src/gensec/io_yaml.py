@@ -446,6 +446,38 @@ def _declared(spec, key, name, what, admissible=None):
     return value
 
 
+def _code_declarations(name, spec, mat_type, code):
+    r"""
+    The material declarations the governing code requires (Phase 45 N-2,
+    slot :meth:`~gensec.materials.codes.NormativeCode.material_declarations`).
+
+    Each is required, with no default, and checked against its closed
+    admissible set.  A key that another registered code declares for this
+    law and the governing one does not is refused by name: it would be a
+    declaration nobody reads.
+
+    Returns
+    -------
+    dict
+        ``{key: declared value}``.
+    """
+    if code is None:
+        return {}
+    own = code.material_declarations(mat_type)
+    for key in sorted(set(spec) - set(own)):
+        owners = [c.title for c in map(lambda k: resolve_code(model_code=k),
+                                       known_codes())
+                  if key in c.material_declarations(mat_type)]
+        if owners:
+            raise ValueError(
+                f"material {name!r}: {key!r} = {spec[key]!r} is a "
+                f"declaration of {', '.join(owners)}, not of "
+                f"{code.title}, which governs this material and reads no "
+                f"such key.  Remove {key!r}.")
+    return {key: _declared(spec, key, name, what, admissible=adm)
+            for key, (what, adm) in own.items()}
+
+
 def _construct_material(name, spec, mat_type, code=None):
     """
     Build the Material instance itself, unstamped.
@@ -468,9 +500,20 @@ def _construct_material(name, spec, mat_type, code=None):
     Material
     """
 
+    declared = _code_declarations(name, spec, mat_type, code)
     if (mat_type in _MATERIAL_ROUTE_KEYS
             or mat_type in _MATERIAL_BUILDERS):
-        _refuse_unknown_material_keys(name, spec, mat_type)
+        _refuse_unknown_material_keys(
+            name, {k: v for k, v in spec.items() if k not in declared},
+            mat_type)
+    member = (code.declared_factors(mat_type, declared)
+              if code is not None else None)
+    if member and mat_type != "concrete_ec2_gen1":
+        raise ValueError(
+            f"material {name!r}: {sorted(declared.items())} asks "
+            f"{code.title} for a factor on the design strengths "
+            f"({member}), and the law {mat_type!r} has no route for it "
+            f"in this build: its constants are declared by the input.")
 
     if mat_type == "prestressing_steel_ec2":
         # EC2 §3.3 prestressing steel. Either a standard designation
@@ -577,6 +620,14 @@ def _construct_material(name, spec, mat_type, code=None):
             na = None
         else:
             na = _declared(spec, "NA", name, _NA_WHAT)
+        if member:
+            if factors is None:
+                raise ValueError(
+                    f"material {name!r}: {code.title} states a factor on "
+                    f"the design strengths ({member}) for a law whose "
+                    f"other factors come from an annex; this build has no "
+                    f"route that combines the two.")
+            factors = {**factors, **member}
 
         conc_class = spec.get("class")
         if conc_class:

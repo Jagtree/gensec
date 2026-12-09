@@ -56,12 +56,14 @@ def test_annex_admission_is_the_codes_own_set():
 
 
 def _class_concrete_doc(code, na):
+    # Phase 45 N-2: under ntc18 the member is declared (not thin)
+    thin = ", thin_cast_in_place: false" if code == "ntc18" else ""
     return textwrap.dedent(f"""\
         code: {code}
         materials:
           c: {{type: concrete_ec2_gen1, enable_tension: false,
                class: 'C25/30', ls: F, loadtype: slow, TypeConc: R,
-               NA: {na}, time: 28, fck_age: 28}}
+               NA: {na}, time: 28, fck_age: 28{thin}}}
         """)
 
 

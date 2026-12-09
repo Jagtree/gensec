@@ -12,7 +12,8 @@ Y = """
 code: ntc18
 materials:
   c: {{type: concrete_ec2_gen1, class: C25/30, ls: F, loadtype: slow,
-      TypeConc: N, NA: {na}, time: 28, fck_age: 28, enable_tension: false}}
+      TypeConc: N, NA: {na}, time: 28, fck_age: 28, enable_tension: false,
+      thin_cast_in_place: false}}
   s: {{type: steel, fyk: 450, gamma_s: 1.15, Es: 200000, k_hardening: 1.0,
       eps_su: 0.0675, eps_uk: 0.0675, works_in_compression: true}}
 section:

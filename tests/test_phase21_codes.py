@@ -248,6 +248,8 @@ def _model(tmp_path, fck=40.0, code=None, material_code=None):
     # compression constraint; 'none' -- the modulus compared here does
     # not depend on it.
     mat_code = f", code: {material_code}" if material_code else ""
+    if (material_code or code) == "ntc18":    # Phase 45 N-2: under ntc18 the member is declared (not thin)
+        mat_code += ", thin_cast_in_place: false"
     if material_code == "custom":
         mat_code += ", compression_pivot: none"
     text = _MODEL.format(

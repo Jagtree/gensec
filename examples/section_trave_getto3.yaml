@@ -79,6 +79,7 @@ materials:
 
   c_trave:                       # C20/25
     type: concrete
+    thin_cast_in_place: false    # NTC 2018 4.1.2.1.1.1: not a thin plane element (Phase 45 N-2)
     fck: 20.0                    # [MPa] class value
     gamma_c: 1.5                 # [-]
     long_term_reduction_factor: 0.85   # alpha_cc [-]
@@ -90,6 +91,7 @@ materials:
 
   c_getto2:                      # C32/40
     type: concrete
+    thin_cast_in_place: false    # NTC 2018 4.1.2.1.1.1: not a thin plane element (Phase 45 N-2)
     fck: 32.0                    # [MPa] class value
     gamma_c: 1.5
     long_term_reduction_factor: 0.85

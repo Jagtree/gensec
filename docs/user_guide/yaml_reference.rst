@@ -257,10 +257,31 @@ field controls which value is used:
    ``NA`` is **not** declared there (an annex of EN 1992-1-1 is not a
    document of NTC 2018) and is refused if present.  Only the
    persistent/transient limit state ``ls: F`` and ``fck_age: 28`` are
-   stated in this build; any other value is refused.  The reduction to
-   :math:`0.80\,f_{cd}` NTC 2018 requires for cast-in-place plane elements
-   thinner than 50 mm is a property of the member and is **not** applied.
+   stated in this build; any other value is refused.
    The ``gamma_P`` keywords resolve to 1.0 (§2.6.1).
+
+   **``thin_cast_in_place``** (Phase 45, required under ``code: ntc18``
+   on every concrete material, no default; ``true`` | ``false``).  It
+   states whether the member is a plane element (slab, wall, …) cast in
+   place with ordinary concrete and thinner than 50 mm.  NTC 2018
+   §4.1.2.1.1.1 [4.1.3] and §4.1.2.1.1.2 [4.1.4] reduce its design
+   strengths to :math:`0.80\,f_{cd}` and :math:`0.80\,f_{ctd}`.  With
+   ``true`` the class concrete integrates with both reduced (C25/30:
+   :math:`f_{cd} = 0.80 \times 14.1667 = 11.333` MPa).  On the law with
+   its constants declared (``type: concrete``) only ``false`` is accepted:
+   its design strength is the input's, and this build has no route for
+   the reduction into it.  Under any other code the key is refused by
+   name.
+
+   .. code-block:: yaml
+
+      code: ntc18
+      materials:
+        slab:
+          type: concrete_ec2_gen1
+          class: C25/30
+          thin_cast_in_place: false   # required under ntc18
+          # ... ls, loadtype, TypeConc, time, fck_age, enable_tension
 
 
 Reinforcing steel

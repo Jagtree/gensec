@@ -14,6 +14,8 @@ with contextlib.redirect_stdout(io.StringIO()):
 from gensec.materials.base import Material
 def per_code(code):
     y = P30.Y.replace("code: ec2", f"code: {code}", 1)
+    if code == "ntc18":
+        y = y.replace("{type: concrete, ", "{type: concrete, thin_cast_in_place: false, ")
     tl, res = Y9.resolve(gs.load(y)); dat = res.datums
     key = next(k for k in (dat if isinstance(dat, dict) else range(len(dat))) if dat[k] is not None and np.any(np.asarray(dat[k]) != 0))
     return tuple(float(v) for v in np.ravel(dat[key])), Y9.sls_end(y)

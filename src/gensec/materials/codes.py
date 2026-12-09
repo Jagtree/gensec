@@ -345,6 +345,45 @@ class NormativeCode(ABC):
         del law_type, ls
         return None
 
+    def material_declarations(self, law_type):
+        r"""
+        Slot (Phase 45 N-2): the keys this code requires on a material
+        of *law_type*, beyond the law's own constants.
+
+        Returns
+        -------
+        dict
+            ``{key: (what, admissible)}``: *what* is one clause saying
+            what the key governs, *admissible* the closed set of values.
+            Every key is required (no default); a key that another code
+            declares and this one does not is refused by name.  Empty:
+            this code requires nothing more.
+        """
+        del law_type
+        return {}
+
+    def declared_factors(self, law_type, declared):
+        r"""
+        Slot (Phase 45 N-2): the factors that follow from the material's
+        :meth:`material_declarations`, applied on top of
+        :meth:`law_factors`.
+
+        Parameters
+        ----------
+        law_type : str
+        declared : dict
+            ``{key: value}`` as the input declared them.
+
+        Returns
+        -------
+        dict or None
+            ``{'member_factor': (value, source)}``: a factor on the
+            design strengths of the law (compression and tension), or
+            ``None`` when the declarations reduce nothing.
+        """
+        del law_type, declared
+        return None
+
     def __repr__(self):
         return f"<{type(self).__name__} {self.key!r}>"
 
@@ -960,13 +999,15 @@ class NTC18Code(EC2Code):
     #: Phase 44 L-5 (R-42): NTC 2018 §2.6.1 (PDF p. 52 of norms/NTC18,
     #: read in session): "Il coefficiente parziale della precompressione
     #: si assume pari a gamma_P = 1,0", favourable or not.  The 1,2 of
-    #: §4.1.8.1.1 (PDF p. 253) is for local effects at the anchorages,
+    #: §4.1.8.1.1 (PDF p. 141; Phase 44 wrote p. 253) is for local
+    #: effects at the anchorages,
     #: which a section verification does not model.
     gamma_P_values = {"favourable": 1.0, "unfavourable": 1.0}
 
     #: Phase 44 L-4 (R-4): NTC 2018's own factors for the class concrete.
     _READ = ("NTC 2018 (D.M. 17/01/2018, coordinated with the Circolare), "
-             "read in Phase 44 in norms/NTC18, PDF p. 188")
+             "read in Phase 44 in norms/NTC18, PDF p. 121 (Phase 44 "
+             "wrote p. 188; page re-read in Phase 45)")
     _LAW_FACTORS = {
         "concrete_ec2_gen1": {
             "alpha_cc": (0.85, _READ + ", §4.1.2.1.1.1 [4.1.3]: 'Il "
@@ -988,11 +1029,45 @@ class NTC18Code(EC2Code):
         EN 1992-1-1 annexes are not adopted (:attr:`national_annexes`).
         Only the persistent/transient limit state ``F`` is stated here:
         the other values have not been read, and the law refuses them.
-        The 0,80 f_cd of §4.1.2.1.1.1 for cast-in-place plane elements
-        thinner than 50 mm is a property of the member, not of the
-        section: it is not applied (Phase 44 ledger, open point)."""
+        The 0,80 of cast-in-place plane elements thinner than 50 mm is
+        a property of the member, declared on the material
+        (:meth:`material_declarations`, :meth:`declared_factors`)."""
         del ls
         return self._LAW_FACTORS.get(law_type)
+
+    #: Phase 45 N-2: the concrete laws NTC 2018 admits.  The member
+    #: declaration below is required on each of them.
+    _CONCRETE_LAWS = ("concrete_ec2_gen1", "concrete_ec2_gen1_custom")
+    _THIN = ("thin_cast_in_place",
+             "It states whether the member is a plane element (slab, "
+             "wall, ...) cast in place with ordinary concrete and thinner "
+             "than 50 mm, whose design strengths NTC 2018 reduces "
+             "(§4.1.2.1.1.1 and §4.1.2.1.1.2).")
+    _THIN_SOURCE = (
+        "NTC 2018 (D.M. 17/01/2018, coordinated with the Circolare), read "
+        "in Phase 45 in norms/NTC18, PDF p. 121: §4.1.2.1.1.1 [4.1.3] 'Nel "
+        "caso di elementi piani (solette, pareti, ...) gettati in opera "
+        "con calcestruzzi ordinari e con spessori minori di 50 mm, la "
+        "resistenza di progetto a compressione va ridotta a 0,80 fcd'; "
+        "§4.1.2.1.1.2 [4.1.4], same words: 'a trazione va ridotta a "
+        "0,80 fctd'")
+
+    def material_declarations(self, law_type):
+        r"""Every concrete under NTC 2018 states whether it is a thin
+        cast-in-place plane element (``thin_cast_in_place``, required,
+        boolean)."""
+        if law_type not in self._CONCRETE_LAWS:
+            return {}
+        key, what = self._THIN
+        return {key: (what, (True, False))}
+
+    def declared_factors(self, law_type, declared):
+        r"""0,80 on f_cd and f_ctd for a thin cast-in-place plane
+        element (:data:`_THIN_SOURCE`); nothing otherwise."""
+        if law_type in self._CONCRETE_LAWS \
+                and declared.get(self._THIN[0]) is True:
+            return {"member_factor": (0.80, self._THIN_SOURCE)}
+        return None
 
 
     _GAMMA_SOURCE = ("NTC 2018 §4.1.2.1.1.1 -- coefficienti parziali "
