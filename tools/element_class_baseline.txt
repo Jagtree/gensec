@@ -9,7 +9,6 @@
 # Reason tags: SUBJECT UNION SLOT GEOMETRY MATERIAL PARSER RENDER
 #              REPORT CONFIG ENTRY DELEGATE HOMOGEN INERT DEFECT
 # See tools/element_class_reasons.py for what each one claims.
-api.py:_Session.build B--                                                     # ENTRY: builds the session's section and solver and forwards.
 api.py:_section_info BR-                                                      # REPORT: serialises the geometry summary; the tendon block is emitted by the timeline dump.
 cli.py:_run BR-                                                               # ENTRY: command dispatch. Phase 41 M-3: the R is the output option 'show_rebar_labels' (02aca33) forwarded to the figures; the CLI enumerates no element class itself. The figures it calls draw no tendon: see output/plots.py:plot_section (DEFECT).
 cli.py:_print_analysis_table B--                                              # REPORT: prints the analysis table; the per-class rows come from the decomposition it is handed.
@@ -40,7 +39,7 @@ io_yaml.py:_construct_material B-T                                            # 
 io_yaml.py:_parse_zone_rheology B--                                           # PARSER: the zone_rheology block.
 io_yaml.py:_parse_rebars -R-                                                  # PARSER: the rebars block; _parse_tendons is its sibling.
 io_yaml.py:_refuse_embedded_elements_outside -RT                              # SUBJECT: refuses an embedded rebar or tendon outside the outline (Phase 43 I-4, REVIEW_02 R-31); bars and tendons are the elements with a position, bulk zones are the outline itself.
-io_yaml.py:_refuse_rebars_without_x BR-                                       # SUBJECT: refuses a rebar layer without x (Phase 39, AUD-C-3); a tendon's x is not in that finding.
+io_yaml.py:_refuse_rebars_without_x -R-                                       # SUBJECT: refuses a rebar layer without x (Phase 39, AUD-C-3); a tendon's x is not in that finding.
 io_yaml.py:_parse_tendons --T                                                 # PARSER: the tendons block; _parse_rebars is its sibling.
 io_yaml.py:_parse_sls_moduli B--                                              # PARSER: the sls.moduli sub-block; the axis is the bulk zone, so no element class is named.
 io_yaml.py:_parse_stress_limits B--                                           # PARSER: the sls.limits sub-block; fyk/fpk are limit inputs, not element references.
@@ -56,8 +55,8 @@ io_yaml.py:_parse_section_ops_spec B--                                        # 
 io_yaml.py:_union_name_map -RT                                                # UNION: builds the union name map from rebars + tendons; it enumerates both element classes and no bulk zone has a union index.
 io_yaml.py:_parse_output_flags BR-                                            # CONFIG: the output flags block. Phase 41 M-3: 'fiber_details_top_k' and 'show_rebar_labels' are flag names, not element walks.
 materials/codes.py:EC2Code.compression_pivot B--                              # SUBJECT: EN 1992-1-1 6.1(5) pivot C on the bulk concrete law (Phase 40, D0-2); bars and tendons have no such clause.
-materials/codes.py:NTC18Code.material_declarations B--                         # SUBJECT: NTC 2018 4.1.2.1.1.1-2 thin cast-in-place plane member, declared on the concrete law (Phase 45 N-2); bars and tendons have no such clause.
-materials/codes.py:NTC18Code.declared_factors B--                              # SUBJECT: the 0,80 member factor on the concrete design strengths (Phase 45 N-2); bars and tendons have no such clause.
+materials/codes.py:NTC18Code.material_declarations B--                        # SUBJECT: NTC 2018 4.1.2.1.1.1-2 thin cast-in-place plane member, declared on the concrete law (Phase 45 N-2); bars and tendons have no such clause.
+materials/codes.py:NTC18Code.declared_factors B--                             # SUBJECT: the 0,80 member factor on the concrete design strengths (Phase 45 N-2); bars and tendons have no such clause.
 materials/codes.py:ACI318Code._constant_defects B--                           # SUBJECT: the ACI 318-19 constants of a concrete law (eps_cu, 22.2.2.1, Phase 39, AUD-I-1); steel and tendon laws carry none to check.
 materials/concrete.py:Concrete.reference_modulus B--                          # SUBJECT (BULK): the conventional secant modulus of the bulk concrete. It names no rebar and no tendon because it is a property of one material and not a walk over the section. Since Phase 21 it does not derive the value either -- it asks the NormativeCode the material was declared under, and declines when none was declared. F-P21-1: EN 1992-1-1 Table 3.1 and ACI 318-19 19.2.2.1 read the same f_ck and disagree by 33.9 % at C25.
 materials/concrete.py:Concrete.stress_array B--                               # MATERIAL: the concrete constitutive law.
@@ -114,7 +113,6 @@ solver/capacity.py:NMDiagram._ductility_at_direction B--                      # 
 solver/capacity.py:NMDiagram._cracking_strain_field B--                       # SUBJECT: first cracking is a property of the CONCRETE zone map. Steel does not crack; a tendon's contribution to cracking is through the plane, already resolved before this is called.
 solver/capacity.py:NMDiagram._scan_chi B-T                                    # DELEGATE: the ultimate/yield event detection was given one home in Phase 16 (FiberSolver.element_limit_groups), which this calls. The scan's own vocabulary is bulk (crush pivot) and tendon (the envelope); rebar is absent from the text, present through the delegate.
 solver/capacity.py:NMDiagram.generate_polar_curvature BR-                     # DELEGATE: same shape as generate_mx_my. Geometric extent comes from _all_lx/_all_ly (N-16); the limit test comes from the solver.
-solver/check.py:VerificationEngine.__init__ B--                               # CONFIG: reads the output flags and stores the two diagram objects.
 solver/check.py:VerificationEngine._check_staged --T                          # DELEGATE: walks stages and computes eta_path. Element limits come from the solver's element_limit_groups, which enumerates all three; 'tendon' appears here only through the prestress actions the stages carry.
 solver/convexity.py:ConcavityReport.as_dict B--                               # REPORT: the concavity report's dict; 'bulk' is not an element walk here (scanner match on a word).
 solver/convexity.py:measure_concavity B--                                     # REPORT: measures an (N, M) cloud; it enumerates no element class (scanner match on a word).
