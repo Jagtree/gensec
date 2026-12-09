@@ -13,8 +13,6 @@ fixes the finding, and update audit/20261117/TRACKER.csv.
 REPRODUCERS = {
     "test_R01_exterior_eta.py::test_exterior_demand_reports_eta_above_one": "R-1",
     "test_R02_exterior_eta_monotone.py::test_exterior_eta_is_monotone_in_the_exceedance": "R-2",
-    "test_R03_aci_nominal_strength.py::test_aci_beam_above_phi_mn_is_not_verified": "R-3",
-    "test_R03_aci_nominal_strength.py::test_aci_column_above_phi_pn_max_is_not_verified": "R-3",
     "test_R07_eta2d_origin_outside.py::test_inside_demand_has_eta_2d_below_one": "R-7",
     "test_R14_sls_after_grout.py::test_concrete_keeps_its_precompression_after_grouting": "R-14",
     "test_R14_sls_after_grout.py::test_tendon_stress_unchanged_by_grouting": "R-14",

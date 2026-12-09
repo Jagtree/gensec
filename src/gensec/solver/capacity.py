@@ -359,9 +359,24 @@ class NMDiagram:
     :class:`NMDiagram` instance must be created.
     """
 
-    def __init__(self, solver, include_pivot_a=True):
+    def __init__(self, solver, include_pivot_a=True, confinement=None,
+                 capacity_format=True):
         self.solver = solver
         self.include_pivot_a = include_pivot_a
+        # Phase 45 N-3 (REVIEW_02 R-3): the code that reduces at the
+        # capacity, if any (solver.capacity_format).  Every verdict
+        # domain this generator builds -- the N-M and N-Mx-My clouds,
+        # the Mx-My contour at N, the attained moment -- is then the
+        # factored and cut one.  *confinement* is the transverse
+        # confinement the code's slots may read; None = not declared,
+        # and a code that needs it must say so (never assumed here).
+        # capacity_format=False: the nominal generator, asked for by name
+        # (the factoring itself, a characteristic domain).
+        from .capacity_format import capacity_code
+        self.confinement = confinement
+        self._cap = (capacity_code(self._section_materials(solver.sec))
+                     if capacity_format else None)
+        self._cap_N = None
 
         # ----- cached strain limits (immutable during object life) -----
         sec = solver.sec
@@ -917,13 +932,13 @@ class NMDiagram:
             Ma = Mya
 
         M_key = "Mx" if direction == 'x' else "My"
-        return {
+        return self._reduce({
             "N": Na, "M": Ma, M_key: Ma,
             "N_kN": Na / 1e3, "M_kNm": Ma / 1e6,
             f"{M_key}_kNm": Ma / 1e6,
             "direction": direction,
             "eps0": eps0_arr, "chi": chi_arr,
-        }
+        }, ["M"])
 
     def attained_moment(self, N_fixed, direction='x', side=1, n_chi=200):
         r"""
@@ -953,7 +968,7 @@ class NMDiagram:
             ct, st = 0.0, 1.0
         chi_max, _span, _p = self._chi_max_for_direction(
             ct, st, self._all_lx, self._all_ly)
-        if chi_max < 1e-15:
+        if chi_max < 1e-15 or self._beyond_cap(N_fixed):
             return None
         ftol = _feas_tol(N_fixed)
         sgn = float(side)
@@ -969,7 +984,7 @@ class NMDiagram:
             for e_start in starts:
                 init = (None if e_start is None
                         else np.full(chis.size, float(e_start)))
-                e0, Na, Mx, My = self._vectorized_solve_N(
+                e0, Na, Mx, My = self._solve_N_design(
                     N_fixed, cx, cy, eps0_init=init, tol=ftol)
                 ok = ((np.abs(Na - N_fixed) <= ftol)
                       & self._admissible(e0, cx, cy))
@@ -1275,6 +1290,104 @@ class NMDiagram:
         chi_max = (self._exg - self._emb) / span
         return chi_max, span, p_min
 
+    @staticmethod
+    def _section_materials(sec):
+        r"""The materials of every element of *sec* (bulk zones, rebars,
+        tendons): the ones whose code may reduce at the capacity."""
+        out = list(sec.get_all_bulk_materials()) if hasattr(
+            sec, "get_all_bulk_materials") else [sec.bulk_material]
+        for group in (getattr(sec, "rebars", None) or [],
+                      getattr(sec, "tendons", None) or []):
+            out += [e.material for e in group
+                    if getattr(e, "material", None) is not None]
+        return out
+
+    def _phi(self, e0, cx, cy):
+        r"""The capacity code's factor at each plane (N-3)."""
+        sv = self.solver
+        return np.array([
+            float(self._cap.capacity_factor(sv.sectional_state(
+                float(e), float(a), float(b),
+                confinement=self.confinement)).value)
+            for e, a, b in zip(e0, cx, cy)], dtype=float)
+
+    def _solve_N_design(self, N_fixed, cx, cy, eps0_init=None, tol=1e3,
+                        n_fp=12, **kw):
+        r"""
+        :meth:`_vectorized_solve_N` at a **design** axial force (Phase
+        45 N-3).
+
+        Without a capacity code, the plain solve.  With one, the
+        factor :math:`\phi` of a plane depends on its state, so each
+        configuration is solved at the nominal force
+        :math:`N/\phi` and :math:`\phi` re-read on the converged plane,
+        until it stops moving (fixed point, at most *n_fp* passes).
+        Returns the plane and its **factored** forces, so that the
+        caller's test :math:`|N - N_{fixed}| \le tol` is the design
+        equilibrium.
+        """
+        if self._cap is None:
+            return self._vectorized_solve_N(N_fixed, cx, cy,
+                                            eps0_init=eps0_init, tol=tol,
+                                            **kw)
+        phi = np.ones(cx.size)
+        e0 = eps0_init
+        for _ in range(n_fp):
+            e0, Nn, Mx, My = self._vectorized_solve_N(
+                N_fixed / phi, cx, cy, eps0_init=e0, tol=tol, **kw)
+            new = self._phi(e0, cx, cy)
+            moved = np.max(np.abs(new - phi)) if new.size else 0.0
+            phi = new
+            if moved <= 1e-9:
+                break
+        return e0, Nn * phi, Mx * phi, My * phi
+
+    def _reduce(self, dom, cols):
+        r"""
+        The factored and cut verdict domain (Phase 45 N-3): *dom* as
+        :meth:`generate` / :meth:`generate_biaxial` build it, *cols* the
+        moment keys.  Unchanged without a capacity code.
+
+        The factor is :func:`~gensec.solver.capacity_format.factor_domain`
+        (per point, on its plane), the cut
+        :func:`~gensec.solver.capacity_format.cut_axial`.  A cut makes
+        new points (edge intersections) that are no plane's, so the
+        plane keys are dropped then; the cap is kept in ``N_cap`` and
+        read by the slices at N (:meth:`generate_mx_my`,
+        :meth:`attained_moment`).
+        """
+        if self._cap is None:
+            return dom
+        from .capacity_format import cut_axial, factor_domain
+        f = factor_domain(self._cap, self.solver, dom, self.confinement)
+        P = np.column_stack([f["N"]] + [f[c] for c in cols])
+        cap = self._cap.axial_cap(float(P[:, 0].min()), self.confinement)
+        Pc = cut_axial(self._cap, P, self.confinement)
+        if cap is not None and cap > float(P[:, 0].min()):
+            self._cap_N = float(cap)
+        f["capacity_format"] = self._cap.title
+        f["N_cap"] = self._cap_N
+        if Pc is P:
+            return f
+        out = {k: v for k, v in f.items()
+               if k not in ("eps0", "chi", "chi_x", "chi_y", "factor")}
+        out["N"], out["N_kN"] = Pc[:, 0], Pc[:, 0] / 1e3
+        for j, c in enumerate(cols, start=1):
+            out[c], out[f"{c}_kNm"] = Pc[:, j], Pc[:, j] / 1e6
+        if "M" in cols:
+            key = "Mx" if dom.get("direction", "x") == "x" else "My"
+            out[key], out[f"{key}_kNm"] = Pc[:, 1], Pc[:, 1] / 1e6
+        return out
+
+    def _beyond_cap(self, N_fixed):
+        r"""True when *N_fixed* is more compressive than the capacity
+        code's axial cap (N-3): the cut domain has no state there."""
+        if self._cap is None:
+            return False
+        if self._cap_N is None:
+            self.generate(n_points=60)          # sets _cap_N if any
+        return self._cap_N is not None and N_fixed < self._cap_N
+
     def _newton_starts(self):
         r"""
         Starting strains for the solve at fixed :math:`N`.
@@ -1297,7 +1410,7 @@ class NMDiagram:
         for e_start in self._newton_starts():
             init = (None if e_start is None
                     else np.full(cx.size, float(e_start)))
-            e0, Na, _mx, _my = self._vectorized_solve_N(
+            e0, Na, _mx, _my = self._solve_N_design(
                 N_fixed, cx, cy, eps0_init=init, tol=ftol)
             ok |= ((np.abs(Na - N_fixed) <= ftol)
                    & self._admissible(e0, cx, cy))
@@ -1534,14 +1647,14 @@ class NMDiagram:
         # Phase 44 L-3: the strain plane of every point, as generate()
         # already returns them -- a state-dependent capacity factor
         # (solver.capacity_format) is evaluated per point on its plane.
-        return {
+        return self._reduce({
             "eps0": all_e0[keep], "chi_x": all_cx[keep],
             "chi_y": all_cy[keep],
             "N": Na, "Mx": Mxa, "My": Mya,
             "N_kN": Na / 1e3,
             "Mx_kNm": Mxa / 1e6,
             "My_kNm": Mya / 1e6,
-        }
+        }, ["Mx", "My"])
 
     # ==================================================================
     #  Vectorized Newton solve for fixed N
@@ -1600,13 +1713,16 @@ class NMDiagram:
         sv = self.solver
         n = len(chi_x_arr)
         emb = self._emb
+        # One target per configuration (Phase 45 N-3: the capacity
+        # format solves each at its own nominal force N / phi).
+        N_t = np.broadcast_to(np.asarray(N_fixed, dtype=float), (n,))
 
         # Initial guess
         if eps0_init is None:
             sec = sv.sec
             A_gross = getattr(sec, 'ideal_gross_area', sec.B * sec.H)
             E_est = 15000.0  # rough estimate for initial guess
-            eps0 = np.full(n, N_fixed / max(A_gross * E_est, 1.0))
+            eps0 = N_t / max(A_gross * E_est, 1.0)
             eps0 = np.clip(eps0, emb * 1.2, -emb * 1.2)
         else:
             eps0 = eps0_init.copy()
@@ -1626,7 +1742,7 @@ class NMDiagram:
                 sv, eps0[idx], chi_x_arr[idx], chi_y_arr[idx])
             N_arr[idx], Mx_arr[idx], My_arr[idx] = Na, Mxa, Mya
 
-            residual = Na - N_fixed
+            residual = Na - N_t[idx]
             conv = np.abs(residual) < tol
             todo = ~conv
             if todo.any():
@@ -1718,6 +1834,19 @@ class NMDiagram:
         # (16 % at n_chi = 14): with a large steel limit chi_max is the
         # pivot-A curvature, every sample crushed the concrete under
         # ordinary compression and the contour was empty.
+        # Phase 45 N-3: past the capacity code's axial cap the cut
+        # domain has no state.
+        if self._beyond_cap(N_fixed):
+            nan = np.full(n_angles, np.nan)
+            reason = (f"N = {N_fixed / 1e3:.1f} kN is beyond the axial "
+                      f"cap of {self._cap.title} "
+                      f"({self._cap_N / 1e3:.1f} kN): the cut domain has "
+                      f"no state there")
+            warnings.warn(f"generate_mx_my: {reason}.",
+                          RuntimeWarning, stacklevel=2)
+            return {"Mx": nan, "My": nan, "Mx_kNm": nan, "My_kNm": nan,
+                    "N_fixed_kN": N_fixed / 1e3, "reason": reason}
+
         frac = np.linspace(0.0, 1.0, n_chi + 1) ** 2
         # Phase 45 G-5: the bound of each direction from the attained
         # states (:meth:`_reach`), not the envelope quotient alone.
@@ -1750,7 +1879,7 @@ class NMDiagram:
 
         # Vectorized Newton: solve eps0 for all configs at once.
         ftol = _feas_tol(N_fixed)
-        eps0_sol, N_arr, Mx_arr, My_arr = self._vectorized_solve_N(
+        eps0_sol, N_arr, Mx_arr, My_arr = self._solve_N_design(
             N_fixed, all_chi_x, all_chi_y, tol=ftol)
 
         # Filter converged points -- and, Phase 40 (AUD-D-1), only
@@ -1777,7 +1906,7 @@ class NMDiagram:
             ry.append(c * sin_t)
         if rx:
             rcx, rcy = np.concatenate(rx), np.concatenate(ry)
-            e0r, Nr, Mxr, Myr = self._vectorized_solve_N(
+            e0r, Nr, Mxr, Myr = self._solve_N_design(
                 N_fixed, rcx, rcy, tol=ftol)
             okr = ((np.abs(Nr - N_fixed) <= ftol)
                    & self._admissible(e0r, rcx, rcy))

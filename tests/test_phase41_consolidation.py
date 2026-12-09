@@ -177,7 +177,11 @@ def _d1(case):
     else:
         sec = load_yaml(path)["section"]
     sv = FiberSolver(sec)
-    nm = NMDiagram(sv)
+    # Phase 45 N-3: the invariants are of the integrated planes, so the
+    # nominal generator, asked for by name; under a code reducing at the
+    # capacity NMDiagram returns the factored and cut domain (and under
+    # one whose slots give no value, example_aci318, refuses).
+    nm = NMDiagram(sv, capacity_format=False)
     uni = {d: nm.generate(n_points=200, direction=d) for d in ("x", "y")}
     bx = nm.generate_biaxial(n_angles=36, n_points_per_angle=200)
     _D1_CACHE.clear()                 # one case at a time in memory

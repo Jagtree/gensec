@@ -898,14 +898,18 @@ class FiberSolver:
         """
         from ..materials.codes import SectionalState
 
-        def _strain(ly):
-            return eps0 + chi_x * np.asarray(ly, dtype=float)
+        # Phase 45 N-3: the whole plane, chi_y included.  The strain
+        # was eps0 + chi_x * ly, so on a biaxial plane the tension
+        # element and the compressed fibre were read on the wrong one.
+        def _strain(ly, lx):
+            return (eps0 + chi_x * np.asarray(ly, dtype=float)
+                    - chi_y * np.asarray(lx, dtype=float))
 
         best_eps, best_yield = None, None
 
         n_reb = int(np.size(self._ly_rebar))
         if n_reb:
-            eps_r = _strain(self._ly_rebar)
+            eps_r = _strain(self._ly_rebar, self._lx_rebar)
             k = int(np.argmax(eps_r))
             if eps_r[k] > 0.0:
                 best_eps = float(eps_r[k])
@@ -914,7 +918,7 @@ class FiberSolver:
         n_ten = int(np.size(self._ly_tendon))
         if n_ten:
             # Net of the locked-in prestrain: see Notes.
-            eps_p = _strain(self._ly_tendon)
+            eps_p = _strain(self._ly_tendon, self._lx_tendon)
             k = int(np.argmax(eps_p))
             if eps_p[k] > 0.0 and (best_eps is None or eps_p[k] > best_eps):
                 best_eps = float(eps_p[k])
@@ -923,14 +927,16 @@ class FiberSolver:
         eps_c = None
         y_fib = getattr(self.sec, "y_fibers", None)
         if y_fib is not None and np.size(y_fib):
-            eps_f = _strain(np.asarray(y_fib, dtype=float) - self.y_ref)
+            eps_f = _strain(np.asarray(y_fib, dtype=float) - self.y_ref,
+                            self._lx_bulk)
             low = float(np.min(eps_f))
             if low < 0.0:
                 eps_c = low
 
         return SectionalState(eps_t=best_eps, eps_c=eps_c,
                               eps_yield=best_yield,
-                              confinement=str(confinement),
+                              confinement=(None if confinement is None
+                                           else str(confinement)),
                               action=str(action))
 
     def _yield_strain_of_rebar(self, index):

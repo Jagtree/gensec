@@ -32,6 +32,8 @@ REASONS = {
         "is named in the refusal rather than acted upon.",
     'concrete_type|src/gensec/materials/codes.py|Concrete':
         "Phase 40 (D0-2): EC2Code.compression_pivot states EN 1992-1-1 6.1(5) for the parabola-rectangle law of 3.1.7, i.e. the Concrete container, and None for any other bulk law.  A registry statement of which law the clause is written on; it reads the law's own declared eps_c2 / eps_cu2 and derives nothing.",
+    'symbol|src/gensec/solver/capacity.py|phi':
+        'Phase 45 N-3: NMDiagram._phi / _solve_N_design read the capacity factor of the governing code through its capacity_factor slot on each solved state, and divide the target force by it; the name is the slot\'s value, no value is assumed or supplied here (a code whose slot gives none is refused).',
     'symbol|src/gensec/materials/codes.py|eps_c2':
         'Phase 40 (D0-2): the same site reads the declared eps_c2 and eps_cu2 of the material to state the pivot C of 6.1(5), (1 - eps_c2/eps_cu2) h.  Declared values, read; no value is assumed.',
     'clause|src/gensec/materials/codes.py|aci':
@@ -143,4 +145,4 @@ REASONS = {
         'refused if still <= 0; the YAML loader requires a positive Ap or '
         'area_strand (R-8, Phase 43).',
 }
-# GENSEC-COMPLETE phase=44 utc=2026-12-08T20:46:04Z sha256=2d148f80b6266c5fd045b2d7501562c58cf4a5d2c39fa697bb87829b541d81e4 body_lines=145
+# GENSEC-COMPLETE phase=45 utc=2026-12-09T22:23:58Z sha256=502c6a9124d57f8d3bfcb15516370b2b2a4505b9a4565d39d96f0854c51ec6c7 body_lines=147

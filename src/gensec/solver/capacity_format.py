@@ -41,10 +41,12 @@ and a slot the code leaves empty (it raises
 :class:`~gensec.materials.base.NormativeChoiceNotDeclared`) stops the
 computation with that code's own message.
 
-Scope in this build: the domain itself.  The verdict paths that read the
-nominal generator directly (the Mx-My contour, the attained-moment check,
-staged and timeline domains) are not routed through it, so a run under a
-capacity-format code is still stopped at the verdict boundary
+Wired since Phase 45 N-3: :class:`~gensec.solver.capacity.NMDiagram`
+returns its N-M and N-Mx-My domains through :func:`factor_domain` and
+:func:`cut_axial`, and solves its slices at N (the Mx-My contour, the
+attained moment) at the design force with the factor of each state;
+stage and timeline domains are built by it.  A code whose slots give no
+value is stopped at the verdict boundary
 (:func:`~gensec.solver.verdict.refuse_unapplied_capacity_format`).
 """
 

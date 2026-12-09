@@ -126,7 +126,9 @@ def test_the_sweep_reads_the_pivot_slot(model):
 def test_phi_is_applied_per_point_before_the_envelope(model):
     sec = model["section"]
     solver = FiberSolver(sec)
-    nominal = NMDiagram(solver).generate(n_points=80)
+    # Phase 45 N-3: NMDiagram applies the capacity format itself; the
+    # nominal domain this test factors by hand is asked for by name.
+    nominal = NMDiagram(solver, capacity_format=False).generate(n_points=80)
     code = capacity_code(model["materials"].values())
     assert isinstance(code, Fictitious)
     fac = factor_domain(code, solver, nominal, confinement="tied")
@@ -147,7 +149,8 @@ def test_the_axial_cap_cuts_the_factored_domain(model):
     sec = model["section"]
     solver = FiberSolver(sec)
     fac = factor_domain(Fictitious(), solver,
-                        NMDiagram(solver).generate(n_points=80),
+                        NMDiagram(solver, capacity_format=False
+                                  ).generate(n_points=80),  # N-3
                         confinement="tied")
     P = np.column_stack([fac["N"], fac["M"]])
     cut = cut_axial(Fictitious(), P, "tied")

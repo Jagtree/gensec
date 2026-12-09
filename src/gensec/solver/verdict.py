@@ -114,18 +114,22 @@ def capacity_format_defects(materials):
 
     A code states where it turns characteristic into design values
     (:meth:`~gensec.materials.codes.NormativeCode.design_reduction`): at
-    the material, before integration, or at the capacity, after it.  This
-    build integrates the declared laws and verifies the resulting domain
-    as it is: it applies no capacity-side factor or cut to the cloud
-    (:meth:`~gensec.materials.codes.NormativeCode.capacity_envelope` has no
-    caller).  Under a code that reduces at the capacity the domain is
-    therefore the **nominal** one, and a verdict on it would publish a
-    nominal resistance as a design one (REVIEW_02 R-3, Phase 42 S-3).
+    the material, before integration, or at the capacity, after it.
+    Since Phase 45 N-3 the capacity format is applied on every verdict
+    path (:class:`~gensec.solver.capacity.NMDiagram`: N-M and N-Mx-My
+    domains, Mx-My contour, attained moment; stage and timeline domains
+    are built by it), so a code reducing at the capacity is served --
+    **if its slots give values**.  A code whose capacity factor or axial
+    cap is a declared empty slot (it raises
+    :class:`~gensec.materials.base.NormativeChoiceNotDeclared`) cannot
+    turn the nominal domain into a design one, and a verdict on the
+    nominal domain would publish a nominal resistance as a design one
+    (REVIEW_02 R-3, Phase 42 S-3): that code is stopped here.
 
-    The question is put to each material's code through the slot, never
-    by name: any code, present or future, that declares a reduction at the
-    capacity is stopped here until the capacity format is wired (roadmap
-    02, Phase 44 L-3).
+    The slots are asked on a tension-controlled probe state (net steel
+    strain 1 %, concrete at -3.5 per mille): a factor that is
+    implemented gives a value there; a slot that declines for any state
+    declines there too.  Asked through the slots, never by name.
 
     Parameters
     ----------
@@ -135,10 +139,14 @@ def capacity_format_defects(materials):
     Returns
     -------
     list of str
-        One line per code that reduces at the capacity; empty otherwise.
+        One line per code that reduces at the capacity without the
+        values to do it; empty otherwise.
     """
     from ..materials.base import NormativeChoiceNotDeclared
+    from ..materials.codes import SectionalState
 
+    probe = SectionalState(eps_t=0.01, eps_c=-0.0035, eps_yield=0.002,
+                           confinement=None)
     seen, defects = set(), []
     for material in materials:
         code = getattr(material, "code", None)
@@ -148,16 +156,18 @@ def capacity_format_defects(materials):
             reduction = code.design_reduction(material)
         except NormativeChoiceNotDeclared:
             continue
-        if reduction.where == "capacity":
-            seen.add(id(code))
+        if reduction.where != "capacity":
+            continue
+        seen.add(id(code))
+        try:
+            code.capacity_factor(probe)
+            code.axial_cap(-1.0, None)
+        except NormativeChoiceNotDeclared as exc:
             defects.append(
                 f"{code.title} reduces the capacity, not the materials "
-                f"({reduction.source}); the factor and cut are applied "
-                f"to the domain by solver.capacity_format (Phase 44 "
-                f"L-3), but the verdict paths that read the nominal "
-                f"generator (Mx-My contour, attained check, staged and "
-                f"timeline domains) are not routed through it in this "
-                f"build, so no verdict is issued under {code.title}")
+                f"({reduction.source}), and its capacity slots give no "
+                f"value in this build ({str(exc).splitlines()[0]}), so "
+                f"no verdict is issued under {code.title}")
     return defects
 
 

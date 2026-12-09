@@ -1230,8 +1230,9 @@ class ACI318Code(NormativeCode):
         """
         del state
         raise NormativeChoiceNotDeclared(
-            "ACI 318-19 §21.2 strength-reduction factors are a "
-            "declared empty slot in this build: phi is not "
+            "ACI 318-19 §21.2 strength-reduction factors: valore non "
+            "letto dalla fonte (ACI 318-19 is not among the sources "
+            "read). A declared empty slot in this build: phi is not "
             "implemented, and GenSec will not return 1.0 in its "
             "place. Unity would publish a NOMINAL strength as a "
             "design strength, which is unconservative by 10 % to "
@@ -1287,6 +1288,8 @@ class ACI318Code(NormativeCode):
         """
         del P_o
         raise NormativeChoiceNotDeclared(
+            f"{self.title} axial cap: valore non letto dalla fonte "
+            f"({self.title} is not among the sources read). "
             f"{self.title} §22.4.2.1 caps the compression branch at "
             f"0.80 P_o (tied) or 0.85 P_o (spiral), and that cap is a "
             f"declared empty slot in this build. GenSec declines "
