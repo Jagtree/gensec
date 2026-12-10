@@ -84,3 +84,17 @@ def test_a_convex_3d_domain_near_its_boundary_is_untouched():
         res = eng.check_demand({"name": "d", "N": Nq * 1e3,
                                 "Mx": 0.995 * hm * 1e6, "My": 0.0})
         assert "convexity_verdict" not in res, (Nq, res)
+
+
+def test_a_demand_well_inside_is_settled_by_the_cloud(brittle, monkeypatch):
+    """The curvatures of the cloud near N, solved again at N, carry a
+    demand well inside: the Mx-My contour is not generated for it."""
+    nm, eng = brittle
+    hm = _hull_mx(nm, 200.0)
+
+    def _no_sweep(*a, **k):
+        raise AssertionError("contour generated for an interior demand")
+    monkeypatch.setattr(nm, "generate_mx_my", _no_sweep)
+    res = eng.check_demand({"name": "d", "N": 200e3,
+                            "Mx": 0.5 * hm * 1e6, "My": 0.0})
+    assert res["verified"] is True

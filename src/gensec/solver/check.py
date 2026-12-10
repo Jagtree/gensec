@@ -165,6 +165,13 @@ class DomainChecker:
         #: The (N, M) points of a 2-D domain [N, N*mm]: admissible
         #: states (Phase 40), read by the attained-moment check.
         self.cloud_NM = pts if self.ndim == 2 else None
+        #: Rows (N, eps0, chi_x, chi_y) of a 3-D domain's points when
+        #: their strain planes are kept (no axial cut made new points),
+        #: else ``None``; read by the 3-D attained check.
+        self.cloud_planes = (
+            np.column_stack([pts[:, 0], nm_3d["eps0"], nm_3d["chi_x"],
+                             nm_3d["chi_y"]])
+            if self.ndim == 3 and "chi_x" in nm_3d else None)
         #: Bending direction of a 2-D domain (``'x'`` or ``'y'``), as
         #: :meth:`~gensec.solver.capacity.NMDiagram.generate` states it;
         #: ``None`` when the cloud does not say (its concavity is then
@@ -1492,8 +1499,30 @@ class VerificationEngine:
         :data:`~gensec.solver.convexity.ATTAINED_MARGIN_FRAC` of that
         radius (the resolution of the sweep) is not verified.
         """
-        from .convexity import ATTAINED_MARGIN_FRAC
+        from .convexity import ATTAINED_MARGIN_FRAC, BAND_FRAC
         m = float(np.hypot(Mx, My))
+        if m == 0.0:
+            return None         # a demand inside the hull at N, with no moment
+        # The cloud first: the curvatures of its points near N, solved
+        # again at N itself, are admissible states of the slice, so a
+        # demand inside their Mx-My hull is carried (one Newton solve,
+        # against the sweep the contour costs).
+        pl = self.domain.cloud_planes
+        if pl is not None:
+            near = pl[np.abs(pl[:, 0] - N) <= 10 * BAND_FRAC
+                      * self.domain.N_range]
+            mx, my = self._active_nm.attained_points(
+                N, near[:, 2], near[:, 3], eps0_init=near[:, 1])
+            if mx.size >= 3:
+                from scipy.spatial import QhullError
+                try:
+                    eq = ConvexHull(np.column_stack([mx, my])).equations
+                except QhullError:
+                    eq = None
+                if eq is not None:
+                    tol = 1e-9 * float(np.hypot(mx, my).max())
+                    if np.all(eq[:, :2] @ (Mx, My) + eq[:, 2] <= tol):
+                        return None
         contour, why = self._contour_and_reason(N)
         if contour is None:
             pts = self.domain.hull.points

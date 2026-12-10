@@ -940,6 +940,23 @@ class NMDiagram:
             "eps0": eps0_arr, "chi": chi_arr,
         }, ["M"])
 
+    def attained_points(self, N_fixed, chi_x, chi_y, eps0_init=None):
+        r"""
+        ``(Mx, My)`` of the admissible design states at *N_fixed* on the
+        curvatures ``(chi_x, chi_y)`` (Phase 45 G-2): each pair is
+        solved for :math:`\varepsilon_0` at *N_fixed*, and only the
+        converged, admissible states are returned.
+        """
+        cx = np.asarray(chi_x, dtype=float)
+        cy = np.asarray(chi_y, dtype=float)
+        if self._beyond_cap(N_fixed):
+            return np.empty(0), np.empty(0)
+        ftol = _feas_tol(N_fixed)
+        e0, Na, Mx, My = self._solve_N_design(
+            N_fixed, cx, cy, eps0_init=eps0_init, tol=ftol)
+        ok = (np.abs(Na - N_fixed) <= ftol) & self._admissible(e0, cx, cy)
+        return Mx[ok], My[ok]
+
     def attained_moment(self, N_fixed, direction='x', side=1, n_chi=200):
         r"""
         The largest moment an **admissible** state attains at axial
