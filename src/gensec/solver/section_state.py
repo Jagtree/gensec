@@ -109,7 +109,7 @@ special case (see :mod:`gensec.solver.check`).
 from __future__ import annotations
 
 import copy
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Optional, List, Tuple, Dict, Any
 
 import numpy as np
@@ -1694,7 +1694,6 @@ def materialize_view(base_section, state: SectionState):
 #  Domain bundle + manager
 # ==================================================================
 
-@dataclass
 class DomainBundle:
     r"""
     Everything derived from one resistance state, cached together.
@@ -1713,13 +1712,33 @@ class DomainBundle:
         ``{round(N) -> MxMyContour | None}`` for ``eta_2D`` / path-2D
         on this domain.  Separate per bundle because contours are
         domain-specific.
+    build_cloud : callable, optional
+        Generates *cloud* on first access.  The domain is built lazily
+        so that a state read only for its solver (a datum, a release)
+        never asks the capacity code for a factor it may refuse.
     """
 
-    solver: Any
-    nm_gen: Any
-    domain: Any
-    cloud: Any = None
-    contour_cache: Dict[float, Any] = field(default_factory=dict)
+    def __init__(self, solver, nm_gen, domain=None, cloud=None,
+                 contour_cache=None, build_cloud=None):
+        self.solver = solver
+        self.nm_gen = nm_gen
+        self._domain = domain
+        self._cloud = cloud
+        self._build_cloud = build_cloud
+        self.contour_cache = {} if contour_cache is None else contour_cache
+
+    @property
+    def cloud(self):
+        if self._cloud is None and self._build_cloud is not None:
+            self._cloud = self._build_cloud()
+        return self._cloud
+
+    @property
+    def domain(self):
+        if self._domain is None and self.cloud is not None:
+            from .check import DomainChecker
+            self._domain = DomainChecker(self.cloud)
+        return self._domain
 
 
 class StagedDomainManager:
@@ -2144,25 +2163,20 @@ class StagedDomainManager:
         r"""Materialize the view and generate its resistance domain."""
         from .integrator import FiberSolver
         from .capacity import NMDiagram
-        from .check import DomainChecker
 
         view = materialize_view(self.base_section, state)
         solver = FiberSolver(view)
         nm_gen = NMDiagram(solver, include_pivot_a=self.include_pivot_a)
 
-        if self.biaxial:
-            cloud = nm_gen.generate_biaxial(
-                n_angles=self.gen_kwargs.get("n_angles", 36),
-                n_points_per_angle=self.gen_kwargs.get(
-                    "n_points_per_angle", 80),
-            )
-        else:
-            cloud = nm_gen.generate(
+        def build_cloud():
+            if self.biaxial:
+                return nm_gen.generate_biaxial(
+                    n_angles=self.gen_kwargs.get("n_angles", 36),
+                    n_points_per_angle=self.gen_kwargs.get(
+                        "n_points_per_angle", 80),
+                )
+            return nm_gen.generate(
                 n_points=self.gen_kwargs.get("n_points", 200))
 
-        return DomainBundle(
-            solver=solver,
-            nm_gen=nm_gen,
-            domain=DomainChecker(cloud),
-            cloud=cloud,
-        )
+        return DomainBundle(solver=solver, nm_gen=nm_gen,
+                            build_cloud=build_cloud)
