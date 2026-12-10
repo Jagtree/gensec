@@ -12,8 +12,8 @@ def yaml(datum):
     return f"""
 code: custom
 materials:
-  c1: {{type: tabulated, strains: [-0.01, 0.01], stresses: [{-0.01*E1}, {0.01*E1}]}}
-  c2: {{type: tabulated, strains: [-0.01, 0.01], stresses: [{-0.01*E2}, {0.01*E2}]}}
+  c1: {{type: tabulated, strains: [-0.01, 0.01], stresses: [{-0.01*E1}, {0.01*E1}], gamma_m: 1.0}}
+  c2: {{type: tabulated, strains: [-0.01, 0.01], stresses: [{-0.01*E2}, {0.01*E2}], gamma_m: 1.0}}
 section:
   shape: rect
   params: {{B: 600, H: 1400}}

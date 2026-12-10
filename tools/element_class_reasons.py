@@ -122,6 +122,10 @@ _add({
    "scan's own vocabulary is bulk (crush pivot) and tendon (the "
    "envelope); rebar is absent from the text, present through the "
    "delegate.",
+ "io_yaml.py:_characteristic_material":
+   "LAW-LEVEL (Phase 45 N-4): the names are law types, read to find the "
+   "input keys that carry a factor of the code; every material of every "
+   "element class goes through the same function.",
  "solver/capacity.py:NMDiagram._scan_chi_vectorized":
    "DELEGATE: the three strain arrays (bulk, rebar, tendon) are built "
    "by _scan_strains (Phase 45 G-6), which names all three, and the "
@@ -847,4 +851,4 @@ def repaired_reason_for(key: str) -> Optional[str]:
     """
     val = REPAIRED.get(key)
     return None if val is None else " ".join(val.split())
-# GENSEC-COMPLETE phase=45 utc=2026-12-09T18:25:20Z sha256=2d2f160df294fc33ec4383993b95dae0fd9e810a2864cb708abfb02234656854 body_lines=849
+# GENSEC-COMPLETE phase=45 utc=2026-12-10T01:47:49Z sha256=c62350d69c3e03d16de2633743998ef4bdaa6946f439536985bd069fe8f4e07b body_lines=853

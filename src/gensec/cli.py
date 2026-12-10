@@ -34,7 +34,7 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import numpy as np
 
-from .io_yaml import load_yaml, staged_ops_present
+from .io_yaml import characteristic_section, load_yaml, staged_ops_present
 from .solver import FiberSolver, NMDiagram
 from .solver.check import VerificationEngine
 from .output import (
@@ -336,6 +336,26 @@ def _run(args):
         export_nm_domain_csv(nm_data_y,
                              os.path.join(outdir, "n_my_domain.csv"))
 
+    # --- Characteristic domain (Phase 45 N-4) ---
+    # Always computed and shown, informative only: the same laws at the
+    # characteristic strengths, every factor of the code 1, no axial
+    # cut.  Never handed to the verification engine.
+    char_x = char_y = None
+    char_sec, char_why = characteristic_section(data)
+    if char_sec is not None:
+        print("\nGenerating characteristic N-M domain (informative)...")
+        char_gen = NMDiagram(FiberSolver(char_sec), capacity_format=False)
+        char_x = char_gen.generate(n_points=args.n_points)
+        export_nm_domain_csv(char_x, os.path.join(
+            outdir, "n_mx_domain_characteristic.csv"))
+        if is_biaxial:
+            char_y = char_gen.generate(n_points=args.n_points,
+                                       direction='y')
+            export_nm_domain_csv(char_y, os.path.join(
+                outdir, "n_my_domain_characteristic.csv"))
+    else:
+        print(f"\n  Characteristic domain not computed: {char_why}")
+
     # --- 3D resistance surface ---
     nm_3d = None
     if is_biaxial:
@@ -593,7 +613,8 @@ def _run(args):
     # ==============================================================
     #  N-M diagram plots
     # ==============================================================
-    fig_nm = plot_nm_diagram(nm_data, demand_plot or None)
+    fig_nm = plot_nm_diagram(nm_data, demand_plot or None,
+                             characteristic=char_x or char_why)
     p = os.path.join(outdir, "n_mx_diagram.png")
     fig_nm.savefig(p, dpi=150)
     plt.close(fig_nm)
@@ -606,7 +627,8 @@ def _run(args):
         ]
         fig_nmy = plot_nm_diagram(
             nm_data_y, demand_plot_y or None,
-            title="N-My Interaction Diagram")
+            title="N-My Interaction Diagram",
+            characteristic=char_y or char_why)
         p = os.path.join(outdir, "n_my_diagram.png")
         fig_nmy.savefig(p, dpi=150)
         plt.close(fig_nmy)
@@ -999,4 +1021,4 @@ def _print_staged_analysis(cr):
 
 if __name__ == "__main__":
     main()
-# GENSEC-COMPLETE phase=45 utc=2026-12-09T16:48:03Z sha256=7eede5e49fbda6dbe17d22ec583489d58e1318f27e8e3178c9e9c4ec0bc23619 body_lines=1001
+# GENSEC-COMPLETE phase=45 utc=2026-12-10T01:47:48Z sha256=937d2e4bdd82a62b98e5c08de49e148421dc8fe5cd80b69656540963d237043e body_lines=1023

@@ -138,7 +138,8 @@ materials:
   #   type: tabulated
   #   name: CFRP_200GPa
   #   strains:  [0.0, 0.017]
-  #   stresses: [0.0, 2800.0]
+  #   stresses: [0.0, 2800.0]      # characteristic curve
+  #   gamma_m: 1.0                 # design law = stresses / gamma_m (required)
 
 
 # ================================================================
@@ -525,4 +526,4 @@ output:
   # -- API-session knobs (consumed by the api/server layer) --
   # n_points: 400              # uniaxial N-M resolution of the session
   # n_angles_3d_surface: 72    # lazy 3-D surface resolution
-# GENSEC-COMPLETE phase=44 utc=2026-12-08T17:23:30Z sha256=52690121f5c0a9d37aeb0aae1066fed20d16bb560db658dc272263af591ee4ae body_lines=527
+# GENSEC-COMPLETE phase=45 utc=2026-12-10T01:47:48Z sha256=12fed7b6868c41125e13c4e0e22c32d7f00d045cf54755c0bfb74854f8ac53c7 body_lines=528

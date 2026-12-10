@@ -170,7 +170,7 @@ def test_level_refusals(tmp_path, block, words):
 TABULATED = """
 code: custom
 materials:
-  m: {type: tabulated, strains: [-0.01, 0.01], stresses: [-300.0, 300.0],
+  m: {type: tabulated, strains: [-0.01, 0.01], stresses: [-300.0, 300.0], gamma_m: 1.0,
       compression_pivot: none}
 section:
   B: 300

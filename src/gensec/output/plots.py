@@ -682,7 +682,7 @@ def _draw_field_panel(ax, sec, fiber_results, field='sigma',
 #  N-M interaction diagram
 # ==================================================================
 
-def plot_nm_diagram(nm_data, demands=None, title=""):
+def plot_nm_diagram(nm_data, demands=None, title="", characteristic=None):
     """
     Plot the N-M interaction diagram with convex hull boundary.
 
@@ -692,6 +692,10 @@ def plot_nm_diagram(nm_data, demands=None, title=""):
     demands : list of tuple, optional
         ``(N_kN, M_kNm, label)`` demand points.
     title : str, optional
+    characteristic : dict or str, optional
+        Phase 45 N-4: the characteristic domain (same keys as
+        *nm_data*), drawn as a light dashed line, informative only; or
+        the reason it is not defined, written on the figure.
 
     Returns
     -------
@@ -707,6 +711,20 @@ def plot_nm_diagram(nm_data, demands=None, title=""):
         ax.fill(pts[hi, 0], pts[hi, 1], alpha=0.15, color='blue')
     except Exception:
         ax.scatter(pts[:, 0], pts[:, 1], s=1, alpha=0.3)
+    if isinstance(characteristic, dict):
+        ck = np.column_stack([characteristic["M_kNm"],
+                              characteristic["N_kN"]])
+        try:
+            hk = ConvexHull(ck)
+            ki = np.append(hk.vertices, hk.vertices[0])
+            ax.plot(ck[ki, 0], ck[ki, 1], '--', color='0.55', lw=1.0,
+                    label="characteristic (informative)")
+        except Exception:
+            pass
+    elif characteristic:
+        ax.text(0.02, 0.01, f"characteristic domain not drawn: "
+                f"{characteristic}", transform=ax.transAxes,
+                fontsize=7, color='0.4', va='bottom', wrap=True)
     if demands:
         for n_d, m_d, lb in demands:
             ax.plot(m_d, n_d, 'ro', ms=8)

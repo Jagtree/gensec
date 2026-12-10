@@ -341,10 +341,17 @@ Tabulated material
        name: CFRP_sheet
        strains:  [0.0, 0.017]
        stresses: [0.0, 2800.0]
+       gamma_m: 1.4
 
 Piecewise-linear interpolation between data points.  Strains outside the
 table range produce zero stress (material failure).  The ``strains`` array
 must be strictly increasing.
+
+**``gamma_m``** (Phase 45, required, number > 0): the table is the
+**characteristic** curve, and ``gamma_m`` the safety factor that turns
+it into the design law, :math:`\sigma_d = \sigma / \gamma_m` at the same
+strains.  ``gamma_m: 1.0`` keeps the table as the design law it was
+before Phase 45.  The characteristic domain reads the table itself.
 
 
 ``section`` block
@@ -660,6 +667,21 @@ default to the values shown below.
 
      # ── Section/state figure rendering ──
      show_rebar_labels: true    # per-rebar name/value annotations (default: true)
+
+Characteristic domain
+~~~~~~~~~~~~~~~~~~~~~
+
+Phase 45 (N-4).  Always computed, never read by a verdict, by η or by
+any check: no key controls it.  The same section on the same laws, with
+the characteristic strengths (:math:`f_{ck}`, :math:`f_{yk}`,
+:math:`f_{pk}`), every factor of the code equal to 1 (α_cc, α_ct, k_t,
+γ_c, γ_s, γ_m, the member factor of ``thin_cast_in_place``, φ), no
+axial cut, and the steels up to ε_uk.  It is drawn as a light dashed
+line on ``n_mx_diagram.png`` / ``n_my_diagram.png`` and written to
+``n_mx_domain_characteristic.csv`` / ``n_my_domain_characteristic.csv``.
+Where a material has no characteristic law in this build -- a
+``concrete`` law with ``fct > 0``, whose ``fct`` does not say which
+tensile strength it is -- neither is written, and the figure states why.
 
 ``show_rebar_labels`` controls the per-rebar text annotation (index,
 plus strain/stress value where applicable) drawn on

@@ -44,6 +44,12 @@ class TabulatedMaterial(Material):
         Corresponding stress values [MPa].
     name : str, optional
         Label. Default ``"Tabulated"``.
+    gamma_m : float
+        Safety factor on the stresses (Phase 45 N-4): the table is the
+        characteristic curve, the design law is
+        :math:`\sigma / \gamma_m` at the same strains.  Required on
+        input; the default 1.0 here keeps a table built in code as the
+        law it states.
 
     Raises
     ------
@@ -58,9 +64,16 @@ class TabulatedMaterial(Material):
     200.0
     """
 
-    def __init__(self, strains, stresses, name="Tabulated"):
+    def __init__(self, strains, stresses, name="Tabulated", gamma_m=1.0):
         strains = np.asarray(strains, dtype=float)
         stresses = np.asarray(stresses, dtype=float)
+        if (isinstance(gamma_m, bool) or not np.isfinite(gamma_m)
+                or not gamma_m > 0.0):
+            raise ValueError(
+                f"gamma_m = {gamma_m!r}: the safety factor on the "
+                f"tabulated stresses is a finite number > 0.")
+        self.gamma_m = float(gamma_m)
+        stresses = stresses / self.gamma_m
         if len(strains) != len(stresses):
             raise ValueError("strains/stresses length mismatch")
         if len(strains) < 2:

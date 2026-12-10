@@ -86,6 +86,7 @@ The YAML parser detects which mode to use:
   rectangular (wrapped via :class:`RectSection`).
 """
 
+import copy
 import math
 
 import yaml
@@ -149,7 +150,13 @@ _MATERIAL_BUILDERS = {
     },
     "tabulated": {
         "cls": TabulatedMaterial,
-        "params": ["strains", "stresses", "name"],
+        "params": ["strains", "stresses", "name", "gamma_m"],
+        # Phase 45 N-4: the table is the characteristic curve and the
+        # safety factor is declared beside it (decision of 2026-12-10).
+        "required": ["strains", "stresses", "gamma_m"],
+        "why": ("the table is the characteristic curve and gamma_m the "
+                "safety factor that turns it into the design law "
+                "(sigma / gamma_m at the same strains)"),
     },
 }
 
@@ -446,6 +453,85 @@ def _declared(spec, key, name, what, admissible=None):
     return value
 
 
+_CHARACTERISTIC_SOURCE = ("characteristic domain (Phase 45 N-4): every "
+                          "factor of the code is 1")
+
+
+class CharacteristicNotDefined(ValueError):
+    r"""The characteristic law of a material is not defined by the
+    input (Phase 45 N-4): the characteristic domain is not drawn, and
+    the reason says why."""
+
+
+#: Phase 45 N-4: the input keys of a law that carry a factor of the
+#: code, and their value in the characteristic law (the law's shape is
+#: kept: it is the material).  A law of the code's own route
+#: (concrete_ec2_gen1) takes unit factors in _construct_material; a law
+#: absent from both has no characteristic law in this build.
+_CHARACTERISTIC_KEYS = {
+    "concrete_ec2_gen1_custom": lambda sp: {
+        "gamma_c": 1.0, "long_term_reduction_factor": 1.0},
+    "steel": lambda sp: {"gamma_s": 1.0, "eps_su": sp.get("eps_uk")},
+    "tabulated": lambda sp: {"gamma_m": 1.0},
+    "prestressing_steel_ec2": lambda sp: {"gamma_s_override": 1.0,
+                                          "eps_ud_factor": 1.0},
+    "concrete_ec2_gen1": lambda sp: {},
+}
+
+
+def _characteristic_material(name, spec, model_code=None):
+    r"""
+    The characteristic law of a material (Phase 45 N-4, decision of
+    2026-12-09): the same law, at the characteristic strengths, with
+    every factor of the code equal to 1 and steels up to eps_uk.  Never
+    read by a verdict.
+
+    Raises
+    ------
+    CharacteristicNotDefined
+        When the input does not define it: a law without a rule here, or
+        the tension branch of ``concrete`` (its ``fct`` does not say
+        which tensile strength it is; open point, 2026-12-10).
+    """
+    mat_type = _MATERIAL_ALIASES.get(spec.get("type", "").lower(),
+                                     spec.get("type", "").lower())
+    if mat_type not in _CHARACTERISTIC_KEYS:
+        raise CharacteristicNotDefined(
+            f"material {name!r}: the law {mat_type!r} has no "
+            f"characteristic law in this build.")
+    if (mat_type == "concrete_ec2_gen1_custom"
+            and float(spec.get("fct", 0.0)) > 0.0):
+        raise CharacteristicNotDefined(
+            f"material {name!r}: 'fct' = {spec['fct']!r} is the peak of "
+            f"the tension branch, and the input does not say which "
+            f"tensile strength it is (f_ctm, f_ctk,0.05 or a design "
+            f"value): its characteristic value is not defined.")
+    code = resolve_code(material_spec=spec, model_code=model_code)
+    sp = {**spec, **_CHARACTERISTIC_KEYS[mat_type](spec)}
+    material = _construct_material(name, sp, mat_type, code,
+                                   characteristic=True)
+    material.code = code
+    _read_compression_pivot(name, sp, code, material)
+    material.name = name
+    return material
+
+
+def characteristic_section(data):
+    r"""
+    The section of *data* (as :func:`load_yaml` returns it) on the
+    characteristic laws of its materials (Phase 45 N-4): the same
+    geometry and mesh, every material replaced by its characteristic
+    law.  ``(section, None)``, or ``(None, reason)`` when a material has
+    none.
+    """
+    char = data.get("characteristic") or {}
+    if char.get("reason") or not char.get("materials"):
+        return None, char.get("reason") or "no characteristic laws"
+    memo = {id(data["materials"][k]): m
+            for k, m in char["materials"].items()}
+    return copy.deepcopy(data["section"], memo), None
+
+
 def _code_declarations(name, spec, mat_type, code):
     r"""
     The material declarations the governing code requires (Phase 45 N-2,
@@ -478,7 +564,8 @@ def _code_declarations(name, spec, mat_type, code):
             for key, (what, adm) in own.items()}
 
 
-def _construct_material(name, spec, mat_type, code=None):
+def _construct_material(name, spec, mat_type, code=None,
+                        characteristic=False):
     """
     Build the Material instance itself, unstamped.
 
@@ -494,6 +581,9 @@ def _construct_material(name, spec, mat_type, code=None):
     code : NormativeCode or None
         The governing code, asked for the law's factors when it states
         them itself (Phase 44 L-4, :meth:`NormativeCode.law_factors`).
+    characteristic : bool
+        Phase 45 N-4: every factor of the code is 1 (see
+        :func:`_characteristic_material`); the code is asked for none.
 
     Returns
     -------
@@ -507,7 +597,7 @@ def _construct_material(name, spec, mat_type, code=None):
             name, {k: v for k, v in spec.items() if k not in declared},
             mat_type)
     member = (code.declared_factors(mat_type, declared)
-              if code is not None else None)
+              if code is not None and not characteristic else None)
     if member and mat_type != "concrete_ec2_gen1":
         raise ValueError(
             f"material {name!r}: {sorted(declared.items())} asks "
@@ -608,8 +698,13 @@ def _construct_material(name, spec, mat_type, code=None):
         # key is then not a declaration this law reads, and is refused.
         ls = _declared(spec, "ls", name, _LS_WHAT, admissible=_LS_VALUES)
         factors = (code.law_factors(mat_type, ls)
-                   if code is not None else None)
-        if factors is not None:
+                   if code is not None and not characteristic else None)
+        if characteristic:
+            one = (1.0, _CHARACTERISTIC_SOURCE)
+            factors, na = {"alpha_cc": one, "alpha_ct": one, "k_t": one,
+                           "member_factor": one,
+                           "gamma_c": {ls: one}}, None
+        elif factors is not None:
             if "NA" in spec:
                 raise ValueError(
                     f"material {name!r}: 'NA' = {spec['NA']!r} is declared "
@@ -618,7 +713,7 @@ def _construct_material(name, spec, mat_type, code=None):
                     f"annex of EN 1992-1-1 is not a document of this "
                     f"code.  Remove 'NA'.")
             na = None
-        else:
+        elif not characteristic:
             na = _declared(spec, "NA", name, _NA_WHAT)
         if member:
             if factors is None:
@@ -1162,7 +1257,20 @@ def load_yaml(filepath):
     tolerances = Tolerances.from_mapping(data.get("tolerances"),
                                          base=load_tolerance_file())
 
+    # Phase 45 N-4: the characteristic laws of the same materials, for
+    # the characteristic domain (informative, never read by a verdict).
+    characteristic = {"materials": {}, "reason": None}
+    for mat_name, mat_spec in data.get("materials", {}).items():
+        try:
+            characteristic["materials"][mat_name] = _characteristic_material(
+                mat_name, mat_spec, model_code=model_code)
+        except ValueError as exc:
+            characteristic["reason"] = str(exc).split("\n")[0]
+            characteristic["materials"] = {}
+            break
+
     return {
+        "characteristic": characteristic,
         # Phase 43 (R-42): the model's declared code, so that the layers
         # that need a code slot (the gamma_P keyword) read the document's
         # declaration instead of a default.  ConstructionTimeline.
@@ -4263,4 +4371,4 @@ _OUTPUT_SWITCHES = frozenset({
     "generate_mx_my", "generate_3d_surface", "generate_moment_curvature",
     "generate_polar_ductility", "generate_3d_moment_curvature",
     "show_rebar_labels"})
-# GENSEC-COMPLETE phase=45 utc=2026-12-09T16:48:04Z sha256=b46b8e5346c3e2f7a71f3b7404263c13b4992cb46974e9e724e92f90377873aa body_lines=4265
+# GENSEC-COMPLETE phase=45 utc=2026-12-10T01:47:48Z sha256=7bde170c04512c270bdb3a2087cb54065db4cdb6e8dbbfc93d518fb8ef11007f body_lines=4373

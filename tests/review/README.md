@@ -70,3 +70,4 @@ Registry after Phase 44: 51 -> 45 (closed: R-10, R-55, R-11, R-28 x2, R-54).
 | Item | Key written (value that was implicit) | Files |
 |---|---|---|
 | N-2 | `thin_cast_in_place: false` on concrete materials under `code: ntc18` (the member reduction of NTC 2018 §4.1.2.1.1.1–2 was not applied before Phase 45) | `suite/test_R04_ntc_class_concrete.py` (the refusal it meets is still the one of `NA` under ntc18), `probes/p02_materials.py` (ntc18 rows only), `probes/y10_codes_and_base.py` (`per_code("ntc18")` only) |
+| N-4 | `gamma_m: 1.0` on `type: tabulated` materials (the table was the design law; since Phase 45 it is the characteristic curve and the factor is declared, decision of 2026-12-10) | `suite/test_R10_tabulated_yaml.py`, `probes/p17_two_stage.py` |

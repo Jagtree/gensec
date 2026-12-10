@@ -35,6 +35,7 @@ geometry/properties.py:_plastic_modulus_along_direction BR-                   # 
 geometry/properties.py:_plastic_modulus_along_direction.area_below B--        # GEOMETRY: inner helper, bulk area below a line.
 geometry/properties.py:compute_section_properties BR-                         # HOMOGEN: the same homogenisation as compute_ideal_properties.
 io_yaml.py:_refuse_undeclared_pivots B--                                      # SUBJECT: asks each BULK material for its compression constraint (Phase 40, D0-2); pivot C is a statement on a bulk law only.
+io_yaml.py:_characteristic_material B--                                       # LAW-LEVEL (Phase 45 N-4): the names are law types, read to find the input keys that carry a factor of the code; every material of every element class goes through the same function.
 io_yaml.py:_construct_material B-T                                            # PARSER: builds one material from its declared block.
 io_yaml.py:_parse_zone_rheology B--                                           # PARSER: the zone_rheology block.
 io_yaml.py:_parse_rebars -R-                                                  # PARSER: the rebars block; _parse_tendons is its sibling.
