@@ -154,7 +154,10 @@ class DomainChecker:
     """
 
     def __init__(self, nm_3d):
-        if "My" in nm_3d and nm_3d.get("My") is not None:
+        # Phase 45 G-8: a uniaxial dict (generate) carries "M" and its
+        # alias "Mx" or "My"; only the biaxial one has both and no "M".
+        if ("M" not in nm_3d and nm_3d.get("Mx") is not None
+                and nm_3d.get("My") is not None):
             pts = np.column_stack([nm_3d["N"], nm_3d["Mx"],
                                    nm_3d["My"]])
             self.ndim = 3
