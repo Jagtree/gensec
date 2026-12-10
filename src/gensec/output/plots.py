@@ -1549,10 +1549,12 @@ def plot_polar_ductility_refactored(nm_gen, N_fixed, n_angles=72,
 
     thetas = polar["thetas"]
     chi_km = polar["chi_u_km"].copy()
+    # Phase 45 G-7: an angle with no state at N is NaN (a gap).
+    n_none = int(np.count_nonzero(~np.isfinite(chi_km)))
 
     # --- Outlier rejection and smoothing ---
     # (Same algorithm as the original plot_polar_ductility)
-    if n_angles >= 8:
+    if n_angles >= 8 and n_none == 0:
         from scipy.ndimage import median_filter, uniform_filter1d
         # Circular median filter (window=5)
         chi_extended = np.concatenate(
@@ -1584,10 +1586,15 @@ def plot_polar_ductility_refactored(nm_gen, N_fixed, n_angles=72,
     # R-58 #5 (Phase 43): directions in which no strain limit was reached
     # are drawn at the end of the scan, which is not an ultimate
     # curvature; the figure says how many.
-    n_open = int(np.count_nonzero(~polar["limit_reached"]))
+    n_open = int(np.count_nonzero(~polar["limit_reached"])) - n_none
     note = ("" if n_open == 0 else
             f"\n{n_open} of {len(thetas)} directions: no limit reached, "
             f"drawn at the scan end (not \u03c7_u)")
+    if polar.get("not_computable"):
+        note = f"\nnot computable: {polar['reason']}"
+    elif n_none:
+        note += (f"\n{n_none} of {len(thetas)} directions: no state at "
+                 f"this N (not drawn)")
     ax.set_title(
         (title or
          f"Ultimate curvature \u03c7_u [1/km] at "

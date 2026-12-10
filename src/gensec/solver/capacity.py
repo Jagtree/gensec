@@ -2180,20 +2180,18 @@ class NMDiagram:
         self._validate_finite_float(My_demand, "My_demand")
 
         M_Ed = np.sqrt(Mx_demand**2 + My_demand**2)
-        if M_Ed < 1e-6:
-            return {"eta": 0.0, "M_Rd_kNm": 0.0,
-                    "M_Ed_kNm": 0.0, "alpha_deg": 0.0,
-                    "ductility": None}
-
         alpha = np.arctan2(My_demand, Mx_demand)
 
         # Generate Mx-My contour at N = N_demand using the same
-        # sweep + interpolation algorithm used for plotting.
+        # sweep + interpolation algorithm used for plotting.  First,
+        # whatever the moment (Phase 45 G-7, REVIEW_02 R-52): an N no
+        # state carries has no contour, and a demand there is not
+        # computable -- a pure axial overload is not eta = 0.
         mxmy = self.generate_mx_my(
             N_demand, n_angles=n_angles,
             n_points_per_angle=n_points_per_angle)
-        Mxa = mxmy["Mx"]
-        Mya = mxmy["My"]
+        Mxa = mxmy.get("hull_Mx", mxmy["Mx"])
+        Mya = mxmy.get("hull_My", mxmy["My"])
 
         # Filter NaN points (directions with no N-crossing)
         valid = np.isfinite(Mxa) & np.isfinite(Mya)
@@ -2201,16 +2199,22 @@ class NMDiagram:
         Mya = Mya[valid]
 
         if len(Mxa) < 3:
+            reason = mxmy.get("reason", "fewer than 3 valid contour points")
             warnings.warn(
-                f"eta_demand: fewer than 3 valid contour points at "
-                f"N={N_demand / 1e3:.1f} kN. Cannot build convex "
-                f"hull.",
+                f"eta_demand: no Mx-My contour at "
+                f"N={N_demand / 1e3:.1f} kN ({reason}); not computable.",
                 RuntimeWarning,
                 stacklevel=2,
             )
             return {"eta": float('inf'), "M_Rd_kNm": 0.0,
                     "M_Ed_kNm": M_Ed / 1e6,
                     "alpha_deg": np.degrees(alpha),
+                    "ductility": None,
+                    "not_computable": True, "reason": reason}
+
+        if M_Ed < 1e-6:
+            return {"eta": 0.0, "M_Rd_kNm": 0.0,
+                    "M_Ed_kNm": 0.0, "alpha_deg": 0.0,
                     "ductility": None}
 
         # 2-D convex hull and ray-cast.
@@ -3219,6 +3223,11 @@ class NMDiagram:
             ``chi_u_km`` — same in 1/km.
             ``eps0_u`` — :math:`\varepsilon_0` at ultimate, per angle.
             ``N_fixed_kN`` — axial force in kN (convenience copy).
+            ``limit_reached`` — per angle, a limit was reached on a
+            state at N.
+            ``not_computable``, ``reason`` — only when no curvature
+            carries N; every ``chi_u`` is then NaN, as is that of an
+            angle none of whose curvatures carries N.
 
         Raises
         ------
@@ -3324,6 +3333,15 @@ class NMDiagram:
                     float(eps0_flat[j]), emb)
                 eps0_flat[j] = eps0_j
 
+        # Phase 45 G-7 (REVIEW_02 R-52): only the rows that carry N
+        # after the fallback are states at N; the limit is looked for
+        # on them alone.  A row the fallback left off N (an N no state
+        # of that curvature carries) is no state, and reaching a limit
+        # there says nothing.
+        N_flat, _, _ = _integrate_chunked(
+            sv, eps0_flat, flat_chi_x, flat_chi_y)
+        conv_flat = np.abs(N_flat - N_fixed) <= _feas_tol(N_fixed)
+
         # ----------------------------------------------------------
         # 4. Per-angle strain-field scan for ultimate detection
         # ----------------------------------------------------------
@@ -3343,6 +3361,10 @@ class NMDiagram:
             cx = flat_chi_x[s:e]
             cy = flat_chi_y[s:e]
             mags = flat_chi_mag[s:e]
+            conv_i = conv_flat[s:e]
+            if not conv_i.any():
+                chi_u[i] = eps0_u[i] = np.nan
+                continue
 
             # Bulk strains: (n_chi, n_bulk), at the argument the bulk
             # law is evaluated at — the ultimate is a material limit
@@ -3365,8 +3387,8 @@ class NMDiagram:
             eps_max_i = all_eps.max(axis=1)
 
             # First index where a strain limit is reached
-            ult_mask = ((eps_min_i <= emb * 0.99)
-                        | (eps_max_i >= exg * 0.99))
+            ult_mask = (((eps_min_i <= emb * 0.99)
+                         | (eps_max_i >= exg * 0.99)) & conv_i)
             if np.any(ult_mask):
                 k = int(np.argmax(ult_mask))
                 chi_u[i] = mags[k]
@@ -3376,10 +3398,11 @@ class NMDiagram:
                 # No crossing found — the last (largest) scanned
                 # curvature, which is NOT an ultimate curvature: flagged
                 # in 'limit_reached' (R-58 #5) and stated by the plot.
-                chi_u[i] = mags[-1]
-                eps0_u[i] = e0[-1]
+                k = int(np.flatnonzero(conv_i)[-1])
+                chi_u[i] = mags[k]
+                eps0_u[i] = e0[k]
 
-        return {
+        out = {
             "thetas": thetas,
             "chi_u": chi_u,
             "chi_u_km": chi_u * 1e6,
@@ -3387,6 +3410,12 @@ class NMDiagram:
             "limit_reached": limit_reached,
             "N_fixed_kN": N_fixed / 1e3,
         }
+        if not conv_flat.any():
+            out["not_computable"] = True
+            out["reason"] = (f"no curvature carries N = "
+                             f"{N_fixed / 1e3:.1f} kN: no state of the "
+                             f"section at this axial force")
+        return out
 
     @staticmethod
     def _solve_eps0_for_N(sv, N_target, chi_x, chi_y, eps0_init, emb):
