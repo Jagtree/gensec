@@ -973,7 +973,7 @@ class NMDiagram:
         ftol = _feas_tol(N_fixed)
         sgn = float(side)
         chi_max = float(self._reach(N_fixed, sgn * ct, sgn * st,
-                                    chi_max)[0])
+                                    chi_max, design=True)[0])
 
         # Keep the best admissible state over every Newton start.
         starts = self._newton_starts()
@@ -1402,21 +1402,24 @@ class NMDiagram:
         starts += [f * self._exg for f in (0.01, 0.1, 0.5)]
         return starts
 
-    def _any_admissible(self, N_fixed, cx, cy):
+    def _any_admissible(self, N_fixed, cx, cy, design=False):
         r"""Mask: some start converges at *N_fixed* to an admissible
-        state for each curvature pair ``(cx, cy)``."""
+        state for each curvature pair ``(cx, cy)``; at the design axial
+        force (:meth:`_solve_N_design`) when *design*, else nominal."""
+        solve = self._solve_N_design if design else self._vectorized_solve_N
         ftol = _feas_tol(N_fixed)
         ok = np.zeros(cx.size, dtype=bool)
         for e_start in self._newton_starts():
             init = (None if e_start is None
                     else np.full(cx.size, float(e_start)))
-            e0, Na, _mx, _my = self._solve_N_design(
+            e0, Na, _mx, _my = solve(
                 N_fixed, cx, cy, eps0_init=init, tol=ftol)
             ok |= ((np.abs(Na - N_fixed) <= ftol)
                    & self._admissible(e0, cx, cy))
         return ok
 
-    def _reach(self, N_fixed, cos_t, sin_t, chi0, max_doublings=12):
+    def _reach(self, N_fixed, cos_t, sin_t, chi0, max_doublings=12,
+               design=False):
         r"""
         Curvature bound per direction at *N_fixed*, from the states the
         section actually attains (Phase 45 G-5, REVIEW_02 R-24, R-26).
@@ -1444,6 +1447,10 @@ class NMDiagram:
             Cap on the growth (factor :math:`2^{12}`), for a direction
             whose admissible states never end (a no-tension section in
             pure tension).
+        design : bool
+            States at the design axial force (the verdict paths:
+            attained moment, Mx-My contour); else nominal (the
+            sectional responses: m-chi, ductility, polar curvature).
 
         Returns
         -------
@@ -1460,7 +1467,8 @@ class NMDiagram:
             if idx.size == 0:
                 break
             ok = self._any_admissible(
-                N_fixed, chi[idx] * cos_t[idx], chi[idx] * sin_t[idx])
+                N_fixed, chi[idx] * cos_t[idx], chi[idx] * sin_t[idx],
+                design=design)
             chi[idx[ok]] *= 2.0
             grow[idx[~ok]] = False
         return chi
@@ -1853,7 +1861,7 @@ class NMDiagram:
         cos_all, sin_all = np.cos(thetas), np.sin(thetas)
         chi_all = self._reach(N_fixed, cos_all, sin_all, [
             self._chi_max_for_direction(c, s, all_lx, all_ly)[0]
-            for c, s in zip(cos_all, sin_all)])
+            for c, s in zip(cos_all, sin_all)], design=True)
         for cos_t, sin_t, chi_max in zip(cos_all, sin_all, chi_all):
             if chi_max < 1e-15:
                 continue
