@@ -33,6 +33,9 @@ REPRODUCERS = {
     "test_R30_R33_tables_and_inputs.py::test_R30_tensile_strength_at_3_mm": "R-30",
     "test_R37_R45_pass6.py::test_R38_analyze_applies_the_history_of_an_anchored_combination": "R-38",
     "test_R37_R45_pass6.py::test_R39_removing_loaded_bars_does_not_unload_the_section": "R-39",
+    # R-41 stays (Phase 46 E-3): D1(iv): η da uno stato di riferimento
+    # dichiarato, rinviato (A-1, dopo la Fase 49); finding chiuso per
+    # documentazione (E-3).
     "test_R37_R45_pass6.py::test_R41_unloaded_section_has_zero_utilisation": "R-41",
     "test_R37_R45_pass6.py::test_R43_ideal_area_includes_non_embedded_reinforcement": "R-43",
     "test_R37_R45_pass6.py::test_R45_n_my_file_is_labelled_My": "R-45",

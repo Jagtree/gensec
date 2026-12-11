@@ -46,6 +46,13 @@ _DEMAND_ETA_KEYS = ("eta_norm", "eta_norm_beta", "eta_norm_ray", "eta_2D")
 _COMBINATION_ETA_KEY = "eta_governing"
 _ENVELOPE_ETA_KEY = "eta_max"
 
+#: Printed next to every table that shows ``eta_norm`` (Phase 46 E-3,
+#: REVIEW_02 R-41): what the number measures, and what it does not.
+ETA_NORM_NOTE = ("  eta_norm is a depth index: the distance from the boundary "
+                 "relative to the deepest point of the domain (0 at the "
+                 "centre, 1 on the boundary), not the utilisation from an "
+                 "unloaded state.")
+
 
 # ======================================================================
 #  Governing eta extraction
@@ -400,6 +407,8 @@ def print_demand_summary(results, top_k=10):
         print(f"  ... and {n_remaining} more "
               f"({n_rem_ok} verified{suffix})")
 
+    if "eta_norm" in eta_cols:
+        print(ETA_NORM_NOTE)
     for note in reference_notes(results):
         print(note)
     print("=" * 80)
@@ -516,6 +525,10 @@ def print_combination_summary(combo_results, top_k=10):
         print(f"\n  ... and {n_remaining} more combinations "
               f"({n_rem_ok} verified{suffix})")
 
+    if any("eta_norm" in cr or any("eta_norm" in st for st in
+                                   cr.get("stages", ()))
+           for cr in top):
+        print(ETA_NORM_NOTE)
     print("=" * 80)
 
 

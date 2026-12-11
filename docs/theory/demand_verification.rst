@@ -120,6 +120,15 @@ Geometrically, :math:`\eta_{\text{norm}}` answers:
 **"what fraction of the available reserve has the demand consumed,
 in the worst direction?"**
 
+**A depth index, not a utilisation**: it measures the distance
+from the boundary relative to the deepest point of the domain,
+not the share of capacity used from the unloaded state.  At zero
+load it is generally not 0, and along a load path from the
+origin it need not grow; for a load multiplier read
+``eta_norm_ray`` (with ``eta_reference: origin``).  The console
+prints this next to every table that shows ``eta_norm``
+(Phase 46, REVIEW_02 R-41).
+
 The recommended principal 3-D metric.  Enabled by
 ``eta_norm: true`` (default).
 

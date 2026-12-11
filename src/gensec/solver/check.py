@@ -731,6 +731,16 @@ class DomainChecker:
         dependence on :math:`|OS|`: this is the sense in which the
         metric is a "true distance" rather than a composite ratio.
 
+        **A depth index, not a utilisation** (Phase 46 E-3, REVIEW_02
+        R-41): it measures how deep the demand lies in the domain,
+        relative to the deepest point, not how much of the capacity a
+        load consumes from the unloaded state.  At zero load it is
+        generally not 0 (0.50 on the ellipsoid of the review probe
+        ``v01``), at the centre it is 0, and along a load path from the
+        origin it need not grow.  The verdict does not read it apart from
+        the other metrics (D1(i)); a utilisation from a declared
+        reference state is deferred (D1(iv)).
+
         The formula above for :math:`d_{\min}` holds inside.  Outside,
         :math:`d_{\min}` is the exact distance from the polytope
         (:func:`hull_distance`, Phase 46 E-1): the nearest plane

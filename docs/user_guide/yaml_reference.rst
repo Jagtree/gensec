@@ -756,6 +756,14 @@ for strongly anisotropic sections (walls, slabs, T-beams).
   geometric distance: monotone in proximity to the boundary,
   reaches 0 at the Chebyshev centre, 1 on the boundary.  The
   recommended principal 3-D metric.
+  **A depth index, not a utilisation**: it measures the distance
+  from the boundary relative to the deepest point of the domain,
+  not the share of capacity used from the unloaded state.  At zero
+  load it is generally not 0, and along a load path from the
+  origin it need not grow; for a load multiplier read
+  ``eta_norm_ray`` (with ``eta_reference: origin``).  The console
+  prints this next to every table that shows ``eta_norm``
+  (Phase 46, REVIEW_02 R-41).
 
 * ``eta_norm_beta`` — Composite ratio
   :math:`F_{SU} / (F_{SU} + d_{\min})`, mixing the demand norm
