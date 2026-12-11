@@ -88,6 +88,11 @@ from gensec.solver.timeline_run import run_timeline
 #: read here can be compared against a document a reader can open.
 _HEAD = """
 code: ec2
+output:
+  domain_resolution:
+    n_points: 50
+    n_angles: 36
+    n_angles_mx_my: 144
 materials:
   conc: {type: concrete_ec2_gen1, enable_tension: false, fck: 40, ls: F, loadtype: slow, TypeConc: R, NA: French, time: 28, fck_age: 28}
   strand:
@@ -469,4 +474,4 @@ def test_no_distributed_example_declares_a_retrofit():
         f"distributed example(s) {offenders} now declare a retrofit; "
         f"their fingerprints move for that reason and the ledger must "
         f"say so.")
-# GENSEC-COMPLETE phase=44 utc=2026-12-08T15:14:12Z sha256=9e18659d8090c9921507f8d2efff2d1d89496d835ea036ca4d33f32062f87385 body_lines=471
+# GENSEC-COMPLETE phase=46 utc=2026-12-11T01:09:06Z sha256=6825164df9d1b783ddce3c2581d52bd50ae51bc2fe5ca34c50931f0bd1552826 body_lines=476

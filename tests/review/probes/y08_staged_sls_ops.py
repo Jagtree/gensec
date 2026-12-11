@@ -20,6 +20,11 @@ from gensec.solver.timeline_run import run_sls
 def Y(ops2, ops3, bonded="true"):
     return f"""
 code: ec2
+output:
+  domain_resolution:
+    n_points: 50
+    n_angles: 36
+    n_angles_mx_my: 144
 materials:
   conc: {{type: concrete, fck: 40.0, gamma_c: 1.5, long_term_reduction_factor: 0.85, n_parabola: 2.0, eps_c2: -0.002, eps_cu2: -0.0035, fctm: 0.0, Ec: 0.0}}
   strand: {{type: prestressing_steel_ec2, class: Y1860S7, ls: F, diagram: inclined, NA: EC2, eps_ud_factor: 0.9, works_in_compression: false}}

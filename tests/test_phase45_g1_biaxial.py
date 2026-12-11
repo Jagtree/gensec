@@ -31,6 +31,7 @@ XY = [(50, 50), (200, 50), (350, 50), (50, 300), (350, 300),
 def _doc(method):
     return {
         "code": "ec2",
+        "output": {"domain_resolution": {"n_points": 50, "n_angles": 36, "n_angles_mx_my": 144}},
         "materials": {
             "c": {"type": "concrete_ec2_gen1", "class": "C30/37", "ls": "F",
                   "loadtype": "slow", "TypeConc": "R", "NA": "EC2",

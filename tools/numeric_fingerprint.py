@@ -4554,6 +4554,7 @@ def _yaml_sls_doc(sls_block, *, second_combination=True):
     return {
         "code": "ec2",
         "schema_version": 1,
+        "output": {"domain_resolution": {"n_points": 50, "n_angles": 36, "n_angles_mx_my": 144}},
         "materials": {
             "c_precast": {"type": "concrete", "fck": 45.0,
                           "gamma_c": 1.5,
@@ -5072,6 +5073,7 @@ def _yaml_retrofit_doc(retrofit_payload, *, extra_events=()):
     history.append({"point": "service"})
     return {
         "code": "ec2",
+        "output": {"domain_resolution": {"n_points": 50, "n_angles": 36, "n_angles_mx_my": 144}},
         "materials": {
             #: Every normative parameter written out.  Phase 37
             #: removed the loader's defaults, so a bench document that
@@ -5620,4 +5622,4 @@ def main(argv: List[str]) -> int:
 
 if __name__ == "__main__":
     sys.exit(main(sys.argv[1:]))
-# GENSEC-COMPLETE phase=46 utc=2026-12-11T00:36:01Z sha256=558451f93bb873e782ab321adafeed77df6f1f17d1238a52ad400ec9a08587e1 body_lines=5622
+# GENSEC-COMPLETE phase=46 utc=2026-12-11T01:09:06Z sha256=dc20e925be99c04f4b77d5bd8cd84634fa8f2dcdad9e997eee7e887dd2dc33bf body_lines=5624

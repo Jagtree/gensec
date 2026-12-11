@@ -15,3 +15,8 @@ section:
     - {name: A4, x: 250, y: 50, diameter: 20, material: steel, embedded: true}
 demands:
   - {name: D, N_kN: -200.0, Mx_kNm: -150.0, My_kNm: 0.0}
+output:
+  domain_resolution:
+    n_points: 50
+    n_angles: 36
+    n_angles_mx_my: 144

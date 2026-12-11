@@ -10,6 +10,11 @@ import gs
 
 Y = """
 code: ntc18
+output:
+  domain_resolution:
+    n_points: 50
+    n_angles: 36
+    n_angles_mx_my: 144
 materials:
   c: {{type: concrete_ec2_gen1, class: C25/30, ls: F, loadtype: slow,
       TypeConc: N, NA: {na}, time: 28, fck_age: 28, enable_tension: false,

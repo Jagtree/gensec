@@ -107,6 +107,7 @@ def _doc(sls_block=None, *, second=True):
     return {
         "code": "ec2",
         "schema_version": 1,
+        "output": {"domain_resolution": {"n_points": 50, "n_angles": 36, "n_angles_mx_my": 144}},
         "materials": {
             "c_precast": {"type": "concrete", "fck": 45.0,
                           "gamma_c": 1.5,
@@ -172,7 +173,9 @@ def _doc(sls_block=None, *, second=True):
             {"point": "service"},
         ],
         "combinations": combos,
-        "output": {"verification_top_k": 10},
+        "output": {"domain_resolution": {"n_points": 50, "n_angles": 36,
+                                         "n_angles_mx_my": 144},
+                   "verification_top_k": 10},
     }
 
 
@@ -563,4 +566,4 @@ def test_no_distributed_example_declares_an_sls_block():
     assert sorted(set(declaring)) == ["section_trave_getto2.yaml",
                                       "section_trave_getto3.yaml"], declaring
     assert len(declaring) == 40, len(declaring)
-# GENSEC-COMPLETE phase=46 utc=2026-12-11T00:36:01Z sha256=e392bb73dfab73ec9e9236aeef95b4f0fa0f6f2c087a6f5dea73e2a8d687d514 body_lines=565
+# GENSEC-COMPLETE phase=46 utc=2026-12-11T01:09:06Z sha256=b7ebf7d66153d03e89f4c744cf45a8831cce74514730a9579acd533695be57fb body_lines=568

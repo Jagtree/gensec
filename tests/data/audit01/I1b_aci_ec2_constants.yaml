@@ -22,3 +22,8 @@ section:
     - {y: 559, x: 254.0, As: 200.0, material: grade60, embedded: true}
 demands:
   - {name: Mu_sag, N_kN: 0.0, Mx_kNm: 250.0, My_kNm: 0.0}
+output:
+  domain_resolution:
+    n_points: 50
+    n_angles: 36
+    n_angles_mx_my: 144

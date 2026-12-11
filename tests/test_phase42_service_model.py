@@ -19,6 +19,11 @@ from gensec.solver.timeline_run import run_sls
 
 _DOC = textwrap.dedent("""\
     code: ec2
+    output:
+      domain_resolution:
+        n_points: 50
+        n_angles: 36
+        n_angles_mx_my: 144
     materials:
       conc: {type: concrete_ec2_gen1, enable_tension: false, fck: 30, ls: F,
              loadtype: slow, TypeConc: R, NA: French, time: 28, fck_age: 28}

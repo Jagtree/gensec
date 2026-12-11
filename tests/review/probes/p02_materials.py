@@ -24,6 +24,11 @@ for fck,row in T31.items():
 for code,NA in (("ntc18","EC2"),("ntc18","French"),("ec2","EC2"),("ntc18","NTC"),("ntc18","Italian")):
     y=f"""
 code: {code}
+output:
+  domain_resolution:
+    n_points: 50
+    n_angles: 36
+    n_angles_mx_my: 144
 materials:
   c: {{type: concrete_ec2_gen1, class: C25/30, ls: F, loadtype: slow, TypeConc: N, NA: {NA}, time: 28, fck_age: 28, enable_tension: false{', thin_cast_in_place: false' if code == 'ntc18' else ''}}}
   s: {{type: steel, fyk: 450, gamma_s: 1.15, Es: 200000, k_hardening: 1.0, eps_su: 0.0675, eps_uk: 0.0675, works_in_compression: true}}

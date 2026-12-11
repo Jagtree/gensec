@@ -33,6 +33,10 @@ demands:
   - {name: D1, N_kN: -800.0, Mx_kNm: -150.0, My_kNm: 40.0}
   - {name: D2, N_kN: 200.0, Mx_kNm: -60.0, My_kNm: 0.0}
 output:
+  domain_resolution:
+    n_points: 50
+    n_angles: 36
+    n_angles_mx_my: 144
   generate_mx_my: true
   generate_3d_surface: true
   generate_moment_curvature: true

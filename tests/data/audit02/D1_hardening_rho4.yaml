@@ -51,3 +51,8 @@ demands:
   N_kN: -1000
   Mx_kNm: 100
   My_kNm: 0
+output:
+  domain_resolution:
+    n_points: 50
+    n_angles: 36
+    n_angles_mx_my: 144

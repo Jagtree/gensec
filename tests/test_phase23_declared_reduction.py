@@ -252,6 +252,11 @@ def test_ec2_bridge_supplies_the_factor():
 
 _YAML = """schema_version: "1.0"
 code: ec2
+output:
+  domain_resolution:
+    n_points: 50
+    n_angles: 36
+    n_angles_mx_my: 144
 materials:
   c:
     type: concrete_ec2_gen1_custom

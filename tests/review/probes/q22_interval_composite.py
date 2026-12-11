@@ -8,6 +8,11 @@ from gensec.solver.timeline import ConstructionTimeline
 Y = """
 code: ec2
 schema_version: 1
+output:
+  domain_resolution:
+    n_points: 50
+    n_angles: 36
+    n_angles_mx_my: 144
 materials:
   c1: {type: concrete_ec2_gen1, enable_tension: false, fck: 45, ls: F, loadtype: slow, TypeConc: R, NA: French, time: 28, fck_age: 28}
   c2: {type: concrete_ec2_gen1, enable_tension: false, fck: 30, ls: F, loadtype: slow, TypeConc: R, NA: French, time: 28, fck_age: 28}

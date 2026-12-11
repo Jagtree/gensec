@@ -144,3 +144,8 @@ demands:
 # the loader and does not change what any example computes.  The
 # divergence between the architecture's names and the loader's is a
 # finding of Phase 38, recorded for ratification, not repaired in it.
+output:
+  domain_resolution:
+    n_points: 50
+    n_angles: 36
+    n_angles_mx_my: 144

@@ -60,6 +60,11 @@ def _class_concrete_doc(code, na):
     thin = ", thin_cast_in_place: false" if code == "ntc18" else ""
     return textwrap.dedent(f"""\
         code: {code}
+        output:
+          domain_resolution:
+            n_points: 50
+            n_angles: 36
+            n_angles_mx_my: 144
         materials:
           c: {{type: concrete_ec2_gen1, enable_tension: false,
                class: 'C25/30', ls: F, loadtype: slow, TypeConc: R,

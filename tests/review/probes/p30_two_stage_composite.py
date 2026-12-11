@@ -21,6 +21,11 @@ from gensec.solver.timeline_run import run_sls
 CONC = "{type: concrete, fck: %s, gamma_c: 1.5, long_term_reduction_factor: 0.85, n_parabola: 2.0, eps_c2: -0.002, eps_cu2: -0.0035, fctm: 0.0, Ec: 0.0}"
 Y = f"""
 code: ec2
+output:
+  domain_resolution:
+    n_points: 50
+    n_angles: 36
+    n_angles_mx_my: 144
 materials:
   c1: {CONC % 45.0}
   c2: {CONC % 30.0}

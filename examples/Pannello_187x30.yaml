@@ -63,6 +63,10 @@ demands:
     My_kNm: -240.79
 
 output:
+  domain_resolution:
+    n_points: 50
+    n_angles: 36
+    n_angles_mx_my: 144
 
   # ── Utilization ratio flags (v0.3.0) ──
   eta_norm: true               # default: true  — principal 3-D linear-distance metric

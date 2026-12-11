@@ -42,7 +42,8 @@ CONC = {"type": "concrete", "fck": 30.0, "gamma_c": 1.5,
 
 def _nm(tmp_path, section, materials):
     p = tmp_path / "s.yaml"
-    p.write_text(yaml.safe_dump({"code": "ec2", "materials": materials,
+    p.write_text(yaml.safe_dump({"code": "ec2", "output": {"domain_resolution": {"n_points": 50, "n_angles": 36, "n_angles_mx_my": 144}},
+                                 "materials": materials,
                                  "section": section}), encoding="utf-8")
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")

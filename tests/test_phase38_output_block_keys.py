@@ -85,7 +85,9 @@ CONSUMED = {
     "verification_top_k", "fiber_details_top_k",
     # domain generation
     "generate_mx_my", "generate_3d_surface",
-    "n_angles_mx_my", "n_scan_mx_my", "n_chi_mx_my",
+    "n_scan_mx_my", "n_chi_mx_my",
+    # Phase 46 E-7: n_points / n_angles / n_angles_mx_my live here
+    "domain_resolution",
     # moment-curvature and ductility
     "generate_moment_curvature", "generate_polar_ductility",
     "generate_3d_moment_curvature",
@@ -96,12 +98,18 @@ CONSUMED = {
 }
 
 
+#: Phase 46 E-7: the declared resolution every output block carries
+#: (uniaxial form: the probes below are not about it).
+_DR = {"domain_resolution": {"n_points": 50}}
+
+
 def test_unknown_output_key_raises():
     """
     A key nothing reads must stop the load, not ride along.
     """
     with pytest.raises(ValueError) as exc:
-        io_yaml._parse_output_flags({"eta_norm": True, "presset": "rapid"})
+        io_yaml._parse_output_flags(
+            {**_DR, "eta_norm": True, "presset": "rapid"}, biaxial=False)
     msg = str(exc.value)
     assert "output" in msg and "presset" in msg, (
         f"the refusal must name the block and the key; got: {msg}")
@@ -116,7 +124,8 @@ def test_the_three_dead_keys_are_refused():
     """
     for dead in ("preset", "nm_diagram", "eta_3D"):
         with pytest.raises(ValueError):
-            io_yaml._parse_output_flags({dead: True})
+            io_yaml._parse_output_flags({**_DR, dead: True},
+                                        biaxial=False)
 
 
 def test_every_consumed_key_is_admissible():
@@ -134,7 +143,8 @@ def test_every_consumed_key_is_admissible():
     spec.update({k: True for k in CONSUMED & io_yaml._OUTPUT_SWITCHES})
     spec["n_levels_mode"] = "explicit"
     spec["n_levels_values"] = [0.0]
-    flags = io_yaml._parse_output_flags(spec)
+    spec.update(_DR)
+    flags = io_yaml._parse_output_flags(spec, biaxial=False)
     assert set(flags) >= CONSUMED
 
 
@@ -156,7 +166,8 @@ def test_shipped_examples_survive_the_refusal():
                 doc.get("output"), dict):
             continue
         try:
-            io_yaml._parse_output_flags(doc["output"])
+            # every shipped example is biaxial (E-7 inventory)
+            io_yaml._parse_output_flags(doc["output"], biaxial=True)
         except ValueError as exc:
             bad.append(f"{os.path.basename(path)}: {exc}")
     assert not bad, "shipped examples rejected by their own loader:\n" + \

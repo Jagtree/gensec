@@ -147,6 +147,7 @@ class TestTolerances:
             "tolerances:\n"
             "  geometry: {area_rel: 1.0e-11}\n"
             "code: ec2\n"
+            "output: {domain_resolution: {n_points: 50, n_angles: 36, n_angles_mx_my: 144}}\n"
             "materials:\n"
             "  conc: {type: concrete_ec2_gen1, enable_tension: false, fck: 40, ls: F, loadtype: slow, TypeConc: R, NA: French, time: 28, fck_age: 28}\n"
             "section: {B: 300, H: 500, bulk_material: conc, n_fibers_y: 8}\n"
@@ -386,6 +387,11 @@ _STANDALONE = """
 # Declared because GenSec derives nothing from an undeclared
 # model: the code is not inferred from a material type.
 code: ec2
+output:
+  domain_resolution:
+    n_points: 50
+    n_angles: 36
+    n_angles_mx_my: 144
 materials:
   conc: {type: concrete_ec2_gen1, enable_tension: false, fck: 40, ls: F, loadtype: slow, TypeConc: R, NA: French, time: 28, fck_age: 28}
   strand: {type: prestressing_steel_ec2, works_in_compression: true, class: Y1860S7, ls: F, NA: EC2, eps_ud_factor: 0.9, diagram: horizontal}

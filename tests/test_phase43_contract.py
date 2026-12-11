@@ -169,6 +169,11 @@ def test_level_refusals(tmp_path, block, words):
 
 TABULATED = """
 code: custom
+output:
+  domain_resolution:
+    n_points: 50
+    n_angles: 36
+    n_angles_mx_my: 144
 materials:
   m: {type: tabulated, strains: [-0.01, 0.01], stresses: [-300.0, 300.0], gamma_m: 1.0,
       compression_pivot: none}

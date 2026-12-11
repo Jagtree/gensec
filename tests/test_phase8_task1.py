@@ -577,6 +577,11 @@ class TestYamlSurface(unittest.TestCase):
 # Declared because GenSec derives nothing from an undeclared
 # model: the code is not inferred from a material type.
 code: ec2
+output:
+  domain_resolution:
+    n_points: 50
+    n_angles: 36
+    n_angles_mx_my: 144
 materials:
   c1: {type: concrete_ec2_gen1, enable_tension: false, class: 'C45/55', ls: F, loadtype: slow, TypeConc: R, NA: French, time: 28, fck_age: 28}
   c2: {type: concrete_ec2_gen1, enable_tension: false, class: 'C30/37', ls: F, loadtype: slow, TypeConc: R, NA: French, time: 28, fck_age: 28}

@@ -94,6 +94,11 @@ schema_version: 1        # D7: this document declares zone_rheology
 # Declared because GenSec derives nothing from an undeclared
 # model: the code is not inferred from a material type.
 code: ec2
+output:
+  domain_resolution:
+    n_points: 50
+    n_angles: 36
+    n_angles_mx_my: 144
 materials:
   C45:
     type: concrete
@@ -187,6 +192,11 @@ schema_version: 1        # D7: this document declares zone_rheology
 # Declared because GenSec derives nothing from an undeclared
 # model: the code is not inferred from a material type.
 code: ec2
+output:
+  domain_resolution:
+    n_points: 50
+    n_angles: 36
+    n_angles_mx_my: 144
 materials:
   C45:
     type: concrete

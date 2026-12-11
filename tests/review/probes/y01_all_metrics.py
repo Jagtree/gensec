@@ -59,6 +59,10 @@ envelopes:
       - {ref: S2}
       - {N_kN: -800, Mx_kNm: -150, My_kNm: 40}
 output:
+  domain_resolution:
+    n_points: 50
+    n_angles: 36
+    n_angles_mx_my: 144
   generate_mx_my: false
   generate_3d_surface: false
   generate_moment_curvature: false

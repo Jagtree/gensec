@@ -143,6 +143,10 @@ demands:
 # ================================================================
 
 output:
+  domain_resolution:
+    n_points: 50
+    n_angles: 36
+    n_angles_mx_my: 144
   # ── Utilization ratio flags ──
   # Seven metrics in two families plus path variants.  Pass/fail is
   # governed by the worst of the enabled metrics.  See
@@ -159,7 +163,6 @@ output:
   # ── Domain generation ──
   generate_mx_my: false        # Mx-My contour plots (default: false)
   generate_3d_surface: false   # 3D surface CSV/JSON/plot (default: false)
-  n_angles_mx_my: 144          # angular resolution for Mx-My (default: 144)
 
   # ── Moment-curvature and ductility ──
   generate_moment_curvature: false     # M-χ diagrams per N level

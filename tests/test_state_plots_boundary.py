@@ -161,6 +161,7 @@ _DOC = {
         ],
     },
     "output": {
+        "domain_resolution": {"n_points": 50, "n_angles": 36, "n_angles_mx_my": 144},
         "generate_moment_curvature": False,
         "generate_polar_ductility": False,
         "generate_3d_moment_curvature": False,

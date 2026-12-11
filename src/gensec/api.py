@@ -173,6 +173,8 @@ class Meta(BaseModel):
     gensec_version: str = __version__
     elapsed_ms: float = 0.0
     cached: bool = False
+    #: Phase 46 E-7: output.domain_resolution of the input, as used.
+    domain_resolution: dict = Field(default_factory=dict)
     warnings: list[str] = Field(default_factory=list)
 
 
@@ -458,14 +460,16 @@ class _Session:
         combinations = data.get("combinations", [])
         envelopes    = data.get("envelopes", [])
         opts         = data.get("output_options", {})
-        n_points     = int(opts.get("n_points", 400))
+        # Phase 46 E-7 (ex C-2, R-49.4): the declared resolution, the
+        # same the CLI reads; it was 400 points and 36 meridians here,
+        # 50 and 36 in the CLI, written nowhere.
+        resolution   = opts["domain_resolution"]
+        n_points     = resolution["n_points"]
 
         solver    = FiberSolver(section)
         is_biaxial = section.is_biaxial      # Phase 45 G-1 (R-5)
 
         nm_gen    = NMDiagram(solver)
-        n_points      = int(opts.get("n_points", 400))
-        n_angles_3d   = int(opts.get("n_angles_3d_surface", 72))
 
         nm_data   = nm_gen.generate(n_points=n_points)
         nm_data_y = nm_gen.generate(n_points=n_points, direction="y") if is_biaxial else None
@@ -481,7 +485,8 @@ class _Session:
         verify_biaxial = is_biaxial
         if verify_biaxial:
             domain_data = nm_gen.generate_biaxial(
-                n_angles=36, n_points_per_angle=n_points)
+                n_angles=resolution["n_angles"],
+                n_points_per_angle=n_points)
         else:
             domain_data = nm_data
 
@@ -498,13 +503,13 @@ class _Session:
             from .solver.section_state import StagedDomainManager
             staged_mgr = StagedDomainManager(
                 section, biaxial=verify_biaxial,
-                gen_kwargs=({"n_angles": 36,
+                gen_kwargs=({"n_angles": resolution["n_angles"],
                              "n_points_per_angle": n_points}
                             if verify_biaxial else {"n_points": n_points}))
 
         engine = VerificationEngine(
             domain_data, nm_gen, opts,
-            n_points=n_points // 2,
+            n_points=n_points,
             staged_manager=staged_mgr,
         )
         
@@ -691,6 +696,8 @@ def analyze(
     result.meta = Meta(
         elapsed_ms=(time.perf_counter() - t0) * 1000.0,
         cached=cached,
+        domain_resolution=dict(
+            session.yaml_data["output_options"]["domain_resolution"]),
     )
     return result
 

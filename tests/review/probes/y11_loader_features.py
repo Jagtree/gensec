@@ -26,7 +26,7 @@ def Y(strand, tendon, stage2, eps_pe="0.0"):
       - name: s2
         components: []
 {stage2}
-output: {{generate_mx_my: false, generate_3d_surface: false, generate_moment_curvature: false}}
+output: {{domain_resolution: {{n_points: 50, n_angles: 36, n_angles_mx_my: 144}}, generate_mx_my: false, generate_3d_surface: false, generate_moment_curvature: false}}
 """
     return y
 def run(y):

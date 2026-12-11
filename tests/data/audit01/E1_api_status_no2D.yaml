@@ -19,5 +19,9 @@ demands:
   - {name: My_pos, N_kN: 0, Mx_kNm: 0, My_kNm: 150}
   - {name: My_neg, N_kN: 0, Mx_kNm: 0, My_kNm: -150}
 output:
+  domain_resolution:
+    n_points: 50
+    n_angles: 36
+    n_angles_mx_my: 144
   eta_norm: true
   eta_2D: false

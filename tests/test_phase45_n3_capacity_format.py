@@ -76,6 +76,7 @@ class _CapState(_Cap):
 def _section(tmp_path, code=None):
     doc = {
         "code": "ec2",
+        "output": {"domain_resolution": {"n_points": 50, "n_angles": 36, "n_angles_mx_my": 144}},
         "materials": {
             "c": {"type": "concrete", "fck": 30.0, "gamma_c": 1.5,
                   "long_term_reduction_factor": 0.85, "n_parabola": 2.0,

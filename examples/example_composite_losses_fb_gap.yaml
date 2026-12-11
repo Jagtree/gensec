@@ -174,4 +174,8 @@ combinations:
       - {ref: Q, factor: 1.0}
 
 output:
+  domain_resolution:
+    n_points: 50
+    n_angles: 36
+    n_angles_mx_my: 144
   verification_top_k: 10

@@ -68,6 +68,10 @@ demands:
     My_kNm: 308.37
 
 output:
+  domain_resolution:
+    n_points: 50
+    n_angles: 36
+    n_angles_mx_my: 288
 
   # ── Utilization ratio flags (v0.3.0) ──
   eta_norm: true               # default: true  — principal 3-D linear-distance metric
@@ -82,7 +86,6 @@ output:
   # ── Domain generation ──
   generate_mx_my: false        # Mx-My contour plots (default: false)
   generate_3d_surface: false   # 3D surface CSV/JSON/plot (default: false)
-  n_angles_mx_my: 288          # angular resolution for Mx-My (default: 144)
 
   # ── Moment-curvature and ductility ──
   generate_moment_curvature: true      # M-χ diagrams per N level

@@ -72,12 +72,15 @@ demands:
     My_kNm: 150
 
 output:
+  domain_resolution:
+    n_points: 50
+    n_angles: 36
+    n_angles_mx_my: 144
   # v0.3.0 utilization flags (the two 3-D defaults).
   eta_norm: true               # principal linear-distance metric
   eta_norm_beta: true          # composite ratio (cross-software comparison)
   generate_mx_my: true
   generate_3d_surface: true
-  n_angles_mx_my: 144
   generate_moment_curvature: false
   generate_polar_ductility: false
   generate_3d_moment_curvature: false

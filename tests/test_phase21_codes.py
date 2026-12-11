@@ -210,6 +210,11 @@ def _write(tmp_path, text):
 #: only thing the declaration moves.
 _MODEL = """\
 {code_line}
+output:
+  domain_resolution:
+    n_points: 50
+    n_angles: 36
+    n_angles_mx_my: 144
 materials:
   conc: {{type: concrete_ec2_gen1_custom, fck: {fck}, gamma_c: 1.0,
           long_term_reduction_factor: 0.85, n_parabola: 2.0,

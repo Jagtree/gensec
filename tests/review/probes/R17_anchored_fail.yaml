@@ -30,6 +30,10 @@ combinations:
     history_factors: {G1: 1.0, Q: 30.0}
     components: []
 output:
+  domain_resolution:
+    n_points: 50
+    n_angles: 36
+    n_angles_mx_my: 144
   generate_mx_my: false
   generate_3d_surface: false
   generate_moment_curvature: false

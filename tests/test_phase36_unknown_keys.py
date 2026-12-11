@@ -61,6 +61,11 @@ from gensec.io_yaml import _parse_combination, load_yaml
 #: that example.
 _DOC = """
 code: ec2
+output:
+  domain_resolution:
+    n_points: 50
+    n_angles: 36
+    n_angles_mx_my: 144
 materials:
   C30:
     type: concrete_ec2_gen1_custom

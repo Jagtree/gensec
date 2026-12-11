@@ -1270,7 +1270,8 @@ def load_yaml(filepath):
     _refuse_unresolved_references(demands, combinations, envelopes)
 
     # ---- Output options (with v2.1 flag defaults) ----
-    output_opts = _parse_output_flags(data.get("output", {}))
+    output_opts = _parse_output_flags(data.get("output", {}),
+                                      biaxial=section.is_biaxial)
 
     # Phase-8 Task-2: the single construction timeline (G-D1).
     # Carried raw (a list of single-key event mappings) for
@@ -4293,7 +4294,9 @@ _OUTPUT_VALID = (
     "verification_top_k", "fiber_details_top_k",
     # domain generation
     "generate_mx_my", "generate_3d_surface",
-    "n_angles_mx_my", "n_scan_mx_my", "n_chi_mx_my",
+    "n_scan_mx_my", "n_chi_mx_my",
+    # Phase 46 E-7: n_points, n_angles, n_angles_mx_my, declared
+    "domain_resolution",
     # moment-curvature and ductility
     "generate_moment_curvature", "generate_polar_ductility",
     "generate_3d_moment_curvature",
@@ -4304,7 +4307,75 @@ _OUTPUT_VALID = (
 )
 
 
-def _parse_output_flags(output_spec):
+#: Phase 46 E-7 (ex C-2, R-49.4): the resolution of the resistance
+#: domain, declared, no default.  ``n_points`` always; the angle counts
+#: only on a biaxial section, where a 3-D domain and Mx-My contours
+#: exist, and refused by name on a uniaxial one.
+_RESOLUTION_ALWAYS = ("n_points",)
+_RESOLUTION_BIAXIAL = ("n_angles", "n_angles_mx_my")
+
+
+def _read_domain_resolution(output_spec, biaxial):
+    r"""
+    ``output.domain_resolution`` of the document, checked (Phase 46
+    E-7).  Until then the CLI built the domain at ``--n-points`` 50, the
+    API at 400, the 3-D domain at 36 meridians in both and the Mx-My
+    contour at 144 angles, none of it written in the input or printed.
+
+    Returns
+    -------
+    dict
+        ``n_points``, and on a biaxial section ``n_angles`` (meridians
+        of the 3-D domain) and ``n_angles_mx_my`` (angles of an Mx-My
+        contour).
+    """
+    shape = ("{n_points: <int>" + (", n_angles: <int>, n_angles_mx_my: "
+                                   "<int>" if biaxial else "") + "}")
+    if not isinstance(output_spec, dict):
+        output_spec = {}
+    if "n_angles_mx_my" in output_spec:
+        raise ValueError(
+            f"output: 'n_angles_mx_my' = {output_spec['n_angles_mx_my']!r}"
+            f" is declared inside output.domain_resolution since Phase 46 "
+            f"(E-7), with the rest of the domain resolution: {shape}.")
+    dr = output_spec.get("domain_resolution")
+    if not isinstance(dr, dict):
+        raise ValueError(
+            f"output: 'domain_resolution' is "
+            f"{'not declared' if dr is None else repr(dr)}.  The "
+            f"resolution of the resistance domain decides the verdict "
+            f"near its boundary, and GenSec has no default for it: "
+            f"declare output.domain_resolution: {shape} "
+            f"({'biaxial' if biaxial else 'uniaxial'} section).  The "
+            f"values used are printed in the report.")
+    if not biaxial:
+        for k in _RESOLUTION_BIAXIAL:
+            if k in dr:
+                raise ValueError(
+                    f"output.domain_resolution: {k!r} = {dr[k]!r} is "
+                    f"declared on a uniaxial section (its elements lie "
+                    f"on one line): it has no 3-D domain and no Mx-My "
+                    f"contour to resolve.  Declare {shape}.")
+    need = _RESOLUTION_ALWAYS + (_RESOLUTION_BIAXIAL if biaxial else ())
+    _refuse_unknown_keys(dr, where="output.domain_resolution",
+                         valid=need)
+    missing = [k for k in need if k not in dr]
+    if missing:
+        raise ValueError(
+            f"output.domain_resolution: "
+            f"{', '.join(repr(k) for k in missing)} not declared "
+            f"({'biaxial' if biaxial else 'uniaxial'} section): "
+            f"declare {shape}.")
+    for k in need:
+        v = dr[k]
+        if isinstance(v, bool) or not isinstance(v, int) or v < 2:
+            raise ValueError(
+                f"output.domain_resolution: {k!r} = {v!r} is not an "
+                f"integer of at least 2.")
+    return {k: int(dr[k]) for k in need}
+
+
+def _parse_output_flags(output_spec, *, biaxial):
     r"""
     Parse the ``output`` block with v2.1 flag defaults.
 
@@ -4312,6 +4383,9 @@ def _parse_output_flags(output_spec):
     ----------
     output_spec : dict
         Raw YAML ``output`` block.
+    biaxial : bool
+        Whether the section is biaxial (``GenericSection.is_biaxial``):
+        it decides which keys ``domain_resolution`` carries (E-7).
 
     Returns
     -------
@@ -4332,6 +4406,7 @@ def _parse_output_flags(output_spec):
     # the document against a mapping this function has just filled in,
     # and every unknown key would still be unknown but no longer
     # distinguishable from one the loader supplied itself.
+    resolution = _read_domain_resolution(output_spec, biaxial)
     _refuse_unknown_keys(output_spec, where="output",
                          valid=_OUTPUT_VALID,
                          hint="resolution and reporting parameters are "
@@ -4339,6 +4414,9 @@ def _parse_output_flags(output_spec):
 
     # Start with all original keys.
     flags = dict(output_spec)
+    flags["domain_resolution"] = resolution
+    if biaxial:
+        flags["n_angles_mx_my"] = resolution["n_angles_mx_my"]
 
     # Utilization flag defaults.
     flags.setdefault("eta_norm", True)        # principal: linear distance to boundary (alpha)
@@ -4357,7 +4435,6 @@ def _parse_output_flags(output_spec):
     # Domain generation defaults.
     flags.setdefault("generate_mx_my", False)
     flags.setdefault("generate_3d_surface", False)
-    flags.setdefault("n_angles_mx_my", 144)
     flags.setdefault("n_scan_mx_my", 120)
     flags.setdefault("n_chi_mx_my", 14)
 
@@ -4417,4 +4494,4 @@ _OUTPUT_SWITCHES = frozenset({
     "generate_mx_my", "generate_3d_surface", "generate_moment_curvature",
     "generate_polar_ductility", "generate_3d_moment_curvature",
     "show_rebar_labels"})
-# GENSEC-COMPLETE phase=46 utc=2026-12-11T00:36:00Z sha256=f04e4baaa0f17b8beb37e32897d0c39d798487ca371047e3127fe3cb54c7ea29 body_lines=4419
+# GENSEC-COMPLETE phase=46 utc=2026-12-11T01:09:05Z sha256=4b7702da9a8996d390a325249d7e9474146cd601264a6719e02cf3aca5c2a67b body_lines=4496

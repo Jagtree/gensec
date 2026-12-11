@@ -40,6 +40,11 @@ def reference(M=100e6, tension=True):
     return dict(sigma_c=float(sig_c(np.array([e_top]))[0]), sigma_s=Es * es, x=-e_top / chi, e_top=e_top, chi=chi)
 Y = """
 code: ec2
+output:
+  domain_resolution:
+    n_points: 50
+    n_angles: 36
+    n_angles_mx_my: 144
 materials:
   conc: {type: concrete_ec2_gen1, enable_tension: false, fck: 30, ls: F, loadtype: slow, TypeConc: R, NA: French, time: 28, fck_age: 28}
   steel: {type: steel, fyk: 500.0, gamma_s: 1.15, Es: 200000.0, k_hardening: 1.0, eps_su: 0.01, eps_uk: 0.01, works_in_compression: true}

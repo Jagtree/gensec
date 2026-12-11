@@ -218,7 +218,8 @@ def test_the_distributed_annulus_example_declares_it():
         text = fh.read()
     assert "segments_per_quadrant" in text, (
         "example_annulus.yaml does not declare segments_per_quadrant")
-    assert "resolution" not in text, (
+    # Phase 46 E-7: 'domain_resolution' of the output block is another key
+    assert "resolution" not in text.replace("domain_resolution", ""), (
         "example_annulus.yaml still mentions the old parameter name")
 
     region = _zone_regions(load_yaml(path)["section"])[0]
@@ -243,4 +244,4 @@ def test_straight_sided_primitives_are_untouched():
     """
     assert len(_ring(prim.rect_poly(300.0, 500.0))) == 4
     assert len(_ring(prim.tee_poly(1000.0, 200.0, 300.0, 600.0))) == 8
-# GENSEC-COMPLETE phase=30 utc=2026-09-04T07:30:41Z sha256=224110212e0f428cadcbcb0de358e831ef43baa33969ac1ff82c752c769dc181 body_lines=245
+# GENSEC-COMPLETE phase=46 utc=2026-12-11T01:09:05Z sha256=91528feb170f0c17231b4252368a4c28417cac659b3e4bdf97cf7b36565921d0 body_lines=246

@@ -84,9 +84,25 @@ def timeline_active(data: dict) -> bool:
     return bool(data.get("construction_history"))
 
 
+def _declared_n_angles(data, n_angles):
+    r"""The meridians of a biaxial domain: *n_angles* when given, else
+    ``output.domain_resolution.n_angles`` of the document (Phase 46
+    E-7), refused when neither says it."""
+    if n_angles is not None:
+        return int(n_angles)
+    dr = (data.get("output_options") or {}).get("domain_resolution") or {}
+    if "n_angles" not in dr:
+        raise ValueError(
+            "the section is biaxial and the number of meridians of its "
+            "3-D domain is not declared: output.domain_resolution."
+            "n_angles (or the n_angles argument).")
+    return int(dr["n_angles"])
+
+
 def run_timeline(data: dict, *, n_points: int = 40,
                  biaxial: Optional[bool] = None,
-                 gamma_P_provider=None) -> Optional[dict]:
+                 gamma_P_provider=None,
+                 n_angles: Optional[int] = None) -> Optional[dict]:
     r"""
     Resolve the construction timeline and verify all anchored combinations.
 
@@ -108,6 +124,10 @@ def run_timeline(data: dict, *, n_points: int = 40,
         ``None`` (Phase 43, R-42): the document's declared code's
         ``gamma_P_values`` slot; a keyword under a code without one is
         refused.
+    n_angles : int or None, optional
+        Meridians of a biaxial domain.  ``None``: the document's
+        ``output.domain_resolution.n_angles`` (Phase 46 E-7; it was a
+        fixed 36).
 
     Returns
     -------
@@ -161,9 +181,10 @@ def run_timeline(data: dict, *, n_points: int = 40,
 
     solver_diagram = NMDiagram(FiberSolver(section))
     if biaxial:
+        n_angles = _declared_n_angles(data, n_angles)
         domain = solver_diagram.generate_biaxial(
-            n_angles=36, n_points_per_angle=n_points)
-        gen_kwargs = {"n_angles": 36, "n_points_per_angle": n_points}
+            n_angles=n_angles, n_points_per_angle=n_points)
+        gen_kwargs = {"n_angles": n_angles, "n_points_per_angle": n_points}
     else:
         domain = solver_diagram.generate(n_points=n_points)
         gen_kwargs = {"n_points": n_points}
@@ -429,7 +450,8 @@ def _service_model(res):
     }
 
 
-def run_sls(data, *, n_points=40, biaxial=None, gamma_P_provider=None):
+def run_sls(data, *, n_points=40, biaxial=None, gamma_P_provider=None,
+            n_angles=None):
     r"""
     Verify the SLS stresses of every combination that declares them.
 
@@ -550,7 +572,8 @@ def run_sls(data, *, n_points=40, biaxial=None, gamma_P_provider=None):
 
     if biaxial is None:
         biaxial = section.is_biaxial      # Phase 45 G-1 (R-5)
-    gen_kwargs = ({"n_angles": 36, "n_points_per_angle": n_points}
+    gen_kwargs = ({"n_angles": _declared_n_angles(data, n_angles),
+                   "n_points_per_angle": n_points}
                   if biaxial else {"n_points": n_points})
     mgr = StagedDomainManager(section, biaxial=biaxial,
                               gen_kwargs=gen_kwargs)
@@ -611,4 +634,4 @@ def run_sls(data, *, n_points=40, biaxial=None, gamma_P_provider=None):
         "verified": all(r["verified"] for r in records
                         if not r.get("skipped")),
     }
-# GENSEC-COMPLETE phase=45 utc=2026-12-09T16:48:04Z sha256=90d4e07d9f3633adfed3ac8a5e35753fba3d6168acc018e83fc093429f2a7c6d body_lines=613
+# GENSEC-COMPLETE phase=46 utc=2026-12-11T01:09:05Z sha256=d4d6a3643e42f0390fb15fca5561a2762e5eeaa4f29a8a800a5708bbf4066f83 body_lines=636

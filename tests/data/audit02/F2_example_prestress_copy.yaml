@@ -92,3 +92,8 @@ section:
       eps_pe: 0.0065  # effective prestrain after losses (tension +)
       bonded: true    # Phase 1 supports bonded only
       embedded: true
+output:
+  domain_resolution:
+    n_points: 50
+    n_angles: 36
+    n_angles_mx_my: 144

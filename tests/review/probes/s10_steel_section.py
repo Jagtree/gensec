@@ -13,6 +13,11 @@ MAT = "plate: {type: steel, fyk: 355.0, gamma_s: 1.0, Es: 210000.0, k_hardening:
 def Y(shape, params, mesh):
     return f"""
 code: ec2
+output:
+  domain_resolution:
+    n_points: 50
+    n_angles: 36
+    n_angles_mx_my: 144
 materials:
   {MAT}
 section:

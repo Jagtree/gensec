@@ -29,6 +29,11 @@ TEE = """  shape: custom
 def yaml_(section, stage2, G="{name: G, N_kN: -1.0, Mx_kNm: 0.0, My_kNm: 0.0}"):
     return f"""
 code: ec2
+output:
+  domain_resolution:
+    n_points: 50
+    n_angles: 36
+    n_angles_mx_my: 144
 materials:
   {CONC}
 section:

@@ -71,14 +71,17 @@ demands:
     My_kNm: 600
 
 output:
+  domain_resolution:
+    n_points: 50
+    n_angles: 36
+    n_angles_mx_my: 144
   # v0.3.0 utilization flags.
   eta_norm: true               # principal 3-D linear-distance metric
   eta_norm_beta: true          # composite ratio (cross-software comparison)
   eta_2D: true                 # Mx-My ray at fixed N (biaxial only)
   generate_mx_my: true
   generate_3d_surface: true
-  n_angles_mx_my: 144
   generate_moment_curvature: false
   generate_polar_ductility: false
   generate_3d_moment_curvature: false
-# GENSEC-COMPLETE phase=44 utc=2026-12-08T17:09:14Z sha256=1d6610de7759e58eafd6e303251f8c07791e4cd56f172935d0b216ec1d5a9b40 body_lines=83
+# GENSEC-COMPLETE phase=46 utc=2026-12-11T01:09:04Z sha256=2e9dd8a5f4969debc9486dcdd57c95f378f299b95e25aa28759e3ffc01f98b29 body_lines=86

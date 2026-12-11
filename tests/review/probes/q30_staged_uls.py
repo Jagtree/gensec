@@ -22,6 +22,11 @@ CONC = "{type: concrete, fck: 30.0, gamma_c: 1.5, long_term_reduction_factor: 0.
 Y = f"""
 code: ec2
 schema_version: 1
+output:
+  domain_resolution:
+    n_points: 50
+    n_angles: 36
+    n_angles_mx_my: 144
 materials:
   c1: {CONC}
   c2: {CONC}

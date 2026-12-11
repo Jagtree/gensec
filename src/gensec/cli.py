@@ -117,8 +117,10 @@ def main(argv=None):
     p_run = sub.add_parser(
         "run", help="Run analysis from YAML input file.")
     p_run.add_argument("input_file", help="YAML input file.")
-    p_run.add_argument("--n-points", type=int, default=50,
-                       help="N-M diagram resolution (default: 50).")
+    p_run.add_argument("--n-points", type=int, default=None,
+                       help="Override of output.domain_resolution."
+                            "n_points (printed as an override); without "
+                            "it the declared value is used.")
     p_run.add_argument("--n-chi", type=int, default=100,
                        help="Curvature scan steps per direction for "
                             "moment-curvature and polar ductility "
@@ -278,6 +280,24 @@ def _run(args):
 
     # Output flags (v2.1, with defaults applied by io_yaml).
     output_opts = data.get("output_options", {})
+
+    # Phase 46 E-7 (ex C-2): the domain resolution is declared in the
+    # input (output.domain_resolution); --n-points only overrides it,
+    # and says so.  Printed here and written to domain_resolution.json.
+    resolution = dict(output_opts["domain_resolution"])
+    if args.n_points is not None:
+        resolution["n_points"] = int(args.n_points)
+        resolution["n_points_source"] = "override --n-points"
+    else:
+        resolution["n_points_source"] = "declared"
+    n_points = resolution["n_points"]
+    n_angles = resolution.get("n_angles")
+    print("  Domain resolution: " + ", ".join(
+        f"{k} = {v}" for k, v in resolution.items()))
+    os.makedirs(outdir, exist_ok=True)
+    import json as _json
+    with open(os.path.join(outdir, "domain_resolution.json"), "w") as f:
+        _json.dump(resolution, f, indent=2)
     do_mx_my = output_opts.get("generate_mx_my", False)
     do_3d_surface = output_opts.get("generate_3d_surface", False)
     do_moment_curvature = output_opts.get(
@@ -291,7 +311,7 @@ def _run(args):
     n_levels_mode = output_opts.get("n_levels_mode", "demands")
     n_levels_count = int(output_opts.get("n_levels_count", 10))
     n_levels_explicit = output_opts.get("n_levels_values", [])
-    n_angles_mx_my = int(output_opts.get("n_angles_mx_my", 72))
+    n_angles_mx_my = resolution.get("n_angles_mx_my")
 
     # Tiered reporting parameters.
     verification_top_k = int(output_opts.get("verification_top_k", 10))
@@ -312,7 +332,7 @@ def _run(args):
     # --- N-Mx diagram (always) ---
     print("\nGenerating N-Mx diagram...")
     nm_gen = NMDiagram(solver)
-    nm_data = nm_gen.generate(n_points=args.n_points)
+    nm_data = nm_gen.generate(n_points=n_points)
     print(f"  {len(nm_data['N'])} points")
     print(f"  N:  [{nm_data['N_kN'].min():.1f},"
           f" {nm_data['N_kN'].max():.1f}] kN")
@@ -328,7 +348,7 @@ def _run(args):
     nm_data_y = None
     if is_biaxial:
         print("\nGenerating N-My diagram...")
-        nm_data_y = nm_gen.generate(n_points=args.n_points,
+        nm_data_y = nm_gen.generate(n_points=n_points,
                                     direction='y')
         print(f"  {len(nm_data_y['N'])} points")
         print(f"  My: [{nm_data_y['M_kNm'].min():.1f},"
@@ -345,11 +365,11 @@ def _run(args):
     if char_sec is not None:
         print("\nGenerating characteristic N-M domain (informative)...")
         char_gen = NMDiagram(FiberSolver(char_sec), capacity_format=False)
-        char_x = char_gen.generate(n_points=args.n_points)
+        char_x = char_gen.generate(n_points=n_points)
         export_nm_domain_csv(char_x, os.path.join(
             outdir, "n_mx_domain_characteristic.csv"))
         if is_biaxial:
-            char_y = char_gen.generate(n_points=args.n_points,
+            char_y = char_gen.generate(n_points=n_points,
                                        direction='y')
             export_nm_domain_csv(char_y, os.path.join(
                 outdir, "n_my_domain_characteristic.csv"))
@@ -361,7 +381,7 @@ def _run(args):
     if is_biaxial:
         print("\nGenerating 3D resistance surface (N-Mx-My)...")
         nm_3d = nm_gen.generate_biaxial(
-            n_angles=36, n_points_per_angle=args.n_points)
+            n_angles=n_angles, n_points_per_angle=n_points)
         print(f"  {len(nm_3d['N'])} points")
 
         if do_3d_surface:
@@ -390,10 +410,10 @@ def _run(args):
     if staged_ops_present(combinations):
         from .solver.section_state import StagedDomainManager
         if nm_3d is not None:
-            staged_gen_kwargs = {"n_angles": 36,
-                                 "n_points_per_angle": args.n_points}
+            staged_gen_kwargs = {"n_angles": n_angles,
+                                 "n_points_per_angle": n_points}
         else:
-            staged_gen_kwargs = {"n_points": args.n_points}
+            staged_gen_kwargs = {"n_points": n_points}
         staged_mgr = StagedDomainManager(
             section, biaxial=(nm_3d is not None),
             gen_kwargs=staged_gen_kwargs)
@@ -403,7 +423,7 @@ def _run(args):
 
     engine = VerificationEngine(
         domain_data, nm_gen, output_opts,
-        n_points=args.n_points,
+        n_points=n_points,
         staged_manager=staged_mgr)
 
     # Build demand database for combination / envelope resolution.
@@ -434,8 +454,9 @@ def _run(args):
     # (byte-identical to the pre-Task-2 run); an 'at' anchor with no
     # timeline raises inside the driver (fail-loud).
     from .solver.timeline_run import run_timeline
-    timeline_out = run_timeline(data, n_points=args.n_points,
-                                biaxial=(nm_3d is not None))
+    timeline_out = run_timeline(data, n_points=n_points,
+                                biaxial=(nm_3d is not None),
+                                n_angles=n_angles)
     if timeline_out is not None:
         print("\n  Construction timeline active: verifying anchored "
               "combinations per point.")
@@ -514,8 +535,8 @@ def _run(args):
     from .solver.timeline_run import run_sls
     from .output.report import print_sls_results
     from .output.sls_state_plots import export_sls_state_plots
-    sls_out = run_sls(data, n_points=args.n_points,
-                      biaxial=(nm_3d is not None))
+    sls_out = run_sls(data, n_points=n_points,
+                      biaxial=(nm_3d is not None), n_angles=n_angles)
     # Phase 42 S-9 (REVIEW_02 R-14): no verdict rests on the concrete
     # stresses the SLS walk reports after a grout.
     from .solver.timeline_run import mark_points_after_grout
@@ -1021,4 +1042,4 @@ def _print_staged_analysis(cr):
 
 if __name__ == "__main__":
     main()
-# GENSEC-COMPLETE phase=45 utc=2026-12-10T01:47:48Z sha256=937d2e4bdd82a62b98e5c08de49e148421dc8fe5cd80b69656540963d237043e body_lines=1023
+# GENSEC-COMPLETE phase=46 utc=2026-12-11T01:09:05Z sha256=27d3239bfd517d8081d8ac99f738c8e8cab64ee8bd3d1fe58deb91d05ba77ef1 body_lines=1044

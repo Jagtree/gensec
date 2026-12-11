@@ -454,6 +454,10 @@ envelopes:
 # ================================================================
 
 output:
+  domain_resolution:
+    n_points: 50
+    n_angles: 36
+    n_angles_mx_my: 144
   # -- Utilization ratio flags --
   #
   # GenSec computes up to seven utilization metrics, in two
@@ -505,7 +509,6 @@ output:
   # -- Domain generation --
   generate_mx_my: false        # Mx-My contour exports/plots
   generate_3d_surface: false   # 3-D (N,Mx,My) surface CSV/JSON/plot
-  n_angles_mx_my: 144          # angular resolution of Mx-My contours
   n_scan_mx_my: 120            # internal scan directions per contour
   n_chi_mx_my: 14              # curvature samples per scan direction
 
@@ -526,4 +529,4 @@ output:
   # -- API-session knobs (consumed by the api/server layer) --
   # n_points: 400              # uniaxial N-M resolution of the session
   # n_angles_3d_surface: 72    # lazy 3-D surface resolution
-# GENSEC-COMPLETE phase=46 utc=2026-12-11T00:36:00Z sha256=175b3d5d77e3f773ed38a74c34f16ae00deff20f3530d9ea9a6b568f38f227d2 body_lines=528
+# GENSEC-COMPLETE phase=46 utc=2026-12-11T01:09:05Z sha256=a9609b5d364270322f716c9160cf5e2abee87cd5fc4d5ac143a1f6adcb544fa0 body_lines=531

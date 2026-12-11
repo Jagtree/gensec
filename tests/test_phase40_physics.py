@@ -308,6 +308,7 @@ class TestR6CrushingEdgePerZone:
                 "Ec": 0.0, "compression_pivot": "none"}
         return {
             "code": "custom",
+            "output": {"domain_resolution": {"n_points": 50, "n_angles": 36, "n_angles_mx_my": 144}},
             "materials": {
                 "c_base": dict(conc, eps_cu2=-0.0035),
                 "c_top": dict(conc, eps_cu2=eps_cu_top),

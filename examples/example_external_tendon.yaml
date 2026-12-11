@@ -120,3 +120,8 @@ section:
 demands:
   - {name: G,  N_kN: -150.0, Mx_kNm: -200.0, My_kNm: 0.0}
   - {name: Q,  N_kN:    0.0, Mx_kNm: -120.0, My_kNm: 0.0}
+output:
+  domain_resolution:
+    n_points: 50
+    n_angles: 36
+    n_angles_mx_my: 144

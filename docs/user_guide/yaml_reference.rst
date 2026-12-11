@@ -643,12 +643,19 @@ refused rather than cut to its largest part.
 ``output`` block
 ----------------
 
-Controls optional post-processing.  All fields are optional and
-default to the values shown below.
+Controls optional post-processing.  ``domain_resolution`` is required
+(Phase 46 E-7); the other fields are optional and default to the values
+shown below.
 
 .. code-block:: yaml
 
    output:
+     # ── Domain resolution (required, no default) ──
+     domain_resolution:
+       n_points: 50              # points of the N-M domain, per meridian in 3-D
+       n_angles: 36              # meridians of the 3-D domain   (biaxial only)
+       n_angles_mx_my: 144       # angles of an Mx-My contour    (biaxial only)
+
      # ── Utilization ratio flags ──
      # 3-D family (operate in anisotropy-corrected normalised space)
      eta_norm: true              # alpha: linear distance to boundary (default: true)
@@ -665,7 +672,6 @@ default to the values shown below.
      # ── Domain generation ──
      generate_mx_my: false       # produce Mx-My contour diagrams (default: false)
      generate_3d_surface: false  # produce 3-D resistance surface (default: false)
-     n_angles_mx_my: 144         # angular resolution for Mx-My (default: 144)
 
      # ── Moment-curvature and ductility ──
      generate_moment_curvature: true      # M-χ diagrams per N level (default: true)
@@ -680,6 +686,25 @@ default to the values shown below.
 
      # ── Section/state figure rendering ──
      show_rebar_labels: true    # per-rebar name/value annotations (default: true)
+
+Domain resolution
+~~~~~~~~~~~~~~~~~
+
+Phase 46 (E-7).  The resolution of the resistance domain decides the
+verdict of a demand near its boundary, so it is declared and printed,
+never defaulted.  ``n_points`` is always required.  ``n_angles`` and
+``n_angles_mx_my`` are required on a biaxial section (one whose fibres,
+bars and tendons are not all on one line; every meshed rectangle is)
+and refused by name on a uniaxial one, which has neither a 3-D domain
+nor an Mx-My contour.  ``output.n_angles_mx_my`` outside the block is
+refused.  ``gensec run`` and the API read the same values, so the same
+file gives the same domain on both; ``gensec run --n-points N`` is an
+override, printed as such.  The values used are printed at the start of
+the run and written to ``domain_resolution.json`` (``n_points_source``:
+``declared`` or ``override --n-points``) and, in the API, to
+``AnalysisResult.meta.domain_resolution``.  Until Phase 46 the CLI used
+50 points, the API 400, both 36 meridians and 144 contour angles, none
+of it in the input.
 
 Characteristic domain
 ~~~~~~~~~~~~~~~~~~~~~

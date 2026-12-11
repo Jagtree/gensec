@@ -44,7 +44,7 @@ combinations:
         section_ops: {{activate_bulk: {{topping: {{eps0: {eps0}, chi_x: 0.0, chi_y: 0.0}}}}}}
       - name: loaded
         components: [{{ref: Q, factor: 1.0}}]
-output: {{generate_mx_my: false, generate_3d_surface: false, generate_moment_curvature: false}}
+output: {{domain_resolution: {{n_points: 50, n_angles: 36, n_angles_mx_my: 144}}, generate_mx_my: false, generate_3d_surface: false, generate_moment_curvature: false}}
 """
 def show(lab, y):
     out, js, names, d = gs.run_cli(y, extra=EXTRA)

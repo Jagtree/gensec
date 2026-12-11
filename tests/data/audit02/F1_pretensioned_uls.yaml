@@ -26,6 +26,10 @@ combinations:
         prestress_actions:
           - {ref: T1, sigma_p0: 1170.0, Ap: 1000.0}
 output:
+  domain_resolution:
+    n_points: 50
+    n_angles: 36
+    n_angles_mx_my: 144
   eta_norm: true
   eta_norm_ray: true
   eta_path_norm_ray: true

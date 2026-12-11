@@ -11,6 +11,11 @@ E1,E2=30000.,20000.
 def yaml(datum):
     return f"""
 code: custom
+output:
+  domain_resolution:
+    n_points: 50
+    n_angles: 36
+    n_angles_mx_my: 144
 materials:
   c1: {{type: tabulated, strains: [-0.01, 0.01], stresses: [{-0.01*E1}, {0.01*E1}], gamma_m: 1.0}}
   c2: {{type: tabulated, strains: [-0.01, 0.01], stresses: [{-0.01*E2}, {0.01*E2}], gamma_m: 1.0}}

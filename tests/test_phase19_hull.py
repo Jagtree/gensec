@@ -232,6 +232,11 @@ _SLAB_YAML = """
 # Declared because GenSec derives nothing from an undeclared
 # model: the code is not inferred from a material type.
 code: ec2
+output:
+  domain_resolution:
+    n_points: 50
+    n_angles: 36
+    n_angles_mx_my: 144
 materials:
   conc: {type: concrete_ec2_gen1, enable_tension: false, class: C45/55, ls: F, loadtype: slow, TypeConc: R, NA: French, time: 28, fck_age: 28}
   y1860:

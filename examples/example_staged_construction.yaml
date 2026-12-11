@@ -44,6 +44,10 @@ combinations:
         components: [{ref: E, factor: 0.5}]
 
 output:
+  domain_resolution:
+    n_points: 50
+    n_angles: 36
+    n_angles_mx_my: 144
   eta_norm: true
   eta_norm_beta: true
   eta_path_norm_ray: true
