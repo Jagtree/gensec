@@ -524,7 +524,10 @@ class _Session:
         # 'at' anchor with no timeline raises inside the driver.
         from .solver.timeline_run import run_timeline
         timeline_results: dict = {}
-        _tl = run_timeline(data, n_points=n_points, biaxial=False)
+        # Phase 46 E-8 (W-3): on the domain the demands are verified on,
+        # as the CLI does; it was the flat N-Mx diagram (My ignored).
+        _tl = run_timeline(data, n_points=n_points, biaxial=verify_biaxial,
+                           n_angles=resolution.get("n_angles"))
         if _tl is not None:
             timeline_results = _tl["anchored"]
             _anchored = set(timeline_results)
