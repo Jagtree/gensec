@@ -11,7 +11,7 @@ def Y(extra_out=""):
     fs = list(np.round(np.linspace(0.10, 0.95, 300), 4)); fs[150:150] = [1.05, 1.20, 1.50]
     dem = "".join(f"  - {{name: D{k:03d}, N_kN: -800.0, Mx_kNm: {-f * 314.0:.3f}, My_kNm: 0.0}}\n" for k, f in enumerate(fs))
     y = V.Y; a = y.index("demands:"); b = y.index("output:")
-    y = y[:a] + "demands:\n" + dem + "output:\n  generate_mx_my: false\n  generate_3d_surface: false\n  generate_moment_curvature: false\n" + extra_out
+    y = y[:a] + "demands:\n" + dem + "output:\n  domain_resolution: {n_points: 50, n_angles: 36, n_angles_mx_my: 144}\n  generate_mx_my: false\n  generate_3d_surface: false\n  generate_moment_curvature: false\n" + extra_out
     return y, fs
 def run(extra_out=""):
     y, fs = Y(extra_out); out, js, names, d = gs.run_cli(y, extra=("--n-points", "60"))
