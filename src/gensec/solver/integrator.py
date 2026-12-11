@@ -2614,36 +2614,32 @@ class FiberSolver:
         Returns
         -------
         bool
-            ``True`` if all fibers satisfy
-            :math:`\varepsilon_{\min} \le \varepsilon_i
-            \le \varepsilon_{\max}`.
+            ``True`` when :meth:`admissible_batch` admits the plane:
+            every group within the limits of its own law, a crack in a
+            concrete that ``cracks_in_tension`` not being a violation.
         """
-        eb, er = self.strain_field(eps0, chi_x, chi_y)
+        # Phase 46 E-4 (R-27): one source of the limits, the predicate
+        # the domain is built on.  The former per-fibre test read
+        # eps_max = 0 of a no-tension concrete as a limit, so every
+        # cracked state was "not within limits" and analyze's eta of an
+        # interior demand was ~1e8.
+        return bool(self.admissible_batch(eps0, chi_x, chi_y,
+                                          self.compression_pivots())[0])
 
-        # R-55 / D6 (Phase 44 L-1): the closed band of gensec.tolerances,
-        # the same the laws and admissible_batch read.
-        def _out(e, mat):
-            return (np.any(e < limit_lower(float(mat.eps_min)))
-                    or np.any(e > limit_upper(float(mat.eps_max))))
-
-        for mat, idx in self._bulk_groups:
-            if _out(eb[idx] + self._bulk_offset(idx), mat):
-                return False
-
-        for mat, _bulk_mat, idx in self._rebar_groups:
-            if _out(er[idx], mat):
-                return False
-
-        # Tendons: limits apply to the TOTAL strain (section strain +
-        # locked-in prestrain), since that is the argument of the
-        # tendon's constitutive law.
-        if self._has_tendons:
-            et_sec = self._tendon_section_strain(eps0, chi_x, chi_y)
-            for mat, _bulk_mat, idx, eps_init in self._tendon_groups:
-                if _out(et_sec[idx] + eps_init, mat):
-                    return False
-
-        return True
+    def compression_pivots(self):
+        r"""``{bulk group index: (eps_c, eps_cu)}``: the compression
+        shape constraint each zone's code states (pivot C), as the
+        resistance domain reads it (``NMDiagram``).  Cached."""
+        cache = self.__dict__.get("_pivots_cache")
+        if cache is None:
+            from ..materials.codes import compression_pivot_of
+            cache = {}
+            for g, (mat, _idx) in enumerate(self._bulk_groups):
+                rule, _why = compression_pivot_of(mat)
+                if rule is not None:
+                    cache[g] = (rule.eps_c, rule.eps_cu)
+            self._pivots_cache = cache
+        return cache
 
     # ------------------------------------------------------------------
     #  Physical admissibility of strain planes (Phase 40, AUD-D-1)

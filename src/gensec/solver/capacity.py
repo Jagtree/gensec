@@ -480,15 +480,13 @@ class NMDiagram:
         # states (pivot C), and where the answer came from.  Read once;
         # the kernel only evaluates it.
         from ..materials.codes import compression_pivot_of
-        self._pivots = {}
+        # Phase 46 E-4: the same dict strains_within_limits reads.
+        self._pivots = solver.compression_pivots()
         #: ``[(bulk group index, source)]`` -- what constrained the
         #: compressed planes of each zone, for the report.
-        self.compression_rules = []
-        for g, (mat, _idx) in enumerate(solver._bulk_groups):
-            rule, why = compression_pivot_of(mat)
-            if rule is not None:
-                self._pivots[g] = (rule.eps_c, rule.eps_cu)
-            self.compression_rules.append((g, why))
+        self.compression_rules = [
+            (g, compression_pivot_of(mat)[1])
+            for g, (mat, _idx) in enumerate(solver._bulk_groups)]
         self._multi_zone = len(solver._bulk_groups) > 1
 
         # ----- cached rebar yield strains -----
