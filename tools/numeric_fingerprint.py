@@ -4554,7 +4554,6 @@ def _yaml_sls_doc(sls_block, *, second_combination=True):
     return {
         "code": "ec2",
         "schema_version": 1,
-        "output": {"domain_resolution": {"n_points": 50, "n_angles": 36, "n_angles_mx_my": 144}},
         "materials": {
             "c_precast": {"type": "concrete", "fck": 45.0,
                           "gamma_c": 1.5,
@@ -4620,7 +4619,11 @@ def _yaml_sls_doc(sls_block, *, second_combination=True):
             {"point": "service"},
         ],
         "combinations": combos,
-        "output": {"verification_top_k": 10},
+        # Phase 46 E-7: one output block (a second "output" key above
+        # was dropped by the dict literal).
+        "output": {"verification_top_k": 10,
+                   "domain_resolution": {"n_points": 50, "n_angles": 36,
+                                         "n_angles_mx_my": 144}},
     }
 
 
@@ -5622,4 +5625,4 @@ def main(argv: List[str]) -> int:
 
 if __name__ == "__main__":
     sys.exit(main(sys.argv[1:]))
-# GENSEC-COMPLETE phase=46 utc=2026-12-11T01:09:06Z sha256=dc20e925be99c04f4b77d5bd8cd84634fa8f2dcdad9e997eee7e887dd2dc33bf body_lines=5624
+# GENSEC-COMPLETE phase=46 utc=2026-12-11T17:47:55Z sha256=f44bc2b59e08e0bbc53c9c58e9c7d1d269ee44c4cec556d230f2b2db7374487c body_lines=5627
