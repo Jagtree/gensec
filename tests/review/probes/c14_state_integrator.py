@@ -146,7 +146,7 @@ def inside():
     sv.axial_reach_at_zero_moment = lambda **k: {"roots": 2, "N_min": -3e6, "N_max": 8e5, "resolution": 1.0, "N_roots": [-1e6], "on_plane_only": False, "state_min": None, "state_max": None}
     return sv._refuse_unattainable_axial({"converged": False, "N": 0.0}, -1.0005e6, 1.0).get("reason")
 case(P, "[fault] unconverged pure-axial solve with a root within 1 % -> reason 'search_failed_inside_reach'", inside, ("eq", "search_failed_inside_reach", 0))
-Yy = S.Y.split("  rebars:")[0].replace("  n_fibers_y: 250", "  n_fibers_y: 1\n  n_fibers_x: 100") + "demands:\n  - {name: D, N_kN: -100.0, Mx_kNm: 0.0, My_kNm: 0.0}\n"
+Yy = S.Y.split("  rebars:")[0].replace("  n_fibers_y: 250", "  n_fibers_y: 1\n  n_fibers_x: 100").replace("    n_angles: 36\n    n_angles_mx_my: 144\n", "") + "demands:\n  - {name: D, N_kN: -100.0, Mx_kNm: 0.0, My_kNm: 0.0}\n"  # E-7: uniaxial form of domain_resolution
 def yuni():
     sv = FiberSolver(gs.load(Yy)["section"]); s = sv.solve_equilibrium(-1e8, 0.0, 0.0)
     return sv._is_uniaxial(axis='y'), s["converged"], s.get("reason")
