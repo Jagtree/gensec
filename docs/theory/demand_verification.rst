@@ -86,10 +86,15 @@ normalised coordinates, at construction of
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Map the demand to normalised coordinates
-:math:`\mathbf{S}_u = (N\cdot u_x, M_x, M_y\cdot v_y)`.  Compute the
-signed distance from :math:`\mathbf{S}_u` to each face of the
-normalised hull, take the absolute value of the minimum, call it
-:math:`d_{\min}`.  Let :math:`D_{\max}` be the **Chebyshev radius**
+:math:`\mathbf{S}_u = (N\cdot u_x, M_x, M_y\cdot v_y)` and call
+:math:`d_{\min}` its distance from the boundary of the normalised hull.
+Inside, it is the smallest distance from the face planes (for a convex
+hull, the exact distance from the boundary).  Outside, it is the exact
+euclidean distance from the polytope: the minimum over the hull's
+triangles (segments in 2-D) of the point-triangle (point-segment)
+distance.  The smallest plane distance is not that distance outside: near
+an edge or a vertex it under-reads it, and it does not grow with the
+exceedance (REVIEW_02 R-2; exact since Phase 46, E-1).  Let :math:`D_{\max}` be the **Chebyshev radius**
 of the normalised domain (the radius of the largest sphere
 inscribed in the hull, computed at construction by linear
 programming).  Then
@@ -132,6 +137,12 @@ In the same normalised space, compute :math:`F_{SU} = |\mathbf{S}_u|`
           \dfrac{F_{SU}}{F_{SU} + d_{\min}} & \text{(interior)} \\[2pt]
           \dfrac{F_{SU}}{F_{SU} - d_{\min}} & \text{(exterior).}
         \end{cases}
+
+with :math:`d_{\min}` as for :math:`\eta_{\text{norm}}` (exact outside).
+With the origin inside the domain :math:`F_{SU} > d_{\min}` holds for
+every exterior demand; if the numbers ever say otherwise the ratio is
+**not computable** (with its reason, and the demand is not verified),
+never infinite or negative.
 
 This is **not** a distance.  The numerator and denominator both
 contain :math:`F_{SU}`, so the value depends on the demand's

@@ -123,6 +123,82 @@ from .verdict import all_verified, issue_verdict
 
 
 # ==================================================================
+#  Point-facet geometry (Phase 46 E-1): the exact distance from a convex
+#  hull, shared by the metrics of the 3-D hull.
+# ==================================================================
+
+class NotComputable(ValueError):
+    r"""A metric that has no value at this demand; :attr:`reason` says
+    why (it reaches the verdict as ``<metric>_not_computable``)."""
+
+    def __init__(self, reason):
+        super().__init__(reason)
+        self.reason = reason
+
+
+def _point_segment(p, a, b):
+    r"""Distance from *p* to each segment ``a[i] -> b[i]``."""
+    v = b - a
+    vv = np.einsum("ij,ij->i", v, v)
+    safe = np.where(vv > 0, vv, 1.0)
+    t = np.clip(np.where(vv > 0, np.einsum("ij,ij->i", p - a, v) / safe,
+                         0.0), 0.0, 1.0)
+    return np.linalg.norm(a + t[:, None] * v - p, axis=1)
+
+
+def _point_triangle(p, a, b, c):
+    r"""Distance from *p* to each triangle ``(a[i], b[i], c[i])``: to its
+    plane when the projection falls inside it, else to its nearest edge."""
+    ab, ac = b - a, c - a
+    n = np.cross(ab, ac)
+    nn = np.einsum("ij,ij->i", n, n)
+    ok = nn > 0
+    nns = np.where(ok, nn, 1.0)
+    s = np.einsum("ij,ij->i", p - a, n) / nns
+    aq = p - s[:, None] * n - a
+    u = np.einsum("ij,ij->i", np.cross(aq, ac), n) / nns
+    v = np.einsum("ij,ij->i", np.cross(ab, aq), n) / nns
+    inside = ok & (u >= 0) & (v >= 0) & (u + v <= 1)
+    d_edge = np.minimum(np.minimum(_point_segment(p, a, b),
+                                   _point_segment(p, b, c)),
+                        _point_segment(p, c, a))
+    return np.where(inside, np.abs(s) * np.sqrt(nn), d_edge)
+
+
+def hull_distance(hull, p):
+    r"""
+    Exact euclidean distance from *p* to the boundary of a convex hull.
+
+    The minimum over its facets of the point-segment (2-D) or
+    point-triangle (3-D) distance.  For a point inside, the minimum
+    distance from the facet *planes* is already this distance; outside it
+    is not (it under-reads near edges and vertices, REVIEW_02 R-2).
+    """
+    S = hull.points[hull.simplices]
+    p = np.asarray(p, dtype=float)
+    if S.shape[1] == 2:
+        return float(np.min(_point_segment(p, S[:, 0], S[:, 1])))
+    return float(np.min(_point_triangle(p, S[:, 0], S[:, 1], S[:, 2])))
+
+
+def _metric(result, etas, key, fn, *args):
+    r"""Write metric *key* into *result* and its unrounded value into
+    *etas*; a :class:`NotComputable` one is ``None`` with
+    ``<key>_not_computable`` (the verdict reads ``None`` as not verified).
+    Returns the value or ``None``."""
+    try:
+        v = fn(*args)
+    except NotComputable as exc:
+        result[key] = None
+        result[f"{key}_not_computable"] = exc.reason
+        etas.append(None)
+        return None
+    result[key] = round(v, 4)
+    etas.append(v)
+    return v
+
+
+# ==================================================================
 #  DomainChecker — 3-D hull operations
 # ==================================================================
 
@@ -603,6 +679,11 @@ class DomainChecker:
         dependence on :math:`|OS|`: this is the sense in which the
         metric is a "true distance" rather than a composite ratio.
 
+        The formula above for :math:`d_{\min}` holds inside.  Outside,
+        :math:`d_{\min}` is the exact distance from the polytope
+        (:func:`hull_distance`, Phase 46 E-1): the nearest plane
+        under-reads it near edges and vertices (REVIEW_02 R-2).
+
         Parameters
         ----------
         N, Mx, My : float
@@ -613,14 +694,7 @@ class DomainChecker:
         float
         """
         p = self._to_norm(self._make_point(N, Mx, My))
-
-        # Signed distance to each face in normalised space.
-        # ConvexHull.equations convention: A x + b <= 0 inside.
-        A = self._equations[:, :-1]
-        b = self._equations[:, -1]
-        signed = A @ p + b
-        is_inside = bool(np.all(signed <= 1e-6))
-        d_min = float(np.min(np.abs(signed)))
+        d_min, is_inside = self._boundary_distance(p)
 
         D_max = self._D_max
         if D_max <= 0:
@@ -629,6 +703,20 @@ class DomainChecker:
         if is_inside:
             return 1.0 - d_min / D_max
         return 1.0 + d_min / D_max
+
+    def _boundary_distance(self, p):
+        r"""
+        ``(d, inside)``: distance of the normalised point *p* from the
+        boundary.  Inside, the minimum over the facet planes (for a convex
+        hull it is the exact distance; unchanged since Phase 9).  Outside,
+        the exact distance from the polytope (Phase 46 E-1, REVIEW_02 R-2):
+        the nearest-plane distance under-reads it near edges and vertices,
+        and it is not monotone in the exceedance.
+        """
+        signed = self._equations[:, :-1] @ p + self._equations[:, -1]
+        if np.all(signed <= 1e-6):
+            return float(np.min(np.abs(signed))), True
+        return hull_distance(self.hull, p), False
 
     def eta_norm_beta(self, N, Mx, My=0.0):
         r"""
@@ -660,6 +748,9 @@ class DomainChecker:
 
         Notes
         -----
+        :math:`d_{\min}` is exact outside (Phase 46 E-1);
+        :math:`F_{SU} \le d_{\min}` outside raises :class:`NotComputable`.
+
         This metric is **not** a distance.  It is a composite ratio
         whose value depends both on the demand's position relative
         to the boundary and on its position relative to the
@@ -692,22 +783,23 @@ class DomainChecker:
             ``0.0`` if the demand coincides with the origin.
         """
         p = self._to_norm(self._make_point(N, Mx, My))
+        # d is the exact distance outside (E-1).
         F_SU = float(np.linalg.norm(p))
         if F_SU < 1e-12:
             return 0.0
 
-        A = self._equations[:, :-1]
-        b = self._equations[:, -1]
-        signed = A @ p + b
-        is_inside = bool(np.all(signed <= 1e-6))
-        d_min = float(np.min(np.abs(signed)))
+        d_min, is_inside = self._boundary_distance(p)
 
         if is_inside:
             return F_SU / (F_SU + d_min)
-        denom = F_SU - d_min
-        if denom <= 0:
-            return float("inf")
-        return F_SU / denom
+        # With the origin inside F > d always holds outside; if the
+        # numbers say otherwise there is no ratio (never inf, never < 0).
+        if F_SU - d_min <= 0:
+            raise NotComputable(
+                f"the demand's distance from the domain ({d_min:.6g}) is "
+                f"not below its distance from the reference "
+                f"({F_SU:.6g}), so F/(F - d) has no value")
+        return F_SU / (F_SU - d_min)
 
     def eta_norm_ray(self, N, Mx, My=0.0):
         r"""
@@ -1392,19 +1484,16 @@ class VerificationEngine:
         etas = []          # used for ``verified``
 
         if self.do_norm:
-            en = self.domain.eta_norm(N, Mx, My)
-            result["eta_norm"] = round(en, 4)
-            etas.append(en)
+            _metric(result, etas, "eta_norm", self.domain.eta_norm, N, Mx, My)
 
         if self.do_norm_beta:
-            enb = self.domain.eta_norm_beta(N, Mx, My)
-            result["eta_norm_beta"] = round(enb, 4)
-            etas.append(enb)
+            _metric(result, etas, "eta_norm_beta", self.domain.eta_norm_beta,
+                    N, Mx, My)
 
         if self.do_norm_ray:
-            enr = self.domain.eta_norm_ray(N, Mx, My)
-            result["eta_norm_ray"] = round(enr, 4)
-            etas.append(enr)
+            _metric(result, etas, "eta_norm_ray", self.domain.eta_norm_ray,
+                    N, Mx, My)
+
 
         if self.do_2D:
             # Phase 45 G-4 (R-6): no contour at this N is "not
@@ -1795,18 +1884,14 @@ class VerificationEngine:
         # Cumulative point metrics.  All enabled metrics contribute to
         # the governing eta_max.
         cum_etas = self._compute_etas(cum_N, cum_Mx, cum_My)
-        if "eta_norm" in cum_etas:
-            sr["eta_norm"] = cum_etas["eta_norm"]
-            all_etas.append(cum_etas["eta_norm"])
-        if "eta_norm_beta" in cum_etas:
-            sr["eta_norm_beta"] = cum_etas["eta_norm_beta"]
-            all_etas.append(cum_etas["eta_norm_beta"])
-        if "eta_norm_ray" in cum_etas:
-            sr["eta_norm_ray"] = cum_etas["eta_norm_ray"]
-            all_etas.append(cum_etas["eta_norm_ray"])
-        if "eta_2D" in cum_etas and cum_etas["eta_2D"] is not None:
-            sr["eta_2D"] = cum_etas["eta_2D"]
-            all_etas.append(cum_etas["eta_2D"])
+        for key in ("eta_norm", "eta_norm_beta", "eta_norm_ray", "eta_2D"):
+            if key in cum_etas and cum_etas[key] is not None:
+                sr[key] = cum_etas[key]
+                all_etas.append(cum_etas[key])
+        # Phase 46 E-1: a ratio's reason travels with it.
+        for key, value in cum_etas.items():
+            if key.endswith(("_not_computable", "_reference")):
+                sr[key] = value
         if "convexity_verdict" in cum_etas:
             sr["convexity_verdict"] = cum_etas["convexity_verdict"]
         sr["inside"] = cum_etas["inside"]
