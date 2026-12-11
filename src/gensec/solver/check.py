@@ -2204,11 +2204,13 @@ class VerificationEngine:
             if release_unconverged:
                 # The released force is unknown, so this stage's demand
                 # is: not computable, hence not verified (D0-4).
-                sr["verified"] = False
                 sr["not_computable"] = (
                     "the equilibrium before the deactivation did not "
                     "converge, so the force released by the removed "
                     "element(s) is unknown")
+                sr["verified"] = issue_verdict(
+                    inside=sr.get("inside"), etas=(),
+                    not_computable=sr["not_computable"])
 
             stage_results.append(sr)
 

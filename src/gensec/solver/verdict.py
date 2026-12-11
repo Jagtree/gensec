@@ -60,7 +60,8 @@ def _finite(value):
         return False
 
 
-def issue_verdict(*, inside, etas, attained_failure=None):
+def issue_verdict(*, inside, etas, attained_failure=None,
+                  not_computable=None):
     r"""
     Verdict of one demand point on one resistance domain.
 
@@ -75,11 +76,19 @@ def issue_verdict(*, inside, etas, attained_failure=None):
     attained_failure : str or None
         Reason from the attained-moment check, ``None`` when it passed
         or does not apply.
+    not_computable : str or None
+        Why the demand itself could not be computed (e.g. a force
+        released by an unconverged state, a point after grouting the SLS
+        driver does not model); ``None`` when it was.  Phase 46 E-6:
+        such a point is not verified here too, not by a ``False``
+        written at the call site.
 
     Returns
     -------
     bool
     """
+    if not_computable is not None:
+        return False
     if inside is not True:
         return False
     if attained_failure is not None:

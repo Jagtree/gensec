@@ -1213,8 +1213,9 @@ def _build_analysis_result(session: "_Session") -> AnalysisResult:
         ))
     for er in ver["envelopes"]:
         members = er.get("members", []) or []
-        verdict = {"verified": er.get("verified") is True and all(
-                       m.get("verified") is True for m in members),
+        # Phase 46 E-6: the engine's own verdict (all_verified of the
+        # members), not a second conjunction written here.
+        verdict = {"verified": er.get("verified") is True,
                    "inside": all(m.get("inside") is not False
                                  for m in members),
                    "eta_max": er.get("eta_max")}

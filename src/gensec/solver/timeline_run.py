@@ -38,6 +38,7 @@ from typing import Dict, List, Optional
 import numpy as np
 
 from .check import VerificationEngine
+from .verdict import all_verified, issue_verdict
 from .capacity import NMDiagram
 from .integrator import FiberSolver
 from .section_state import StagedDomainManager
@@ -392,15 +393,17 @@ def mark_points_after_grout(sls_out, tl):
             continue
         for pname in list(rec["points"]):
             if pname in after:
-                rec["points"][pname] = {"verified": False,
-                                        "not_computable": _AFTER_GROUT_REASON}
+                rec["points"][pname] = {
+                    "verified": issue_verdict(
+                        inside=None, etas=(),
+                        not_computable=_AFTER_GROUT_REASON),
+                    "not_computable": _AFTER_GROUT_REASON}
                 marked.append((rec["name"], pname))
         if any(rec["name"] == c for c, _ in marked):
-            rec["verified"] = False
+            rec["verified"] = all_verified(rec["points"].values())
     if marked:
-        sls_out["verified"] = all(
-            r["verified"] for r in sls_out["combinations"]
-            if not r.get("skipped"))
+        sls_out["verified"] = all_verified(
+            r for r in sls_out["combinations"] if not r.get("skipped"))
     return marked
 
 
@@ -625,13 +628,14 @@ def run_sls(data, *, n_points=40, biaxial=None, gamma_P_provider=None,
         records.append({
             "name": combo["name"],
             "points": points,
-            "verified": all(r["verified"] for r in points.values()),
+            "verified": all_verified(points.values()),
         })
 
     return {
         "combinations": records,
         "requested": requested,
-        "verified": all(r["verified"] for r in records
-                        if not r.get("skipped")),
+        # Phase 46 E-6: no vacuous True when nothing was requested.
+        "verified": all_verified(r for r in records
+                                 if not r.get("skipped")),
     }
-# GENSEC-COMPLETE phase=46 utc=2026-12-11T01:09:05Z sha256=d4d6a3643e42f0390fb15fca5561a2762e5eeaa4f29a8a800a5708bbf4066f83 body_lines=636
+# GENSEC-COMPLETE phase=46 utc=2026-12-11T21:09:39Z sha256=ed8324ad91ab708adb4cf0bb52af9182e983236207c44f657a373e936bf47335 body_lines=640

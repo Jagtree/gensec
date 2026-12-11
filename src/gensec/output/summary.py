@@ -41,6 +41,8 @@ them.
 
 import numpy as np
 
+from ..solver.verdict import all_verified
+
 # Eta keys for the three result types (demand, combination, envelope).
 _DEMAND_ETA_KEYS = ("eta_norm", "eta_norm_beta", "eta_norm_ray", "eta_2D")
 _COMBINATION_ETA_KEY = "eta_governing"
@@ -267,7 +269,7 @@ def compute_summary_stats(results, result_type="demand"):
         "eta_median": float(np.percentile(etas, 50)),
         "governing_name": governing.get("name", ""),
         "governing_rank": 1,
-        "all_verified": n_fail == 0,
+        "all_verified": all_verified(ranked),   # Phase 46 E-6
     }
 
 
