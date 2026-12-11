@@ -144,6 +144,15 @@ class VerificationRow(BaseModel):
     #: eta_norm_ray / eta_norm_beta and eta_2D measure from.
     eta_reference: Optional[str] = None
     eta_2D_reference: Optional[str] = None
+    #: Phase 46 E-5 (R-35): the ratios the engine produces for the row
+    #: (:data:`_ROW_ETAS` that apply to its kind); each one that is
+    #: ``None`` has its reason in :attr:`eta_not_computable`.
+    eta_norm: Optional[float] = None
+    eta_norm_beta: Optional[float] = None
+    eta_norm_ray: Optional[float] = None
+    eta_governing: Optional[float] = None
+    eta_max: Optional[float] = None
+    eta_not_computable: dict[str, str] = Field(default_factory=dict)
     status: Literal["ok", "warn", "fail"]
     staged: bool = False
 
@@ -931,6 +940,45 @@ _ROW_ETAS = ("eta_norm", "eta_norm_beta", "eta_norm_ray", "eta_2D",
              "eta_governing", "eta_max")
 
 
+#: The ratios of :data:`_ROW_ETAS` a row of each kind can carry.
+_KIND_ETAS = {
+    "demand": ("eta_norm", "eta_norm_beta", "eta_norm_ray", "eta_2D"),
+    "combination": ("eta_norm", "eta_norm_beta", "eta_norm_ray", "eta_2D",
+                    "eta_governing"),
+    "envelope": ("eta_max",),
+}
+
+
+def _row_etas(row: dict, kind: str) -> dict:
+    r"""
+    The ratio fields of a :class:`VerificationRow` (Phase 46 E-5,
+    REVIEW_02 R-35): every ratio of :data:`_KIND_ETAS` for *kind*, its
+    value or ``None``; a ``None`` always with its reason in
+    ``eta_not_computable`` -- the engine's ``<key>_not_computable``, or
+    why the engine did not produce it.
+    """
+    out, why = {}, {}
+    staged = "stages" in row
+    for k in _KIND_ETAS[kind]:
+        v = row.get(k)
+        out[k] = v
+        if v is not None:
+            continue
+        if row.get(f"{k}_not_computable"):
+            why[k] = row[f"{k}_not_computable"]
+        elif staged and k != "eta_governing":
+            why[k] = "staged combination: the value is per stage"
+        elif k in row:
+            why[k] = "not computable"
+        else:
+            why[k] = "not enabled in the output block"
+    for k in _ROW_ETAS:
+        if k not in _KIND_ETAS[kind]:
+            why[k] = f"not defined for a {kind} row"
+    out["eta_not_computable"] = why
+    return out
+
+
 def _status_from_row(row: dict) -> Literal["ok", "warn", "fail"]:
     r"""
     Traffic-light status of one verification row (AUD-E-1).
@@ -1144,10 +1192,10 @@ def _build_analysis_result(session: "_Session") -> AnalysisResult:
             kind="demand", name=r["name"],
             N_kN=r.get("N_kN"), Mx_kNm=r.get("Mx_kNm"),
             My_kNm=r.get("My_kNm"),
-            eta_2D=r.get("eta_2D"),
             eta_reference=r.get("eta_reference"),
             eta_2D_reference=r.get("eta_2D_reference"),
             status=_status_from_row(r),
+            **_row_etas(r, "demand"),
         ))
     for cr in ver["combinations"]:
         res = cr.get("resultant", {}) or {}
@@ -1155,13 +1203,13 @@ def _build_analysis_result(session: "_Session") -> AnalysisResult:
             kind="combination", name=cr["name"],
             N_kN=res.get("N_kN"), Mx_kNm=res.get("Mx_kNm"),
             My_kNm=res.get("My_kNm"),
-            eta_2D=cr.get("eta_2D"),
             eta_path=cr.get("eta_path"),
             eta_path_2D=cr.get("eta_path_2D"),
             eta_reference=cr.get("eta_reference"),
             eta_2D_reference=cr.get("eta_2D_reference"),
             status=_status_from_row(cr),
             staged=("stages" in cr),
+            **_row_etas(cr, "combination"),
         ))
     for er in ver["envelopes"]:
         members = er.get("members", []) or []
@@ -1174,6 +1222,7 @@ def _build_analysis_result(session: "_Session") -> AnalysisResult:
             kind="envelope", name=er["name"],
             eta_3D=er.get("eta_max"),
             status=_status_from_row(verdict),
+            **_row_etas(er, "envelope"),
         ))
 
     return AnalysisResult(
