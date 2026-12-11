@@ -180,7 +180,7 @@ def offs():
     for k in ("mat_indices", "mat_indices_rebar", "mat_indices_tendon"): object.__setattr__(b, k, None)
     return abs(FiberSolver(a).integrate(-1e-3, 0.0, 0.0)[0] - FiberSolver(b).integrate(-1e-3, 0.0, 0.0)[0])
 case(P, "bulk datum plane with mat_indices arrays absent (defensive zeros) = same N as with the arrays", offs, ("eq", 0.0, 1e-6))
-Ycr = S.Y.replace("fct: 0.0, Ec: 0.0", "fct: 3.0, Ec: 30000.0")
+Ycr = S.Y.replace("fctm: 0.0, Ec: 0.0", "fctm: 3.0, Ec: 30000.0")
 def rebar_lim():
     sv = FiberSolver(gs.load(Ycr)["section"])
     return [(m.eps_min, m.eps_max) for m, _i in sv._bulk_groups], sv.strains_within_limits(0.0, -6e-5, 0.0)

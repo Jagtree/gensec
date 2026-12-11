@@ -71,3 +71,9 @@ Registry after Phase 44: 51 -> 45 (closed: R-10, R-55, R-11, R-28 x2, R-54).
 |---|---|---|
 | N-2 | `thin_cast_in_place: false` on concrete materials under `code: ntc18` (the member reduction of NTC 2018 §4.1.2.1.1.1–2 was not applied before Phase 45) | `suite/test_R04_ntc_class_concrete.py` (the refusal it meets is still the one of `NA` under ntc18), `probes/p02_materials.py` (ntc18 rows only), `probes/y10_codes_and_base.py` (`per_code("ntc18")` only) |
 | N-4 | `gamma_m: 1.0` on `type: tabulated` materials (the table was the design law; since Phase 45 it is the characteristic curve and the factor is declared, decision of 2026-12-10) | `suite/test_R10_tabulated_yaml.py`, `probes/p17_two_stage.py` |
+
+## Input adaptations of Phase 46
+
+| Item | Key written (value that was implicit) | Files |
+|---|---|---|
+| F-1 | `fct` of the custom concrete law renamed `fctm` (same value; the key now says which tensile strength it is, decision of 2026-12-10; `fctm` on every existing row, user decision of 2026-12-11).  Search fragments of `.replace()` calls rewritten with the same key (`"fct: 0.0, Ec: 0.0"` -> `"fctm: 0.0, Ec: 0.0"`, and their replacements); checked: the same 8 fragments match no document before and after, none of them about `fct` | `oracles/gs.py` (`rect_yaml`), `probes/R17_anchored_fail.yaml`, `R1_exterior.yaml`, `R_eta2d_origin.yaml`, `R_my_legacy_auto.yaml`, `R_my_legacy_nfx1.yaml`, `R_my_triangle.yaml`, `s05_analyze_input.yaml`, `v06_deact_Q1.0/2.5/4.0.yaml`, `c11`, `c14`, `c16`, `c18`, `p03`, `p30`, `q14`, `q28`, `q30`, `s03`, `s06`, `s08`, `s09`, `s15`, `u04`, `v05`, `v12`, `v13`, `v16`, `v19`, `w06`, `x01`, `x10`, `y08`, `z03` (line 81 only; line 30 is the argument list of a compiled kernel, not an input) (probes); `suite/test_O14_O23_pass5_oracles.py`, `test_R03_aci_nominal_strength.py`, `test_R30_R33_tables_and_inputs.py`, `test_pass9.py` |

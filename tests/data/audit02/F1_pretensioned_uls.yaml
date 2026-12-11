@@ -1,12 +1,12 @@
 # Phase 40 copy for tests/data/audit02.  Differences from the audit
 # original (audit/20261031/audit/cases/F1_pretensioned_uls.yaml):
-#   c : fct: 0.0, Ec: 0.0           -- the container defaults (Phase 39, B-3)
+#   c : fctm: 0.0, Ec: 0.0           -- the container defaults (Phase 39, B-3)
 #   ps: works_in_compression: true  -- the loader default (Phase 39, F-4a)
 # Nothing else changed.
 # AUD-F1: rect 300x600 C40 (k_lt 0.85, gc 1.5), one bonded tendon Ap=1000 at y=100, Y1860S7 horizontal branch, eps_pe=0.006
 code: ec2
 materials:
-  c: {type: concrete_ec2_gen1_custom, fck: 40.0, gamma_c: 1.5, long_term_reduction_factor: 0.85, n_parabola: 2.0, eps_c2: -0.002, eps_cu2: -0.0035, fct: 0.0, Ec: 0.0}
+  c: {type: concrete_ec2_gen1_custom, fck: 40.0, gamma_c: 1.5, long_term_reduction_factor: 0.85, n_parabola: 2.0, eps_c2: -0.002, eps_cu2: -0.0035, fctm: 0.0, Ec: 0.0}
   ps: {type: prestressing_steel_ec2, class: Y1860S7, ls: F, NA: EC2, eps_ud_factor: 0.9, diagram: horizontal, works_in_compression: true}
 section:
   shape: rect

@@ -86,7 +86,7 @@ materials:
     n_parabola: 2.0
     eps_c2: -0.0020
     eps_cu2: -0.0035
-    fct: 0.0                     # no tension branch
+    fctm: 0.0                     # no tension branch
     Ec: 29962.0                  # [MPa] 22000 (fcm/10)^0.3, fcm = fck + 8
 
   c_getto2:                      # C32/40
@@ -98,7 +98,7 @@ materials:
     n_parabola: 2.0
     eps_c2: -0.0020
     eps_cu2: -0.0035
-    fct: 0.0
+    fctm: 0.0
     Ec: 33346.0                  # [MPa] 22000 (fcm/10)^0.3
 
   steel_B450C:

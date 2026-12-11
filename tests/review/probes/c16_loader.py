@@ -29,7 +29,7 @@ conc_q = "conc: {type: concrete_ec2_gen1, enable_tension: false, fck: 40,"
 # materials
 expect("tension_fct declared with enable_tension false", m(QY, conc_q, "conc: {type: concrete_ec2_gen1, enable_tension: false, tension_fct: fctm, fck: 40,"))
 expect("alpha_cc given by its clause name", m(VY, "long_term_reduction_factor: 0.85,", "alpha_cc: 0.85,"))
-cust = "  conc: {type: concrete, code: custom, fck: 40.0, gamma_c: 1.5, long_term_reduction_factor: 0.85, n_parabola: 2.0, eps_c2: -0.002, eps_cu2: -0.0035, fct: 0.0, Ec: 0.0, compression_pivot: %s}"
+cust = "  conc: {type: concrete, code: custom, fck: 40.0, gamma_c: 1.5, long_term_reduction_factor: 0.85, n_parabola: 2.0, eps_c2: -0.002, eps_cu2: -0.0035, fctm: 0.0, Ec: 0.0, compression_pivot: %s}"
 vline = next(l for l in VY.splitlines() if l.strip().startswith("conc:"))
 expect("compression_pivot not a {eps_c, eps_cu} mapping", m(VY, vline, cust % "5"))
 expect("compression_pivot with a non-numeric value", m(VY, vline, cust % "{eps_c: a, eps_cu: -0.0035}"))

@@ -112,12 +112,12 @@ def _doc(sls_block=None, *, second=True):
                           "gamma_c": 1.5,
                           "long_term_reduction_factor": 0.85,
                           "n_parabola": 2.0, "eps_c2": -0.002,
-                          "eps_cu2": -0.0035, "fct": 0.0, "Ec": 0.0},
+                          "eps_cu2": -0.0035, "fctm": 0.0, "Ec": 0.0},
             "c_topping": {"type": "concrete", "fck": 30.0,
                           "gamma_c": 1.5,
                           "long_term_reduction_factor": 0.85,
                           "n_parabola": 2.0, "eps_c2": -0.002,
-                          "eps_cu2": -0.0035, "fct": 0.0, "Ec": 0.0},
+                          "eps_cu2": -0.0035, "fctm": 0.0, "Ec": 0.0},
             "steel": {"type": "steel", "fyk": 450.0, "gamma_s": 1.15,
                       "Es": 200000.0, "k_hardening": 1.0,
                       "eps_su": 0.01, "works_in_compression": True, "eps_uk": 0.01},
@@ -563,4 +563,4 @@ def test_no_distributed_example_declares_an_sls_block():
     assert sorted(set(declaring)) == ["section_trave_getto2.yaml",
                                       "section_trave_getto3.yaml"], declaring
     assert len(declaring) == 40, len(declaring)
-# GENSEC-COMPLETE phase=44 utc=2026-12-08T17:09:14Z sha256=e0e344cad0f3bf7fa95ab9cef77e1940ef0ada2cb1e5ccec32dd54a72ac10a91 body_lines=565
+# GENSEC-COMPLETE phase=46 utc=2026-12-11T00:36:01Z sha256=e392bb73dfab73ec9e9236aeef95b4f0fa0f6f2c087a6f5dea73e2a8d687d514 body_lines=565

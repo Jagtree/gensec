@@ -78,7 +78,7 @@ if __name__ == "__main__":
     ps = gs.load(X1.YT.replace("works_in_compression: false", "works_in_compression: true"))["materials"]["strand"]
     print("    strand in compression (declared to work): sigma(-5e-3) =", float(ps.stress(-5e-3)), "(hand -975.0) | sigma(-0.02) =", round(float(ps.stress(-0.02)), 2), "| array", np.round(np.asarray(ps.stress_array(np.array([-5e-3, -0.02, -0.05]))), 2).tolist(), "| E:", ps.E)
     for fct, Ec in ((3.0, 0.0), (30.0, 30000.0), (-1.0, 30000.0)):
-        y = V.Y.replace("fct: 0.0, Ec: 0.0", f"fct: {fct}, Ec: {Ec}"); r = T(gs.load, y); print(f"    concrete fct = {fct}, Ec = {Ec}:", "loads" if isinstance(r, dict) else r)
+        y = V.Y.replace("fctm: 0.0, Ec: 0.0", f"fctm: {fct}, Ec: {Ec}"); r = T(gs.load, y); print(f"    concrete fct = {fct}, Ec = {Ec}:", "loads" if isinstance(r, dict) else r)
     nog = RH.EC2RheologicalModel(fck=40.0, cement_class="N", RH=70.0, relaxation_class=2)
     print("    model without geometry: phi ->", T(nog.phi, 1000.0, 28.0), "| eps_cd ->", T(nog.eps_cd, 1000.0, 3.0), "| with_geometry(A_c=0):", T(nog.with_geometry, A_c=0.0, u=1200.0), )
     mu = 1300.0 / 1860.0; hand = 0.66 * 2.5 * np.exp(9.1 * mu) * (1000.0 / 1000.0) ** (0.75 * (1 - mu)) * 1e-5

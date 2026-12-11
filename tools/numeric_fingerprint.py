@@ -4559,12 +4559,12 @@ def _yaml_sls_doc(sls_block, *, second_combination=True):
                           "gamma_c": 1.5,
                           "long_term_reduction_factor": 0.85,
                           "n_parabola": 2.0, "eps_c2": -0.002,
-                          "eps_cu2": -0.0035, "fct": 0.0, "Ec": 0.0},
+                          "eps_cu2": -0.0035, "fctm": 0.0, "Ec": 0.0},
             "c_topping": {"type": "concrete", "fck": 30.0,
                           "gamma_c": 1.5,
                           "long_term_reduction_factor": 0.85,
                           "n_parabola": 2.0, "eps_c2": -0.002,
-                          "eps_cu2": -0.0035, "fct": 0.0, "Ec": 0.0},
+                          "eps_cu2": -0.0035, "fctm": 0.0, "Ec": 0.0},
             "steel": {"type": "steel", "fyk": 450.0, "gamma_s": 1.15,
                       "Es": 200000.0, "k_hardening": 1.0,
                       "eps_su": 0.01, "works_in_compression": True, "eps_uk": 0.01},
@@ -5620,4 +5620,4 @@ def main(argv: List[str]) -> int:
 
 if __name__ == "__main__":
     sys.exit(main(sys.argv[1:]))
-# GENSEC-COMPLETE phase=44 utc=2026-12-08T17:09:14Z sha256=2d220ad76b24504d39dda64a87a652e1caab3b14bc5e4202522cec9b5c5e85d0 body_lines=5622
+# GENSEC-COMPLETE phase=46 utc=2026-12-11T00:36:01Z sha256=558451f93bb873e782ab321adafeed77df6f1f17d1238a52ad400ec9a08587e1 body_lines=5622

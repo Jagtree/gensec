@@ -90,7 +90,7 @@ def test_O41_numpy_laws_equal_compiled_laws_and_tension_options():
     X = _quiet("x10_material_rest")
     for name, cls, flag, ds, dt in X.numpy_vs_compiled():
         assert flag is not None and ds < 1e-9 and dt < 1e-9, name
-    y = X.V.Y.replace("  conc: {type: concrete, fck: 30.0, gamma_c: 1.5, long_term_reduction_factor: 0.85, n_parabola: 2.0, eps_c2: -0.002, eps_cu2: -0.0035, fct: 0.0, Ec: 0.0}",
+    y = X.V.Y.replace("  conc: {type: concrete, fck: 30.0, gamma_c: 1.5, long_term_reduction_factor: 0.85, n_parabola: 2.0, eps_c2: -0.002, eps_cu2: -0.0035, fctm: 0.0, Ec: 0.0}",
                       "  conc: {type: concrete_ec2_gen1, enable_tension: true, tension_fct: fctm, fck: 40, ls: F, loadtype: slow, TypeConc: R, NA: French, time: 28, fck_age: 28}")
     assert gs.load(y)["materials"]["conc"].fct == pytest.approx(0.30 * 40 ** (2 / 3), abs=1e-3)
 

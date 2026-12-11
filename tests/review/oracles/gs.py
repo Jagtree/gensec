@@ -42,7 +42,7 @@ materials:
     n_parabola: {n}
     eps_c2: {ec2}
     eps_cu2: {ecu}
-    fct: 0.0
+    fctm: 0.0
     Ec: 0.0
   s:
     type: steel

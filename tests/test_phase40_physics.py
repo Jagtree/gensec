@@ -304,7 +304,7 @@ class TestR6CrushingEdgePerZone:
     def _doc(eps_cu_top):
         conc = {"type": "concrete_ec2_gen1_custom", "fck": 30.0,
                 "gamma_c": 1.5, "long_term_reduction_factor": 0.85,
-                "n_parabola": 2.0, "eps_c2": -0.002, "fct": 0.0,
+                "n_parabola": 2.0, "eps_c2": -0.002, "fctm": 0.0,
                 "Ec": 0.0, "compression_pivot": "none"}
         return {
             "code": "custom",

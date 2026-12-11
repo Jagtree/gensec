@@ -306,7 +306,7 @@ def test_loader_accepts_a_fully_declared_material():
                   "    n_parabola: 2.0\n"
                   "    eps_c2: -0.002\n"
                   "    eps_cu2: -0.0035\n"
-                  "    fct: 0.0\n"
+                  "    fctm: 0.0\n"
                   "    Ec: 0.0\n")
     mat = model["materials"]["c"]
     assert mat.fcd == pytest.approx(0.85 * 30.0 / 1.5, rel=1e-15)

@@ -1,7 +1,7 @@
 # Phase 40 copy for tests/data/audit02 of the audit case
 # audit/20261031/audit/cases/D1_plastic_rho4.yaml.  Added, each at the value the
 # default removed in Phase 39 gave:
-#   c: fct: 0.0
+#   c: fctm: 0.0
 #   c: Ec: 0.0
 #   s: works_in_compression: True
 # Nothing else changed.  Original comment lines:
@@ -16,7 +16,7 @@ materials:
     n_parabola: 2.0
     eps_c2: -0.002
     eps_cu2: -0.0035
-    fct: 0.0
+    fctm: 0.0
     Ec: 0.0
   s:
     type: steel

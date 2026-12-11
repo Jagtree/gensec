@@ -38,7 +38,7 @@ if __name__ == "__main__":
     print("    strand sigma(5e-3) =", float(ps.stress(5e-3)), "| compression -5e-3 (works_in_compression false):", float(ps.stress(-5e-3)), "| array:", np.asarray(ps.stress_array(np.array([-5e-3, 5e-3]))).tolist())
     base = "  conc: {type: concrete_ec2_gen1, enable_tension: %s, fck: 40, ls: F, loadtype: slow, TypeConc: R, NA: French, time: 28, fck_age: 28%s}"
     for opt in ("fctm", "fctk", "fctd", "bogus", None):
-        y = V.Y.replace("  conc: {type: concrete, fck: 30.0, gamma_c: 1.5, long_term_reduction_factor: 0.85, n_parabola: 2.0, eps_c2: -0.002, eps_cu2: -0.0035, fct: 0.0, Ec: 0.0}", base % ("true", "" if opt is None else f", tension_fct: {opt}"))
+        y = V.Y.replace("  conc: {type: concrete, fck: 30.0, gamma_c: 1.5, long_term_reduction_factor: 0.85, n_parabola: 2.0, eps_c2: -0.002, eps_cu2: -0.0035, fctm: 0.0, Ec: 0.0}", base % ("true", "" if opt is None else f", tension_fct: {opt}"))
         try:
             c = gs.load(y)["materials"]["conc"]; print(f"(b) tension_fct {opt}: fct = {c.fct:.4f} MPa, Ec = {c.Ec:.1f}, peak tensile stress of the law = {float(np.max(c.stress_array(np.linspace(0, 3e-4, 3001)))):.4f}")
         except Exception as ex: print(f"(b) tension_fct {opt}: refused: {str(ex).splitlines()[0][:150]}")

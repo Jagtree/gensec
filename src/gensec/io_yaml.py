@@ -130,8 +130,9 @@ _MATERIAL_BUILDERS = {
                      "n_parabola", "eps_c2", "eps_cu2", "fct", "Ec"],
         "why": ("they are the constants of the parabola-rectangle law "
                 "-- f_cd = k_lt * fck / gamma_c, the exponent, the two "
-                "strain limits and the tension branch (fct: 0.0 and "
-                "Ec: 0.0 declare that there is none)"),
+                "strain limits and the tension branch (a tensile "
+                "strength of 0.0 and Ec: 0.0 declare that there is "
+                "none)"),
     },
     "steel": {
         "cls": Steel,
@@ -457,6 +458,44 @@ _CHARACTERISTIC_SOURCE = ("characteristic domain (Phase 45 N-4): every "
                           "factor of the code is 1")
 
 
+#: Phase 46 F-1 (decision of 2026-12-10): the custom concrete law names
+#: the tensile strength that is the peak of its tension branch, MPa,
+#: exactly one of these (the names follow ``tension_fct`` of the class
+#: law).  The former ``fct`` did not say which one it was.
+_CUSTOM_TENSILE_KEYS = ("fctm", "fctk_005", "fctk_095", "fctd")
+
+
+#: How a missing container field is named to the author when the input
+#: key differs from it (F-1).
+_SHOWN = {"fct": "one of " + ", ".join(repr(k) for k in _CUSTOM_TENSILE_KEYS)
+                 + " (the tensile strength at the peak of the tension "
+                   "branch)"}
+
+
+def _tensile_strength_key(name, spec):
+    r"""The one key of :data:`_CUSTOM_TENSILE_KEYS` *spec* declares,
+    ``None`` when it declares none (the refusal of every missing field
+    names them, :func:`_construct_material`), or a refusal for the
+    former ``fct`` and for two or more."""
+    admitted = ", ".join(repr(k) for k in _CUSTOM_TENSILE_KEYS)
+    if "fct" in spec:
+        raise ValueError(
+            f"material {name!r}: 'fct' = {spec['fct']!r} does not say "
+            f"which tensile strength the peak of the tension branch "
+            f"is, and is no longer read. Rename it to exactly one of "
+            f"{admitted} (MPa; 0.0 with Ec: 0.0 declares that there "
+            f"is no tension branch).")
+    found = [k for k in _CUSTOM_TENSILE_KEYS if k in spec]
+    if len(found) > 1:
+        seen = ", ".join(f"{k!r} = {spec[k]!r}" for k in found)
+        raise ValueError(
+            f"material {name!r}: the peak of the tension branch is "
+            f"declared by exactly one of {admitted} (MPa; 0.0 with "
+            f"Ec: 0.0 declares that there is no tension branch); the "
+            f"input declares {seen}.")
+    return found[0] if found else None
+
+
 class CharacteristicNotDefined(ValueError):
     r"""The characteristic law of a material is not defined by the
     input (Phase 45 N-4): the characteristic domain is not drawn, and
@@ -490,8 +529,9 @@ def _characteristic_material(name, spec, model_code=None):
     ------
     CharacteristicNotDefined
         When the input does not define it: a law without a rule here, or
-        the tension branch of ``concrete`` (its ``fct`` does not say
-        which tensile strength it is; open point, 2026-12-10).
+        a tension branch of ``concrete`` declared by ``fctd`` > 0 (a
+        design value; Phase 46 F-1).  ``fctm``, ``fctk_005`` and
+        ``fctk_095`` are characteristic already and are kept.
     """
     mat_type = _MATERIAL_ALIASES.get(spec.get("type", "").lower(),
                                      spec.get("type", "").lower())
@@ -500,12 +540,13 @@ def _characteristic_material(name, spec, model_code=None):
             f"material {name!r}: the law {mat_type!r} has no "
             f"characteristic law in this build.")
     if (mat_type == "concrete_ec2_gen1_custom"
-            and float(spec.get("fct", 0.0)) > 0.0):
+            and _tensile_strength_key(name, spec) == "fctd"
+            and float(spec["fctd"]) > 0.0):
         raise CharacteristicNotDefined(
-            f"material {name!r}: 'fct' = {spec['fct']!r} is the peak of "
-            f"the tension branch, and the input does not say which "
-            f"tensile strength it is (f_ctm, f_ctk,0.05 or a design "
-            f"value): its characteristic value is not defined.")
+            f"material {name!r}: 'fctd' = {spec['fctd']!r} is a design "
+            f"tensile strength: it does not say the alpha_ct nor the "
+            f"gamma_c of the tension branch, so its characteristic "
+            f"value is not defined.")
     code = resolve_code(material_spec=spec, model_code=model_code)
     sp = {**spec, **_CHARACTERISTIC_KEYS[mat_type](spec)}
     material = _construct_material(name, sp, mat_type, code,
@@ -590,6 +631,11 @@ def _construct_material(name, spec, mat_type, code=None,
     Material
     """
 
+    if mat_type == "concrete_ec2_gen1_custom":
+        key = _tensile_strength_key(name, spec)
+        if key is not None:
+            spec = {**{k: v for k, v in spec.items() if k != key},
+                    "fct": spec[key]}
     declared = _code_declarations(name, spec, mat_type, code)
     if (mat_type in _MATERIAL_ROUTE_KEYS
             or mat_type in _MATERIAL_BUILDERS):
@@ -807,7 +853,7 @@ def _construct_material(name, spec, mat_type, code=None,
                  else "\n    Declare them on the material.")
         raise ValueError(
             f"material {name!r} of type {mat_type!r}: "
-            f"{', '.join(repr(m) for m in missing)} "
+            f"{', '.join(_SHOWN.get(m, repr(m)) for m in missing)} "
             f"{'is' if len(missing) == 1 else 'are'} not declared. "
             f"GenSec derives no material constant it was not given: "
             f"{builder['why']}, and a number the input never stated "
@@ -4371,4 +4417,4 @@ _OUTPUT_SWITCHES = frozenset({
     "generate_mx_my", "generate_3d_surface", "generate_moment_curvature",
     "generate_polar_ductility", "generate_3d_moment_curvature",
     "show_rebar_labels"})
-# GENSEC-COMPLETE phase=45 utc=2026-12-10T01:47:48Z sha256=7bde170c04512c270bdb3a2087cb54065db4cdb6e8dbbfc93d518fb8ef11007f body_lines=4373
+# GENSEC-COMPLETE phase=46 utc=2026-12-11T00:36:00Z sha256=f04e4baaa0f17b8beb37e32897d0c39d798487ca371047e3127fe3cb54c7ea29 body_lines=4419

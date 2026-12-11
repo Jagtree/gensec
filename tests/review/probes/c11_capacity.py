@@ -46,7 +46,7 @@ cu_ref = abs(brentq(lambda c: min(S.ref_M(c, 0.0)[3] + 0.0035, 0.01 - S.ref_M(c,
 case(P, f"_scan_chi ultimate curvature vs reference {cu_ref:.4e} 1/mm (within one scan step of 9.8e-7)", ult, lambda r: r is not None and abs(abs(float(r)) - cu_ref) <= 1.0e-6)
 
 # ---- cracking ------------------------------------------------------------------------------------------
-Ycr = S.Y.replace("fct: 0.0, Ec: 0.0", "fct: 3.0, Ec: 30000.0")
+Ycr = S.Y.replace("fctm: 0.0, Ec: 0.0", "fctm: 3.0, Ec: 30000.0")
 with contextlib.redirect_stdout(io.StringIO()):
     _, ctxc = gs.verify(Ycr, n_points=40)
 nmc = ctxc["nm_gen"]

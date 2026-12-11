@@ -10,7 +10,7 @@ from closer import case, save
 with contextlib.redirect_stdout(io.StringIO()):
     import s03_moment_curvature as S
     _, ctx = gs.verify(S.Y, n_points=30)
-    _, ctxc = gs.verify(S.Y.replace("fct: 0.0, Ec: 0.0", "fct: 3.0, Ec: 30000.0"), n_points=30)
+    _, ctxc = gs.verify(S.Y.replace("fctm: 0.0, Ec: 0.0", "fctm: 3.0, Ec: 30000.0"), n_points=30)
 P = "c18_capacity_tail"
 nmg, nmc = ctx["nm_gen"], ctxc["nm_gen"]
 sv = nmg.solver

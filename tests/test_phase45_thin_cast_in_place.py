@@ -31,7 +31,7 @@ CLASS = {"type": "concrete_ec2_gen1", "class": "C25/30", "ls": "F",
          "enable_tension": False}
 CUSTOM = {"type": "concrete_ec2_gen1_custom", "fck": 25.0, "gamma_c": 1.5,
           "long_term_reduction_factor": 0.85, "n_parabola": 2.0,
-          "eps_c2": -0.002, "eps_cu2": -0.0035, "fct": 0.0, "Ec": 0.0}
+          "eps_c2": -0.002, "eps_cu2": -0.0035, "fctm": 0.0, "Ec": 0.0}
 
 
 def _mat(code, base=CLASS, **over):

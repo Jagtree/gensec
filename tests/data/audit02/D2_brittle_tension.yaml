@@ -14,7 +14,7 @@ materials:
     n_parabola: 2.0
     eps_c2: -0.002
     eps_cu2: -0.0035
-    fct: 2.9
+    fctm: 2.9
     Ec: 32837.0
   s:
     type: steel

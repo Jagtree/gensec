@@ -21,7 +21,7 @@ from gensec.output import geometry_plot as G, _polydraw as PD
 Y = """
 code: ec2
 materials:
-  conc: {type: concrete, fck: 30.0, gamma_c: 1.5, long_term_reduction_factor: 0.85, n_parabola: 2.0, eps_c2: -0.002, eps_cu2: -0.0035, fct: 0.0, Ec: 30000.0}
+  conc: {type: concrete, fck: 30.0, gamma_c: 1.5, long_term_reduction_factor: 0.85, n_parabola: 2.0, eps_c2: -0.002, eps_cu2: -0.0035, fctm: 0.0, Ec: 30000.0}
 section:
   shape: custom
   params: {exterior: [[0, 0], [300, 0], [300, 200], [100, 200], [100, 500], [0, 500]]}

@@ -6,7 +6,7 @@
 # Phase 40 copy for tests/data/audit02 of the audit case
 # audit/20261031/audit/cases/F1b_no_compression.yaml.  Added, each at the value the
 # default removed in Phase 39 gave:
-#   c: fct: 0.0
+#   c: fctm: 0.0
 #   c: Ec: 0.0
 # Nothing else changed.  Original comment lines:
 # AUD-F1b (strand NOT working in compression): rect 300x600 C40 (k_lt 0.85, gc 1.5), one bonded tendon Ap=1000 at y=100, Y1860S7 horizontal branch, eps_pe=0.006
@@ -20,7 +20,7 @@ materials:
     n_parabola: 2.0
     eps_c2: -0.002
     eps_cu2: -0.0035
-    fct: 0.0
+    fctm: 0.0
     Ec: 0.0
   ps:
     type: prestressing_steel_ec2

@@ -191,7 +191,8 @@ Concrete — direct parameters
        n_parabola: 2.0       # parabolic exponent (default 2.0)
        eps_c2: -0.002        # peak-stress strain (default -0.002)
        eps_cu2: -0.0035      # ultimate strain (default -0.0035)
-       fct: 0.0              # tensile strength [MPa] (default 0 = no tension)
+       fctm: 0.0             # tensile strength [MPa], one of fctm / fctk_005 /
+                             # fctk_095 / fctd (0.0 = no tension branch)
        Ec: 0.0               # elastic modulus [MPa] for tension (default 0)
 
 Only ``fck`` is required; all other fields have the defaults shown above.
@@ -203,7 +204,19 @@ The design compressive strength is computed internally as:
 
    f_{cd} = \alpha_{cc} \, \frac{f_{ck}}{\gamma_c}
 
-When both ``fct`` and ``Ec`` are positive, a linear tension branch is
+The peak of the tension branch is declared by **exactly one** of
+``fctm``, ``fctk_005``, ``fctk_095``, ``fctd`` (MPa; Phase 46 F-1): the
+name says which tensile strength the value is.  None, or two or more,
+is refused; the former key ``fct`` is refused by name (it did not say
+which strength it was).  The design law does not depend on the name:
+the declared value is the peak of the branch.  The name decides the
+characteristic law (Phase 45 N-4): ``fctm``, ``fctk_005`` and
+``fctk_095`` are kept as they are; ``fctd`` > 0 is a design value that
+does not say its α_ct nor its γ_c, so the characteristic law is not
+defined.  ``0.0`` with ``Ec: 0.0`` declares that there is no tension
+branch, under any of the four names.
+
+When the tensile strength and ``Ec`` are positive, a linear tension branch is
 activated up to the cracking strain :math:`\varepsilon_{ct} = f_{ct}/E_c`.
 See :ref:`constitutive_laws` for the full piecewise definition.
 
@@ -680,8 +693,9 @@ axial cut, and the steels up to ε_uk.  It is drawn as a light dashed
 line on ``n_mx_diagram.png`` / ``n_my_diagram.png`` and written to
 ``n_mx_domain_characteristic.csv`` / ``n_my_domain_characteristic.csv``.
 Where a material has no characteristic law in this build -- a
-``concrete`` law with ``fct > 0``, whose ``fct`` does not say which
-tensile strength it is -- neither is written, and the figure states why.
+``concrete`` law whose tension branch is declared by ``fctd`` > 0, a
+design value (Phase 46 F-1) -- neither is written, and the figure
+states why.
 
 ``show_rebar_labels`` controls the per-rebar text annotation (index,
 plus strain/stress value where applicable) drawn on

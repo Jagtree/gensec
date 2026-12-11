@@ -39,9 +39,9 @@ materials:
     n_parabola: 2.0       # parabolic exponent (default 2.0)
     eps_c2: -0.002        # peak-stress strain (default -0.002)
     eps_cu2: -0.0035      # ultimate strain (default -0.0035)
-    fct: 0.0     # Phase 39 (AUD-B-3): was a container default
+    fctm: 0.0     # Phase 39 (AUD-B-3): was a container default
     Ec: 0.0      # Phase 39 (AUD-B-3): was a container default
-    # fct: 0.0            # tensile strength [MPa] (default 0 = no tension)
+    # fctm: 0.0            # tensile strength [MPa] (default 0 = no tension)
     # Ec: 0.0             # elastic modulus [MPa] for tension (default 0)
 
   # --- Reinforcing steel ---

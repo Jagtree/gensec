@@ -7,8 +7,9 @@
 Same law shapes, characteristic strengths, every factor of the code 1, no
 axial cut, steels up to eps_uk (decision of 2026-12-09).  It contains the
 norm's domain; it is never read by a verdict; figure and CSV are written.
-Tabulated laws declare gamma_m; a custom concrete with fct > 0 has no
-characteristic law (decisions of 2026-12-10).
+Tabulated laws declare gamma_m; a custom concrete whose tension branch is
+declared by fctd > 0 has no characteristic law (decisions of 2026-12-10;
+Phase 46 F-1).
 """
 import contextlib
 import importlib.util
@@ -96,16 +97,16 @@ def test_tabulated_gamma_m_divides_the_design_law():
         TabulatedMaterial([0.0, 0.017], [0.0, 2800.0], gamma_m=0.0)
 
 
-def test_custom_concrete_with_tension_has_no_characteristic_law():
+def test_custom_concrete_with_design_tension_has_no_characteristic_law():
     data = _load(os.path.join(EXAMPLES, "example_input.yaml"))
     assert data["characteristic"]["reason"] is None
     from gensec.io_yaml import CharacteristicNotDefined, \
         _characteristic_material
-    with pytest.raises(CharacteristicNotDefined, match="fct"):
+    with pytest.raises(CharacteristicNotDefined, match="fctd"):
         _characteristic_material(
             "c", {"type": "concrete", "fck": 30.0, "gamma_c": 1.5,
                   "long_term_reduction_factor": 0.85, "n_parabola": 2.0,
-                  "eps_c2": -0.002, "eps_cu2": -0.0035, "fct": 2.0,
+                  "eps_c2": -0.002, "eps_cu2": -0.0035, "fctd": 2.0,
                   "Ec": 30000.0}, model_code="ec2")
 
 

@@ -91,7 +91,7 @@ materials:
     n_parabola: 2.0     # Phase 39 (AUD-B-3): was a container default
     eps_c2: -0.002      # Phase 39 (AUD-B-3): was a container default
     eps_cu2: -0.003     # Phase 39 (AUD-I-1): ACI 318-19 §22.2.2.1 (was the EC2 -0.0035 default)
-    fct: 0.0            # Phase 39 (AUD-B-3): was a container default
+    fctm: 0.0            # Phase 39 (AUD-B-3): was a container default
     Ec: 0.0             # Phase 39 (AUD-B-3): was a container default
 
   # Grade 60 reinforcement: f_y = 420 MPa, E_s = 200 GPa.  The steel

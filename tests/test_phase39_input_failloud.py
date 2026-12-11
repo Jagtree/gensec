@@ -249,7 +249,9 @@ class TestB3NoContainerDefaults:
         # the concrete is built first: its five law constants are named
         assert "material 'c'" in msg
         for name in _CONCRETE_LAW:
-            assert repr(name) in msg, name
+            # Phase 46 F-1: the input names the tensile strength, the
+            # refusal names the four admitted keys instead of 'fct'
+            assert repr("fctm" if name == "fct" else name) in msg, name
         assert "suggest" not in msg.lower()
 
     def test_a_bare_steel_is_refused_naming_every_field(self, tmp_path):

@@ -12,7 +12,7 @@ warnings.simplefilter("ignore")
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'oracles'))
 import numpy as np, gs
 from gensec.solver.timeline_run import run_sls
-CONC = "conc: {type: concrete, fck: 40.0, gamma_c: 1.5, long_term_reduction_factor: 0.85, n_parabola: 2.0, eps_c2: -0.002, eps_cu2: -0.0035, fct: 0.0, Ec: 0.0}"
+CONC = "conc: {type: concrete, fck: 40.0, gamma_c: 1.5, long_term_reduction_factor: 0.85, n_parabola: 2.0, eps_c2: -0.002, eps_cu2: -0.0035, fctm: 0.0, Ec: 0.0}"
 SQ = """  shape: rect
   params: {B: 300, H: 300}
   bulk_material: conc

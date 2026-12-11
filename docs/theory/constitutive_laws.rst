@@ -120,7 +120,9 @@ This branch is useful for:
 
 The ``fct`` value should be chosen to match the verification context:
 :math:`f_{ctd,0.05}` (design), :math:`f_{ctm}` (mean), or
-:math:`f_{ctk,0.05}` (characteristic).
+:math:`f_{ctk,0.05}` (characteristic).  On the custom YAML law the
+input names it: exactly one of ``fctm``, ``fctk_005``, ``fctk_095``,
+``fctd`` (see :doc:`/user_guide/yaml_reference`).
 
 When using the ``concrete_ec2`` YAML type, setting
 ``enable_tension: true`` automatically populates ``fct`` and ``Ec``

@@ -60,9 +60,9 @@ materials:
     n_parabola: 2.0       # parabolic exponent             (default 2.0)
     eps_c2: -0.002        # peak-stress strain             (default -0.002)
     eps_cu2: -0.0035      # ultimate strain                (default -0.0035)
-    fct: 0.0     # Phase 39 (AUD-B-3): was a container default
+    fctm: 0.0     # Phase 39 (AUD-B-3): was a container default
     Ec: 0.0      # Phase 39 (AUD-B-3): was a container default
-    # fct: 0.0            # tensile strength [MPa]         (default 0 = no tension)
+    # fctm: 0.0            # tensile strength [MPa]         (default 0 = no tension)
     # Ec: 0.0             # tension-branch modulus [MPa]   (default 0)
     #
     # First-cracking note: the M-chi "First cracking" marker is
@@ -526,4 +526,4 @@ output:
   # -- API-session knobs (consumed by the api/server layer) --
   # n_points: 400              # uniaxial N-M resolution of the session
   # n_angles_3d_surface: 72    # lazy 3-D surface resolution
-# GENSEC-COMPLETE phase=45 utc=2026-12-10T01:47:48Z sha256=12fed7b6868c41125e13c4e0e22c32d7f00d045cf54755c0bfb74854f8ac53c7 body_lines=528
+# GENSEC-COMPLETE phase=46 utc=2026-12-11T00:36:00Z sha256=175b3d5d77e3f773ed38a74c34f16ae00deff20f3530d9ea9a6b568f38f227d2 body_lines=528

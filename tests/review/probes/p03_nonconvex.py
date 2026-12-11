@@ -13,7 +13,7 @@ fct, Ec = 1.2, 31000.0
 fcd=0.85*25/1.5; fyd=450/1.15
 def yaml(nfx, demands):
     y = gs.rect_yaml(B,H,[(40,As,[75,225]),(460,As,[75,225])],nfy=50,nfx=nfx,demands=demands)
-    return y.replace("fct: 0.0","fct: %r"%fct).replace("Ec: 0.0","Ec: %r"%Ec)
+    return y.replace("fctm: 0.0","fctm: %r"%fct).replace("Ec: 0.0","Ec: %r"%Ec)
 # reference
 n = 200000/Ec
 Ah = B*H + 2*As*(n-1); Ih = B*H**3/12 + 2*As*(n-1)*210**2; W = Ih/(H/2)

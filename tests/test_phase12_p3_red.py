@@ -103,7 +103,7 @@ materials:
     n_parabola: 2.0
     eps_c2: -0.002
     eps_cu2: -0.0035
-    fct: 0.0
+    fctm: 0.0
     Ec: 0.0
   rebar:
     type: steel
@@ -196,7 +196,7 @@ materials:
     n_parabola: 2.0
     eps_c2: -0.002
     eps_cu2: -0.0035
-    fct: 0.0
+    fctm: 0.0
     Ec: 0.0
   C30:
     type: concrete
@@ -206,7 +206,7 @@ materials:
     n_parabola: 2.0
     eps_c2: -0.002
     eps_cu2: -0.0035
-    fct: 0.0
+    fctm: 0.0
     Ec: 0.0
   rebar:
     type: steel
