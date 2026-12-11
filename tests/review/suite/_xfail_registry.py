@@ -11,7 +11,6 @@ fixes the finding, and update audit/20261117/TRACKER.csv.
 """
 
 REPRODUCERS = {
-    "test_R07_eta2d_origin_outside.py::test_inside_demand_has_eta_2d_below_one": "R-7",
     "test_R14_sls_after_grout.py::test_concrete_keeps_its_precompression_after_grouting": "R-14",
     "test_R14_sls_after_grout.py::test_tendon_stress_unchanged_by_grouting": "R-14",
     "test_R15_grout_eps_init.py::test_later_tendons_match_hand[P2]": "R-15",

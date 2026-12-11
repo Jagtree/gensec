@@ -123,8 +123,9 @@ from .verdict import all_verified, issue_verdict
 
 
 # ==================================================================
-#  Point-facet geometry (Phase 46 E-1): the exact distance from a convex
-#  hull, shared by the metrics of the 3-D hull.
+#  Point-facet geometry (Phase 46 E-1, E-2): one function for the exact
+#  distance, one for the ray exit, one for the centroid, shared by every
+#  metric of the 3-D hull and of the Mx-My contour.
 # ==================================================================
 
 class NotComputable(ValueError):
@@ -181,6 +182,50 @@ def hull_distance(hull, p):
     return float(np.min(_point_triangle(p, S[:, 0], S[:, 1], S[:, 2])))
 
 
+def hull_centroid(hull):
+    r"""
+    Area (2-D) or volume (3-D) centroid of a convex hull: the facets fanned
+    from the mean vertex, each simplex weighted by its measure.  Not the
+    mean of the vertices, which follows the sampling density.
+    """
+    pts, simp = hull.points, hull.simplices
+    o = pts[np.unique(simp)].mean(axis=0)
+    S = pts[simp] - o
+    if S.shape[1] == 2:
+        w = np.abs(S[:, 0, 0] * S[:, 1, 1] - S[:, 0, 1] * S[:, 1, 0])
+        cen = (S[:, 0] + S[:, 1]) / 3.0
+    else:
+        w = np.abs(np.einsum("ij,ij->i", S[:, 0],
+                             np.cross(S[:, 1], S[:, 2])))
+        cen = (S[:, 0] + S[:, 1] + S[:, 2]) / 4.0
+    return o + (w[:, None] * cen).sum(axis=0) / w.sum()
+
+
+def ray_eta(equations, base, target, tiny):
+    r"""
+    :math:`|T-B| / |R-B|`, with :math:`R` the first crossing of the ray
+    :math:`B \to T` with the facet planes ahead of :math:`B`: the exit
+    point when :math:`B` is inside (callers make sure it is).
+
+    *tiny* is the length below which ``T`` coincides with ``B``: then
+    ``0.0`` if ``B`` is inside, ``inf`` if not.
+    """
+    A, c = equations[:, :-1], equations[:, -1]
+    direction = target - base
+    if np.linalg.norm(direction) < tiny:
+        return 0.0 if np.all(A @ base + c <= 1e-6) else float("inf")
+    denom = A @ direction
+    numer = -(A @ base + c)
+    valid = np.abs(denom) > 1e-15
+    t = np.full_like(denom, np.inf)
+    t[valid] = numer[valid] / denom[valid]
+    t[t <= 1e-12] = np.inf
+    t_bnd = float(np.min(t))
+    if t_bnd == np.inf:
+        return 0.0 if np.all(A @ base + c <= 1e-6) else float("inf")
+    return 1.0 / t_bnd
+
+
 def _metric(result, etas, key, fn, *args):
     r"""Write metric *key* into *result* and its unrounded value into
     *etas*; a :class:`NotComputable` one is ``None`` with
@@ -196,6 +241,20 @@ def _metric(result, etas, key, fn, *args):
     result[key] = round(v, 4)
     etas.append(v)
     return v
+
+
+def _interior_reference(hull, origin_inside):
+    r"""
+    The base of the origin metrics (decision R-7 of 2026-12-11): the
+    origin when it is inside, else the geometric centroid of the hull,
+    which is strictly inside a convex hull (asserted).
+    """
+    if origin_inside:
+        return np.zeros(hull.points.shape[1])
+    g = hull_centroid(hull)
+    assert np.all(hull.equations[:, :-1] @ g + hull.equations[:, -1] < 0), \
+        "the centroid of a convex hull is interior"
+    return g
 
 
 # ==================================================================
@@ -338,6 +397,25 @@ class DomainChecker:
         #  the demand — so it is computed once at construction.
         # ----------------------------------------------------------
         self._D_max = self._compute_chebyshev_radius()
+
+        # Phase 46 E-2 (R-7): the base of eta_norm_ray and eta_norm_beta,
+        # in the normalised space.  ``is_inside`` is the verdict's test.
+        self._origin_inside = self.is_inside(0.0, 0.0, 0.0)
+        self._ref = _interior_reference(self.hull, self._origin_inside)
+
+    @property
+    def eta_reference(self):
+        r"""``'origin'`` or ``'domain_centroid'``: where
+        :meth:`eta_norm_ray` and :meth:`eta_norm_beta` measure from.
+        From the centroid eta is a position between centre and boundary,
+        not a load multiplier (no multiplier exists: zero load is not
+        admissible)."""
+        return "origin" if self._origin_inside else "domain_centroid"
+
+    def _inside_norm(self, q):
+        r"""``is_inside`` for a point already in the normalised space."""
+        return bool(np.all(self._equations[:, :-1] @ q
+                           + self._equations[:, -1] <= 1e-6))
 
     # ------------------------------------------------------------------
     #  Point queries
@@ -499,33 +577,7 @@ class DomainChecker:
             and is inside; ``inf`` if outside and ray does not hit the
             hull.
         """
-        direction = target - base
-        length = np.linalg.norm(direction)
-        if length < 1e-12:
-            inside = bool(np.all(
-                self._equations[:, :-1] @ base
-                + self._equations[:, -1] <= 1e-6))
-            return 0.0 if inside else float("inf")
-
-        A = self._equations[:, :-1]
-        c = self._equations[:, -1]
-        denom = A @ direction
-        numer = -(A @ base + c)
-
-        valid = np.abs(denom) > 1e-15
-        t = np.full_like(denom, np.inf)
-        t[valid] = numer[valid] / denom[valid]
-        # Only consider intersections ahead of the base (t > 0).
-        t[t <= 1e-12] = np.inf
-        t_bnd = float(np.min(t))
-
-        if t_bnd == np.inf:
-            inside = bool(np.all(
-                self._equations[:, :-1] @ base
-                + self._equations[:, -1] <= 1e-6))
-            return 0.0 if inside else float("inf")
-
-        return 1.0 / t_bnd
+        return ray_eta(self._equations, base, target, 1e-12)
 
     def boundary_point_along_ray(self, N, Mx, My=0.0):
         r"""
@@ -748,8 +800,11 @@ class DomainChecker:
 
         Notes
         -----
-        :math:`d_{\min}` is exact outside (Phase 46 E-1);
-        :math:`F_{SU} \le d_{\min}` outside raises :class:`NotComputable`.
+        :math:`\mathbf{S}_u` is taken from the reference
+        (:attr:`eta_reference`: the origin, or the domain centroid when
+        the origin is outside, Phase 46 E-2) and :math:`d_{\min}` is
+        exact outside (E-1).  :math:`F_{SU} \le d_{\min}` outside raises
+        :class:`NotComputable`.
 
         This metric is **not** a distance.  It is a composite ratio
         whose value depends both on the demand's position relative
@@ -783,8 +838,9 @@ class DomainChecker:
             ``0.0`` if the demand coincides with the origin.
         """
         p = self._to_norm(self._make_point(N, Mx, My))
-        # d is the exact distance outside (E-1).
-        F_SU = float(np.linalg.norm(p))
+        # F from the reference (origin, or centroid if the origin is
+        # outside: R-7); d is the exact distance (E-1).
+        F_SU = float(np.linalg.norm(p - self._ref))
         if F_SU < 1e-12:
             return 0.0
 
@@ -792,7 +848,7 @@ class DomainChecker:
 
         if is_inside:
             return F_SU / (F_SU + d_min)
-        # With the origin inside F > d always holds outside; if the
+        # With an interior reference F > d always holds outside; if the
         # numbers say otherwise there is no ratio (never inf, never < 0).
         if F_SU - d_min <= 0:
             raise NotComputable(
@@ -841,9 +897,8 @@ class DomainChecker:
         -------
         float
         """
-        origin = np.zeros(self.ndim)
         target = self._to_norm(self._make_point(N, Mx, My))
-        return self._ray_eta(origin, target)
+        return self._ray_eta(self._ref, target)      # R-7 reference
 
     def eta_path_norm_ray(self, N_base, Mx_base, My_base,
                           N_target, Mx_target, My_target):
@@ -885,7 +940,15 @@ class DomainChecker:
             self._make_point(N_base, Mx_base, My_base))
         target = self._to_norm(
             self._make_point(N_target, Mx_target, My_target))
+        self._require_base_inside(base)
         return self._ray_eta(base, target)
+
+    def _require_base_inside(self, base):
+        r"""R-7 rule 2 (D1(iii)): a path metric from a base outside the
+        domain is not computable -- the previous stage already fails, and
+        its verdict says so."""
+        if not self._inside_norm(base):
+            raise NotComputable("base_outside")
 
     def _segment_to_hull_min_distance(self, base, target):
         r"""
@@ -1005,6 +1068,7 @@ class DomainChecker:
             self._make_point(N_base, Mx_base, My_base))
         target = self._to_norm(
             self._make_point(N_target, Mx_target, My_target))
+        self._require_base_inside(base)
 
         L = float(np.linalg.norm(target - base))
         if L < 1e-12:
@@ -1055,6 +1119,16 @@ class MxMyContour:
         pts = np.column_stack([Mx, My])
         self.hull = ConvexHull(pts)
         self._equations = self.hull.equations
+        # Phase 46 E-2 (R-7): eta_2D measures from the origin when it is
+        # inside the contour, else from the contour's area centroid.
+        self._origin_inside = self.is_inside(0.0, 0.0)
+        self._ref = _interior_reference(self.hull, self._origin_inside)
+
+    @property
+    def eta_reference(self):
+        r"""``'origin'`` or ``'domain_centroid'``: where :meth:`eta_2D`
+        measures from (see :attr:`DomainChecker.eta_reference`)."""
+        return "origin" if self._origin_inside else "domain_centroid"
 
     def _ray_eta_2d(self, base_mx, base_my, target_mx, target_my):
         r"""
@@ -1075,27 +1149,7 @@ class MxMyContour:
         """
         base = np.array([base_mx, base_my], dtype=float)
         target = np.array([target_mx, target_my], dtype=float)
-        direction = target - base
-        length = np.linalg.norm(direction)
-        if length < 1e-6:
-            inside = bool(np.all(
-                self._equations[:, :-1] @ base
-                + self._equations[:, -1] <= 1e-6))
-            return 0.0 if inside else float("inf")
-
-        A = self._equations[:, :-1]
-        c = self._equations[:, -1]
-        denom = A @ direction
-        numer = -(A @ base + c)
-        valid = np.abs(denom) > 1e-15
-        t = np.full_like(denom, np.inf)
-        t[valid] = numer[valid] / denom[valid]
-        t[t <= 1e-12] = np.inf
-        t_bnd = float(np.min(t))
-
-        if t_bnd == np.inf:
-            return 0.0 if self.is_inside(base[0], base[1]) else float("inf")
-        return 1.0 / t_bnd
+        return ray_eta(self._equations, base, target, 1e-6)
 
     def is_inside(self, Mx, My):
         """
@@ -1129,7 +1183,7 @@ class MxMyContour:
         -------
         float
         """
-        return self._ray_eta_2d(0.0, 0.0, Mx, My)
+        return self._ray_eta_2d(*self._ref, Mx, My)
 
     def eta_path_2D(self, Mx_base, My_base, Mx_target, My_target):
         r"""
@@ -1147,6 +1201,8 @@ class MxMyContour:
         -------
         float
         """
+        if not self.is_inside(Mx_base, My_base):
+            raise NotComputable("base_outside")    # R-7 rule 2
         return self._ray_eta_2d(Mx_base, My_base, Mx_target, My_target)
 
 
@@ -1494,6 +1550,9 @@ class VerificationEngine:
             _metric(result, etas, "eta_norm_ray", self.domain.eta_norm_ray,
                     N, Mx, My)
 
+        if self.do_norm_beta or self.do_norm_ray:
+            # Phase 46 E-2 (R-7): where these two measure from.
+            result["eta_reference"] = self.domain.eta_reference
 
         if self.do_2D:
             # Phase 45 G-4 (R-6): no contour at this N is "not
@@ -1501,9 +1560,8 @@ class VerificationEngine:
             # not verified (S-1).
             contour, why = self._contour_and_reason(N)
             if contour is not None:
-                e2 = contour.eta_2D(Mx, My)
-                result["eta_2D"] = round(e2, 4)
-                etas.append(e2)
+                _metric(result, etas, "eta_2D", contour.eta_2D, Mx, My)
+                result["eta_2D_reference"] = contour.eta_reference
             else:
                 result["eta_2D"] = None
                 result["eta_2D_not_computable"] = why
@@ -1629,9 +1687,14 @@ class VerificationEngine:
         e = contour.eta_2D(Mx, My)
         if m == 0.0 or e <= 1.0 + ATTAINED_MARGIN_FRAC:
             return None
+        # m / e is the reach along the demand's direction only when the
+        # slice's eta is measured from the origin (Phase 46 E-2).
+        reach = (f"reach {m / e / 1e6:.3f} kNm in the demand's direction"
+                 if contour.eta_reference == "origin" else
+                 "do not include the zero moment (slice eta measured from "
+                 "its centroid)")
         return (f"not verified: domain not convex at N = {N / 1e3:.3f} "
-                f"kN -- the admissible states there reach "
-                f"{m / e / 1e6:.3f} kNm in the demand's direction, the "
+                f"kN -- the admissible states there {reach}, the "
                 f"demand {m / 1e6:.3f} kNm lies in the region the convex "
                 f"hull fills in (slice eta {e:.4f})")
 
@@ -1828,21 +1891,19 @@ class VerificationEngine:
 
         # eta_path_norm_ray (3D ray-cast in normalised space)
         if self.do_path:
-            ep = self.domain.eta_path_norm_ray(
-                prev_N, prev_Mx, prev_My,
-                cum_N, cum_Mx, cum_My)
-            sr["eta_path_norm_ray"] = round(ep, 4)
-            all_etas.append(ep)
-            path_etas.append(ep)
+            ep = _metric(sr, path_etas, "eta_path_norm_ray",
+                         self.domain.eta_path_norm_ray,
+                         prev_N, prev_Mx, prev_My, cum_N, cum_Mx, cum_My)
+            if ep is not None:
+                all_etas.append(ep)
 
         # eta_path_norm_beta (composite-ratio along segment)
         if self.do_path_norm_beta:
-            epb = self.domain.eta_path_norm_beta(
-                prev_N, prev_Mx, prev_My,
-                cum_N, cum_Mx, cum_My)
-            sr["eta_path_norm_beta"] = round(epb, 4)
-            all_etas.append(epb)
-            path_etas.append(epb)
+            epb = _metric(sr, path_etas, "eta_path_norm_beta",
+                          self.domain.eta_path_norm_beta,
+                          prev_N, prev_Mx, prev_My, cum_N, cum_Mx, cum_My)
+            if epb is not None:
+                all_etas.append(epb)
 
         # eta_path_2D (conditional on delta_N)
         if self.do_path_2D:
@@ -1856,11 +1917,11 @@ class VerificationEngine:
             if delta_N_ratio < self.delta_N_tol:
                 contour, why = self._contour_and_reason(cum_N)
                 if contour is not None:
-                    ep2 = contour.eta_path_2D(
-                        prev_Mx, prev_My, cum_Mx, cum_My)
-                    sr["eta_path_2D"] = round(ep2, 4)
-                    all_etas.append(ep2)
-                    path_etas.append(ep2)
+                    ep2 = _metric(sr, path_etas, "eta_path_2D",
+                                  contour.eta_path_2D,
+                                  prev_Mx, prev_My, cum_Mx, cum_My)
+                    if ep2 is not None:
+                        all_etas.append(ep2)
                 else:
                     sr["eta_path_2D"] = None
                     path_etas.append(None)    # not computable: fails
@@ -1888,7 +1949,7 @@ class VerificationEngine:
             if key in cum_etas and cum_etas[key] is not None:
                 sr[key] = cum_etas[key]
                 all_etas.append(cum_etas[key])
-        # Phase 46 E-1: a ratio's reason travels with it.
+        # Phase 46 E-2: the reference and every reason travel with them.
         for key, value in cum_etas.items():
             if key.endswith(("_not_computable", "_reference")):
                 sr[key] = value

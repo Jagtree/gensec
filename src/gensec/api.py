@@ -140,6 +140,10 @@ class VerificationRow(BaseModel):
     eta_2D: Optional[float] = None
     eta_path: Optional[float] = None
     eta_path_2D: Optional[float] = None
+    #: Phase 46 E-2 (R-7): ``'origin'`` or ``'domain_centroid'``, where
+    #: eta_norm_ray / eta_norm_beta and eta_2D measure from.
+    eta_reference: Optional[str] = None
+    eta_2D_reference: Optional[str] = None
     status: Literal["ok", "warn", "fail"]
     staged: bool = False
 
@@ -1141,6 +1145,8 @@ def _build_analysis_result(session: "_Session") -> AnalysisResult:
             N_kN=r.get("N_kN"), Mx_kNm=r.get("Mx_kNm"),
             My_kNm=r.get("My_kNm"),
             eta_2D=r.get("eta_2D"),
+            eta_reference=r.get("eta_reference"),
+            eta_2D_reference=r.get("eta_2D_reference"),
             status=_status_from_row(r),
         ))
     for cr in ver["combinations"]:
@@ -1152,6 +1158,8 @@ def _build_analysis_result(session: "_Session") -> AnalysisResult:
             eta_2D=cr.get("eta_2D"),
             eta_path=cr.get("eta_path"),
             eta_path_2D=cr.get("eta_path_2D"),
+            eta_reference=cr.get("eta_reference"),
+            eta_2D_reference=cr.get("eta_2D_reference"),
             status=_status_from_row(cr),
             staged=("stages" in cr),
         ))

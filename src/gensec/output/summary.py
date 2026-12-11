@@ -400,7 +400,38 @@ def print_demand_summary(results, top_k=10):
         print(f"  ... and {n_remaining} more "
               f"({n_rem_ok} verified{suffix})")
 
+    for note in reference_notes(results):
+        print(note)
     print("=" * 80)
+
+
+def reference_notes(results):
+    r"""
+    Console lines for the ratios measured from the domain centroid and
+    for the ratios that have no value (Phase 46 E-2); none when every
+    ratio is measured from the origin and computed.
+
+    From the centroid (the origin, zero load, is outside the domain) a
+    ratio is a position between centre and boundary, not a load
+    multiplier.
+    """
+    lines = []
+    for key, what in (("eta_reference", "eta_norm_ray / eta_norm_beta"),
+                      ("eta_2D_reference", "eta_2D")):
+        names = [r["name"] for r in results
+                 if r.get(key) == "domain_centroid"]
+        if names:
+            lines.append(f"  {what} measured from the domain centroid "
+                         f"(zero load is outside the domain; a position "
+                         f"index, not a load multiplier): "
+                         f"{', '.join(names)}")
+    for r in results:
+        for k, v in r.items():
+            if k.endswith("_not_computable"):
+                lines.append(f"  {r['name']}: "
+                             f"{k[:-len('_not_computable')]} not "
+                             f"computable ({v})")
+    return lines
 
 
 def print_combination_summary(combo_results, top_k=10):

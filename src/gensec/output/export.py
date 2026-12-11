@@ -92,11 +92,16 @@ def export_demand_results_csv(results, filepath):
     for key in ("eta_norm", "eta_norm_beta", "eta_norm_ray", "eta_2D"):
         if any(key in r for r in results):
             eta_keys.append(key)
+    # Phase 46 E-2: where the ratios measure from, and why a ratio has
+    # no value (an empty cell is never silent).
+    ref_keys = [k for k in ("eta_reference", "eta_2D_reference")
+                if any(k in r for r in results)]
+    nc = any(_reasons(r) for r in results)
 
     with open(filepath, 'w', newline='') as f:
         w = csv.writer(f)
-        header = ["name", "N_kN", "Mx_kNm", "My_kNm"] + eta_keys + [
-            "inside", "verified"]
+        header = (["name", "N_kN", "Mx_kNm", "My_kNm"] + eta_keys + ref_keys
+                  + (["not_computable"] if nc else []) + ["inside", "verified"])
         w.writerow(header)
         for r in results:
             row = [
@@ -108,6 +113,9 @@ def export_demand_results_csv(results, filepath):
             for ek in eta_keys:
                 val = r.get(ek)
                 row.append(f"{val:.4f}" if val is not None else "")
+            row += [r.get(k, "") for k in ref_keys]
+            if nc:
+                row.append(_reasons(r))
             row += [r["inside"], r["verified"]]
             w.writerow(row)
 
@@ -135,9 +143,23 @@ def export_demand_results_json(results, filepath):
         for key in ("eta_norm", "eta_norm_beta", "eta_norm_ray", "eta_2D"):
             if key in r:
                 entry[key] = r[key]
+        entry.update(_annotations(r))
         clean.append(entry)
     with open(filepath, 'w') as f:
         json.dump({"demands": clean}, f, indent=2)
+
+
+def _annotations(r):
+    r"""The ``*_reference`` and ``*_not_computable`` fields of a result
+    (Phase 46 E-2): exported with the ratios they qualify."""
+    return {k: v for k, v in r.items()
+            if k.endswith(("_reference", "_not_computable"))}
+
+
+def _reasons(r):
+    r"""``'key: reason; ...'`` of the ratios of *r* that have no value."""
+    return "; ".join(f"{k[:-len('_not_computable')]}: {v}"
+                     for k, v in r.items() if k.endswith("_not_computable"))
 
 
 def export_combination_results_json(results, filepath):
@@ -175,6 +197,7 @@ def export_combination_results_json(results, filepath):
         for key in ("eta_norm", "eta_norm_beta", "eta_norm_ray", "eta_2D", "eta_governing"):
             if key in r:
                 entry[key] = r[key]
+        entry.update(_annotations(r))
 
         entry["inside"] = bool(r.get("inside", False))
         entry["verified"] = bool(r.get("verified", False))
@@ -227,6 +250,7 @@ def _clean_stages(stages):
                      "eta_path_norm_beta", "eta_path_2D", "warning"):
             if key in s:
                 entry[key] = s[key]
+        entry.update(_annotations(s))
         # Staged section-state provenance (Phase 3/4) and the opaque
         # per-stage ``report`` payload.  Conditional on presence, so
         # capacity-frozen (legacy) exports are byte-identical; under a
@@ -299,6 +323,7 @@ def export_verification_json(demand_results, combination_results,
                         "inside", "verified"):
                 if key in r:
                     entry[key] = r[key]
+            entry.update(_annotations(r))
             combs.append(entry)
         data["combinations"] = combs
     if envelope_results:

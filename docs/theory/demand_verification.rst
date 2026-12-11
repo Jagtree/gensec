@@ -138,11 +138,13 @@ In the same normalised space, compute :math:`F_{SU} = |\mathbf{S}_u|`
           \dfrac{F_{SU}}{F_{SU} - d_{\min}} & \text{(exterior).}
         \end{cases}
 
-with :math:`d_{\min}` as for :math:`\eta_{\text{norm}}` (exact outside).
-With the origin inside the domain :math:`F_{SU} > d_{\min}` holds for
-every exterior demand; if the numbers ever say otherwise the ratio is
-**not computable** (with its reason, and the demand is not verified),
-never infinite or negative.
+with :math:`d_{\min}` as for :math:`\eta_{\text{norm}}` (exact outside)
+and :math:`F_{SU}` measured from the reference of the next section
+(the origin, or the domain centroid when the origin is outside).  With an
+interior reference :math:`F_{SU} > d_{\min}` holds for every exterior
+demand; if the numbers ever say otherwise the ratio is **not
+computable** (with its reason, and the demand is not verified), never
+infinite or negative.
 
 This is **not** a distance.  The numerator and denominator both
 contain :math:`F_{SU}`, so the value depends on the demand's
@@ -189,6 +191,35 @@ Off by default (``eta_norm_ray: false``); opt-in for specific
 analyses.
 
 
+Reference of the origin metrics — ``eta_reference``
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+:math:`\eta_{\text{norm,ray}}`, :math:`\eta_{\text{norm,\beta}}` and
+:math:`\eta_{\text{2D}}` measure from the origin, the state of zero
+load.  When the origin is **inside** the domain (the test is the
+verdict's own ``is_inside``) nothing changes, and :math:`\eta` is a load
+multiplier.  When it is **outside** -- zero moment is not admissible at
+that :math:`N`, e.g. one-sided reinforcement under strong compression, or
+prestress -- no load multiplier exists, and the reference becomes the
+**geometric centroid of the domain** (Phase 46 E-2, REVIEW_02 R-7): the
+area centroid of the Mx-My slice for :math:`\eta_{\text{2D}}`, the volume
+(area, for an N-M domain) centroid of the hull in the normalised space
+for the other two; not the mean of the sampled points, which follows the
+sampling.  The centroid of a convex domain is interior, so the ray from
+it leaves the domain exactly once.  From the centroid :math:`\eta` is a
+**position index** between centre (0) and boundary (1), not a load
+multiplier; it is still 1 on the boundary and above 1 outside.  The
+convention follows the one of the commercial software read for the
+decision (coefficient referred to the origin or to the geometric centre
+of the domain).
+
+Every result states the reference it used: ``eta_reference`` (for
+``eta_norm_ray`` and ``eta_norm_beta``) and ``eta_2D_reference``, each
+``origin`` or ``domain_centroid``, in the JSON results, the demand CSV
+and the API rows; the console lists the demands measured from the
+centroid.
+
+
 2-D family — point metric
 --------------------------
 
@@ -208,6 +239,8 @@ magnitude (typical static design check).
 
 Enabled by ``eta_2D: true`` (default ``false``).  Requires
 generating Mx-My contours on demand — slower than the 3-D metrics.
+When the origin is outside the slice the ray starts from the slice's
+area centroid (``eta_2D_reference: domain_centroid``, see above).
 
 
 Path metrics — staged combinations
@@ -220,6 +253,12 @@ path-aware metrics are available, all defined on the segment
 :math:`B \to T` from the previous-stage cumulative demand
 :math:`B = \mathbf{S}_{k-1}` to the current-stage cumulative demand
 :math:`T = \mathbf{S}_k`.
+
+A path metric whose base :math:`B` is **outside** the domain is **not
+computable** (reason ``base_outside``, Phase 46 E-2): the previous
+stage already fails, and its verdict says so; a ray from an exterior
+base has an entry and an exit and no ratio reads it.  The step is not
+verified.
 
 
 :math:`\eta_{\text{path}}` — staged 3-D ray

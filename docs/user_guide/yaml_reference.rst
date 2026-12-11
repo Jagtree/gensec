@@ -774,6 +774,16 @@ for strongly anisotropic sections (walls, slabs, T-beams).
   the demand exit the domain?".  Linear in demand magnitude along
   any fixed ray.
 
+Outside the domain :math:`d_{\min}` is the exact distance from the
+polytope (Phase 46).  ``eta_norm_ray``, ``eta_norm_beta`` and ``eta_2D``
+measure from the origin when zero load is inside the domain, else from
+the domain's geometric centroid; each result says which in
+``eta_reference`` / ``eta_2D_reference`` (``origin`` or
+``domain_centroid``).  From the centroid :math:`\eta` is a position index
+between centre and boundary, not a load multiplier.  A path metric from
+a base outside the domain is not computable (``base_outside``) and the
+step is not verified.  See :doc:`../theory/demand_verification`.
+
 **2-D family** — operates in the :math:`(M_x, M_y)` plane at the
 demand's :math:`N`.  Both axes share physical units, no
 normalisation needed.
