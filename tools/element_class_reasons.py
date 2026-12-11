@@ -160,6 +160,11 @@ _add({
    "three functions in a trench coat.",
  "solver/integrator.py:FiberSolver._build_bulk_groups":
    "SUBJECT: the bulk sibling of _build_rebar_groups.",
+ "solver/integrator.py:FiberSolver.compression_pivots":
+   "MATERIAL: the compression pivot (pivot C, eps_c / eps_cu) is a rule "
+   "of the concrete zones, stated by their code; bars and tendons have "
+   "no pivot C (their limits are the tensile ones admissible_batch reads "
+   "from the same slots).  Phase 46 E-4.",
  "solver/integrator.py:FiberSolver._bulk_offset":
    "SUBJECT: the bulk member of the three-way offset family "
    "(_bulk_offset / _rebar_offset / _tendon_offset), all three of which "
@@ -851,4 +856,4 @@ def repaired_reason_for(key: str) -> Optional[str]:
     """
     val = REPAIRED.get(key)
     return None if val is None else " ".join(val.split())
-# GENSEC-COMPLETE phase=45 utc=2026-12-10T01:47:49Z sha256=c62350d69c3e03d16de2633743998ef4bdaa6946f439536985bd069fe8f4e07b body_lines=853
+# GENSEC-COMPLETE phase=46 utc=2026-12-11T21:21:15Z sha256=20ea0f143691cc1eea8c72cd331d3a491f3ad6adca4cffd7589e24557dfd92d6 body_lines=858
